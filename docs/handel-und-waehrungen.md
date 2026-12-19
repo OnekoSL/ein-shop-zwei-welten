@@ -1,6 +1,6 @@
 # Handel und Währungen
 
-**Stand:** 19. Dezember 2026 (0.7.1)  
+**Stand:** 19. Dezember 2026 (0.8.0)  
 **Status:** Gemeinsames Lager, eigene Währungen, Auslagenwechsel aus dem Lager, Vorfinanzierung in ursprünglichen Einkaufswährungen und Prototypverkauf bei fehlender Finanzierung bestätigt (E-049 bis E-052). Version 0.7.1 ergänzt den Rohstoffverkauf mit 50 % Abschlag (E-093). Nachfrage- und Wertformeln des ersten Tests sind in [Handelsregeln 0.3.0](handelsprototyp-0.3.md) festgelegt.
 
 Das [Küchenstuhlbeispiel](herstellungs-kosten-verkaufsregeln.md) bestätigt Materialkosten von 10 Euro und 10 Silber je zusätzlichem Produkt, vollständigen Kostenabzug vor den Einnahmen und eine durch beide Geldbestände begrenzte Verkaufszahl (E-049). Diese Regel ersetzt die frühere eigene Euro-Kostenbasis aus E-048.
@@ -93,7 +93,7 @@ Mehrere Angebote werden nach Ladenplätzen aus dem gemeinsamen Anfangsbudget fin
 
 **Geldänderung durch Ladenverkäufe je Währung = Verkaufsgutschrift je Währung − Materialabzug je Währung**
 
-Der Tagesbericht zeigt seit 0.7.1 die Stückpreise der Angebote und die gesamte Tagesänderung je Währung. Diese entspricht dem Endbestand abzüglich des Anfangsbestands und erfasst auch Einkäufe und Rohstoffverkäufe. Speicherformat 5 bleibt bestehen.
+Der Tagesbericht zeigt seit 0.7.1 die Stückpreise der Angebote und die gesamte Tagesänderung je Währung. Diese entspricht dem Endbestand abzüglich des Anfangsbestands und erfasst auch Einkäufe und Rohstoffverkäufe. Die Abrechnung mit den Gläubigern an Welttag 366 erfolgt getrennt vom letzten regulären Tagesbericht.
 
 Die ältere Formel `Verkäufe × (Preis − Materialkosten)` gilt als Zusammenfassung, wenn alle betreffenden Beträge in derselben Währung vorliegen. Bei gemischten Kosten werden Euro- und Fantasykasse getrennt ausgewiesen. E-049 ersetzt die eigene Euro-Kostenbasis aus E-048. Direkter Währungstausch bleibt ausgeschlossen; indirekter Geldtransfer erfolgt ausschließlich über Warenhandel (E-053).
 
@@ -121,9 +121,11 @@ Wiederholte Dumpingpreise verschlechtern das Ansehen bei Händlern (E-022). Seit
 
 ## Geerbter Warenbestand und Schulden
 
-Einfache, zum Geschäft passende Waren aus Omas Erbe bilden das Startkapital des Spielers (E-026 und E-030). Im Lager findet er ihren Warnbrief vor Chaos. Die Gläubiger beider Welten erscheinen jeweils an Welttag 1 und kehren genau 365 Tage später an Tag 366 zurück. Die Forderungen sind ähnlich hoch. Vorzeitige Tilgung ist ausgeschlossen: Beim zweiten Besuch nehmen sie das Geld oder bei Nichtzahlung den betroffenen Laden auseinander (E-029).
+In 0.8.0 startet der Spieler mit zwei Küchenstühlen, Holz und Nägeln für zwei weitere sowie leeren Kassen (E-094). Omas Brief nennt ihre letzten Preise. Den [Startbestand](testsortiment-und-startbestand.md) erhalten alle Schwierigkeitsstufen. Die [Forderungen](spielstart-und-geschichte.md) werden vor Spielbeginn in Euro und Goldmark angezeigt und gespeichert.
 
-Konkrete Waren, Mengen, Werte und Schuldenbeträge bleiben bei F-30 offen. Vier Endtypen sind durch E-031 bestätigt; die Zahlungsergebnisse bestimmen Game Over, Sieg in einer Welt oder das gute Ende. Die Ereignisphase folgt auf das Beenden der Runde, der Tagesabschluss wird danach präsentiert (E-032). Zusammenführung der Tagesereignisse, Umfang des Ladenschadens und Übergang bei zeitversetzten Terminen bleiben auszuarbeiten. Die Geschichte und Termine stehen in [Spielstart und Geschichte](spielstart-und-geschichte.md), die Endbedingungen in [Spielenden](spielenden.md).
+Am ersten Tag jeder Welt melden sich die örtlichen Gläubiger nach den Tagesgeschäften. Beim Betreten von Tag 366 ziehen sie vor jeder Handlung die geschuldete Summe aus der jeweiligen Kasse ein. Bei unzureichendem Guthaben geht der Laden samt Auslage verloren, das Geld bleibt erhalten. Eine frühere Zahlung, Teilzahlung oder Zahlung aus der jeweils anderen Kasse ist ausgeschlossen.
+
+Nach der Abrechnung gibt es dort keine weiteren Umsätze. Der gemeinsame Lagerbestand und das Restgeld beider Währungen stehen für den Handel in der anderen Welt weiter zur Verfügung. Beim Verkauf von Waren mit gemischten Materialkosten kann die Produktion weiterhin beide Kassen belasten (E-049). Die [Spielenden](spielenden.md) regeln den freiwilligen Teilerfolg nach der ersten Zahlung.
 
 ### Betriebskosten im aktuellen Entwurf
 

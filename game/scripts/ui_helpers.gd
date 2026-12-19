@@ -53,14 +53,27 @@ static func goldmark(value: int) -> String:
 	return "%d,%04d Goldmark (%s)" % [value / 10000, value % 10000, money(value, true)]
 
 
+static func _grouped(value: int) -> String:
+	var digits := str(value)
+	for i in range(digits.length() - 3, 0, -3):
+		digits = digits.insert(i, ".")
+	return digits
+
+
+static func debt(amounts: Dictionary, world: String) -> String:
+	var fantasy := world == "fantasy"
+	@warning_ignore("integer_division")
+	return _grouped(int(amounts[world]) / (10000 if fantasy else 100)) + (" Goldmark" if fantasy else " €")
+
+
 static func money(value: int, fantasy: bool = false) -> String:
 	if fantasy:
 		@warning_ignore("integer_division")
 		var silver := value / 100
-		return "%d S · %02d Pf" % [silver, value % 100]
+		return "%s S · %02d Pf" % [_grouped(silver) if silver >= 10000 else str(silver), value % 100]
 	@warning_ignore("integer_division")
 	var euros := value / 100
-	return "%d,%02d €" % [euros, value % 100]
+	return "%s,%02d €" % [_grouped(euros) if euros >= 10000 else str(euros), value % 100]
 
 
 static func money_change(value: int, fantasy: bool = false) -> String:

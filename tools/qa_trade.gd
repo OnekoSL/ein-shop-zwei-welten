@@ -31,7 +31,7 @@ func check(condition: bool, label: String) -> void:
 func session() -> GameSession:
 	counter += 1
 	var result := GameSession.new(SaveService.new(directory.path_join(str(counter))))
-	check(result.new_game(), "New test session %d" % counter)
+	check(result.saves.save_game(GameState.new()).is_empty() and result.continue_game().is_empty(), "New test session %d" % counter)
 	return result
 
 func visit(s: GameSession, world: String, place: String) -> void:
@@ -322,7 +322,7 @@ func _test_resale_rejections() -> void:
 func _test_resale_retry() -> void:
 	var saves := RejectSave.new(directory.path_join("resale-retry"))
 	var s := GameSession.new(saves)
-	check(s.new_game(), "New resale retry session")
+	check(s.saves.save_game(GameState.new()).is_empty() and s.continue_game().is_empty(), "New resale retry session")
 	visit(s, "fantasy", "sawmill")
 	check(s.buy_material("spruce", 25), "Empty silver balance for retry")
 	finish(s)
@@ -381,7 +381,7 @@ func _test_migration() -> void:
 func _test_retry() -> void:
 	var saves := RejectSave.new(directory.path_join("retry"))
 	var s := GameSession.new(saves)
-	check(s.new_game(), "Retry initial save")
+	check(s.saves.save_game(GameState.new()).is_empty() and s.continue_game().is_empty(), "Retry initial save")
 	s.state.data.inventory.materials = {"oak": 1, "magic_nails": 1}
 	check(saves.save_game(s.state).is_empty(), "Save test materials")
 	visit(s, "fantasy", "shop")

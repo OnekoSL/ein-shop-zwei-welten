@@ -1,7 +1,7 @@
 # Entwicklung und Windows-Testbuild
 
 **Stand:** 19. Dezember 2026  
-**Version:** 0.7.1  
+**Version:** 0.8.0  
 **Engine:** Godot 4.7.2 Standard, `4.7.2.stable.official.ed1daf0bf`  
 **Ziel:** Windows x86_64, GDScript, Compatibility-Renderer
 
@@ -9,27 +9,31 @@ Der Prototyp enthält zwei Stadtkarten, vollständige Tagesrunden, Materialeinka
 
 ## Spielen
 
+Version 0.8.0 startet mit [Omas Erbe](spielstart-und-geschichte.md). Leicht und Normal sind mit örtlichen Rohstoffen lösbar. Schwer verlangt für das gute Ende den Handel zwischen beiden Welten. Die Schwierigkeit legt die Forderungen fest und bleibt während der Partie unverändert.
+
 Version 0.7.1 erlaubt den [Rohstoffverkauf](handel-und-waehrungen.md#rohstoffe-verkaufen). Beim ursprünglichen Händler eine Menge wählen und den angezeigten Erlös prüfen. **Verkaufen** schreibt die Hälfte des festen Basispreises je Posten in der Einkaufswährung gut. Der Betrag ist sofort verfügbar. Der Händlerbesuch und die Rücknahme werden mit dem Tagesabschluss gespeichert.
 
-Version 0.7.0 ergänzt das Game Over bei Weltchaos 100 einer Welt. Der letzte Tag wird vollständig abgerechnet und gespeichert. Im Bericht führt **Zum Spielende** zum Endbildschirm; beim Laden verlorener Partien öffnet **Spielende ansehen** direkt dieses Ende. Ein bestätigtes neues Spiel beginnt wieder an der Weltwahl.
+Version 0.7.0 ergänzt das Game Over bei Weltchaos 100 einer Welt. Der letzte Tag wird vollständig abgerechnet und gespeichert. Im Bericht führt **Zum Spielende** zum Endbildschirm. **Spielende ansehen** öffnet direkt das gespeicherte Ende.
 
 Version 0.6.0 begrenzt Chaos auf 100, belohnt ungewöhnliche Angebote im Bereich 20 bis 40 bei niedriger Weltunruhe und ergänzt langsame Erholung. Bei Materialhändlern öffnet **Über die Lage sprechen** Hinweise auf die aktuellen Auswirkungen, ohne einen zusätzlichen Tageszug zu verbrauchen.
 
 Version 0.5.0 ergänzt Dumpingprüfung, lokale Vergleichskosten und die ersten Händlerreaktionen. Wiederholte Dumpingangebote verteuern benötigte örtliche Rohstoffe; die neuen Preise gelten ab dem nächsten aktiven Welttag. Regeln und vorläufige Testwerte stehen in [Reputation und Gespräche](reputation-und-gespraeche.md).
 
-Die portable ZIP liegt unter `build/windows/EinShopZweiWelten-0.7.1-windows-x64.zip`. Vollständig entpacken und `EinShopZweiWelten.exe` starten. EXE, PCK und Begleitdateien bleiben zusammen. Eine SHA-256-Datei liegt neben der ZIP. Buildausgaben werden nicht ins Repository übertragen.
+Die portable ZIP liegt unter `build/windows/EinShopZweiWelten-0.8.0-windows-x64.zip`. Vollständig entpacken und `EinShopZweiWelten.exe` starten. EXE, PCK und Begleitdateien bleiben zusammen. Eine SHA-256-Datei liegt neben der ZIP. Buildausgaben werden nicht ins Repository übertragen.
 
-1. **Neues Spiel** legt eine Partie an. Ein vorhandener Stand wird erst nach Bestätigung und erfolgreicher Speicherung ersetzt.
+1. **Neues Spiel** öffnet die Wahl der Schwierigkeit. Ein vorhandener Stand wird erst nach Auswahl, Bestätigung und erfolgreicher Speicherung ersetzt. Omas Brief kostet keinen Spieltag.
 2. **Welt wählen**, ein Gebäude auf der Karte auswählen und mit **Betreten** bestätigen. Damit sind Welt und einziger Besuch für diesen Tag festgelegt.
 3. Beim Händler Mengen wählen und kaufen; in der Bibliothek einmal lernen und zusätzliche Rezepte kaufen. Im eigenen Laden zwischen **Herstellen**, **Lager**, **Auslage** und **Markt** wechseln. Zum Ausstellen einen eigenen Prototyp und einen ausdrücklich eingegebenen Preis verwenden. Komma und Punkt mit höchstens zwei Nachkommastellen sind erlaubt.
 4. **Runde beenden**, das Ereignis mit **Weiter zum Tagesabschluss** bestätigen und den Handelsbericht ansehen. Nur der besuchte eigene Laden verkauft. Bestückte Auslagen tragen auch an Einkaufstagen zu Chaos und Gewöhnung bei. Erst nach erfolgreichem Speichern werden Verkäufe, Chaos, Gewöhnung und erhöhter Welttag übernommen.
-5. **Nächste Runde** öffnet die Weltwahl. **Fortsetzen** im Hauptmenü lädt diese Tagesgrenze, auch nach einem vollständigen Neustart. Bei Weltchaos 100 heißt die Schaltfläche **Spielende ansehen** und öffnet direkt das Game Over.
+5. **Nächste Runde** öffnet die Weltwahl. Dort sind Kassenstand, Forderung und Fehlbetrag pro Welt sichtbar. **Fortsetzen** lädt die letzte gespeicherte Tagesgrenze oder den noch ungelesenen Brief.
+6. **Zur Abrechnung** zieht die jeweilige Schuld zu Beginn von Tag 366 automatisch ein. Bei Nichtzahlung geht der Laden mit seiner Auslage verloren. Das gemeinsame Lager und vorhandenes Restgeld bleiben nutzbar.
+7. Nach der ersten Zahlung erlaubt **Für immer hierbleiben** einen freiwilligen Teilerfolg mit Bestätigung. Wer sich erst später entscheiden möchte, wählt **Weiter zur Weltwahl**. Bis zur zweiten Abrechnung öffnet **Zurückkehren** wieder dieselbe Entscheidung. Es gibt keine neuen Handelstage im abgerechneten Laden. Das Hauptmenü öffnet über **Spielende ansehen** jedes [gespeicherte Ende](spielenden.md).
 
 Maus, Tab, Umschalt+Tab, Enter und Leertaste bedienen die Schaltflächen. Escape führt zum Hauptmenü; während einer begonnenen Runde erscheint vorher eine Rückfrage. Fensterschließen verwendet dieselbe Rückfrage. In Dialogen ist zunächst Abbrechen bzw. Zurück fokussiert. An der Weltwahl und nach gespeichertem Tagesabschluss kann man ohne Verlustwarnung verlassen. Startgröße 1280 × 720, Mindestgröße 960 × 540, maximierbar.
 
 Lange Warenlisten und Berichte lassen sich per Mausrad lesen. Ist der Listenbereich per Tab fokussiert, scrollen Pfeiltasten, Bild auf/ab sowie Pos1/Ende. Tab auf ein Eingabefeld oder eine Schaltfläche bringt dieses Element automatisch ins Sichtfeld.
 
-Der Teststart umfasst 100 €, 100 Silbergroschen, leeres Lager und leere Auslagen, Küchenstuhlrezept, Tischlerfähigkeit 1 und Tag 1 in beiden Welten. Ein erster Testablauf: Eichenholz im realen Sägewerk kaufen, am nächsten Zug magische Nägel beim Fantasy-Schmied kaufen, anschließend im Fantasy-Laden einen Küchenstuhl bauen und für 40 S ausstellen. Beim Tagesabschluss bleiben 40 € und 240 S; der Prototyp bleibt in der Auslage. Jeder Einkaufstag wird separat beendet. Die Lernaktion ist kostenlos; Analyse wird in der Fantasybibliothek statt einer Tischlerstufe gelernt.
+**Erste Verkäufe.** Beide Kassen sind leer. Am ersten Tag unserer Welt den Kiefernstuhl im eigenen Laden für 20 € ausstellen. Am ersten Tag der Fantasywelt den Fichtenstuhl für 15 S anbieten. Beide Male wird das geerbte Exemplar selbst verkauft. Am zweiten Tag jeder Welt aus dem örtlichen Holz und den örtlichen Eisennägeln einen neuen Stuhl herstellen und zum selben Preis ausstellen. Bei diesen Preisen bleiben die beiden neuen Stühle in der Auslage. Die Kassen enthalten jetzt 44 € und 22 S.
 
 ## Entwicklungsumgebung einrichten
 
@@ -83,28 +87,30 @@ Godots `user://`-Verzeichnis liegt außerhalb der EXE und des Repositorys. Edito
 
 Der neue Zustand einschließlich Handelsbericht wird zunächst vorbereitet, in eine temporäre Datei geschrieben und geprüft. Nur ein gültiger bisheriger Hauptstand darf die Sicherung ersetzen. Danach wird die neue Datei veröffentlicht. Beim Fehler bleibt die laufende Runde vor dem Abschluss; **Erneut versuchen** speichert denselben vorbereiteten Zustand ohne doppelte Verkäufe oder Tagesfortschreibung. Über **Zurück** lässt sich der Dialog schließen und der ungespeicherte Tag anschließend bewusst verwerfen. Fortsetzen stellt dann auch Geld, Materialien, Lernen, Analyse und Auslagen der letzten gespeicherten Tagesgrenze wieder her.
 
-Fehlende, beschädigte und inkompatible Spielstände werden unterschieden. Fortsetzen ist ohne gültigen Hauptstand deaktiviert. Bei gültiger Sicherung erscheint **Sicherung wiederherstellen**, ebenfalls mit Bestätigung. Es gibt keine automatische Rücksetzung oder stillschweigende Wiederherstellung. Kompatible Spielstände aus 0.2.0 bis 0.5.0 (Formate 1 bis 4) werden beim Laden ausschließlich im Speicher nach Format 5 migriert. Bestände, Fähigkeiten und gespeicherte Qualitäten bleiben erhalten. Erst der nächste erfolgreiche Speichervorgang ersetzt die Datei und sichert vorher das Original. Unbekannte Material-/Rezept-IDs oder mehr als drei bestehende Auslagenangebote führen zu einer verständlichen Fehlermeldung. Version 0.1.0 hatte keine Spielstände.
+Fehlende, beschädigte und inkompatible Spielstände werden unterschieden. Fortsetzen ist ohne gültigen Hauptstand deaktiviert. Bei gültiger Sicherung erscheint **Sicherung wiederherstellen**, ebenfalls mit Bestätigung. Es gibt keine automatische Rücksetzung oder stillschweigende Wiederherstellung. Kompatible Spielstände aus 0.2.0 bis 0.7.1 (Formate 1 bis 5) werden beim Laden im Speicher in Format 6 überführt. Sie bleiben im freien Spiel ohne Gläubiger, Brief und Frist. Bereits eingetretene Chaosenden gelten weiter. Bestände, Fähigkeiten und gespeicherte Qualitäten bleiben erhalten. Erst der nächste erfolgreiche Speichervorgang ersetzt die Datei und sichert vorher das Original. Unbekannte Material-/Rezept-IDs oder mehr als drei bestehende Auslagenangebote führen zu einer verständlichen Fehlermeldung. Version 0.1.0 hatte keine Spielstände.
 
 ## Aufbau und Schnittstellen
 
 - **App** verwaltet die Ansichten, Bestätigungen und die laufende GameSession. Ansichten erhalten eine Kopie des Zustands und senden Benutzerwünsche als Signale; sie ändern keine Bestände direkt.
-- **GameSession** kontrolliert `WORLD_SELECTION → CITY_MAP → VISIT → EVENT → SUMMARY`; nach einem verlorenen Tagesabschluss folgt `GAME_OVER`. Laden einer verlorenen Partie führt unmittelbar zu `GAME_OVER`. `choose_world`, `visit`, `end_round`, `finish_event` und `next_round` prüfen die erlaubte Phase. `changed` aktualisiert die Ansicht, `save_failed` öffnet den Fehlerdialog. Neue Partien und Fortsetzen verwenden dieselbe Zustandsverwaltung.
-- **GameState** enthält ausschließlich Daten. Geld steht als ganze Cent/Pfennig, Zeit als nächster Welttag darin. `last_summary` merkt Welt, Ort und den tatsächlich abgeschlossenen Tag. Eine laufende Runde gehört nicht zum gespeicherten Zustand; Laden beginnt mit leerer Orts-/Weltauswahl. `chaos_defeat_worlds()` ermittelt zentral alle Welten mit Weltchaos mindestens 100. Das Ende wird aus diesen Werten abgeleitet; Format 5 braucht kein zusätzliches Feld.
+- **GameSession** beginnt neue Partien in `LETTER`. Normale Tage durchlaufen `WORLD_SELECTION → CITY_MAP → VISIT → EVENT → SUMMARY`. Die erste Abrechnung öffnet `SETTLEMENT`. Ein bezahlter Laden kann zur Entscheidung wieder aufgerufen werden. `resume_journey` führt zur Weltwahl. `stay_here` beendet die Partie mit Teilerfolg. Alle Enden führen zu `GAME_OVER`. `changed` aktualisiert die Ansicht, `save_failed` öffnet den Fehlerdialog.
+- **GameState** speichert Geld als ganze Cent und Pfennig sowie die nächsten Welttage. `last_summary` enthält den letzten Handelstag vor einer etwaigen Abrechnung. `ending()` leitet den Endtyp aus Weltchaos und beiden Ergebnissen ab. Ein offener Termin ist keine Niederlage. Das Chaosende hat Vorrang.
+- **InheritanceRules** erzeugt die geerbten Waren und speichert Forderungen, Briefstatus und Zahlungsergebnisse. Die Prüfung an Tag 366 arbeitet auf einer Zustandskopie. Brief, Abrechnung und freiwilliger Teilerfolg werden jeweils vor dem Ansichtswechsel gespeichert. Ein Fehler lässt den Ausgangszustand unverändert.
 - **SaveService** kapselt Lesen, Validierung, temporäres Schreiben und ausdrückliche Wiederherstellung. Das Speicherverzeichnis ist für Tests austauschbar.
 - **CityMap** zeichnet die räumliche Karte mit beschrifteten, fokussierbaren Gebäudeschaltflächen. Beide Welten teilen den Aufbau und verwenden verschiedene Farben. Das Theme und die vorhandenen SVG-Ressourcen bleiben gemeinsam.
 - **TradeView** stellt Händler, Bibliothek und Ladenregister dar. Auswahl, Preiseingaben, Listenposition und Fokus bleiben bei Besuchsaktionen erhalten. Benutzerwünsche gehen über App an die validierten Session-Aktionen `buy_material`, `sell_material`, `learn`, `buy_recipe`, `craft`, `analyze`, `exhibit`, `withdraw` und `set_price`. Fehler werden über `action_failed` angezeigt.
 - **GameCatalog** hält Material-, Rezept-, Händler- und Testparameter zentral. **TradeRules** berechnet Qualität, Wert, Limit, Stückkosten und Abrechnung auf einer Zustandskopie. **MarketRules** berechnet die Nachfrage unabhängig von Finanzierung und Ladenposition.
 
-**Migration seit 0.6.0:** Formate 1 bis 4 werden nach Format 5 migriert. Bestände, Auslagen, Qualität und historische Berichte bleiben erhalten. Weltchaos wird auf 100 begrenzt; Gewöhnung wird proportional auf die neue Materialskala übertragen, angebrochene Gewöhnungsfolgen bleiben erhalten. Erholung beginnt bei 0. Vor Format 3 beginnen Chaos und Gewöhnung bei 0, vor Format 4 das Händleransehen bei 100 ohne Verstöße. Erst erfolgreiches Speichern ersetzt die alte Datei und sichert ihr Original.
+**Migration älterer Chaoswerte.** Für Formate 1 bis 4 gelten weiterhin die Umrechnungen aus Version 0.6.0. Bestände, Auslagen, Qualität und historische Berichte bleiben erhalten. Weltchaos wird auf 100 begrenzt; Gewöhnung wird proportional auf die neue Materialskala übertragen, angebrochene Gewöhnungsfolgen bleiben erhalten. Erholung beginnt bei 0. Vor Format 3 beginnen Chaos und Gewöhnung bei 0, vor Format 4 das Händleransehen bei 100 ohne Verstöße. Erst erfolgreiches Speichern ersetzt die alte Datei und sichert ihr Original.
 
 **ChaosRules** kapselt Materialrisiken, Warenart-Schlüssel, gedeckelte Auslagensumme, Wachstum, Erholung, Gewöhnung, Zufallsereignisse und Nachfragewirkung. **MerchantDialogue** erzeugt ausschließlich lesende, zustandsabhängige Gesprächshinweise. `end_round` bereitet einmalig den vollständigen Folgezustand vor und zeigt das gewählte Ereignis. `finish_event` speichert diesen Zustand; erneute Versuche berechnen nichts doppelt.
 
 **ReputationRules** bewertet Angebote am eigenen Ladenbesuch: mindestens 20 % unter Produktwert oder unter lokalen Vergleichskosten. Der reguläre Wochenpreis vergleichbarer lokaler Materialien bildet die Kostenbasis ohne Währungstausch oder Rückkopplung aus Aufschlägen. Nach wiederholten Verstößen steigen nur die Preise tatsächlich benötigter örtlicher Rohstoffe. `choose_world` veröffentlicht die neuen Preise; `end_round` bereitet Händlerreaktion, Chaos und Verkauf gemeinsam vor. Regeln und Testwerte: [Reputation und Gespräche](reputation-und-gespraeche.md).
 
-Speicherformat `format_version: 5`:
+### Speicherformat 6
 
 | Feld | Inhalt |
 | --- | --- |
+| `inheritance` | Im freien Spiel leer. Sonst `difficulty`, `amounts` in Cent bzw. Pfennig, `letter_read` und je Welt ein Eintrag in `results` mit `open`, `paid`, `lost` oder `abandoned`. |
 | `money` | `eur_cent` und `fantasy_pfennig`, nichtnegative Ganzzahlen |
 | `event_seed` | Gespeicherter Partiezufall; zusammen mit Welt und Welttag Grundlage des reproduzierbaren Ereigniswurfs |
 | `inventory` | `materials`: Material-ID → positive Anzahl; `prototype_ids`: eindeutige Exemplar-IDs |
@@ -159,7 +165,35 @@ Release-Exporte werden separat geprüft; sie unterstützen `--script` nicht. Daf
 
 Der optionale Spielparameter `--save-dir=...` überschreibt ausschließlich das Speicherverzeichnis. Ohne ihn gilt der normale Benutzerpfad. `--accessibility always` aktiviert den Windows-Zugänglichkeitsbaum ausdrücklich für die Bedienprüfung.
 
-Den oben beschriebenen Küchenstuhlablauf spielen, vollständig beenden, dieselbe EXE mit demselben Speicherordner neu starten und Fortsetzen prüfen: 40 € / 240 S, nächste Welttage 2/3, leeres Materiallager und der Küchenstuhl auf Fantasy-Platz 1. Zusätzlich einen begonnenen Folgetag abbrechen: Nach Fortsetzen muss wieder die letzte gespeicherte Weltwahl erscheinen.
+Die oben beschriebenen ersten Verkäufe spielen, vollständig beenden und dieselbe EXE mit demselben Speicherordner neu starten. Nach **Fortsetzen** werden 44 € und 22 S erwartet. Beide Welten stehen vor Tag 3, das Materiallager ist leer und beide Stühle stehen in der Auslage. Nach einem abgebrochenen Folgetag muss wieder die letzte gespeicherte Weltwahl erscheinen.
+
+## Änderung und Prüfung 0.8.0
+
+Insgesamt 6.812 Prüfungen bestanden. 175 betreffen den Spielstand, 620 den Handel, 116 das Ansehen, 774 das Chaos, 206 das Chaosende, 361 das Erbe, 45 die Spielbalance und 4.515 die Oberfläche. Die erwartete Fehlermeldung im Test für den absichtlich blockierten Speicherpfad blieb auf diesen Test beschränkt. Die Prüfungen liefen mit eigenen Spielständen unter `build/qa/version-080/`.
+
+Die Bedienprüfung lief mit dem Godot-Renderer. Für den Windows-Export wurden die Datei- und Produktversion 0.8.0.0, die ZIP-Prüfsumme und alle sechs entpackten Dateien geprüft. Die entpackte EXE startete in neun Tests ohne Fenster, darunter mit einem Stand aus Format 5 und gespeicherten Spielenden. Kein Start hat die Teststände verändert.
+
+Zum Wiederholen im Projektstamm nach dem Import die Godot-Prüfungen einzeln oder zusammen ausführen.
+
+```powershell
+$gd = (Resolve-Path .\.tools\godot-4.7.2\Godot_v4.7.2-stable_win64_console.exe).Path
+foreach ($name in 'state', 'trade', 'reputation', 'chaos', 'game_over', 'inheritance', 'balance') {
+    $scriptFile = (Resolve-Path ".\tools\qa_$name.gd").Path
+    $output = Join-Path (Get-Location) "build\qa\version-080\$name"
+    & $gd --headless --path .\game --script $scriptFile -- $output
+    if ($LASTEXITCODE -ne 0) { throw "Fehler in $name" }
+}
+```
+
+Die drei Testpartien in [qa_balance.gd](../tools/qa_balance.gd) bestehen aus je 730 regulären Tageszügen und zwei Abrechnungen. Der Startbestand ist identisch. Nur auf Schwer werden fremde Materialien verwendet. Die Zahl der Ladentage gilt nach der Aufbauphase. Die tatsächliche Zahlung erfolgt erst zu Beginn des jeweiligen Tages 366.
+
+| Stufe | Ladentage je Woche | Beide Beträge erstmals vorhanden | Rest nach beiden Zahlungen |
+| --- | ---: | ---: | ---: |
+| Leicht | 5 | Tag 302 | 5.062,40 € und 25,68 GM |
+| Normal | 5 | Tag 276 | 26.494,20 € und 215,62 GM |
+| Schwer | 6 | Tag 361 | 83.879,94 € und 36,0196 GM |
+
+Die [gesonderte Berechnung der Gewinnobergrenze](gewinnobergrenze.md) prüft 7.560.000 Kombinationen aus Herstellung und Preis. Der Aufruf `node .\tools\qa_fantasy_bound.cjs` benötigt Node.js ohne Zusatzpakete. Für das Spiel selbst und die Godot-Tests ist Node.js nicht erforderlich.
 
 ## Änderung und Prüfung 0.7.1
 

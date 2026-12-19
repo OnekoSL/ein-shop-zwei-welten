@@ -1,6 +1,6 @@
 # Ideensammlung
 
-**Stand:** 11. Oktober 2026  
+**Stand:** 19. Dezember 2026  
 **Status:** Vorschläge aus Gespräch und PDF sowie ausdrücklich bestätigte Klärungen; abweichende Varianten bleiben zur Klärung erhalten.
 
 Die Ideen ergänzen das bestehende Konzept mit einem Shop in unserer Welt und einem in einer Fantasywelt. Neue Einfälle werden nach Themen sortiert. Die IDs bleiben erhalten, wenn Ideen ergänzt, verändert oder später als Regeln bestätigt werden.
@@ -13,11 +13,11 @@ Der Spieler spielt einen Isekai-Charakter (E-004). Die Geschichte beginnt inzwis
 
 | ID | Idee | Einordnung |
 | --- | --- | --- |
-| I-062 | Der Spieler tritt das Erbe seiner Oma an und übernimmt ihr Geschäft; die vorhandenen Waren bilden sein Startkapital. | Bestätigt durch E-026. Art, Menge und Wert des Startbestands bleiben offen. |
+| I-062 | Der Spieler tritt das Erbe seiner Oma an und übernimmt ihr Geschäft; die vorhandenen Waren bilden sein Startkapital. | Bestätigt durch E-026 und E-094. Seit 0.8.0 gehören zwei Küchenstühle und Rohstoffe für zwei weitere zur Tischlerei. Beide Kassen sind leer. |
 | I-063 | Im Lager findet der Spieler einen Brief der Oma, der ihn warnt, die Welten nicht ins Chaos zu stürzen. | Bestätigt durch E-027. Ein konkreter Brieftext bleibt auszuarbeiten. |
-| I-064 | Kredithaie in unserer Welt fordern Omas Schulden zurück; Halsabschneider in der Fantasywelt haben eine ähnlich hohe Forderung. Beide geben ihm ein Jahr Zeit. | Bestätigt durch E-028 und E-029. Termine an Welttag 1 und 366; Zahlung nur beim zweiten Besuch. Enden sind durch E-031 geklärt (I-068); Beträge und genauer Ladenschaden bleiben offen. |
-| I-065 | Die Gläubiger erscheinen je Welt an Tag 1 und genau 365 Tage später erneut. Rückzahlung ist nur beim zweiten Besuch möglich; sonst nehmen sie den Laden auseinander. | Bestätigt durch E-029. Zweiter Besuch an Welttag 366 nach lokal vergehenden Tagen. Vier Endtypen bestätigt (I-068, E-031). E-032 klärt die Ereignisphase nach dem Beenden der Runde. Umfang des Schadens, Übergang bei zeitversetzten Terminen und Zusammenführung mit anderen Tagesereignissen bleiben offen; F-27 und F-29. |
-| I-066 | Der geerbte Startbestand besteht aus einfachen Waren, die zum Geschäft passen. | Bestätigt durch E-030. Konkrete Warensorten, Mengen und Wert noch offen. |
+| I-064 | Kredithaie in unserer Welt fordern Omas Schulden zurück; Halsabschneider in der Fantasywelt haben eine ähnlich hohe Forderung. Beide geben ihm ein Jahr Zeit. | Bestätigt durch E-028 und E-029. Termine an Welttag 1 und 366; Zahlung nur beim zweiten Besuch. Enden sind durch E-031 geklärt (I-068); Die [Beträge je Schwierigkeit](spielstart-und-geschichte.md) und die Folgen für den Laden stehen in E-095 und E-096. |
+| I-065 | Die Gläubiger erscheinen je Welt an Tag 1 und genau 365 Tage später erneut. Rückzahlung ist nur beim zweiten Besuch möglich; sonst nehmen sie den Laden auseinander. | Bestätigt durch E-029. Zweiter Besuch an Welttag 366 nach lokal vergehenden Tagen. Vier Endtypen bestätigt (I-068, E-031). E-032 klärt die Ereignisphase nach dem Beenden der Runde. E-096 ergänzt die Forderung am ersten Tagesende und die Abrechnung vor jedem Geschäft an Tag 366. Danach gibt es dort keine weiteren Ortsbesuche. |
+| I-066 | Der geerbte Startbestand besteht aus einfachen Waren, die zum Geschäft passen. | Bestätigt durch E-030. Für die Tischlerei gilt seit 0.8.0 der [Startbestand](testsortiment-und-startbestand.md) aus E-094. |
 | I-067 | Für den aktuellen Entwurf werden keine laufenden Betriebskosten vorgesehen. | Vorschlag aus der Nachfrage des Nutzers zu F-30 und der Einordnung im Gespräch: Schuldenfrist, Chaos und Reputation liefern bereits Druck; regelmäßige Betriebskosten würden zusätzliche Verwaltung erzeugen. Wareneinkäufe und die vorgesehene Standmiete bleiben aktionsbezogene Ausgaben. |
 
 Die folgenden Ideen ergänzen die Auswahl beim Spielstart.
@@ -68,7 +68,7 @@ Die folgenden Ideen ergänzen die Auswahl beim Spielstart.
 | I-098 | Sämtliche Ladenplätze teilen das Geld vom Beginn der Abrechnung; Einnahmen folgen erst danach. | Bestätigt durch E-062. Normale Verkaufs- und Prototyperlöse früherer Plätze finanzieren keine späteren Plätze derselben Runde. |
 | I-099 | Schmied, Sägewerk und Schneider beliefern die Tischlerei im ersten Test. | Bestätigt durch E-063. Vorgeschlagen sind Holz vom Sägewerk, Nägel vom Schmied und Stoffe für Polstermöbel vom Schneider; genaue Verteilung auf beide Welten im [Testsortiment](testsortiment-und-startbestand.md). |
 | I-100 | Die Bibliothek verbessert Werte und verkauft neue Rezepte. | Bestätigt durch E-064 für den ersten Test. Trainierbare Werte, Lernzuwachs, Grenzen, mögliche Lernkosten und Rezeptzugang bleiben offen. Ergänzt I-037. |
-| I-101 | Jeder Materialhändler führt zunächst drei verschiedene Waren; konkrete Werte dürfen Testwerte sein. | Bestätigt durch E-065. Materialnamen, Preise und Entwicklungstest-Startwerte stehen als Vorschläge im [Testsortiment](testsortiment-und-startbestand.md); Omas endgültiger Warenbestand bleibt offen. |
+| I-101 | Jeder Materialhändler führt zunächst drei verschiedene Waren; konkrete Werte dürfen Testwerte sein. | Bestätigt durch E-065. Materialnamen, Preise und Omas Warenbestand stehen im [Testsortiment](testsortiment-und-startbestand.md). |
 | I-102 | Bei einem Bibliotheksbesuch einmal lernen und zusätzlich Rezepte kaufen. | Bestätigt durch E-066. Der Besuch beansprucht die Tagesrunde; der eigene Laden verkauft an diesem Tag nicht (E-056). |
 | I-103 | Die Weltwahl zu Rundenbeginn ist kostenlos; danach bleibt die Welt für diese Runde fest. | Bestätigt durch E-067. Kein zusätzlicher Tageszug und kein vorheriger Ladenbesuch nötig. Ersetzt I-002 als Zugangsvoraussetzung; F-19 ist geklärt. |
 | I-104 | Fähigkeiten und gekaufte Rezepte gelten gemeinsam in beiden Welten. | Bestätigt durch E-068. Ein gemeinsamer Wissens- und Fähigkeitsstand der Spielfigur; bestehende Prototypen behalten ihre Qualität gemäß E-055. Zeitpunkt der Nutzbarkeit eines gekauften Rezepts bleibt offen. |
@@ -162,7 +162,7 @@ In anderen Läden kann der Spieler die Preise sehen, Waren einkaufen und mit anw
 | I-022 | Im eigenen Laden wählt der Spieler Exemplare für die Auslage und setzt ihre Verkaufspreise. | E-038 bis E-042 konkretisieren das Angebot: ein dauerhaftes Ausstellungsstück, Preis-Wert-Differenz als Absatzgrundlage und maximale Tagesverkäufe. Materialkosten werden im Erlös berücksichtigt; das normale Exemplar bleibt erhalten. |
 | I-023 | Beim Rundenende wird berechnet, was der Spieler verkauft. | Wie Warenwahl, Preise und Nachfrage die Verkäufe bestimmen, ist noch offen. |
 | I-024 | Beim Rundenende werden die Auswirkungen berechnet. | Risikowarenangebote als Ursache eines Chaosanstiegs sind inzwischen bestätigt (I-060, E-024). Die genaue Berechnung und ihr Verhältnis zu tatsächlichen Verkäufen bleiben offen. |
-| I-025 | Beim Rundenende wird berechnet, ob ein Ereignis passiert. | Frühere Idee zur Häufigkeit überholt durch E-032: Nach jeder beendeten Tagesrunde folgt ein Ereignis (I-071). Feste Gläubigerereignisse und besonderes Markt-Ereignis bleiben erhalten; konkrete Auswahl und Zusammenführung bei F-27 offen. |
+| I-025 | Beim Rundenende wird berechnet, ob ein Ereignis passiert. | Frühere Idee zur Häufigkeit überholt durch E-032: Nach jeder beendeten Tagesrunde folgt ein Ereignis (I-071). Die erste Forderung ergänzt das Tagesereignis, die spätere Abrechnung erfolgt vor jedem Geschäft. Die Einbindung des Marktereignisses bleibt bei F-27 offen. |
 | I-071 | Der Spieler beendet die Runde selbst; danach folgt ein Ereignis mit Reaktion und gegebenenfalls Entscheidung. Zuletzt wird der Tagesabschluss präsentiert. | Bestätigt durch E-032 am 9. Oktober 2026. Sichtbare Reihenfolge geklärt; nicht jedes Ereignis muss eine Entscheidung verlangen. Konkrete Ereignisse, Folgen und interne Berechnungsreihenfolge bleiben bei F-26 und F-27 offen. |
 
 Ein Tag vergeht nur in der zu Beginn des Zugs gewählten aktiven Welt (E-032). Die andere Welt pausiert.
@@ -191,7 +191,7 @@ Die Nachfrage soll die Entscheidungen des Spielers und die Reaktionen anderer Ge
 | I-053 | Jede Ware hat einen eigenen Preis in beiden Welten, der den jeweiligen lokalen Wert abbildet. | Bestätigt durch E-017. Die Preise werden nicht aus dem Größenvergleich der Währungen umgerechnet. Die Auswahl eigener Verkaufspreise aus I-022 bleibt erhalten. |
 | I-059 | Die Preisdifferenz einer Ware zwischen beiden Welten ist ein wichtiger Gewöhnungsindikator: Mit mehr Gewöhnung wird der Unterschied kleiner. | Bestätigt durch E-023 als Antwort auf F-17. Eigene Preise je Welt bleiben erhalten. Vergleichsmethode, konkrete Preisänderungen und Wirkung der Gewöhnung auf Chaos sind noch offen. |
 
-Die Regeln sind in [Handel und Währungen](handel-und-waehrungen.md) zusammengeführt. Bei F-30 sind Währungen und einfache, zum Geschäft passende Waren als Startkapital geklärt. Konkreter Bestand, sein Wert und Schuldenbeträge bleiben offen. Keine laufenden Betriebskosten sind die aktuelle Entwurfsrichtung (I-067). Die Verkaufsberechnung steht weiterhin bei F-26 aus.
+Die Regeln sind in [Handel und Währungen](handel-und-waehrungen.md) zusammengeführt. Bei F-30 sind Währungen und einfache, zum Geschäft passende Waren als Startkapital geklärt. Die Testwerte für Waren und Schulden gelten seit 0.8.0 gemäß E-094 und E-095. Keine laufenden Betriebskosten sind die aktuelle Entwurfsrichtung (I-067). Die Verkaufsberechnung steht weiterhin bei F-26 aus.
 
 ## Wochenmarkt und eigener Verkaufsstand
 
@@ -217,7 +217,7 @@ Der genaue Markttag, die Zuordnung zu den Welten und der Zusammenhang mit der nu
 | I-056 | Der Spieler entdeckt die Folgen seines Handelns durch Ereignisse am Rundenende und indirekte Gesprächshinweise; auch eine Niederlage ohne Vorabwarnung gehört zum Lernen. | Bestätigt durch E-020, präzisiert durch E-021. Chaoswerte bleiben geheim. Der PDF Vorschlag I-043 bleibt verworfen; gesonderte Warnungen sind nicht erforderlich. Konkrete Hinweise, Reaktionen und Niederlagebedingungen bleiben offen. |
 | I-057 | In fremden Geschäften kann der Spieler mit anderen reden und daraus zunehmendes Misstrauen erkennen. | Bestätigt durch E-021. Gespräche gehören zum Ladenbesuch und liefern indirekte Hinweise auf die Stimmung; der Chaoswert wird nicht angezeigt. |
 
-Die Informationsregel steht in [Chaoswert](chaoswert.md) und [Spielablauf](spielablauf.md). E-032 bestätigt ein Ereignis nach jeder Tagesrunde; konkrete Ereignisse stehen bei F-27 aus. Endtypen sind durch E-031 bestätigt, der konkrete Chaosgrenzwert bleibt offen.
+Die Informationsregel steht in [Chaoswert](chaoswert.md) und [Spielablauf](spielablauf.md). E-032 bestätigt ein Ereignis nach jeder Tagesrunde; konkrete Ereignisse stehen bei F-27 aus. Die Endtypen sind durch E-031 bestätigt. Bei Weltchaos 100 endet die gesamte Partie (E-092).
 
 ## Risikowaren und Chaosanstieg
 
@@ -244,7 +244,7 @@ Gespräche, der geheime Chaoswert und das Ansehen des Spielers sind in [Reputati
 
 | ID | Idee | Einordnung |
 | --- | --- | --- |
-| I-068 | Vier Endtypen: vorzeitiges Game Over durch Chaos; Game Over bei zwei unbezahlten Schulden; Sieg mit Verbleib in der Welt einer bezahlten Schuld; gutes Ende bei beiden bezahlten Schulden. | Bestätigt durch E-031. Die Schuldenenden beziehen sich auf die abschließenden Zahlungsergebnisse. Konkrete Chaosgrenze und Übergang bei zeitversetzten Gläubigerterminen bleiben offen. |
+| I-068 | Vier Endtypen: vorzeitiges Game Over durch Chaos; Game Over bei zwei unbezahlten Schulden; Sieg mit Verbleib in der Welt einer bezahlten Schuld; gutes Ende bei beiden bezahlten Schulden. | Bestätigt durch E-031. E-092 und E-097 ergänzen die Chaosgrenze und den freiwilligen Teilerfolg. Ist die erste Abrechnung erfolgreich, kann der Spieler die zweite Welt sofort oder später ausdrücklich aufgeben. |
 | I-069 | Nach dem guten Ende könnte das Spiel mit einer neuen Aufgabe weitergehen. | Option des Nutzers. Beide bezahlten Schulden bilden bereits das gute Ende; neue Aufgabe und Umfang sind nicht festgelegt. |
 
 Die Bedingungen stehen in [Spielenden](spielenden.md).
@@ -257,7 +257,7 @@ Die Bedingungen stehen in [Spielenden](spielenden.md).
 
 | ID | Idee | Einordnung |
 | --- | --- | --- |
-| I-030 | In jeder Welt besteht eine eigene Schuld; das PDF schlägt eine Frist von 365 aktiven Tagen dieser Welt vor. | Konkretisiert: Gläubiger an Welttag 1 und 366; keine vorzeitige Tilgung. Bei Nichtzahlung nehmen sie den Laden auseinander (E-029). Einfache passende Startwaren bestätigt (E-030). Enden durch E-031 geklärt (I-068); neue Aufgabe nach dem guten Ende optional (I-069). Beträge, Ladenschaden und Übergang bleiben offen. |
+| I-030 | In jeder Welt besteht eine eigene Schuld; das PDF schlägt eine Frist von 365 aktiven Tagen dieser Welt vor. | Konkretisiert: Gläubiger an Welttag 1 und 366; keine vorzeitige Tilgung. Bei Nichtzahlung nehmen sie den Laden auseinander (E-029). Einfache passende Startwaren bestätigt (E-030). Enden durch E-031 geklärt (I-068); neue Aufgabe nach dem guten Ende optional (I-069). E-094 bis E-097 ergänzen den Warenstart, die Forderungen und die Folgen der Abrechnung in 0.8.0. |
 | I-031 | Eine kritische Chaosgrenze beendet die Partie. | Inzwischen bestätigt durch E-031 als vorzeitiges Chaosende. Die Zahl 100 und Stufen wie Gerüchte, Misstrauen und kritisch aus PDF S. 2 und 4 bleiben Vorschläge; ein konkreter Grenzwert ist nicht festgelegt. |
 
 ### Akzeptanz und Kundenerwartung

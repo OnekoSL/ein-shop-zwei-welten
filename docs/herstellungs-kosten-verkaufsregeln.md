@@ -1,6 +1,6 @@
 # Herstellung und Verkauf mit Kostenrechnung
 
-**Stand:** 11. Oktober 2026  
+**Stand:** 19. Dezember 2026  
 **Status:** Die bestätigten Regeln sind in Version 0.3.0 umgesetzt. Konkrete Nachfrage-, Qualitäts- und Wertformeln sowie Preisperioden stehen in den [Handelsregeln 0.3.0](handelsprototyp-0.3.md). Dieses Dokument erläutert die grundlegende Abrechnung und ihre Beispiele. E-048 zur eigenen Euro-Kostenbasis ist durch E-049 ersetzt.
 
 Der Spieler kauft Materialien und baut daraus einen Prototyp. Dieser kommt zunächst ins gemeinsame Lager und wird anschließend in die Auslage gestellt. Er ermöglicht den Verkauf zusätzlicher, rechnerisch produzierter Waren. Vor diesen Verkäufen müssen die Materialkosten in allen benötigten Währungen bezahlt werden können. Reicht das verbliebene Produktionsbudget für kein weiteres Exemplar, wird der Prototyp bei positiver Nachfrage selbst wie ein Einzelstück verkauft. Bei null Nachfrage bleibt er stehen.
@@ -168,7 +168,7 @@ Dieser Vorgang wird wie der Verkauf eines bereits bezahlten Einzelstücks abgere
 
 ## Bestätigtes Küchenstuhlbeispiel
 
-Ausgangspunkt: **100 Euro und 100 S**, Lager leer. Die Runden sind die aufeinanderfolgenden Spielerzüge; Tageszähler beider Welten werden weiterhin getrennt geführt. Der Startbetrag und das leere Lager beschreiben diese Rechenprobe und ersetzen nicht den noch offenen geerbten Startbestand.
+Ausgangspunkt: **100 Euro und 100 S**, Lager leer. Die Runden sind die aufeinanderfolgenden Spielerzüge; Tageszähler beider Welten werden weiterhin getrennt geführt. Diese Rechenprobe verwendet den früheren Teststart aus E-073. Neue Partien beginnen seit 0.8.0 mit [Omas Waren und leeren Kassen](testsortiment-und-startbestand.md).
 
 | Schritt | Handlung | Eurobestand | Silberbestand | Lager | Auslage |
 | --- | --- | --- | --- | --- | --- |
@@ -211,6 +211,6 @@ Die ursprünglichen Vorschläge mit lokalen Kostenpauschalen, alleiniger Begrenz
 
 Nachfrage, Qualität, Mengenbasis, Rundung, Werte, Materialpreisquellen, drei Auslagenplätze und Analyse sind für den ersten Handelsablauf festgelegt und automatisiert geprüft. Die Abrechnung erfolgt nach dem neutralen Ereignis im vorbereiteten nächsten Spielstand; erst erfolgreiches Speichern übernimmt Verkäufe und Tagesfortschritt.
 
-Offen bleiben die endgültige Balance, der geerbte Startbestand, einmalige Wochenmarkt-Materialien sowie das Zusammenspiel mit zukünftigen Ereigniswirkungen. Chaosberechnung, Gewöhnung und Reputation folgen als getrennte Arbeitsschritte. Die Regelgrundlage für den ersten Handelsablauf in der [Roadmap](roadmap.md) ist damit abgeschlossen.
+Offen bleiben die endgültige Balance, einmalige Wochenmarkt-Materialien und das Zusammenspiel mit zukünftigen Ereigniswirkungen. [Chaos und Gewöhnung](chaoswert.md) sowie [Reputation](reputation-und-gespraeche.md) ergänzen die ursprüngliche Verkaufsrechnung. Die Regelgrundlage für den ersten Handelsablauf in der [Roadmap](roadmap.md) ist damit abgeschlossen.
 
 Grundlagen: [Handwerk und Herstellung](handwerk-und-herstellung.md), [Handel und Währungen](handel-und-waehrungen.md), E-047 und E-049 bis E-062 in [Entscheidungen](entscheidungen.md). Zugehörige Fragen: F-04, F-05, F-24 bis F-27, F-30 und F-37 in [Offene Fragen](offene-fragen.md).

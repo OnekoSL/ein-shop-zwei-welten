@@ -1,8 +1,8 @@
 # Testsortiment und Startbestand für die Tischlerei
 
-**Stand:** 11. Oktober 2026  
+**Stand:** 19. Dezember 2026  
 **Bestätigt:** Schmied, Sägewerk und Schneider als Materialhändler; je drei verschiedene Waren im ersten Test. Eine Bibliothek bietet Wertverbesserungen und neue Rezepte. Bei einem Bibliotheksbesuch kann der Spieler einmal lernen und zusätzlich Rezepte kaufen (E-063 bis E-066). Fähigkeiten und gekaufte Rezepte gelten gemeinsam in beiden Welten (E-068).
-**Umgesetzt in 0.3.0:** Die folgenden Materialnamen, Anfangspreise, Rezepte und Startwerte sind bestätigte Testdaten. Sie legen den endgültigen geerbten Startbestand und die Balance noch nicht fest. Formeln und Lernregeln: [Handelsregeln 0.3.0](handelsprototyp-0.3.md).
+**Umgesetzt in 0.3.0:** Die folgenden Materialnamen, Anfangspreise, Rezepte und Startwerte sind bestätigte Testdaten. Für neue Partien gilt seit 0.8.0 der unten beschriebene Warenstart. Formeln und Lernregeln: [Handelsregeln 0.3.0](handelsprototyp-0.3.md).
 
 Für den Tischler liefern das Sägewerk Holz, der Schmied Nägel und der Schneider Stoffe für gepolsterte Möbel. Als Testaufbau erhält jede Welt diese drei Händler und eine Bibliothek neben dem eigenen Laden. Die drei Waren je Händler ergeben neun Materialsorten pro Welt und achtzehn insgesamt. Der Wochenmarkt folgt weiterhin in einem späteren Meilenstein.
 
@@ -58,9 +58,24 @@ Die Bibliothek ist ein eigener Ortsbesuch. **Bestätigt durch E-066:** Einmal le
 
 Die Angaben nennen Materialgruppen ohne Kilogramm oder einzelne Zutatenstückzahlen. Der Polsterstuhl ermöglicht es, auch die Waren des Schneiders im Test zu verwenden. Rezeptkäufe sind eigene Ausgaben und werden nicht als Materialkosten pro verkauftem Möbelstück wiederholt. Ein gekauftes Rezept gilt in beiden Welten und benötigt dort keine zweite Freischaltung (E-068). Es ist unmittelbar nach dem Kauf bekannt und beim nächsten eigenen Ladenbesuch nutzbar.
 
+## Omas Erbe in 0.8.0
+
+Neue Partien beginnen auf allen drei Schwierigkeitsstufen mit **0 € und 0 Silbergroschen**. Beide Auslagen sind leer. Im gemeinsamen Lager liegen zwei fertige Küchenstühle und die folgenden zusätzlichen Materialposten (E-094).
+
+| Herkunft | Fertiger Küchenstuhl | Lose Rohstoffe im Lager | Omas letzter Preis pro Stuhl |
+| --- | --- | --- | ---: |
+| Unsere Welt | Kiefernholz und hiesige Eisennägel | 1 Posten Kiefernholz und 1 Posten hiesige Eisennägel | 20 € |
+| Fantasywelt | Fichtenholz und örtliche Eisennägel | 1 Posten Fichtenholz und 1 Posten örtliche Eisennägel | 15 Silbergroschen |
+
+Beide Welten beginnen an Tag 1. Das Küchenstuhlrezept ist bekannt, Tischlern startet auf Stufe 1. Omas Preise aus dem Brief dienen als Orientierung. Der Spieler wählt selbst, wo und zu welchem Preis er die beiden Exemplare ausstellt.
+
+**Beispiel für die ersten Verkäufe.** Wer in jeder Welt am ersten Tag den eigenen Laden besucht und nur den jeweiligen heimischen Stuhl zu Omas Preis anbietet, verkauft bei leerer Kasse das Ausstellungsstück selbst (E-051). Danach liegen 20 € und 15 Silbergroschen in den Kassen. Aus den übrigen Rohstoffen lässt sich je ein neuer Stuhl bauen. Bei Materialkosten von 8 € beziehungsweise 8 Silbergroschen reichen die Kassen nun für zwei zusätzliche Verkäufe in unserer Welt und einen in der Fantasywelt. Nach dieser zweiten Verkaufsrunde sind 44 € und 22 Silbergroschen verfügbar. Beide neuen Ausstellungsstücke bleiben erhalten.
+
+Die drei Schwierigkeitsstufen unterscheiden sich in der Höhe der [Schulden](spielstart-und-geschichte.md). Die Waren und Anfangspreise bleiben gleich.
+
 ## Startzustand für die erste Rechenprüfung
 
-**Vorläufige Testkonfiguration:** Der bekannte Einkauf-und-Bau-Ablauf beginnt mit folgenden Werten. Sie beschreiben einen Entwicklungstest, während Omas endgültiger geerbter Warenbestand bei F-30 offen bleibt.
+**Historischer Teststart bis 0.7.1.** Die folgenden Werte aus E-073 bleiben die Grundlage der ursprünglichen Küchenstuhlrechnung.
 
 | Zustand | Testwert |
 | --- | --- |
@@ -76,6 +91,6 @@ Damit lässt sich das bestätigte Küchenstuhlbeispiel unverändert reproduziere
 
 ## Verbleibende Festlegungen
 
-Die Testregeln sind in [Handelsregeln 0.3.0](handelsprototyp-0.3.md) konkretisiert. Endgültige Balance, geerbte Waren und Schulden für den eigentlichen Spielbeginn bleiben offen.
+Die [Handelsregeln 0.3.0](handelsprototyp-0.3.md) beschreiben die Rechenprobe. Die endgültige Balance der Forderungen für den Warenstart bleibt zu prüfen.
 
 Grundlagen: [Handwerk und Herstellung](handwerk-und-herstellung.md), [Herstellung und Verkauf mit Kostenrechnung](herstellungs-kosten-verkaufsregeln.md), [Spielablauf](spielablauf.md), [Roadmap](roadmap.md) und [Entscheidungen](entscheidungen.md). Zugehörige Fragen: F-11, F-20, F-24, F-26, F-30, F-33 und F-37 in [Offene Fragen](offene-fragen.md).

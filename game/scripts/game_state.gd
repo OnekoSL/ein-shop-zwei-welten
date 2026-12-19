@@ -2,7 +2,7 @@ class_name GameState
 extends RefCounted
 ## Serializable domain data. UI nodes and the unfinished day never enter a save.
 
-const FORMAT_VERSION := 5
+const FORMAT_VERSION := 6
 const WORLDS := ["real", "fantasy"]
 const LOCATIONS := ["shop", "smith", "sawmill", "tailor", "library"]
 const MAX_VALUE := 1_000_000_000_000
@@ -13,6 +13,7 @@ var data: Dictionary
 func _init() -> void:
 	data = {
 		"format_version": FORMAT_VERSION,
+		"inheritance": {},
 		"event_seed": randi(),
 		"money": {"eur_cent": 10000, "fantasy_pfennig": 10000},
 		"inventory": {"materials": {}, "prototype_ids": []},
@@ -32,6 +33,17 @@ func copy() -> GameState:
 	var result := GameState.new()
 	result.data = data.duplicate(true)
 	return result
+
+
+func ending() -> String:
+	if not chaos_defeat_worlds().is_empty():
+		return "chaos"
+	if data.inheritance.is_empty() or "open" in data.inheritance.results.values():
+		return ""
+	match data.inheritance.results.values().count("paid"):
+		2: return "good"
+		1: return "partial"
+		_: return "debt"
 
 
 func chaos_defeat_worlds() -> Array[String]:
@@ -67,7 +79,7 @@ static func validate(value: Variant, source_version: int = FORMAT_VERSION) -> St
 	if not value is Dictionary:
 		return "Der Spielstand enthält kein gültiges Zustandsobjekt."
 	if source_version < 1 or source_version > FORMAT_VERSION or not is_integer(value.get("format_version"), 1) or value.format_version != source_version:
-		return "Diese Spielstandversion wird nicht unterstützt (lesbar: 1 bis 5)."
+		return "Diese Spielstandversion wird nicht unterstützt (lesbar: 1 bis %d)." % FORMAT_VERSION
 	var legacy := source_version == 1
 	var pre_chaos := source_version <= 2
 	if not legacy and not pre_chaos and (not is_integer(value.get("event_seed")) or value.event_seed > 4294967295):
@@ -156,6 +168,10 @@ static func validate(value: Variant, source_version: int = FORMAT_VERSION) -> St
 	for prototype_id in owners:
 		if not value.prototypes.has(prototype_id):
 			return "Ein zugeordnetes Exemplar fehlt im Spielstand."
+	if source_version >= 6:
+		var inheritance_error := InheritanceRules.validate(value)
+		if not inheritance_error.is_empty():
+			return inheritance_error
 	var summary: Dictionary = value.last_summary
 	if not summary.is_empty():
 		if not summary.get("world_id") in WORLDS or not summary.get("location_id") in LOCATIONS or not is_integer(summary.get("day"), 1):
@@ -258,7 +274,7 @@ static func decode(value: Variant) -> Dictionary:
 	if not value is Dictionary:
 		return {"state": null, "error": "Der Spielstand enthält kein gültiges Zustandsobjekt."}
 	if not is_integer(value.get("format_version"), 1):
-		return {"state": null, "error": "Diese Spielstandversion wird nicht unterstützt (lesbar: 1 bis 5)."}
+		return {"state": null, "error": "Diese Spielstandversion wird nicht unterstützt (lesbar: 1 bis %d)." % FORMAT_VERSION}
 	var source_version: int = value.format_version
 	var legacy := source_version == 1
 	var pre_chaos := source_version <= 2
@@ -308,6 +324,9 @@ static func decode(value: Variant) -> Dictionary:
 		if migrated.last_summary.has("chaos"):
 			# Keep historical sales and events under the rules that produced them.
 			migrated.last_summary.chaos["rules_version"] = 1
+	if source_version < 6:
+		migrated.format_version = FORMAT_VERSION
+		migrated["inheritance"] = {}
 	error = validate(migrated)
 	if not error.is_empty():
 		return {"state": null, "error": error}

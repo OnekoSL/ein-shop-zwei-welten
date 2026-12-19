@@ -65,7 +65,7 @@ func _run() -> void:
 
 	var saves := SaveService.new(directory.path_join("flow"))
 	var s := GameSession.new(saves)
-	check(s.new_game(), "New supplier-response game")
+	check(s.saves.save_game(GameState.new()).is_empty() and s.continue_game().is_empty(), "New supplier-response game")
 	s.state.data.money = {"eur_cent": 1000000, "fantasy_pfennig": 1000000}
 	var id := offer(s.state)
 	var original_other: Dictionary = s.state.data.worlds.fantasy.duplicate(true)
@@ -157,7 +157,7 @@ func _test_migration() -> void:
 func _test_retry() -> void:
 	var saves := RejectSave.new(directory.path_join("retry"))
 	var s := GameSession.new(saves)
-	check(s.new_game(), "New retry fixture")
+	check(s.saves.save_game(GameState.new()).is_empty() and s.continue_game().is_empty(), "New retry fixture")
 	offer(s.state)
 	day(s)
 	var original := s.state.data.duplicate(true)

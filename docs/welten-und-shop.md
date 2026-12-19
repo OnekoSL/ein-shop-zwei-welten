@@ -13,14 +13,14 @@ Der Spieler erbt das Geschäft seiner Oma, das in beiden Welten einen Laden hat.
 | Bewohner oder andere Beteiligte | Offen | Offen |
 | Beziehung zum Shop | Ein Laden des geerbten Geschäfts | Ein Laden des geerbten Geschäfts |
 | Währung | Euro und Cent | Goldmark, Silbergroschen und Pfennig |
-| Gläubiger | Kredithaie fordern Omas Schulden an Welttag 1 ein; Rückkehr an Tag 366 | Halsabschneider mit einer ähnlich hohen Forderung an Welttag 1; Rückkehr an Tag 366 |
+| Gläubiger | Kredithaie stellen an Welttag 1 die Forderung in Euro. Einzug bei der Wahl von Tag 366. | Halsabschneider stellen an Welttag 1 die Forderung in Goldmark. Einzug bei der Wahl von Tag 366. |
 | Zugang und Wahrnehmung | Offen | Offen |
 | Auswirkungen der Spielerhandlungen | Offen | Offen |
 | Chaoswert | Eigener geheimer Wert; nur indirekt erkennbar, möglichst niedrig halten | Eigener geheimer Wert; nur indirekt erkennbar, möglichst niedrig halten |
 
 ## Der gemeinsame Shop
 
-Bestätigt ist die Übernahme des Geschäfts der Oma samt Warenbestand als Startkapital. Im Lager findet der Spieler ihren Brief mit der Warnung vor Chaos. Danach erhält er die Schuldenforderungen beider Welten mit je einem Jahr Frist (E-026 bis E-028). Konkreter Zustand, Warensorten, Mengen und Warenwert sowie die weitere Vorgeschichte bleiben offen. Der Einstieg steht in [Spielstart und Geschichte](spielstart-und-geschichte.md).
+Bestätigt ist die Übernahme des Geschäfts der Oma samt Warenbestand als Startkapital. Im Lager findet der Spieler ihren Brief mit der Warnung vor Chaos. Danach erhält er die Schuldenforderungen beider Welten mit je einem Jahr Frist (E-026 bis E-028). In 0.8.0 sind beide Kassen leer. Im Lager stehen zwei fertige Küchenstühle und Material für zwei weitere bereit (E-094). Der Einstieg steht in [Spielstart und Geschichte](spielstart-und-geschichte.md).
 
 **Konkretisierung aus der Ideensammlung vom 8. Oktober 2026:** Beide Geschäfte haben denselben Grundriss. Nur das Lager ist ein gemeinsamer Raum für beide Geschäfte; die übrigen Räume bestehen jeweils in ihrer Welt. Beide Geschäfte greifen damit auf denselben Lagerbestand zu.
 
@@ -83,7 +83,9 @@ Ein Zug entspricht einem Tag in der aktiven Welt. Er beginnt mit der kostenlosen
 
 ## Ladenwahl und Kalender aus dem PDF
 
-**Bestätigte Gläubigertermine, E-029:** Erster Besuch jeweils an Tag 1 der betreffenden Welt, Rückkehr genau 365 Tage später an Tag 366. Da nur die aktive Welt zeitlich voranschreitet, pausiert die Frist der anderen Welt. Beim zweiten Besuch wird gezahlt; eine frühere Tilgung ist ausgeschlossen. Bei Nichtzahlung nehmen die Gläubiger den betroffenen Laden auseinander. Siehe [Spielstart und Geschichte](spielstart-und-geschichte.md).
+**Gläubigertermine in 0.8.0.** Am Ende des ersten lokalen Tages erscheinen die Gläubiger zusätzlich zum gewöhnlichen Tagesereignis. Beim Betreten von Welttag 366 wird vor jeder weiteren Handlung abgerechnet. Nur die aktive Welt zählt Tage, die Frist der anderen Welt pausiert. Eine frühere Zahlung ist ausgeschlossen.
+
+Nach der Abrechnung ist diese Welt für Ortsbesuche geschlossen. Das gemeinsame Lager und beide verbleibenden Kassen sind weiter nutzbar. Wurde die erste Schuld bezahlt, kann der Spieler bei der erneuten Wahl dieser Welt entscheiden, ob er dort bleibt und die andere Seite aufgibt. Die Wahl verbraucht keinen Tag und führt zu keiner erneuten Abbuchung. Siehe [Spielenden](spielenden.md), E-096 und E-097.
 
 **Weitere Kalenderideen aus dem PDF, Seiten 2 und 3:** Gewöhnung und Chaosberuhigung können während der Inaktivität pausieren; diese Entwicklungsregeln bleiben offen.
 

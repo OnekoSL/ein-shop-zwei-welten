@@ -345,7 +345,13 @@ func _display() -> void:
 			var choices: Array = state.data.inventory.prototype_ids
 			var labels: Array = []
 			for id in choices:
-				labels.append(GameCatalog.name_for(state.data.prototypes[id].recipe_id) + " · " + id)
+				var item: Dictionary = state.data.prototypes[id]
+				var wood := ""
+				for material_id in item.material_ids:
+					if GameCatalog.material(material_id).group == "wood":
+						wood = GameCatalog.name_for(material_id) + " · "
+						break
+				labels.append(GameCatalog.name_for(item.recipe_id) + " · " + wood + id)
 			var selector := _select(card, "SlotChoice_%d" % index, choices, labels)
 			var row := _row(card)
 			var price := _price_input(row, "SlotPrice_%d" % index)

@@ -6,7 +6,7 @@ signal changed
 signal save_failed(message: String)
 signal action_failed(message: String)
 
-enum Phase { WORLD_SELECTION, CITY_MAP, VISIT, EVENT, SUMMARY, GAME_OVER }
+enum Phase { WORLD_SELECTION, CITY_MAP, VISIT, EVENT, SUMMARY, GAME_OVER, LETTER, SETTLEMENT }
 
 var state: GameState
 var phase := Phase.WORLD_SELECTION
@@ -26,11 +26,18 @@ func _init(service: SaveService) -> void:
 	saves = service
 
 
-func _adopt(next_state: GameState) -> void:
+func _adopt(next_state: GameState, settled_world: String = "") -> void:
 	state = next_state
-	phase = Phase.WORLD_SELECTION if state.chaos_defeat_worlds().is_empty() else Phase.GAME_OVER
 	world_id = ""
 	location_id = ""
+	phase = Phase.WORLD_SELECTION
+	if not state.ending().is_empty():
+		phase = Phase.GAME_OVER
+	elif not state.data.inheritance.is_empty() and not state.data.inheritance.letter_read:
+		phase = Phase.LETTER
+	elif not settled_world.is_empty():
+		phase = Phase.SETTLEMENT
+		world_id = settled_world
 	_reset_day()
 	changed.emit()
 
@@ -44,14 +51,31 @@ func _reset_day() -> void:
 	_pending = null
 
 
-func new_game() -> bool:
-	var initial := GameState.new()
-	var error := saves.save_game(initial)
+func _commit(next_state: GameState, settled_world: String = "") -> bool:
+	if _busy:
+		return false
+	_busy = true
+	var error := saves.save_game(next_state)
+	_busy = false
 	if not error.is_empty():
 		save_failed.emit(error)
 		return false
-	_adopt(initial)
+	_adopt(next_state, settled_world)
 	return true
+
+
+func new_game(difficulty: String = "normal") -> bool:
+	if not difficulty in InheritanceRules.LEVELS:
+		return false
+	return _commit(InheritanceRules.start(difficulty))
+
+
+func read_letter() -> bool:
+	if phase != Phase.LETTER:
+		return false
+	var next := state.copy()
+	next.data.inheritance.letter_read = true
+	return _commit(next)
 
 
 func continue_game() -> String:
@@ -63,8 +87,18 @@ func continue_game() -> String:
 
 
 func choose_world(id: String) -> bool:
-	if state == null or phase != Phase.WORLD_SELECTION or not id in GameState.WORLDS or not state.chaos_defeat_worlds().is_empty():
+	if state == null or _busy or phase != Phase.WORLD_SELECTION or not id in GameState.WORLDS or not state.ending().is_empty():
 		return false
+	if not state.data.inheritance.is_empty():
+		match state.data.inheritance.results[id]:
+			"paid":
+				_adopt(state, id)
+				return true
+			"lost", "abandoned":
+				return false
+		# Entering day 366 settles the debt before prices, visits or sales.
+		if state.data.worlds[id].day == InheritanceRules.DUE_DAY:
+			return _commit(InheritanceRules.settle(state, id), id)
 	world_id = id
 	var week: int = (int(state.data.worlds[id].day) - 1) / 7
 	state.data.worlds[id].price_week = week
@@ -72,6 +106,21 @@ func choose_world(id: String) -> bool:
 	phase = Phase.CITY_MAP
 	changed.emit()
 	return true
+
+
+func resume_journey() -> bool:
+	if phase != Phase.SETTLEMENT:
+		return false
+	_adopt(state)
+	return true
+
+
+func stay_here() -> bool:
+	if phase != Phase.SETTLEMENT or state.data.inheritance.results[world_id] != "paid":
+		return false
+	var next := state.copy()
+	next.data.inheritance.results[InheritanceRules.other(world_id)] = "abandoned"
+	return _commit(next)
 
 
 func visit(id: String) -> bool:

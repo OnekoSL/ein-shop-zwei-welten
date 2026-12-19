@@ -41,7 +41,7 @@ func fixture(world: String, chaos: int = 99) -> GameState:
 	return state
 
 func _run() -> void:
-	check(GameState.FORMAT_VERSION == 5, "Save format stays five")
+	check(GameState.FORMAT_VERSION == 6, "Inheritance save format")
 	for world in GameState.WORLDS:
 		for location in ["shop", "smith"]:
 			_test_final_day(world, location)
@@ -84,7 +84,7 @@ func _test_final_day(world: String, location: String) -> void:
 	var loaded := GameSession.new(saves)
 	check(loaded.continue_game().is_empty() and loaded.phase == GameSession.Phase.GAME_OVER and loaded.state.data == saved, "Reload goes directly to same ending " + world + location)
 	check(not loaded.has_unfinished_day(), "Ending can be left without discard warning " + world + location)
-	check(loaded.new_game() and loaded.phase == GameSession.Phase.WORLD_SELECTION and loaded.state.chaos_defeat_worlds().is_empty(), "New game resets terminal state " + world + location)
+	check(loaded.new_game() and loaded.phase == GameSession.Phase.LETTER and loaded.state.chaos_defeat_worlds().is_empty(), "New game resets terminal state " + world + location)
 	check(loaded.state.data.worlds.real.day == 1 and loaded.state.data.worlds.fantasy.day == 1, "New game starts with fresh world days " + world + location)
 
 func _assert_terminal(s: GameSession, label: String) -> void:

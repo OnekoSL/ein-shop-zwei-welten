@@ -7,6 +7,7 @@ var session: GameSession
 var _current_screen: Control
 var _dialog: DecisionDialog
 var _in_game := false
+var _choosing_level := false
 var _retry_save: Callable
 
 func _ready() -> void:
@@ -35,11 +36,12 @@ func _replace_screen(screen: Control) -> void:
 
 func _show_main_menu() -> void:
 	_in_game = false
+	_choosing_level = false
 	var menu := MAIN_MENU.instantiate()
 	var current := saves.load_game()
 	var backup := saves.load_backup()
 	menu.can_continue = current.state != null
-	menu.ended_game = current.state != null and not current.state.chaos_defeat_worlds().is_empty()
+	menu.ended_game = current.state != null and not current.state.ending().is_empty()
 	menu.can_restore = current.state == null and backup.state != null
 	menu.save_status = "" if current.state != null or current.missing else current.error
 	if current.missing and backup.state != null:
@@ -51,16 +53,30 @@ func _show_main_menu() -> void:
 	_replace_screen(menu)
 
 func _request_new_game() -> void:
-	if saves.has_files():
-		_confirm("Eine neue Partie ersetzt deinen bisherigen Spielstand. Neues Spiel beginnen?", "Neues Spiel", _new_game)
-	else:
-		_new_game()
+	_choosing_level = true
+	var menu := MAIN_MENU.instantiate()
+	menu.choosing_level = true
+	menu.difficulty_requested.connect(_choose_level)
+	menu.cancel_requested.connect(_cancel_level)
+	_replace_screen(menu)
 
-func _new_game() -> void:
-	_retry_save = _new_game
+func _cancel_level() -> void:
+	if _in_game:
+		_show_game()
+	else:
+		_show_main_menu()
+
+func _choose_level(level: String) -> void:
+	if saves.has_files():
+		_confirm("Eine neue Partie auf „%s“ ersetzt deinen bisherigen Spielstand. Neues Spiel beginnen?" % InheritanceRules.NAMES[level], "Neues Spiel", _new_game.bind(level))
+	else:
+		_new_game(level)
+
+func _new_game(level: String) -> void:
+	_retry_save = _new_game.bind(level)
 	# While already in game, the changed signal replaces the screen once.
 	# Building it again would leave deferred focus calls on detached controls.
-	if session.new_game() and not _in_game:
+	if session.new_game(level) and not _in_game:
 		_in_game = true
 		_show_game()
 
@@ -88,6 +104,7 @@ func _on_session_changed() -> void:
 		_show_game()
 
 func _show_game() -> void:
+	_choosing_level = false
 	var screen := GAME_SCREEN.instantiate()
 	if is_instance_valid(_current_screen) and _current_screen.get_script() == screen.get_script() \
 		and _current_screen.phase == session.phase and _current_screen.world_id == session.world_id and _current_screen.location_id == session.location_id:
@@ -100,7 +117,10 @@ func _show_game() -> void:
 	screen.learned_today = session.learned_today
 	screen.notice = session.notice
 	screen.event_id = session.event_id
-	screen.world_requested.connect(session.choose_world)
+	screen.world_requested.connect(_choose_world)
+	screen.letter_read.connect(_read_letter)
+	screen.resume_requested.connect(session.resume_journey)
+	screen.stay_requested.connect(_request_stay)
 	screen.visit_requested.connect(session.visit)
 	screen.end_requested.connect(session.end_round)
 	screen.finish_requested.connect(_finish_event)
@@ -111,6 +131,23 @@ func _show_game() -> void:
 	screen.refresh_requested.connect(_show_game)
 	_replace_screen(screen)
 	screen.restore_view.call_deferred()
+
+
+func _read_letter() -> void:
+	_retry_save = _read_letter
+	session.read_letter()
+
+func _choose_world(id: String) -> void:
+	_retry_save = _choose_world.bind(id)
+	session.choose_world(id)
+
+func _request_stay() -> void:
+	var message := "Du bleibst für immer %s und gibst den anderen Laden auf. Damit endet die Partie als Teilerfolg." % ("in unserer Welt" if session.world_id == "real" else "in der Fantasywelt")
+	_confirm(message, "Hierbleiben", _stay)
+
+func _stay() -> void:
+	_retry_save = _stay
+	session.stay_here()
 
 
 func _trade_action(action: String, arguments: Array) -> void:
@@ -155,6 +192,9 @@ func _leave(quit_app: bool) -> void:
 		_show_main_menu()
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	if _in_game and event.is_action_pressed(&"ui_cancel") and not event.is_echo():
+	if (_in_game or _choosing_level) and event.is_action_pressed(&"ui_cancel") and not event.is_echo():
 		get_viewport().set_input_as_handled()
-		_request_exit(false)
+		if _choosing_level:
+			_cancel_level()
+		else:
+			_request_exit(false)

@@ -117,7 +117,7 @@ func _press(name: String) -> void:
 
 func _run() -> void:
 	# A watchdog turns unexpected hangs into a failing test process.
-	create_timer(240).timeout.connect(func() -> void: printerr("UI QA timeout"); quit(1))
+	create_timer(360).timeout.connect(func() -> void: printerr("UI QA timeout"); quit(1))
 	app = load("res://scenes/app.tscn").instantiate() as Control
 	saves = SaveService.new(output_dir.path_join("saves-%d" % Time.get_ticks_usec()))
 	app.set("saves", saves)
@@ -132,8 +132,21 @@ func _run() -> void:
 	_check(root.gui_get_focus_owner() == _button("StartButton"), "Shift+Tab returns")
 	await _capture("menu")
 	await _key(KEY_ENTER)
-	_check(session.phase == GameSession.Phase.WORLD_SELECTION, "Enter creates game")
+	_check(root.gui_get_focus_owner() == _button("Choose_normal") and not saves.has_files(), "Normal selected without replacing a save")
+	_check(_texts().contains("2.600 Goldmark") and _texts().contains("20.000 €"), "Difficulty exposes both currencies")
+	_layout("difficulty")
+	await _capture("difficulty")
+	await _key(KEY_ENTER)
+	_check(session.phase == GameSession.Phase.LETTER and session.state.data.inheritance.difficulty == "normal", "Enter creates normal game")
+	_layout("letter")
+	await _capture("letter")
+	await _press("BackButton")
+	await _press("ContinueButton")
+	_check(session.phase == GameSession.Phase.LETTER and _texts().contains("Kiefernstuhl"), "Continue before letter")
+	await _press("ReadLetterButton")
+	_check(session.phase == GameSession.Phase.WORLD_SELECTION, "Letter opens free world choice")
 	_check(saves.load_game().state != null, "New game saved")
+	await _capture("inheritance-worlds")
 	_check(root.gui_get_focus_owner() == _button("RealWorldButton"), "World choice focus")
 	await _press("RealWorldButton")
 	_check(_button("EnterButton").disabled, "Cannot enter before selection")
@@ -165,6 +178,12 @@ func _run() -> void:
 			_check(session.world_id == world and session.location_id == location, "UI visit " + world + "/" + location)
 			await _press("EndRoundButton")
 			_check(session.phase == GameSession.Phase.EVENT, "Event shown")
+			if location == "shop":
+				_check(_texts().contains("Tag 366") and _texts().contains("Kredithaie" if world == "real" else "Halsabschneider"), "Creditor in " + world)
+				_layout("creditor-" + world)
+				await _capture("creditor-" + world)
+			else:
+				_check(not _texts().contains("Tag 366"), "No repeated creditor after first day " + world)
 			await _press("FinishEventButton")
 			_check(session.phase == GameSession.Phase.SUMMARY, "Summary shown after save")
 			await _press("NextRoundButton")
@@ -199,8 +218,11 @@ func _run() -> void:
 		_layout("menu-" + label)
 		await _capture("menu-" + label)
 		await _press("StartButton")
+		_layout("difficulty-" + label)
+		await _press("Choose_normal")
 		_layout("dialog-" + label)
 		await _capture("dialog-" + label)
+		await _key(KEY_ESCAPE)
 		await _key(KEY_ESCAPE)
 		await _press("ContinueButton")
 	# Failed completion keeps the event; retry commits exactly once.
@@ -219,13 +241,18 @@ func _run() -> void:
 	_check(session.phase == GameSession.Phase.SUMMARY and session.state.data.worlds.fantasy.day == before + 1, "Retry advances one day")
 	await _press("BackButton")
 	await _press("StartButton")
+	await _press("Choose_hard")
 	await _press("DialogCancel")
+	await _press("CancelLevelButton")
 	_check(saves.load_game().state.data.worlds.fantasy.day == before + 1, "Cancel new game preserves save")
 	await _capture("after-cancel-new")
 	await _press("StartButton")
+	await _press("Choose_easy")
 	await _capture("before-confirm-new")
 	await _press("DialogAccept")
 	_check(session.state.data.worlds.real.day == 1 and session.state.data.worlds.fantasy.day == 1, "Confirmed new game resets both worlds")
+	_check(session.state.data.inheritance.difficulty == "easy", "Easy starts from button")
+	await _press("ReadLetterButton")
 	await _press("RealWorldButton")
 	root.close_requested.emit()
 	await _settle()
@@ -298,6 +325,7 @@ func _run() -> void:
 	await _dumping_flow()
 	await _game_over_flow()
 	await _press("BackButton")
+	await _inheritance_flow()
 	root.size = Vector2i(320, 240)
 	await create_timer(0.2).timeout
 	_check(root.size.x >= 960 and root.size.y >= 540, "Minimum size enforced")
@@ -308,6 +336,88 @@ func _run() -> void:
 	await _press("QuitButton")
 	printerr("Quit button failed to exit")
 	quit(1)
+
+
+func _inheritance_flow() -> void:
+	root.mode = Window.MODE_WINDOWED
+	root.size = Vector2i(960, 540)
+	await create_timer(0.2).timeout
+	await _press("StartButton")
+	await _press("Choose_hard")
+	await _press("DialogAccept")
+	await _press("ReadLetterButton")
+	_check(session.state.data.inheritance.difficulty == "hard", "Hard difficulty saved")
+	await _enter("real", "shop")
+	await _press("Tab_Auslage")
+	var choices := app.find_child("SlotChoice_0", true, false) as OptionButton
+	_check(choices.get_item_text(0).contains("Kiefernholz") and choices.get_item_text(1).contains("Fichtenholz"), "Inherited chairs distinguishable")
+	await _set_text("SlotPrice_0", "20")
+	await _press("Exhibit_0")
+	await _finish_day()
+	_check(session.state.data.money.eur_cent == 2000, "First sale from the empty wallet")
+	await _press("BackButton")
+	for result in ["stay", "later", "good", "partial", "debt"]:
+		if result == "later":
+			root.size = Vector2i(1280, 720)
+			await create_timer(0.2).timeout
+		elif result == "good":
+			root.size = Vector2i(960, 540)
+			await create_timer(0.2).timeout
+		var fixture := InheritanceRules.start("normal")
+		fixture.data.inheritance.letter_read = true
+		fixture.data.worlds.real.day = 366
+		fixture.data.worlds.fantasy.day = 365 if result == "later" else 366
+		fixture.data.money.eur_cent = 7999999 if result in ["debt", "partial"] else 8000000
+		fixture.data.money.fantasy_pfennig = 0 if result == "debt" else 6000000
+		_check(saves.save_game(fixture).is_empty(), "Save due bills " + result)
+		app.call("_show_main_menu")
+		await _settle()
+		await _press("ContinueButton")
+		_check(_button("RealWorldButton").text == "Zur Abrechnung", "Deadline replaces normal visit")
+		_layout("due-" + result)
+		if result == "later":
+			DirAccess.make_dir_absolute(saves.path + ".tmp")
+		await _press("RealWorldButton")
+		if result == "later":
+			_check(session.phase == GameSession.Phase.WORLD_SELECTION and session.state.data.money.eur_cent == 8000000, "Failed payment save has no effect")
+			DirAccess.remove_absolute(saves.path + ".tmp")
+			await _press("DialogAccept")
+		_layout("settlement-" + result)
+		_check(session.phase == GameSession.Phase.SETTLEMENT and _button("EnterButton") == null, "Day 366 has no visit")
+		if result in ["stay", "later"]:
+			if result == "later":
+				await _press("ResumeButton")
+				_layout("settled-world-choice")
+				await _capture("settled-world-choice")
+				await _enter("fantasy", "library")
+				await _finish_day()
+				await _press("BackButton")
+				await _press("ContinueButton")
+				await _press("RealWorldButton")
+				_check(session.state.data.money.eur_cent == 0 and session.state.data.inheritance.results.fantasy == "open", "Return after saving and playing another day")
+			await _capture("settlement-" + result)
+			await _press("StayButton")
+			_check(root.gui_get_focus_owner() == _button("DialogCancel"), "Giving up the other shop requires confirmation")
+			await _key(KEY_ESCAPE)
+			_check(session.phase == GameSession.Phase.SETTLEMENT, "Decline keeps option open")
+			await _press("StayButton")
+			await _press("DialogAccept")
+		else:
+			if result != "good":
+				_check(_button("StayButton") == null, "Cannot stay in lost world")
+			await _press("ResumeButton")
+			_check(_button("RealWorldButton").disabled == (result != "good"), "Only paid world can be revisited")
+			await _press("FantasyWorldButton")
+		var expected: String = "partial" if result in ["stay", "later"] else result
+		_check(session.phase == GameSession.Phase.GAME_OVER and session.state.ending() == expected, "Result " + result)
+		_check(_texts().contains({"good": "Beide Läden gerettet", "partial": "Teilerfolg", "debt": "Game Over"}[expected]), "Result visible " + result)
+		_layout("ending-" + result)
+		await _capture("ending-" + result)
+		await _press("BackButton")
+		_check(_button("ContinueButton").text == "Spielende ansehen", "Review result " + result)
+		await _press("ContinueButton")
+		_check(session.state.ending() == expected, "Permanent ending " + result)
+		await _press("BackButton")
 
 
 func _game_over_flow() -> void:
@@ -367,15 +477,20 @@ func _game_over_flow() -> void:
 			await _key(KEY_TAB)
 			_check(root.gui_get_focus_owner() == _button("NewGameButton"), "Tab reaches new game")
 			await _key(KEY_ENTER)
+			await _press("Choose_normal")
 			_check(root.gui_get_focus_owner() == _button("DialogCancel"), "New game keeps existing overwrite confirmation")
 			await _press("DialogCancel")
+			await _press("CancelLevelButton")
 			_check(session.phase == GameSession.Phase.GAME_OVER and session.state.data == ended, "Cancel preserves ended game")
 			await _key(KEY_ESCAPE)
 			_check(is_instance_valid(_button("ContinueButton")) and _button("ContinueButton").text == "Spielende ansehen" and _button("DialogAccept") == null, "Escape leaves ending without discard warning")
 			await _press("ContinueButton")
 			_check(session.phase == GameSession.Phase.GAME_OVER and session.state.data == ended, "Menu reopens saved ending directly")
 			await _press("NewGameButton")
+			await _press("Choose_normal")
 			await _press("DialogAccept")
+			_layout("letter-" + label)
+			await _press("ReadLetterButton")
 			_check(session.phase == GameSession.Phase.WORLD_SELECTION and session.state.chaos_defeat_worlds().is_empty(), "Confirmed new game returns to playable world selection")
 			await _press("BackButton")
 			_check(_button("ContinueButton").text == "Fortsetzen", "Fresh game restores normal Continue label")
@@ -543,6 +658,15 @@ func _set_text(node_name: String, text: String) -> void:
 	await _settle()
 
 
+func _free_game() -> void:
+	# Reproduce the original 100 €/100 S example with an empty warehouse.
+	_check(saves.save_game(GameState.new()).is_empty(), "Save free play fixture")
+	app.call("_show_main_menu")
+	await _settle()
+	await _press("ContinueButton")
+	_check(_texts().contains("Freies Spiel"), "Free play status")
+
+
 func _material_sale_flow() -> void:
 	for world in GameState.WORLDS:
 		var fantasy: bool = world == "fantasy"
@@ -551,8 +675,7 @@ func _material_sale_flow() -> void:
 		var unit := 200 if fantasy else 250
 		root.size = Vector2i(1280, 720) if fantasy else Vector2i(960, 540)
 		await create_timer(0.2).timeout
-		await _press("StartButton")
-		await _press("DialogAccept")
+		await _free_game()
 		await _enter(world, "sawmill")
 		_check(_button("Sell_" + wood) == null, "No sale option for empty stock " + world)
 		(app.find_child("Quantity_" + wood, true, false) as SpinBox).value = 3
@@ -592,8 +715,7 @@ func _price_hint() -> Label:
 
 
 func _trade_flow() -> void:
-	await _press("StartButton")
-	await _press("DialogAccept")
+	await _free_game()
 	await _enter("real", "sawmill")
 	var scroll := app.find_child("TradeScroll", true, false) as ScrollContainer
 	scroll.grab_focus()

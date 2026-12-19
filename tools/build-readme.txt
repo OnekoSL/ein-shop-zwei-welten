@@ -1,8 +1,33 @@
-Ein Shop, zwei Welten — Prototyp 0.7.1
+Ein Shop, zwei Welten — Prototyp 0.8.0
 
 Den gesamten ZIP-Inhalt entpacken und EinShopZweiWelten.exe starten.
 Die EXE, die PCK-Datei und alle weiteren Exportdateien zusammen lassen.
 Ein Godot-Editor ist zum Spielen nicht erforderlich.
+
+Omas Erbe
+  Leicht      20.000 Euro und   120 Goldmark
+  Normal      80.000 Euro und   600 Goldmark
+  Schwer     180.000 Euro und 2.600 Goldmark
+  Eine Goldmark entspricht 100 Silbergroschen. Die Waehrungen bleiben getrennt.
+  Leicht und Normal sind mit heimischen Rohstoffen zu schaffen. Auf Schwer
+  braucht man fuer beide Laeden den Handel zwischen den Welten.
+
+Lies Omas Brief. Im Lager stehen ein Kiefern- und ein Fichtenstuhl sowie
+Holz und Naegel fuer zwei weitere Stuehle. Die Kassen sind leer. Oeffne im
+eigenen Laden die Auslage und biete einen der geerbten Stuehle an.
+
+Am ersten Abend jeder Welt stellen die Glaeubiger ihre Forderung. Sie kommen
+am jeweiligen Tag 366 vor dem Handel wieder. Bis dahin muss das Geld in
+der passenden Kasse liegen. Vorzeitiges Bezahlen ist ausgeschlossen.
+Bei Nichtzahlung gehen Laden und Auslage verloren. Das Lager bleibt erhalten.
+Nach der ersten Abrechnung gibt es dort keine weiteren Handelstage.
+
+Hast du die erste Schuld bezahlt, kannst du fuer immer dort bleiben und
+den anderen Laden aufgeben. Dieser Teilerfolg beendet nach Bestaetigung die
+Partie. Du kannst auch weiterspielen und spaeter ueber die Weltwahl in die
+gerettete Welt zurueckkehren, solange die zweite Abrechnung noch aussteht.
+Beide bezahlt ergibt das gute Ende, genau eine bezahlt den Teilerfolg.
+Wer beide Laeden verliert, verliert die Partie.
 
 Bedienung
   Maus: Schaltflaechen anklicken.
@@ -69,17 +94,18 @@ bisherigen Stand erst nach Bestaetigung. Spielende ansehen oeffnet im Hauptmenue
 das gespeicherte Ende. Das gilt auch fuer bereits verlorene aeltere Spielstaende.
 
 Speichern
-  Eine Partie; automatische Speicherung beim Neustart einer Partie und Tagesabschluss.
-  Fortsetzen beginnt an der Weltwahl nach dem letzten abgeschlossenen Tag.
-  Bei einer verlorenen Partie oeffnet Spielende ansehen direkt das Game Over.
+  Eine Partie. Automatische Speicherung beim Start, nach Omas Brief, am
+  Tagesende, bei der Abrechnung und beim freiwilligen Teilerfolg.
+  Fortsetzen oeffnet den ungelesenen Brief oder die Weltwahl.
+  Spielende ansehen oeffnet direkt das gespeicherte Ende.
   Neues Spiel ersetzt den bisherigen Stand nach Bestaetigung.
   Speicherort: %APPDATA%\Godot\app_userdata\Ein Shop, zwei Welten\savegame.json
   Die Datei .bak enthaelt die vorherige gueltige Sicherung.
   Bei beschaedigtem Stand kann diese im Hauptmenue wiederhergestellt werden.
   Bei Speicherfehlern erneut versuchen oder den ungespeicherten Tag verwerfen.
   Verwerfen nimmt auch Einkaeufe, Lernen, Bauten, Analyse und Auslagenwechsel zurueck.
-  Spielstaende aus 0.2.0 bis 0.5.0 werden beim Laden migriert und erst beim Speichern ersetzt.
-  Spielstaende aus 0.6.0 und 0.7.0 verwenden bereits das aktuelle Format 5.
+  Spielstaende aus 0.2.0 bis 0.7.1 bleiben als freies Spiel ohne Schulden
+  erhalten und werden erst beim naechsten Speichern auf Format 6 umgestellt.
 
 Das Fenster ist frei vergroesserbar; Mindestgroesse 960 x 540.
 

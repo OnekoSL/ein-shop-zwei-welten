@@ -1,56 +1,70 @@
 # Spielstart und Geschichte
 
-**Stand:** 9. Oktober 2026  
-**Status:** Erbe, Warnbrief, passende einfache Startwaren, feste Gläubigerbesuche und vier Endtypen bestätigt durch E-026 bis E-031. Keine laufenden Betriebskosten sind als Entwurfsrichtung vorgeschlagen.
+**Stand:** 19. Dezember 2026  
+**Stand der Umsetzung in 0.8.0.** Omas Erbe, die drei Schwierigkeitsstufen, die beiden Gläubigerbesuche je Welt und die [Spielenden](spielenden.md) gehören zu neuen Partien. Grundlage sind E-026 bis E-031 und E-094 bis E-098.
 
 ## Reihenfolge des Spielbeginns
 
-1. **Das Erbe antreten:** Der Spieler übernimmt das Geschäft seiner Oma. Zum Geschäft gehören weiterhin die beiden Läden in unserer Welt und der Fantasywelt sowie das gemeinsame magische Lager.
-2. **Den Warenbestand übernehmen:** Einfache, zum Geschäft passende Waren bilden sein Startkapital. Konkrete Warensorten, Mengen und Gesamtwert sind noch nicht festgelegt.
-3. **Den Brief im Lager finden:** Die Oma warnt ihn darin, die beiden Welten nicht ins Chaos zu stürzen. Ein konkreter Brieftext ist noch nicht ausgearbeitet.
-4. **Die Forderung in unserer Welt erhalten:** Am ersten Tag dieser Welt erscheinen Kredithaie als Ereignis. Sie wollen das Geld zurück, das ihnen die Oma schuldet, und geben ihm ein Jahr Zeit.
-5. **Die Forderung in der Fantasywelt erhalten:** Am ersten Tag dieser Welt erscheinen Halsabschneider als Ereignis mit einer ähnlich hohen Forderung. Auch sie geben ihm ein Jahr Zeit.
+1. **Schwierigkeit wählen.** Vor Spielbeginn sind die beiden Forderungen für Leicht, Normal und Schwer sichtbar. Normal ist vorausgewählt. Die Auswahl gilt für die gesamte Partie.
+2. **Die Tischlerei übernehmen.** Zum Erbe gehören beide Läden und ein gemeinsames magisches Lager. Darin liegen zwei Küchenstühle sowie Holz und Nägel für zwei weitere. Beide Kassen und Auslagen sind leer.
+3. **Omas Brief lesen.** Sie warnt vor Chaos und nennt ihre letzten Verkaufspreise. Den Küchenstuhl aus Kiefer hat sie für 20 € verkauft, den aus Fichte für 15 Silbergroschen. Der Brief verbraucht keinen Tag.
+4. **Die erste Welt frei wählen.** Beide Welten beginnen an Tag 1. Der Spieler kann direkt einen der geerbten Stühle im eigenen Laden anbieten oder einen anderen Ort besuchen.
+5. **Die Forderungen erhalten.** Am Ende des ersten Tages jeder Welt erscheinen dort die Gläubiger. Je nach erster Weltwahl melden sich zuerst die Kredithaie unserer Welt oder die Halsabschneider der Fantasywelt.
 
-Der Geschäftsbetrieb liefert dem Spieler den Weg, aus dem geerbten Warenbestand Einnahmen zu erwirtschaften und die Forderungen zu bezahlen. Gleichzeitig gilt die Warnung der Oma: Die eigenen Chaoswerte beider Welten sollen möglichst niedrig bleiben.
+Der [Startbestand](testsortiment-und-startbestand.md) ist für alle drei Stufen gleich. Der Spieler legt die Preise selbst fest. Bei leerer Kasse und vorhandener Nachfrage verkauft er zunächst das ausgestellte Exemplar. Mit dem Erlös kann er weitere Verkäufe vorfinanzieren.
 
 ## Schulden in beiden Welten
 
-| Welt | Gläubiger | Forderung | Frist |
-| --- | --- | --- | --- |
-| Unsere Welt | Kredithaie | Geld, das ihnen die Oma schuldet; Betrag in Euro noch offen | Ein Jahr |
-| Fantasywelt | Halsabschneider | Eine ähnlich hohe Forderung; Betrag in Goldmark noch offen | Ein Jahr |
+**Testwerte für 0.8.0.** Nur die beiden Forderungen ändern sich mit der Schwierigkeit. Die Beträge werden im Spielstand festgehalten. Eine Goldmark (GM) entspricht 100 Silbergroschen.
 
-„Ähnlich hoch“ legt noch keine identischen Beträge oder feste Umrechnung fest. Die bereits bestätigten Währungen und das Verbot eines direkten Währungstauschs bleiben erhalten.
+| Schwierigkeit | Unsere Welt · Kredithaie | Fantasywelt · Halsabschneider |
+| --- | ---: | ---: |
+| Leicht | 20.000 € | 120 GM |
+| Normal | 80.000 € | 600 GM |
+| Schwer | 180.000 € | 2.600 GM |
+
+**Ziel der Abstimmung (E-095).** Auf Leicht und Normal sollen beide Schulden mit heimischen Rohstoffen bezahlbar sein. Auf Schwer soll das gute Ende den Handel zwischen beiden Welten erfordern. Maßgeblich sind allein die beiden verfügbaren Geldbeträge. Der Spieler muss keine bestimmte Ware importiert haben. Wer nur die Euroforderung bezahlt, kann auch auf Schwer einen Teilerfolg erreichen.
+
+Die Beträge berücksichtigen die unterschiedlichen Verdienstmöglichkeiten beider Welten. Es gibt keinen Wechselkurs und keinen direkten Währungstausch (E-053).
+
+### Warum auf Schwer Handel zwischen den Welten nötig ist
+
+Für die Fantasywelt ergibt sich mit ausschließlich örtlichen Rohstoffen in 0.8.0 eine [rechnerische Obergrenze von **2.526,309 GM**](gewinnobergrenze.md). Selbst diese für den Spieler günstige Rechnung bleibt unter der Forderung von **2.600 GM**.
+
+Die Rechnung erlaubt 365 Verkaufstage ohne Zeitaufwand für Einkauf und Lernen. Sie setzt durchgehend die günstigsten Materialpreise von 90 % des Basispreises an. Die Auswertung von 540 Kombinationen aus Rezept, einheimischen Materialien und Tischlerstufe berücksichtigt alle Stückpreise bis zum höchsten Kundenbudget. Mehrere Angebote einer Kategorie teilen sich die Nachfrage. Für drei Auslagenplätze zusammen ergibt das nach Materialkosten höchstens 274,50 + 217,10 + 200,50 = 692,10 Silbergroschen pro Tag.
+
+Omas Fichtenstuhl und die Rohstoffe für einen zweiten sind bereits bezahlt. Die Rechnung berücksichtigt dafür einmalig 14,40 Silbergroschen eingesparte Materialkosten. Insgesamt ergeben sich 365 × 692,10 + 14,40 = 252.630,90 Silbergroschen. Es fehlen mindestens 73,691 GM. Deshalb müssen im Fantasyladen auch Waren mit Material aus unserer Welt Käufer finden.
+
+Davon getrennt spielt die [automatische Prüfung der Spielbalance](../tools/qa_balance.gd) die drei Stufen vom Erbe bis zur zweiten Zahlung durch. Auf Leicht und Normal nutzt sie heimische Rohstoffe, auf Schwer kombiniert sie Material aus beiden Welten.
 
 ### Fester Ablauf der Rückzahlung
 
 | Lokaler Welttag | Ereignis |
 | --- | --- |
-| Tag 1 | Die Gläubiger erscheinen und stellen ihre Forderung. |
-| Tag 366 | Genau 365 Tage nach dem ersten Besuch kommen sie zurück und fordern das Geld ein. |
+| Tag 1 | Nach dem Tagesgeschäft stellen die Gläubiger zusätzlich zum normalen Tagesereignis ihre Forderung. |
+| Tag 365 | Letzter regulärer Ortsbesuch in dieser Welt. Der Erlös dieses Tages kann noch zur Zahlung beitragen. |
+| Tag 366 | Bei der Wahl dieser Welt ziehen die Gläubiger die Forderung vor jeder weiteren Handlung ein. Es gibt keinen Ortsbesuch und keinen Verkaufstag mehr. |
 
-Diese Termine gelten für jede Welt gesondert. Nach der bestehenden Zeitregel vergehen Tage nur in der aktiven Welt; die Frist der inaktiven Welt pausiert.
+Jede Welt zählt nur ihre eigenen aktiven Tage. Die Frist der anderen Welt pausiert. In der Weltwahl sieht der Spieler vor der Fälligkeit, welcher Betrag noch fehlt oder ob die Summe bereitliegt. Das Geld bleibt bis zur Abrechnung frei verfügbar.
 
 **Vorzeitige Tilgung ist nicht möglich.** Der Spieler muss das Geld bis zum zweiten Besuch erwirtschaften und bereithalten. Dann nehmen die Gläubiger die geschuldete Summe. Kann er nicht bezahlen, nehmen sie den Laden in der betreffenden Welt auseinander.
 
-Die Besuche sind feste Ereignisse. Die Ereignisphase liegt nach dem Beenden der Runde und vor der Präsentation des Tagesabschlusses (E-032). Ob ein fester Gläubigerbesuch das allgemeine Tagesereignis ersetzt oder ergänzt, bleibt bei F-27 offen. Der genaue Ladenschaden und der Übergang bei zeitversetzten Gläubigerterminen bleiben bei F-29 auszuarbeiten.
+Nach der Abrechnung sind in dieser Welt keine weiteren Tageszüge möglich. Das gemeinsame Lager und die verbleibenden Geldbestände sind für die andere Welt weiter verfügbar. Die [Spielenden](spielenden.md) beschreiben die Folgen für die Auslage und die Entscheidung nach der ersten Zahlung.
 
 ## Vier Spielenden
 
-Zu hohes Chaos führt zu einem vorzeitigen Game Over. Können beide Schulden nicht bezahlt werden, endet die Partie ebenfalls mit Game Over. Wird genau eine Schuld bezahlt, gewinnt der Spieler und bleibt in dieser Welt. Beide bezahlten Schulden ergeben das gute Ende (E-031).
+Erreicht Weltchaos in einer Welt 100, endet die gesamte Partie vorzeitig. Zwei gescheiterte Zahlungen führen ebenfalls zur Niederlage. Eine bezahlte Schuld ermöglicht einen Teilerfolg mit Verbleib in dieser Welt. Ist bereits die erste Abrechnung erfolgreich, kann der Spieler die noch offene Seite sofort oder später ausdrücklich aufgeben. Beide bezahlten Schulden ergeben das gute Ende (E-031 und E-097).
 
 Eine neue Aufgabe nach dem guten Ende ist als mögliche Fortsetzung vorgesehen (I-069). Die Endbedingungen und die Unterscheidung zwischen noch offenen und gescheiterten Zahlungen stehen in [Spielenden](spielenden.md).
 
-## Einfache Startwaren und Betriebskosten
+## Bestehende Spielstände und Betriebskosten
 
-Der Startbestand besteht aus einfachen Waren, die zum Geschäft passen (E-030). Die konkrete Auswahl, Mengen und Werte sind noch festzulegen.
+Spielstände der Formate 1 bis 5 laufen nach der Übernahme in Format 6 als freies Spiel weiter. Sie erhalten weder nachträgliche Schulden noch zusätzliche Startwaren. Ein bereits erreichtes Chaosende bleibt erhalten (E-098).
 
-**Entwurfsrichtung aus F-30, I-067:** Für den aktuellen Entwurf sind keine laufenden Betriebskosten vorgesehen. Schuldenfrist, Risikowaren und Reputation erzeugen bereits Entscheidungsdruck. Regelmäßige Betriebskosten würden vor allem zusätzliche Verwaltung erzeugen. Wareneinkäufe und die vorgesehene Miete eines eigenen Marktstands bleiben Ausgaben der gewählten Aktionen.
+Der aktuelle Entwurf sieht keine laufenden Betriebskosten vor (F-30, I-067). Schuldenfrist, Risikowaren und Reputation erzeugen bereits Entscheidungsdruck. Regelmäßige Betriebskosten würden vor allem zusätzliche Verwaltung erzeugen. Wareneinkäufe und die vorgesehene Miete eines eigenen Marktstands bleiben Ausgaben der gewählten Aktionen.
 
 ## Noch auszuarbeiten
 
-- **F-22:** Wie passt die Auswahl des Shops beim Start zum geerbten Geschäft der Oma?
-- **F-29:** Wie wirkt sich das Auseinandernehmen eines Ladens aus, und wie erfolgt der Übergang, wenn die Gläubigertermine nacheinander erreicht werden? Wie werden die bestätigten Enden dargestellt?
-- **F-30:** Welche einfachen, passenden Waren und Mengen werden geerbt, welchen Wert haben sie, und wie hoch sind die Forderungen?
+Die Auswahl weiterer Berufe und Geschäfte beim Start (F-22) und die endgültige Balance der Forderungen (F-30) bleiben offen.
 
-Grundlagen: I-062 bis I-069 und I-030 in der [Ideensammlung](ideensammlung.md), E-026 bis E-031 in den [Entscheidungen](entscheidungen.md). Verknüpft mit [Spielidee](spielidee.md), [Spielablauf](spielablauf.md), [Spielenden](spielenden.md), [Handel und Währungen](handel-und-waehrungen.md) und [Offene Fragen](offene-fragen.md).
+Grundlagen: I-062 bis I-069 und I-030 in der [Ideensammlung](ideensammlung.md), E-026 bis E-031 und E-094 bis E-098 in den [Entscheidungen](entscheidungen.md). Verknüpft mit [Spielidee](spielidee.md), [Spielablauf](spielablauf.md), [Spielenden](spielenden.md), [Handel und Währungen](handel-und-waehrungen.md) und [Offene Fragen](offene-fragen.md).

@@ -1,6 +1,9 @@
 extends Control
 ## Views emit commands and only receive a snapshot of the persisted state.
 signal world_requested(id: String)
+signal letter_read
+signal resume_requested
+signal stay_requested
 signal visit_requested(id: String)
 signal end_requested
 signal finish_requested
@@ -26,8 +29,16 @@ func _ready() -> void:
 	%MoneyLabel.text = "%s   /   %s" % [UiHelpers.money(state.data.money.eur_cent), UiHelpers.money(state.data.money.fantasy_pfennig, true)]
 	%BackButton.pressed.connect(func() -> void: back_requested.emit())
 	var phase_names := ["Weltwahl", "Stadtkarte", "Besuch", "Ereignis", "Tagesabschluss"]
-	%ProgressLabel.text = "Partie beendet" if phase == GameSession.Phase.GAME_OVER else "  ›  ".join(phase_names.slice(0, phase + 1))
+	%ProgressLabel.text = "  ›  ".join(phase_names.slice(0, phase + 1))
+	if phase == GameSession.Phase.GAME_OVER:
+		%ProgressLabel.text = "Partie beendet"
+	elif phase in [GameSession.Phase.LETTER, GameSession.Phase.SETTLEMENT]:
+		%ProgressLabel.text = "OMAS ERBE   /   " + InheritanceRules.NAMES[state.data.inheritance.difficulty].to_upper()
+	elif phase == GameSession.Phase.WORLD_SELECTION:
+		%ProgressLabel.text += "   /   " + ("Freies Spiel" if state.data.inheritance.is_empty() else "Omas Erbe · " + InheritanceRules.NAMES[state.data.inheritance.difficulty])
 	match phase:
+		GameSession.Phase.LETTER: _letter()
+		GameSession.Phase.SETTLEMENT: _settlement()
 		GameSession.Phase.WORLD_SELECTION: _world_selection()
 		GameSession.Phase.CITY_MAP: _city_map()
 		GameSession.Phase.VISIT: _visit()
@@ -52,8 +63,23 @@ func restore_view() -> void:
 	if is_instance_valid(trade_view):
 		trade_view.restore_view()
 
+func _letter() -> void:
+	%Heading.text = "Ein Brief im Lager"
+	var columns := _reading_columns()
+	var paper := UiHelpers.panel(columns.body)
+	paper.alignment = BoxContainer.ALIGNMENT_CENTER
+	UiHelpers.label(paper, "Mein Schatz,", 30)
+	UiHelpers.label(paper, "Wenn du das hier liest, gehört die Tischlerei dir. Geh einmal quer durchs Lager. Die Tür auf der anderen Seite führt in eine andere Welt. Auch der Laden dort ist jetzt deiner.", 22)
+	UiHelpers.label(paper, "Die Kassen sind leer. Für einen Kiefernstuhl habe ich bei uns zuletzt 20 Euro bekommen, für einen Fichtenstuhl drüben 15 Silbergroschen. Zwei Stühle stehen noch im Lager, dazu Holz und Nägel für die nächsten beiden.", 22)
+	UiHelpers.label(paper, "Sei vorsichtig mit dem, was du durch diese Tür trägst. Ich habe damit schon genug Chaos angerichtet. Und wenn sie wegen meiner Schulden kommen, denk daran, dass du ein ganzes Jahr Zeit hast.", 22)
+	UiHelpers.label(paper, "In Liebe, deine Oma", 24, true)
+	UiHelpers.label(columns.sidebar, "Dein erster Verkauf", 22)
+	UiHelpers.label(columns.sidebar, "Wähle deinen Laden und öffne die Auslage. Dort kannst du einen der beiden Küchenstühle anbieten.", 19, true)
+	_sidebar_actions(columns.sidebar, "Zur Weltwahl", "ReadLetterButton", func() -> void: letter_read.emit())
+
+
 func _world_selection() -> void:
-	%Heading.text = "Wo beginnt dein nächster Tag?"
+	%Heading.text = "In welche Welt möchtest du?"
 	var row := HBoxContainer.new()
 	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	%Content.add_child(row)
@@ -61,15 +87,74 @@ func _world_selection() -> void:
 		var card := UiHelpers.panel(row)
 		UiHelpers.label(card, "ALLTAG & HANDWERK" if id == "real" else "MAGIE & MÖGLICHKEITEN", 16, true)
 		UiHelpers.label(card, UiHelpers.WORLD_NAMES[id], 32)
-		UiHelpers.label(card, "Tag %d" % state.data.worlds[id].day, 48)
+		var day: int = state.data.worlds[id].day
+		var contract: Dictionary = state.data.inheritance
+		var result: String = "open" if contract.is_empty() else contract.results[id]
+		UiHelpers.label(card, "Tag %d" % day if result == "open" else ("Laden gerettet" if result == "paid" else "Laden verloren"), 38)
 		var space := Control.new()
 		space.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		card.add_child(space)
-		UiHelpers.label(card, "Ein neuer Tag für deinen Laden.\nDie andere Welt wartet auf dich.", 20, true)
-		UiHelpers.button(card, "Welt wählen", "RealWorldButton" if id == "real" else "FantasyWorldButton", func() -> void: world_requested.emit(id))
+		var caption := "Welt wählen"
+		var note := "Ein neuer Tag für deinen Laden.\nDie andere Welt wartet auf dich."
+		if not contract.is_empty():
+			var amount := UiHelpers.debt(contract.amounts, id)
+			match result:
+				"paid":
+					caption = "Zurückkehren"
+					note = "%s bezahlt. Hier kannst du dich noch immer zum Bleiben entscheiden." % amount
+				"lost":
+					caption = "Geschlossen"
+					note = "%s unbezahlt. Die Gläubiger haben den Laden auseinandergenommen." % amount
+				"open":
+					var due := day == InheritanceRules.DUE_DAY
+					if due:
+						caption = "Zur Abrechnung"
+					var funds: int = state.data.money[GameCatalog.currency(id)]
+					var missing: int = contract.amounts[id] - funds
+					UiHelpers.label(card, amount + (" · jetzt fällig" if due else " · fällig an Tag 366"), 23)
+					_funding_bar(card, funds, contract.amounts[id], id == "fantasy")
+					note = "Es fehlen noch " + UiHelpers.money(missing, id == "fantasy") + "." if missing > 0 else "Die Summe liegt bereit."
+		UiHelpers.label(card, note, 20, true)
+		var button := UiHelpers.button(card, caption, "RealWorldButton" if id == "real" else "FantasyWorldButton", func() -> void: world_requested.emit(id), result != "open")
+		button.disabled = result == "lost"
 	if not state.data.last_summary.is_empty():
 		var last: Dictionary = state.data.last_summary
 		UiHelpers.label(%Content, "Zuletzt: %s · Tag %d · %s" % [UiHelpers.WORLD_NAMES[last.world_id], last.day, UiHelpers.LOCATION_NAMES[last.location_id]], 18, true)
+
+func _funding_bar(parent: Control, money: int, amount: int, fantasy: bool) -> void:
+	var bar := ProgressBar.new()
+	bar.show_percentage = false
+	bar.custom_minimum_size.y = 10
+	bar.max_value = amount
+	bar.value = money
+	for part in ["background", "fill"]:
+		var style := StyleBoxFlat.new()
+		style.set_corner_radius_all(5)
+		style.bg_color = Color(0.89, 0.88, 0.93) if fantasy else Color(0.87, 0.90, 0.84)
+		if part == "fill":
+			style.bg_color = Color(0.49, 0.40, 0.65) if fantasy else Color(0.14, 0.34, 0.29)
+		bar.add_theme_stylebox_override(part, style)
+	parent.add_child(bar)
+
+func _settlement() -> void:
+	var paid: bool = state.data.inheritance.results[world_id] == "paid"
+	%Heading.text = "Der Laden ist gerettet" if paid else "Der Laden ist verloren"
+	var body := UiHelpers.panel(%Content)
+	body.alignment = BoxContainer.ALIGNMENT_CENTER
+	UiHelpers.label(body, _world_heading(), 20, true)
+	var amount := UiHelpers.debt(state.data.inheritance.amounts, world_id)
+	if paid:
+		UiHelpers.label(body, "Du hast die Forderung über %s beglichen." % amount, 28)
+		UiHelpers.label(body, "Du kannst für immer hierbleiben und den anderen Laden aufgeben. Oder du versuchst, beide Läden zu retten. Solange die zweite Abrechnung aussteht, kannst du jederzeit über die Weltwahl hierher zurückkehren.", 22, true)
+	else:
+		UiHelpers.label(body, "Für die Forderung über %s hat das Geld nicht gereicht." % amount, 26)
+		UiHelpers.label(body, "Die Gläubiger haben den Laden samt Auslage auseinandergenommen. Dein gemeinsames Lager ist unversehrt. In der anderen Welt kannst du Omas Erbe noch retten.", 22, true)
+	var actions := HBoxContainer.new()
+	%Content.add_child(actions)
+	UiHelpers.button(actions, "Weiter zur Weltwahl", "ResumeButton", func() -> void: resume_requested.emit()).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if paid:
+		UiHelpers.button(actions, "Für immer hierbleiben", "StayButton", func() -> void: stay_requested.emit(), true).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
 
 func _world_heading() -> String:
 	return "%s · Tag %d" % [UiHelpers.WORLD_NAMES[world_id], state.data.worlds[world_id].day]
@@ -148,8 +233,14 @@ func _event() -> void:
 	UiHelpers.label(body, _world_heading(), 18, true)
 	body.alignment = BoxContainer.ALIGNMENT_CENTER
 	var event: Dictionary = ChaosRules.EVENTS.get(event_id, ChaosRules.EVENTS.quiet)
-	UiHelpers.label(body, event.title, 30)
-	UiHelpers.label(body, event[world_id], 22, true)
+	var first_visit: bool = not state.data.inheritance.is_empty() and state.data.worlds[world_id].day == 1
+	if first_visit:
+		%Heading.text = "Die Kredithaie sind da" if world_id == "real" else "Besuch von den Halsabschneidern"
+		var demand := UiHelpers.debt(state.data.inheritance.amounts, world_id)
+		UiHelpers.label(body, "„Deine Oma schuldet uns %s.“" % demand, 29)
+		UiHelpers.label(body, "„Wir kommen an Tag 366 vor Ladenöffnung zurück. Dann nehmen wir das Geld. Fehlt auch nur ein bisschen, nehmen wir stattdessen den Laden auseinander.“", 22)
+	UiHelpers.label(body, event.title, 21 if first_visit else 30)
+	UiHelpers.label(body, event[world_id], 19 if first_visit else 22, true)
 	if location_id != "shop" and event_id != "quiet":
 		UiHelpers.label(body, "Dein Laden war heute geschlossen. Interessenten konnten deshalb nichts kaufen." if event_id == "curiosity" else "Dein Laden war heute geschlossen. Die Unruhe bleibt dennoch in der Stadt spürbar.", 18, true)
 	UiHelpers.button(%Content, "Weiter zum Tagesabschluss", "FinishEventButton", func() -> void: finish_requested.emit())
@@ -222,6 +313,8 @@ func _summary() -> void:
 	if ended:
 		UiHelpers.label(body, "Deine Partie ist beendet. Die Unruhe hat den Weiterbetrieb deines Geschäfts unmöglich gemacht.", 22)
 	_daily_balance(body, last)
+	if not state.data.inheritance.is_empty() and last.day == 1:
+		UiHelpers.label(body, "Omas Schulden · %s fällig an Tag 366 vor Ladenöffnung" % UiHelpers.debt(state.data.inheritance.amounts, last.world_id), 20)
 	if last.has("event_id"):
 		UiHelpers.label(body, "Ereignis: " + ChaosRules.EVENTS[last.event_id].title, 20)
 		if last.location_id == "shop" and last.event_id != "quiet":
@@ -244,13 +337,50 @@ func _summary() -> void:
 		UiHelpers.label(body, "Dein eigener Laden war heute geschlossen.", 18, true)
 	elif last.get("sales", []).is_empty():
 		UiHelpers.label(body, "Die Auslage war leer. Heute gab es keine Verkäufe.", 20, true)
-	UiHelpers.label(columns.sidebar, "Gespeichert\nPartie beendet" if ended else "Gespeichert\nNächster Tag: Unsere Welt %d / Fantasywelt %d" % [state.data.worlds.real.day, state.data.worlds.fantasy.day], 18, true)
+	var status := "Gespeichert"
+	if ended:
+		status += "\nPartie beendet"
+	else:
+		for id in GameState.WORLDS:
+			var day: int = state.data.worlds[id].day
+			var next := "Tag %d" % day
+			if not state.data.inheritance.is_empty() and day == InheritanceRules.DUE_DAY:
+				next = {"open": "Abrechnung", "paid": "gerettet", "lost": "verloren"}[state.data.inheritance.results[id]]
+			status += "\n%s · %s" % [UiHelpers.WORLD_NAMES[id], next]
+	UiHelpers.label(columns.sidebar, status, 18, true)
 	_sidebar_actions(columns.sidebar, "Zum Spielende" if ended else "Nächste Runde", "GameOverButton" if ended else "NextRoundButton", func() -> void: next_requested.emit())
 
 func _game_over() -> void:
-	%Heading.text = "Game Over"
 	var body := UiHelpers.panel(%Content)
 	body.alignment = BoxContainer.ALIGNMENT_CENTER
+	if state.ending() == "chaos":
+		_chaos_ending(body)
+	else:
+		_debt_ending(body)
+	%BackButton.reparent(%Content)
+	UiHelpers.button(%Content, "Neues Spiel", "NewGameButton", func() -> void: new_requested.emit(), true)
+
+func _debt_ending(body: VBoxContainer) -> void:
+	var contract: Dictionary = state.data.inheritance
+	%ProgressLabel.text += "   /   Omas Erbe · " + InheritanceRules.NAMES[contract.difficulty]
+	match state.ending():
+		"good":
+			%Heading.text = "Beide Läden gerettet"
+			UiHelpers.label(body, "Omas Schulden sind bezahlt. Du schließt die Tür zur Werkstatt auf. Morgen werden auf beiden Seiten des Lagers wieder die ersten Kunden warten.", 24)
+		"partial":
+			%Heading.text = "Teilerfolg"
+			var home := "in unserer Welt" if contract.results.real == "paid" else "in der Fantasywelt"
+			UiHelpers.label(body, "Du bleibst %s. Als du die Tür zur anderen Welt zum letzten Mal schließt, gehört dieser Laden endgültig dir." % home, 24)
+		"debt":
+			%Heading.text = "Game Over"
+			UiHelpers.label(body, "Beide Forderungen blieben offen. Die Gläubiger haben beide Läden samt Auslagen auseinandergenommen.", 24)
+	for id in GameState.WORLDS:
+		var result: String = contract.results[id]
+		var status := {"paid": "bezahlt", "lost": "unbezahlt · Laden verloren", "abandoned": "freiwillig aufgegeben"}
+		UiHelpers.label(body, "%s · %s · %s" % [UiHelpers.WORLD_NAMES[id], UiHelpers.debt(contract.amounts, id), status[result]], 20, true)
+
+func _chaos_ending(body: VBoxContainer) -> void:
+	%Heading.text = "Game Over"
 	var names: Array[String] = []
 	for world in state.chaos_defeat_worlds():
 		names.append(UiHelpers.WORLD_NAMES[world])
@@ -258,5 +388,3 @@ func _game_over() -> void:
 	affected.name = "DefeatWorldsLabel"
 	var reason := UiHelpers.label(body, "Die entstandene Unruhe hat den Weiterbetrieb deines Geschäfts unmöglich gemacht. Deine Reise als Händler zwischen den Welten ist zu Ende.", 22, true)
 	reason.name = "DefeatReasonLabel"
-	%BackButton.reparent(%Content)
-	UiHelpers.button(%Content, "Neues Spiel", "NewGameButton", func() -> void: new_requested.emit(), true)

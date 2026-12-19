@@ -90,7 +90,7 @@ func _run() -> void:
 
 	var saves := SaveService.new(directory.path_join("continuity"))
 	var s := GameSession.new(saves)
-	check(s.new_game(), "New continuity game")
+	check(s.saves.save_game(GameState.new()).is_empty() and s.continue_game().is_empty(), "New continuity game")
 	s.state = state
 	day(s, "real")
 	var frozen: Dictionary = s.state.data.worlds.real.duplicate(true)
@@ -162,7 +162,7 @@ func _test_events() -> void:
 	var closure := TradeRules.settle(state, "real", ChaosRules.affected_demand(state, "real", "inspection"))
 	check(closure.rows[0].sold == 0 and not closure.rows[0].prototype_sold and closure.state.data.prototypes.has(id), "Inspection does not sell unfunded prototype at zero demand")
 	var s := GameSession.new(SaveService.new(directory.path_join("sold-prototype")))
-	check(s.new_game(), "New liquidation game")
+	check(s.saves.save_game(GameState.new()).is_empty() and s.continue_game().is_empty(), "New liquidation game")
 	id = add_offer(s.state, "real", 0, ["oak", "magic_nails"])
 	s.state.data.money = {"eur_cent": 0, "fantasy_pfennig": 0}
 	var key := ChaosRules.variant_key(s.state.data.prototypes[id])
@@ -172,7 +172,7 @@ func _test_events() -> void:
 
 func _test_curiosity_sales() -> void:
 	var s := GameSession.new(SaveService.new(directory.path_join("curiosity")))
-	check(s.new_game(), "New curiosity game")
+	check(s.saves.save_game(GameState.new()).is_empty() and s.continue_game().is_empty(), "New curiosity game")
 	var id := add_offer(s.state, "real", 0, ["moonwood", "magic_nails"])
 	s.state.data.worlds.real.display[0].price_minor = 8000
 	s.state.data.money.fantasy_pfennig = 17000 # Five chairs at 34 S each.
@@ -265,7 +265,7 @@ func _test_migration() -> void:
 func _test_retry() -> void:
 	var saves := RejectSave.new(directory.path_join("retry"))
 	var s := GameSession.new(saves)
-	check(s.new_game(), "New retry game")
+	check(s.saves.save_game(GameState.new()).is_empty() and s.continue_game().is_empty(), "New retry game")
 	for index in range(3):
 		add_offer(s.state, "real", index, ["moonwood", "rune_nails", "fairy_silk"], "padded_chair")
 	# Select a repeatable severe event through a legitimate saved random seed.
@@ -344,7 +344,7 @@ func _test_scale_and_recovery() -> void:
 		state = GameState.new()
 		state.data.worlds[world].chaos = 2
 		var s := GameSession.new(SaveService.new(directory.path_join("recovery-" + world)))
-		check(s.new_game(), "New recovery game " + world)
+		check(s.saves.save_game(GameState.new()).is_empty() and s.continue_game().is_empty(), "New recovery game " + world)
 		s.state = state
 		day(s, world)
 		day(s, world)
@@ -363,7 +363,7 @@ func _test_scale_and_recovery() -> void:
 	check(ChaosRules.evolution(20, 21, 2) == {"chaos": 21, "recovery_days": 0}, "Higher offer resets recovery and grows only once")
 	var failing := RejectSave.new(directory.path_join("recovery-retry"))
 	var retry := GameSession.new(failing)
-	check(retry.new_game(), "New recovery retry game")
+	check(retry.saves.save_game(GameState.new()).is_empty() and retry.continue_game().is_empty(), "New recovery retry game")
 	retry.state.data.worlds.real.chaos = 1
 	retry.state.data.worlds.real.recovery_days = 2
 	check(retry.choose_world("real") and retry.visit("smith") and retry.end_round(), "Prepare recovery on third day")

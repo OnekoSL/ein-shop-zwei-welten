@@ -5,12 +5,16 @@ Spielkonzept und Godot-Prototyp für Windows: Handel und Herstellung in zwei Wel
 Öffentliches Repository: [OnekoSL/ein-shop-zwei-welten](https://github.com/OnekoSL/ein-shop-zwei-welten), Hauptbranch `main`.
 
 **Stand:** 19. Dezember 2026  
-**Status:** Windows-Testbuild 0.7.1 mit Rohstoffverkauf, angepasstem Neugierbonus und Tagesbilanz für beide Währungen  
+**Status:** Windows-Testbuild 0.8.0 mit Omas Erbe, drei Schwierigkeitsstufen und vier Spielenden  
 **Titel:** „Ein Shop, zwei Welten“ beschreibt die Grundidee. Ein Spieltitel ist noch offen.
 
 ## Einblicke ins Spiel
 
-Die Spielaufnahmen zeigen den Windows-Prototyp **0.7.1**. Wähle eine Welt, kaufe Rohstoffe und kombiniere Materialien aus beiden Welten zu eigenen Waren. Bestücke deinen Laden, lege Verkaufspreise fest und sieh am Tagesende, was dein Handel eingebracht hat. Ein Klick auf ein Bild öffnet die volle Auflösung.
+Du erbst zwei Läden, zwei Küchenstühle und Omas Schulden. Du hast in jeder Welt 365 Tage Zeit, um deinen Laden zu retten. Wähle ein Sortiment, lege Verkaufspreise fest und probiere aus, welche Waren du durch die Tür im Lager mitnehmen kannst.
+
+| Schwierigkeit wählen | Omas Brief lesen |
+| --- | --- |
+| [![Schulden je Schwierigkeitsstufe](docs/bilder/08-schwierigkeit.png)](docs/bilder/08-schwierigkeit.png) | [![Omas Brief nennt die Preise für die ersten Stühle](docs/bilder/09-omas-brief.png)](docs/bilder/09-omas-brief.png) |
 
 | Welt wählen | Stadt erkunden |
 | --- | --- |
@@ -29,11 +33,18 @@ Die Spielaufnahmen zeigen den Windows-Prototyp **0.7.1**. Wähle eine Welt, kauf
 
 ## Prototyp starten
 
-Nach dem Build die portable ZIP unter `build/windows/EinShopZweiWelten-0.7.1-windows-x64.zip` vollständig entpacken und `EinShopZweiWelten.exe` starten. Vorhandene Spielstände aus 0.6.0 und 0.7.0 verwenden bereits das aktuelle Format 5.
+Nach dem Build die portable ZIP unter `build/windows/EinShopZweiWelten-0.8.0-windows-x64.zip` vollständig entpacken und `EinShopZweiWelten.exe` starten. Bestehende Spielstände der Formate 1 bis 5 bleiben als freies Spiel ohne Schulden spielbar. Ein neues Spiel ersetzt den bisherigen Stand nach Bestätigung.
 
 Der Prototyp enthält zwei Stadtkarten, sechs Materialhändler, Bibliotheken, Herstellung, drei Auslagenplätze je Laden, berechnete Verkäufe und automatische Spielstände. Die [Handelsregeln](docs/handelsprototyp-0.3.md), [Chaosregeln](docs/chaoswert.md) und [Händlerreaktionen](docs/reputation-und-gespraeche.md) erklären die Zusammenhänge. Bei Weltchaos 100 in einer der Welten folgt auf den letzten gespeicherten Tagesbericht das Game Over.
 
-### Neu in 0.7.1
+### Neu in 0.8.0
+
+- **Omas Erbe.** Alle drei Stufen beginnen mit leeren Kassen, einem Kiefern- und einem Fichtenstuhl sowie den Rohstoffen für zwei weitere Stühle. Für den ersten Verkauf im eigenen Laden **Auslage** öffnen und den Preis selbst festlegen.
+- **Schwierigkeit.** Auf Leicht und Normal reichen heimische Rohstoffe für beide Forderungen aus. Auf Schwer erfordert das gute Ende den Handel zwischen beiden Welten. Die [Beträge und ihre Berechnung](docs/spielstart-und-geschichte.md) stehen vor dem ersten Zug fest.
+- **Abrechnung.** In jeder Welt erscheinen am Abend von Tag 1 die Gläubiger. Zu Beginn des jeweiligen Tages 366 wird automatisch abgerechnet. Nur die aktive Welt zählt weiter.
+- **Teilerfolg.** Nach der ersten bezahlten Schuld kannst du [für immer in dieser Welt bleiben](docs/bilder/10-teilerfolg.png) oder den zweiten Laden retten. Solange die andere Forderung offen ist, führt **Zurückkehren** wieder zur Entscheidung. [Alle vier Spielenden](docs/spielenden.md) bleiben nach einem Neustart abrufbar.
+
+### Seit 0.7.1
 
 - **Zu viel Holz gekauft?** Wähle beim ursprünglichen Händler die Menge und dann **Verkaufen**. Für unverbaute Rohstoffe erhältst du 50 % des festen Basispreises in der Einkaufswährung. Zwei Posten Kiefernholz bringen 5 €. Der Händler zeigt den [Rückkaufpreis](docs/bilder/07-rohstoffverkauf.png) vorab an.
 - **Neugier** kann auch bei einem einzelnen ungewöhnlichen Angebot zu mehr Verkäufen führen. Aus drei Interessenten werden beim aktuellen Bonus vier. Tageslimit und verfügbares Geld begrenzen weiterhin den Absatz.

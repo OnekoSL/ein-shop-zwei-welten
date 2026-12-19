@@ -1,6 +1,6 @@
 # Spielidee
 
-**Status:** Grundidee, Erbgeschichte, einfache Startwaren, Gläubigertermine, vier Endtypen, Tagesablauf und Ausrichtung auf Handwerksbetriebe festgehalten; Herstellungsregeln, Wirtschaftsberechnungen, konkrete Ereignisse und Übergänge zu den Enden bleiben auszuarbeiten.
+**Stand 0.8.0.** Neue Partien beginnen mit Omas Erbe. Die Tischlerei, drei Schwierigkeitsstufen, zwei lokale Schuldenfristen und alle vier Endtypen sind spielbar.
 
 ## Grundgedanke
 
@@ -8,15 +8,15 @@ Ein Shop, zwei Welten.
 
 Der Spieler ist ein Isekai-Charakter. Er tritt das Erbe seiner Oma an und übernimmt ihr Geschäft, das einen Laden in unserer Welt und einen in einer Fantasywelt hat. Die vorhandenen Waren bilden sein Startkapital.
 
-Das Geschäft wird auf einen klaren Handwerksbereich ausgerichtet: Der Spieler kauft Rohstoffe und stellt daraus Produkte her, die er in den beiden Welten verkaufen kann (E-033). Jede Welt hat einen eigenen Chaoswert; beide sollen möglichst niedrig bleiben.
+Das Geschäft wird auf einen klaren Handwerksbereich ausgerichtet: Der Spieler kauft Rohstoffe und stellt daraus Produkte her, die er in den beiden Welten verkaufen kann (E-033). Jede Welt hat einen eigenen geheimen Chaoswert. Mäßige Aufmerksamkeit kann die Nachfrage erhöhen, zu hohes Chaos beendet die Partie.
 
-Der Einfluss umfasst wirtschaftliche Veränderungen, fremde Technik oder Magie und das mögliche Bekanntwerden der anderen Welt. Konkrete Rohstoffquellen, Herstellungsregeln und die Berechnung des Chaoswerts bleiben offen.
+Der Einfluss umfasst wirtschaftliche Veränderungen, fremde Technik oder Magie und das mögliche Bekanntwerden der anderen Welt. Die [Chaosregeln](chaoswert.md) beschreiben die bisherigen Folgen für den Handel.
 
 **Konkretisierung der räumlichen Verbindung vom 8. Oktober 2026:** Beide Geschäfte haben denselben Grundriss. Nur das Lager ist derselbe Raum für beide Geschäfte und enthält einen gemeinsamen Lagerbestand; die übrigen Räume gehören jeweils zur eigenen Welt. Diese Ergänzung steht als Idee I-017 und I-018 in [Ideensammlung](ideensammlung.md), die Beschreibung in [Welten und Shop](welten-und-shop.md).
 
 ## Bestätigter Spielbeginn
 
-Im Lager findet der Spieler einen Brief seiner Oma. Sie warnt ihn, die beiden Welten nicht ins Chaos zu stürzen. Danach verlangen Kredithaie in unserer Welt das Geld zurück, das die Oma ihnen schuldet, und geben ihm ein Jahr Zeit. In der Fantasywelt folgen Halsabschneider mit einer ähnlich hohen Forderung und ebenfalls einem Jahr Frist.
+Im Lager findet der Spieler Omas Brief, zwei fertige Küchenstühle sowie Holz und Nägel für weitere Stühle. Die Kassen sind leer. Oma nennt ihre letzten Preise und warnt vor Chaos. Der Brief kostet keinen Tag. In welcher Welt der erste Geschäftstag beginnt, entscheidet der Spieler.
 
 Erbe, Warenbestand, Brief und Gläubiger bilden den bestätigten Einstieg (E-026 bis E-028). Die Reihenfolge und offenen Details stehen in [Spielstart und Geschichte](spielstart-und-geschichte.md).
 
@@ -32,9 +32,11 @@ Diese Ergänzungen sind Vorschläge in der [Ideensammlung](ideensammlung.md), I-
 
 ## Schuldenziel und Fristen
 
-Der Spieler soll das Geld für die Forderungen aus Omas Schulden erwirtschaften und ihre Warnung vor Chaos beachten. In jeder Welt erscheinen die Gläubiger an Tag 1 und kehren genau 365 Tage später an Tag 366 zurück. Zahlung ist nur beim zweiten Besuch möglich; vorzeitige Tilgung ist ausgeschlossen. Bei Nichtzahlung nehmen sie den betroffenen Laden auseinander (E-029).
+In unserer Welt fordern Kredithaie Geld in Euro, in der Fantasywelt Halsabschneider in Goldmark. Sie melden sich am Ende des jeweils ersten Tages. Bei der Wahl dieser Welt an Tag 366 ziehen sie das Geld vor jedem weiteren Geschäft ein. Eine vorzeitige Zahlung ist ausgeschlossen. Bei Nichtzahlung geht der betroffene Laden samt Auslage verloren (E-029 und E-096).
 
-Einfache, zum Geschäft passende geerbte Waren bilden sein Startkapital (E-030). Die Forderungen sind ähnlich hoch; Beträge, konkrete Startwaren, Mengen und Werte bleiben offen. Keine laufenden Betriebskosten sind die aktuelle Entwurfsrichtung (I-067). Die vier Endtypen sind durch E-031 bestätigt: zu hohes Chaos oder zwei unbezahlte Schulden führen zu Game Over; genau eine bezahlte Schuld bedeutet Sieg mit Verbleib in dieser Welt; beide bezahlten Schulden ergeben das gute Ende. Eine neue Aufgabe danach bleibt optional (I-069). Konkrete Chaosgrenze, Ladenschaden und Übergänge bleiben offen; siehe [Spielenden](spielenden.md) und F-29.
+Die Schwierigkeit bestimmt die [Höhe der Forderungen](spielstart-und-geschichte.md). Leicht und Normal sollen mit heimischen Rohstoffen zu schaffen sein. Für das gute Ende auf Schwer braucht der Spieler Waren aus beiden Welten.
+
+Weltchaos 100 oder zwei gescheiterte Zahlungen bedeuten eine Niederlage. Eine bezahlte Schuld ermöglicht einen Teilerfolg. Wer nach der ersten erfolgreichen Abrechnung in der geretteten Welt bleiben will, kann die andere sofort oder später ausdrücklich aufgeben. Beide Zahlungen führen zum guten Ende. Eine neue Aufgabe danach bleibt optional (I-069). Die [Spielenden](spielenden.md) erläutern die Übergänge.
 
 ## Zentrale Spannung
 
@@ -44,7 +46,7 @@ Bestätigte Beispiele sind ein zu früh angebotenes Mobiltelefon, das die Fantas
 
 **Bestätigte Chaosursache, E-024:** Das Angebot von Risikowaren erhöht Chaos, wenn Waren in der Zielwelt zu merkwürdig sind oder andere Waren wertlos machen. Ogerfleisch in unserer Welt fällt durch Geschmack und Aussehen auf; bei einer Untersuchung des Verdachts wird eine DNA-Analyse problematisch. Eine Uhr in der Fantasywelt ist ein weiteres Beispiel (E-025).
 
-Wie stark Chaos steigt und wie Mengen, Verkäufe, Gewöhnung oder weitere Faktoren darauf wirken, bleibt offen. Die Zahlung beim zweiten Gläubigerbesuch, genau 365 Tage nach dem ersten, ist als Ziel bestätigt. Zu hohes Chaos führt zu vorzeitigem Game Over (E-031); der konkrete Grenzwert bleibt offen. Details stehen in [Chaoswert](chaoswert.md).
+Bereits das Angebot zählt, auch wenn niemand die Ware kauft. Gewöhnung und Erholung sind in den [Chaosregeln](chaoswert.md) beschrieben.
 
 **Weitere PDF Vorschläge:** Produktakzeptanz ermöglicht vorsichtige Markterschließung. Kundenerwartungen beeinflussen die Absatzchancen je Ladentyp. Als Handelsweisen stehen sichere Alltagswaren mit weniger Gewinn, schrittweise eingeführte Fremdwaren mit Zeitbedarf und riskante Importe mit höheren Gewinnchancen gegenüber. Beruf, Magie und Ladenpaar sowie variierende Handelsbedingungen können andere Strategien ermöglichen. I-032 bis I-035, I-042 und I-047.
 
@@ -56,7 +58,7 @@ Auch die Preise liefern einen Hinweis: Mit zunehmender Gewöhnung an eine Ware v
 
 Seine Preiswahl beeinflusst außerdem sein Ansehen: Wer wiederholt mit Dumpingpreisen verkauft, macht sich andere Händler zu Feinden. Ein eigener Reputationswert bildet dieses Ansehen ab (E-022). Die Ausarbeitung steht in [Reputation und Gespräche](reputation-und-gespraeche.md).
 
-Auch die Erkenntnis, wegen einer Fehlentscheidung das Spiel verloren zu haben, gehört zum gewünschten Reiz. Eine gesonderte Warnung vor einer möglichen Niederlage ist nicht erforderlich; vorhandene indirekte Hinweise muss der Spieler selbst deuten. Zu hohes Chaos und zwei unbezahlte Schulden sind als Verlustbedingungen bestätigt. Chaosgrenzwert und konkrete Übergänge bleiben offen.
+Auch die Erkenntnis, wegen einer Fehlentscheidung das Spiel verloren zu haben, gehört zum gewünschten Reiz. Eine gesonderte Warnung vor einer möglichen Niederlage ist nicht erforderlich; vorhandene indirekte Hinweise muss der Spieler selbst deuten. Das Chaosende hat Vorrang vor den Schuldenenden.
 
 Noch festzulegen:
 
@@ -78,7 +80,7 @@ Ein konkretes Beispiel soll zeigen, wie dieselbe Handelsaufgabe in beiden Welten
 | Spielerrolle | Isekai-Charakter und Erbe des Geschäfts seiner Oma; Waren als Startkapital, zwei Schuldenforderungen mit je einem Jahr Frist; F-01 geklärt |
 | Welten | Unsere Welt und eine Fantasywelt; räumliche Verbindung als Idee durch ein gemeinsames Lager konkretisiert; weitere Zugangsregeln offen; siehe F-02 |
 | Funktion des Shops | Handwerksbetrieb mit Materialkauf und einfachen Rezepten. Gebautes kommt ins gemeinsame Lager; ausgewählte Exemplare werden dauerhaft ausgestellt. Spieler setzt Preise, Tagesverkäufe ergeben sich aus Preis-Wert-Differenz und Verkaufslimit (E-038 bis E-042). Genaue Berechnung F-26, Herstellung F-37, Auslage F-25. |
-| Zentrale Vorgabe | Ein eigener Chaoswert pro Welt; beide möglichst niedrig halten. Berechnung und Grenzen offen; siehe F-12, F-15 und F-16 |
+| Zentrale Vorgabe | Die Forderungen beider Welten begleichen und gleichzeitig das Risiko der eigenen Angebote anhand indirekter Hinweise einschätzen. |
 | Genre und Perspektive | PDF Richtung: Handelssimulation mit Stadtkarte als Zentrum der Bedienung; konkrete Perspektive offen |
 | Tagesablauf | Welt wählen, Stadtkarte, ein Gebäude für die Tagesgeschäfte, Runde beenden, Ereignis mit Reaktion und gegebenenfalls Entscheidung, Tagesabschluss (E-032). Seit 0.7.1 kaufen Materialhändler unverbaute Rohstoffe mit 50 % Abschlag zurück (E-093). |
 | Stimmung und Erzählweise | Offen |
@@ -88,6 +90,6 @@ Ein konkretes Beispiel soll zeigen, wie dieselbe Handelsaufgabe in beiden Welten
 
 > Ein Isekai-Charakter übernimmt das Geschäft seiner Oma mit einem Laden in unserer Welt und einem in einer Fantasywelt. Die geerbten Waren bilden sein Startkapital. Als Handwerker kauft er Rohstoffe, stellt Produkte her und verkauft sie. Omas Brief warnt ihn vor Chaos; Gläubiger beider Welten geben ihm jeweils ein Jahr, ihre Schulden zurückzuzahlen. Er muss Geld verdienen und die Auswirkungen seiner Angebote selbst einschätzen, ohne die Welten ins Chaos zu stürzen.
 
-Details zum Weltenwechsel, wirtschaftliche Werte, Verkaufsberechnung und Chaosberechnung bleiben offen. Bei den bestätigten Spielenden sind Darstellung und Übergänge noch auszuarbeiten.
+Die endgültige Balance, weitere Handwerksbereiche und die spätere Auswahl beim Spielstart bleiben offen.
 
 Verknüpfte Dokumente: [Offene Fragen](offene-fragen.md), [Entscheidungen](entscheidungen.md).

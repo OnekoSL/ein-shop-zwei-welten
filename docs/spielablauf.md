@@ -1,11 +1,11 @@
 # Spielablauf
 
 **Stand:** 19. Dezember 2026  
-**Status:** Tagesablauf mit Weltwahl, einem Ortsbesuch, Ereignis und Tagesabschluss bestätigt (E-032). Rolle, Einkaufs- und Währungsregeln sowie vier Endtypen sind ebenfalls bestätigt; weitere Mechaniken bleiben auszuarbeiten.
+**Stand 0.8.0.** Omas Erbe führt zur freien Weltwahl. In jeder Welt gibt es bis zu 365 reguläre Tagesrunden und eine eigene Abrechnung beim Betreten von Tag 366.
 
 ## Spielerrolle und Handlungsmöglichkeiten
 
-Der Spieler ist ein Isekai-Charakter und übernimmt das Geschäft seiner Oma mit einem Laden in beiden Welten. Einfache, zum Geschäft passende Waren bilden sein Startkapital. Er handelt, um beim zweiten Gläubigerbesuch jeder Welt die geforderte Summe verfügbar zu haben. Dabei sollen die eigenen Chaoswerte beider Welten möglichst niedrig bleiben.
+Der Spieler ist ein Isekai-Charakter und übernimmt das Geschäft seiner Oma mit einem Laden in beiden Welten. Einfache, zum Geschäft passende Waren bilden sein Startkapital. Er handelt, um beim zweiten Gläubigerbesuch jeder Welt die geforderte Summe verfügbar zu haben. Mäßige Aufmerksamkeit kann die Nachfrage steigern, zu hohes Chaos beendet die Partie.
 
 Beide Geschäfte haben denselben Grundriss und nutzen ein einziges gemeinsames magisches Lager mit praktisch unbegrenzt Platz. Die übrigen Räume sind getrennt. Einkäufe und gebaute Produkte kommen ins Lager; ein Exemplar wird für die Auslage gewählt und bleibt bei normalen Verkäufen erhalten (E-038 und E-039). Rücknahme und Wechsel führen immer über das Lager und betreffen nur den besuchten eigenen Laden der aktiven Welt. Für dieselbe Variante in beiden Auslagen werden zwei separate Prototypen benötigt (E-057 und E-058). Siehe [Handel und Währungen](handel-und-waehrungen.md); Auslagenplätze und physischer Lagerzugang bleiben bei F-25 offen.
 
@@ -14,17 +14,17 @@ Beide Geschäfte haben denselben Grundriss und nutzen ein einziges gemeinsames m
 | Rolle | Isekai-Charakter und Erbe des Geschäfts seiner Oma; ihr Warenbestand bildet das Startkapital |
 | Aufgabe | Durch Handel Geld für die Gläubigerbesuche an Welttag 366 erwirtschaften; vorher keine Tilgung. Omas Warnung vor Chaos beachten. |
 | Handlungen | Beim Händler Preise ansehen, einkaufen, unverbaute Rohstoffe verkaufen und Gespräche führen. Im eigenen Laden Sortiment und Verkaufspreise wählen. Abrechnung zum Rundenende. |
-| Grenzen | Die geheimen Chaoswerte möglichst niedrig halten. Wiederholte Dumpingpreise schaden dem Ansehen bei anderen Händlern; genaue Berechnung und Folgen offen. |
+| Grenzen | Weltchaos 100 beendet die Partie. Wiederholte Dumpingpreise schaden dem Ansehen und können den Materialeinkauf verteuern. |
 | Rückmeldung | Ereignisse zeigen Auswirkungen; Gespräche können Misstrauen erkennen lassen. Eine mit Gewöhnung sinkende Preisdifferenz liefert einen weiteren Hinweis. Der Spieler erschließt Zusammenhänge selbst; Chaoswerte bleiben geheim (E-020, E-021 und E-023). |
 | Fortschritt | Offen: Was verändert sich durch wiederholtes Spielen? |
 
 ## Bestätigter Spielbeginn
 
-Der Spieler tritt das Erbe an, übernimmt die Waren und findet im Lager den Brief seiner Oma. Sie warnt ihn, die Welten nicht ins Chaos zu stürzen. Danach fordern Kredithaie in unserer Welt Omas Geld zurück. In der Fantasywelt folgen Halsabschneider mit einer ähnlich hohen Forderung. Beide gewähren ihm ein Jahr Zeit (E-026 bis E-028).
+Nach der Wahl der Schwierigkeit übernimmt der Spieler Omas Tischlerei mit zwei fertigen Küchenstühlen und Material für zwei weitere. Die beiden Kassen sind leer. Omas Brief warnt vor Chaos und nennt ihre letzten Verkaufspreise. Er kostet keinen Tag. Danach kann der Spieler frei wählen, in welcher Welt er beginnt (E-094 und E-095).
 
-Bestätigte Konkretisierung, E-029: Die Gläubiger erscheinen jeweils am ersten Tag der entsprechenden Welt als Ereignis und genau 365 Tage später, an Welttag 366, erneut. Erst dann nehmen sie das Geld; vorzeitige Tilgung ist ausgeschlossen. Bei Nichtzahlung nehmen sie den betroffenen Laden auseinander.
+Die örtlichen Gläubiger melden sich am Ende des jeweils ersten Tages zusätzlich zum normalen Tagesereignis. Beim Betreten von Welttag 366 wird vor jeder weiteren Handlung abgerechnet. Tag 365 ist der letzte reguläre Geschäftstag dieser Welt. Vorzeitige Tilgung ist ausgeschlossen (E-029 und E-096).
 
-Der genaue Einstieg und die Termine stehen in [Spielstart und Geschichte](spielstart-und-geschichte.md). Der Startbestand besteht aus einfachen, passenden Waren; konkrete Auswahl, Mengen, Werte und Forderungsbeträge bleiben bei F-30 offen. Keine laufenden Betriebskosten sind die aktuelle Entwurfsrichtung (I-067). Vier Endtypen sind bestätigt (E-031); Umfang des Ladenschadens und Übergang bei zeitversetzten Gläubigerterminen stehen bei F-29 aus.
+Den genauen [Startbestand](testsortiment-und-startbestand.md) und die [Forderungen je Schwierigkeitsstufe](spielstart-und-geschichte.md) legen E-094 und E-095 für 0.8.0 fest. Ältere Spielstände laufen ohne nachträgliche Schulden als freies Spiel weiter.
 
 ## Ideen zum Spielstart
 
@@ -57,9 +57,9 @@ Pro Tagesrunde wählt der Spieler einen Ort für seine Tagesgeschäfte. Die dort
 
 1. **Welt wählen:** Zu Beginn des Zugs entscheidet der Spieler kostenlos, in welcher Welt er den Tag verbringt. Die Wahl benötigt keinen vorherigen Ladenbesuch und bleibt für die gesamte Runde fest (E-067).
 2. **Gebäude auf der Stadtkarte wählen:** Die Stadtkarte dieser Welt erscheint. Der Spieler wählt den Ort für seine Tagesgeschäfte.
-3. **Tagesgeschäfte erledigen:** Im besuchten Gebäude kann er einkaufen, Preise ansehen und mit anwesenden Personen reden. Ein möglicher Verkauf dort bleibt eine Option (I-072). Im eigenen Geschäft wählt er Exemplare aus dem Lager für die Auslage und setzt ihre Preise. Normale Ausstellungsstücke bleiben bei Verkäufen erhalten; Herstellung neuer Exemplare und ihr Abschlusszeitpunkt bleiben auszuarbeiten.
+3. **Tagesgeschäfte erledigen.** Beim Händler kann der Spieler einkaufen, unverarbeitete Rohstoffe zurückverkaufen und Gespräche führen. Im eigenen Geschäft kann er Waren herstellen, ausstellen und Preise setzen.
 4. **Runde beenden:** Wenn der Spieler seine Tätigkeiten abgeschlossen hat, beendet er die Runde selbst.
-5. **Ereignis erleben und reagieren:** Danach folgt ein Ereignis. Der Spieler reagiert darauf und muss gegebenenfalls eine Entscheidung treffen. Eine Entscheidung ist nicht für jedes Ereignis festgelegt.
+5. **Ereignis erleben.** Auf das Tagesgeschäft folgt ein Ereignis. Am ersten Tag der jeweiligen Welt kommt die Forderung der Gläubiger hinzu.
 6. **Tagesabschluss ansehen:** Zuletzt wird der Tagesabschluss präsentiert.
 
 Weltwahl und Gebäudeauswahl gehören zum Beginn derselben Tagesrunde. Nur in der gewählten aktiven Welt vergeht ein Tag. Der Wechsel selbst kostet weder Geld noch einen zusätzlichen Tageszug. Ein Weltwechsel während des Ortsbesuchs, des Ereignisses oder des Tagesabschlusses ist ausgeschlossen; die nächste Wahl erfolgt zu Beginn der nächsten Runde (E-067). F-19 ist damit geklärt.
@@ -74,9 +74,9 @@ Beim Besuch fremder Geschäfte kann der Spieler außerdem Gespräche führen. Si
 
 **Bestätigte Preis- und Währungsregeln:** In der Fantasywelt gelten Goldmark, Silbergroschen und Pfennig; in unserer Welt Euro und Cent. Ein direkter Währungstausch ist nicht möglich. Jede Ware hat eigene Preise in beiden Welten, die deren Wertunterschiede abbilden. Der Vergleich 1 Pfennig = 1 Cent dient nur der Orientierung. Die Unterteilungen und Regeln stehen in [Handel und Währungen](handel-und-waehrungen.md).
 
-Die sichtbare Reihenfolge ist festgelegt: Runde beenden, Ereignis samt Reaktion, zuletzt Tagesabschluss. Der genaue Inhalt des Tagesabschlusses und die interne Reihenfolge der Verkaufs- und Auswirkungsberechnung bleiben offen. Aus der Präsentationsreihenfolge folgt noch keine Regel darüber, ob ein Ereignis die Verkäufe desselben Tages verändern kann; siehe F-26 und F-27.
+Die sichtbare Reihenfolge eines regulären Tages bleibt erhalten. Der Spieler beendet die Runde, sieht das Ereignis und bestätigt anschließend den Tagesabschluss. Intern verändert das Chaosereignis die Nachfrage bereits vor der Abrechnung der Verkäufe. Der Gläubigerbesuch am ersten Tag lässt diese Berechnung unverändert.
 
-Normale Verkäufe zusätzlicher Produkte verbrauchen den Prototyp nicht und sind nicht durch den Lagervorrat begrenzt. Nachfrage, Tageslimit und Vorfinanzierung bestimmen ihre Anzahl (E-049). Der Prototyp selbst wird bei fehlender Finanzierung verkauft; exotische Einzelstücke sind bereits beim Bau auf einen tatsächlichen Verkauf begrenzt. Beide Verkäufe entfernen das Produkt aus dem Besitz und schreiben den vollen Preis ohne erneuten Kostenabzug gut (E-043, E-044 und E-051). Die genaue Nachfrageformel und das Verhältnis der Abrechnung zu Ereignissen bleiben bei F-26 und F-27 in [Offene Fragen](offene-fragen.md) offen.
+Normale Verkäufe zusätzlicher Produkte verbrauchen den Prototyp nicht und sind nicht durch den Lagervorrat begrenzt. Nachfrage, Tageslimit und Vorfinanzierung bestimmen ihre Anzahl (E-049). Der Prototyp selbst wird bei fehlender Finanzierung verkauft; exotische Einzelstücke sind bereits beim Bau auf einen tatsächlichen Verkauf begrenzt. Beide Verkäufe entfernen das Produkt aus dem Besitz und schreiben den vollen Preis ohne erneuten Kostenabzug gut (E-043, E-044 und E-051). Weitere Fragen zur endgültigen Balance und zu Ereignisentscheidungen stehen in [Offene Fragen](offene-fragen.md) unter F-26 und F-27.
 
 **Bestätigte Chaosursache, E-024:** Bereits das Angebot einer Risikoware erhöht den Chaoswert der betroffenen Welt. Die Ware ist dort zu merkwürdig oder macht andere Waren wertlos. Tatsächliche Verkäufe sind bisher keine Voraussetzung. Ogerfleisch in unserer Welt kann durch Geschmack und Aussehen Verdacht auslösen; wird dieser untersucht, ist eine DNA-Analyse problematisch. Eine Uhr in der Fantasywelt ist ein weiteres Risikobeispiel (E-025). Stärke, Mengenwirkung und konkrete Folgeereignisse bleiben offen; siehe [Chaoswert](chaoswert.md).
 
@@ -86,7 +86,7 @@ Normale Verkäufe zusätzlicher Produkte verbrauchen den Prototyp nicht und sind
 
 **Weiterer Indikator für F-17, E-023:** Mit zunehmender Gewöhnung an eine Ware verringert sich ihre Preisdifferenz zwischen beiden Welten. Der Spieler kann die Preisentwicklung beobachten und daraus eigene Schlüsse ziehen. Die Vergleichsmethode und konkrete Bedingungen für einen geeigneten Angebotszeitpunkt bleiben offen; siehe [Handel und Währungen](handel-und-waehrungen.md).
 
-Auch eine Niederlage ohne gesonderte Vorabwarnung gehört zum gewünschten Spielerlebnis. Die Erkenntnis, durch eine Fehlentscheidung verloren zu haben, ist Teil des Lernens. Zu hohes Chaos und zwei unbezahlte Schulden sind als Verlustbedingungen bestätigt (E-031). Nach jeder beendeten Tagesrunde folgt ein Ereignis (E-032). Chaosgrenzwert, Übergänge zu den Enden sowie konkrete Ereignisarten, Auslöser und Entscheidungen bleiben offen; siehe F-14, F-27 und F-29 sowie [Chaoswert](chaoswert.md).
+Auch eine Niederlage ohne gesonderte Vorabwarnung gehört zum gewünschten Spielerlebnis. Die Erkenntnis, durch eine Fehlentscheidung verloren zu haben, ist Teil des Lernens. Zu hohes Chaos und zwei unbezahlte Schulden sind als Verlustbedingungen bestätigt (E-031). Nach jeder beendeten Tagesrunde folgt ein Ereignis (E-032). Bei Weltchaos 100 folgt auf den letzten gespeicherten Tagesbericht das Spielende. Weitere Ereignisentscheidungen bleiben bei F-27 offen.
 
 ### Auswertung beim Rundenende
 
@@ -94,13 +94,13 @@ Auch eine Niederlage ohne gesonderte Vorabwarnung gehört zum gewünschten Spiel
 | --- | --- | --- |
 | Verkäufe | Welche angebotenen Waren verkauft werden | Einfluss von Preisen, Nachfrage und verfügbaren Mengen |
 | Auswirkungen | Risikowarenangebote erhöhen Chaos durch Auffälligkeit oder Entwertung anderer Waren; wiederholte Dumpingpreise schaden der Reputation | Stärke, Mengenwirkung, Verhältnis zu Verkäufen und weitere Folgen |
-| Ereignis | Nach dem Beenden der Runde folgt ein Ereignis mit möglicher Reaktion oder Entscheidung; danach wird der Tagesabschluss präsentiert | Konkrete Arten, Auslöser, Entscheidungen und Zusammenführung allgemeiner, fester Gläubiger- und besonderer Markt-Ereignisse |
+| Ereignis | Am ersten Tag kommt zum normalen Tagesereignis die Forderung der örtlichen Gläubiger hinzu. | Weitere Entscheidungen und besonderes Marktereignis |
 
 ## Abschluss der Partie
 
-Es gibt vier Endtypen: zu hohes Chaos führt vorzeitig zu Game Over; zwei unbezahlte Schulden ergeben Game Over; genau eine bezahlte Schuld ergibt einen Sieg mit Verbleib in dieser Welt; beide bezahlten Schulden ergeben das gute Ende (E-031). Danach ist eine neue Aufgabe als Fortsetzung denkbar (I-069).
+Weltchaos 100 beendet die gesamte Partie vorzeitig. Bei beiden fälligen Forderungen ergeben zwei Zahlungen das gute Ende, eine Zahlung den Teilerfolg und zwei Ausfälle eine Niederlage (E-031 und E-092).
 
-Die Schuldenenden beziehen sich auf die endgültigen Zahlungsergebnisse beider Welten. Eine noch nicht fällige Forderung bleibt offen. Der Übergang bei zeitversetzten Terminen ist noch auszuarbeiten. Die Bedingungen stehen in [Spielenden](spielenden.md).
+In der abgerechneten Welt sind keine weiteren Geschäfte möglich. Hat der Spieler die erste fällige Schuld beglichen, kann er dort bleiben und die noch offene Welt endgültig aufgeben. Dieser Teilerfolg ist direkt nach der Abrechnung oder bei einer späteren Wahl der geretteten Welt möglich. Wird die erste Schuld nicht bezahlt, kann der Spieler in der anderen Welt noch einen Teilerfolg erreichen. Die genauen Bedingungen stehen in [Spielenden](spielenden.md).
 
 ## Tagesaktionsvariante und Weiterbildung aus dem PDF
 

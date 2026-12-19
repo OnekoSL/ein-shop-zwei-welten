@@ -1,6 +1,6 @@
 # Chaoswert
 
-**Stand:** 19. Dezember 2026 (0.7.1). **Status:** Version 0.6.0 begrenzt Angebots- und Weltchaos auf 0 bis 100, ergänzt einen günstigen Bereich von 20 bis 40, langsame Erholung und zustandsabhängige Händlergespräche (E-089 bis E-091). Materialpunkte, Nachfragebonus und Ereigniswahrscheinlichkeiten sind vorläufige Testbalance. Seit 0.7.0 beendet Weltchaos 100 einer Welt die gesamte Partie (E-092). Die Preiswirkung der Gewöhnung bleibt offen.
+**Stand:** 19. Dezember 2026 (0.8.0). **Status:** Version 0.6.0 begrenzt Angebots- und Weltchaos auf 0 bis 100, ergänzt einen günstigen Bereich von 20 bis 40, langsame Erholung und zustandsabhängige Händlergespräche (E-089 bis E-091). Materialpunkte, Nachfragebonus und Ereigniswahrscheinlichkeiten sind vorläufige Testbalance. Seit 0.7.0 beendet Weltchaos 100 einer Welt die gesamte Partie (E-092). Die Preiswirkung der Gewöhnung bleibt offen.
 
 ## Chaos, Gewöhnung und Spielende
 
@@ -65,7 +65,9 @@ Die Spieleroberfläche zeigt Ereignis und Handelsfolgen, keine Chaoszahlen, Chan
 
 Version 0.7.1 behält Speicherformat 5 bei. Dieses ergänzt je Welt `recovery_days` und versionierte Ereignisdiagnosen. Formate 1 bis 4 werden migriert. Vorhandenes Weltchaos wird bis zur Obergrenze beibehalten; die erreichte Gewöhnung wird proportional von den alten auf die neuen Materialpunkte übertragen und abgerundet, vollständig gewöhnte Waren bleiben gewöhnt. Angefangene Gewöhnungsfolgen bleiben erhalten, Erholung beginnt bei 0. Historische Tagesberichte und Ereignisse bleiben nach den damaligen Regeln gültig. Geld, Waren, Ansehen und Zufallsstartwert bleiben erhalten; vor Format 3 entsteht ein stabiler Zufallsstartwert. Erst erfolgreiches Speichern ersetzt die bisherige Datei und sichert deren Original.
 
-**Weiter offen:** Preisangleichung durch Gewöhnung (E-023), Erholung des Händleransehens, verzweigte Gespräche, Ereignisentscheidungen und weitere Spielenden. Dieser Schritt ergänzt Meilenstein 4, schließt ihn aber noch nicht ab.
+**Omas Erbe in 0.8.0.** Die Forderung an Welttag 1 ergänzt das normale Ereignis und lässt dessen Nachfragewirkung unverändert. Beim Betreten von Tag 366 gibt es keine weitere Handelsrunde und damit keinen neuen Chaoswurf. Erreicht Weltchaos zuvor 100, endet die gesamte Partie auch nach einer erfolgreichen Zahlung in der anderen Welt. Format 6 übernimmt frühere Partien als freies Spiel mit den bisherigen Chaosregeln.
+
+**Weiter offen:** Preisangleichung durch Gewöhnung (E-023), Erholung des Händleransehens, verzweigte Gespräche und weitere Ereignisentscheidungen. Dieser Schritt ergänzt Meilenstein 4, schließt ihn aber noch nicht ab.
 
 ## Bestätigter Kern
 
@@ -164,7 +166,7 @@ Eine fremde Ware kann durch Gewöhnung später weniger riskant handelbar werden.
 | Information und Reaktion | Ereignisse und Gespräche liefern indirekte Hinweise. Wie werden sie konkret dargestellt, und welche Reaktionen sind vor einer Niederlage möglich? | F-14 |
 | Risikoinformation | Geklärt: geheime Chaoswerte; indirekte Hinweise durch Auswirkungen, Gespräche und die Preisdifferenz als Gewöhnungsindikator. | F-35, E-020, E-021 und E-023 |
 | Reputation | Wie wird das Ansehen geführt und verändert, und wie wirkt es mit Chaos zusammen? | F-36 |
-| Grenze und Konsequenzen | Weltchaos 100 führt seit 0.7.0 zum Game Over der gesamten Partie. Weitere Folgen und Spielenden bleiben auszuarbeiten. | F-07, F-12 und E-031 |
+| Grenze und Konsequenzen | Weltchaos 100 führt seit 0.7.0 zum Game Over der gesamten Partie. Das Chaosende hat Vorrang vor den Schuldenenden. | F-07, F-12, E-031 und E-097 |
 
 Die Chaosformel ist bestätigt; Materialpunkte und Ereignisschwellen sind vorläufige Testbalance. Die Verlustgrenze ist seit E-092 Weltchaos 100 in mindestens einer Welt.
 
