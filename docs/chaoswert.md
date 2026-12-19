@@ -1,8 +1,8 @@
 # Chaoswert
 
-**Stand:** 31. Oktober 2026. **Status:** Version 0.6.0 begrenzt Angebots- und Weltchaos auf 0 bis 100, ergänzt einen günstigen Bereich von 20 bis 40, langsame Erholung und zustandsabhängige Händlergespräche (E-089 bis E-091). Materialpunkte, Nachfragebonus und Ereigniswahrscheinlichkeiten sind vorläufige Testbalance. Seit 0.7.0 beendet Weltchaos 100 einer Welt die gesamte Partie (E-092). Die Preiswirkung der Gewöhnung bleibt offen.
+**Stand:** 19. Dezember 2026 (0.7.1). **Status:** Version 0.6.0 begrenzt Angebots- und Weltchaos auf 0 bis 100, ergänzt einen günstigen Bereich von 20 bis 40, langsame Erholung und zustandsabhängige Händlergespräche (E-089 bis E-091). Materialpunkte, Nachfragebonus und Ereigniswahrscheinlichkeiten sind vorläufige Testbalance. Seit 0.7.0 beendet Weltchaos 100 einer Welt die gesamte Partie (E-092). Die Preiswirkung der Gewöhnung bleibt offen.
 
-## Umgesetzte Regel seit 0.6.0, Chaosende seit 0.7.0
+## Chaos, Gewöhnung und Spielende
 
 **Ergänzung 0.5.0:** Dumping und erste Händlerreaktionen sind inzwischen separat umgesetzt; siehe [Reputation und Gespräche](reputation-und-gespraeche.md). Sie erhöhen Weltchaos nicht automatisch und verändern die folgenden Chaosregeln nicht.
 
@@ -55,13 +55,15 @@ Bis Risiko 40 ist das Ereignis Neugier bei passendem Angebotschaos, sonst Ruhe. 
 
 Bei Risiko 41 gibt es 4 % Gerüchte und 96 % Ruhe. Bei 60 sind es 20 % Misstrauen, 60 % Gerüchte und 20 % Ruhe. Bei 100 sind es 40 % Untersuchung, 35 % Misstrauen, 20 % Gerüchte und 5 % Ruhe. Das sind vorläufige Testwahrscheinlichkeiten.
 
-Die bisherige Marktberechnung bleibt die Grundlage. Am eigenen Ladenbesuch wird ihre Nachfrage je Angebot mit dem Ereignisfaktor multipliziert und abgerundet. Danach folgen die bisherigen Grenzen für Produktion und Finanzierung. Bei Nachfrage 0 wird auch ein unfinanzierbarer Prototyp nicht verkauft. Bei anderen Ortsbesuchen entsteht durch ein Ereignis kein zusätzlicher Verkauf oder Kostenabzug. Es gibt eigene Ereignistexte für beide Welten; konkrete Auswahlentscheidungen folgen später.
+**Testbalance seit 0.7.1.** Beim Besuch des eigenen Ladens erhöht Neugier die berechnete Nachfrage für jedes noch ungewöhnliche Angebot um 20 %. Das Ergebnis wird pro Angebot kaufmännisch auf ganze Interessenten gerundet. Bei 3 Interessenten steigt die Nachfrage auf 4 (3 × 1,2 = 3,6), bei 2 bleibt sie bei 2 (2 × 1,2 = 2,4). Bei negativen Ereignissen wird weiterhin abgerundet. Bei Misstrauen bleibt von 3 Interessenten beispielsweise 1 übrig (3 × 0,5 = 1,5).
+
+Erst danach greifen Tageslimit und Finanzierung. Bei Nachfrage 0 wird auch ein unfinanzierbarer Prototyp nicht verkauft. Bei anderen Ortsbesuchen entsteht durch ein Ereignis kein zusätzlicher Verkauf oder Kostenabzug. Es gibt eigene Ereignistexte für beide Welten; konkrete Auswahlentscheidungen folgen später.
 
 Interne Reihenfolge: Auslage und bisherige Gewöhnung lesen → Weltchaos und Erholung fortschreiben → Ereignis bestimmen → Gewöhnung für den Folgetag fortschreiben → gegebenenfalls Verkäufe mit Ereigniswirkung berechnen → Ereignis anzeigen → beim Bestätigen den gesamten Tagesabschluss atomar speichern. Der Nachfragebonus verwendet noch die heutige Gewöhnung, nicht die gerade für morgen verdiente Senkung. Bis zum erfolgreichen Speichern bleibt der Tageszustand unverändert. Wiederholte Speicherfehler vervielfachen keine Wirkung. Ein gespeicherter Partiezufall zusammen mit Welt und Welttag hält den Wurf auch beim erneuten Laden desselben Tages stabil.
 
 Die Spieleroberfläche zeigt Ereignis und Handelsfolgen, keine Chaoszahlen, Chancen oder Gewöhnungszähler. Bei Schmied, Sägewerk und Schneider öffnet „Über die Lage sprechen“ Hinweise auf die aktuelle Aufmerksamkeit, Misstrauen, beginnende Erholung, erreichte Gewöhnung und Händlerverärgerung. Gespräche kosten keinen zusätzlichen Tag und ändern keine Werte.
 
-Speicherformat 5 ergänzt je Welt `recovery_days` und versionierte Ereignisdiagnosen. Formate 1 bis 4 werden migriert. Vorhandenes Weltchaos wird bis zur Obergrenze beibehalten; die erreichte Gewöhnung wird proportional von den alten auf die neuen Materialpunkte übertragen und abgerundet, vollständig gewöhnte Waren bleiben gewöhnt. Angefangene Gewöhnungsfolgen bleiben erhalten, Erholung beginnt bei 0. Historische Tagesberichte und Ereignisse bleiben nach den damaligen Regeln gültig. Geld, Waren, Ansehen und Zufallsstartwert bleiben erhalten; vor Format 3 entsteht ein stabiler Zufallsstartwert. Erst erfolgreiches Speichern ersetzt die bisherige Datei und sichert deren Original.
+Version 0.7.1 behält Speicherformat 5 bei. Dieses ergänzt je Welt `recovery_days` und versionierte Ereignisdiagnosen. Formate 1 bis 4 werden migriert. Vorhandenes Weltchaos wird bis zur Obergrenze beibehalten; die erreichte Gewöhnung wird proportional von den alten auf die neuen Materialpunkte übertragen und abgerundet, vollständig gewöhnte Waren bleiben gewöhnt. Angefangene Gewöhnungsfolgen bleiben erhalten, Erholung beginnt bei 0. Historische Tagesberichte und Ereignisse bleiben nach den damaligen Regeln gültig. Geld, Waren, Ansehen und Zufallsstartwert bleiben erhalten; vor Format 3 entsteht ein stabiler Zufallsstartwert. Erst erfolgreiches Speichern ersetzt die bisherige Datei und sichert deren Original.
 
 **Weiter offen:** Preisangleichung durch Gewöhnung (E-023), Erholung des Händleransehens, verzweigte Gespräche, Ereignisentscheidungen und weitere Spielenden. Dieser Schritt ergänzt Meilenstein 4, schließt ihn aber noch nicht ab.
 

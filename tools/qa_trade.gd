@@ -197,6 +197,10 @@ func _run() -> void:
 	check(prices.state.data.worlds.real.prices.oak == 1100, "Other world production uses last published source price")
 	finish(prices)
 
+	_test_resale_recovery()
+	_test_resale_prices()
+	_test_resale_rejections()
+	_test_resale_retry()
 	_test_migration()
 	_test_retry()
 	for text in ["", "0", "-1", "1,234", "1e3", "NaN", "1.2.3", "10000000000,01"]:
@@ -207,6 +211,136 @@ func _run() -> void:
 	file.store_string(JSON.stringify({"passed": passed, "failed": failed}, "\t"))
 	print("TRADE QA: %d passed, %d failed" % [passed.size(), failed.size()])
 	quit(0 if failed.is_empty() else 1)
+
+func _test_resale_recovery() -> void:
+	var s := session()
+	visit(s, "real", "sawmill")
+	check(s.buy_material("pine", 20), "Spend all euros on pine")
+	finish(s)
+	visit(s, "fantasy", "sawmill")
+	check(s.buy_material("spruce", 25), "Spend all silver on spruce")
+	finish(s)
+	var empty := {"eur_cent": 0, "fantasy_pfennig": 0}
+	check(s.continue_game().is_empty() and s.state.data.money == empty, "Reload with both wallets empty")
+	check(s.state.data.inventory.materials == {"pine": 20, "spruce": 25}, "Only wood remains after reload")
+	visit(s, "real", "sawmill")
+	check(GameCatalog.resale_price("pine") == 250 and s.sell_material("pine", 2), "Sell two pine at 2.50 EUR each")
+	check(s.state.data.money == {"eur_cent": 500, "fantasy_pfennig": 0}, "Five euros are immediately available")
+	check(s.state.data.inventory.materials == {"pine": 18, "spruce": 25}, "Resale only removes the two pine")
+	finish(s)
+	var report: Dictionary = s.state.data.last_summary
+	check(report.start_money == empty and report.end_money == s.state.data.money, "Resale report reconciles both balances")
+	check(report.sales.is_empty() and report.income == empty and report.costs == empty, "Resale does not count as shop production or income")
+	check(report.transactions.size() == 1 and report.transactions[0].get("kind") == "material_sale" and report.transactions[0].amount == 500 and report.transactions[0].currency == "eur_cent", "Resale is a single positive euro credit")
+	var boundary := s.state.data.duplicate(true)
+	check(s.continue_game().is_empty() and s.state.data == boundary, "Resale credit, stock and report reload exactly")
+	_test_resale_validation(boundary)
+	visit(s, "real", "smith")
+	check(s.buy_material("real_iron_nails", 1), "Use rescued funds to buy nails")
+	finish(s)
+	var purchases: Array = s.state.data.last_summary.transactions
+	check(s.state.data.money.eur_cent == 200 and purchases.size() == 1 and purchases[0].amount == 300 and purchases[0].get("kind") != "material_sale", "Nails remain a 3 EUR expense")
+	visit(s, "real", "shop")
+	check(s.craft("kitchen_chair", ["pine", "real_iron_nails"]) and s.exhibit("p000001", 0, 2000), "Build and exhibit the first chair after recovery")
+	finish(s)
+	report = s.state.data.last_summary
+	check(report.sales.size() == 1 and report.sales[0].prototype_sold and report.income.eur_cent == 2000, "Insufficient production funds sell the prototype for 20 EUR")
+	check(s.state.data.inventory.materials == {"pine": 17, "spruce": 25} and s.state.data.prototypes.is_empty(), "Crafting consumed a single further pine and the nails")
+	check(s.continue_game().is_empty() and s.state.data.money == {"eur_cent": 2200, "fantasy_pfennig": 0}, "Trading resumes with 22 EUR and no silver")
+
+func _test_resale_validation(valid: Dictionary) -> void:
+	if valid.last_summary.transactions.size() != 1:
+		check(false, "Expected one resale to validate")
+		return
+	for change in [{"kind": "unknown"}, {"kind": "purchase"}, {"kind": null}, {"amount": 0}, {"amount": -1}, {"amount": 1.5}, {"currency": "fantasy_pfennig"}]:
+		var invalid := valid.duplicate(true)
+		invalid.last_summary.transactions[0].merge(change, true)
+		check(GameState.decode(invalid).state == null, "Invalid resale transaction rejected: " + str(change))
+	for location in ["shop", "library"]:
+		var invalid := valid.duplicate(true)
+		invalid.last_summary.location_id = location
+		check(GameState.decode(invalid).state == null, "Reject resale outside a supplier visit: " + location)
+
+func _test_resale_prices() -> void:
+	for world in GameState.WORLDS:
+		var s := session()
+		var currency := GameCatalog.currency(world)
+		var expected: Dictionary = s.state.data.money.duplicate()
+		for merchant in ["sawmill", "smith", "tailor"]:
+			var items := GameCatalog.materials_for(world, merchant)
+			var local: Dictionary = s.state.data.worlds[world]
+			local.day = 15 if merchant == "tailor" else maxi(8, local.day)
+			for id in items:
+				s.state.data.inventory.materials[id] = 3
+				local.dumping_materials[id] = 6
+			visit(s, world, merchant)
+			for id in items:
+				var base: int = GameCatalog.material(id).base_price
+				var price := GameCatalog.resale_price(id)
+				check(local.prices[id] != base and price * 2 == base, "Half the base price despite week and surcharge: " + id)
+				check(s.sell_material(id, 1) and s.state.data.inventory.materials.get(id) == 2, "Partial resale: " + id)
+				expected[currency] += price
+				check(s.state.data.money == expected, "Immediate credit in source currency: " + id)
+				check(s.sell_material(id, 2) and not s.state.data.inventory.materials.has(id), "Full remaining stock removed: " + id)
+				expected[currency] += 2 * price
+				check(not s.sell_material(id, 1) and s.state.data.money == expected, "Exhausted stock cannot generate further credit: " + id)
+			finish(s)
+			var entries: Array = s.state.data.last_summary.transactions
+			check(entries.size() == 2 * items.size() and s.state.data.money == expected, "No repeated credits or rejected sales in report: " + world + merchant)
+			for index in mini(entries.size(), 2 * items.size()):
+				var entry: Dictionary = entries[index]
+				var amount := GameCatalog.resale_price(items[index / 2]) * (1 + index % 2)
+				check(entry.get("kind") == "material_sale" and entry.currency == currency and entry.amount == amount and not entry.label.is_empty(), "Itemized resale: %s %s %d" % [world, merchant, index])
+		check(s.continue_game().is_empty() and s.state.data.money == expected and s.state.data.inventory.materials.is_empty(), "All local resales persist: " + world)
+
+func _test_resale_rejections() -> void:
+	var s := session()
+	s.state.data.inventory.materials = {"pine": 3, "spruce": 2, "oak": 1_000_001, "real_iron_nails": 1}
+	s.state.data.money.eur_cent = GameState.MAX_VALUE - 500_000_250 # One million oak and one pine.
+	check(s.saves.save_game(s.state).is_empty() and s.continue_game().is_empty(), "Load boundary stock and balances")
+	check(not s.sell_material("pine", 1), "Resale blocked before world selection")
+	visit(s, "real", "shop")
+	check(s.craft("kitchen_chair", ["pine", "real_iron_nails"]), "Use all loose nails for one stored chair")
+	finish(s)
+	visit(s, "real", "smith")
+	check(not s.sell_material("pine", 1), "Wrong supplier refuses pine")
+	check(not s.sell_material("real_iron_nails", 1) and s.state.data.inventory.prototype_ids.size() == 1, "Nails built into a stored chair cannot be resold")
+	finish(s)
+	check(s.state.data.last_summary.transactions.is_empty(), "Wrong supplier recorded no sale")
+	visit(s, "real", "sawmill")
+	var before := s.state.data.duplicate(true)
+	check(not s.sell_material("unknown", 1) and not s.sell_material("spruce", 1), "Unknown or foreign material refused")
+	check(not s.sell_material("pine", 0) and not s.sell_material("pine", -1), "Zero and negative quantities refused")
+	check(not s.sell_material("pine", 3) and not s.sell_material("oak", 1_000_001), "Insufficient stock and oversized quantity refused")
+	check(s.state.data == before, "Rejected sales leave stock and balances untouched")
+	check(s.sell_material("oak", 1_000_000) and s.state.data.inventory.materials.oak == 1, "Allow the exact maximum transaction quantity")
+	check(not s.sell_material("pine", 2) and s.state.data.money.eur_cent == GameState.MAX_VALUE - 250 and s.state.data.inventory.materials.pine == 2, "Reject wallet overflow atomically")
+	check(s.sell_material("pine", 1) and s.state.data.money.eur_cent == GameState.MAX_VALUE, "Inclusive wallet limit allowed")
+	finish(s)
+	check(s.state.data.last_summary.transactions.size() == 2, "Only the two accepted boundary sales were recorded")
+
+func _test_resale_retry() -> void:
+	var saves := RejectSave.new(directory.path_join("resale-retry"))
+	var s := GameSession.new(saves)
+	check(s.new_game(), "New resale retry session")
+	visit(s, "fantasy", "sawmill")
+	check(s.buy_material("spruce", 25), "Empty silver balance for retry")
+	finish(s)
+	var original := s.state.data.duplicate(true)
+	var bytes := FileAccess.get_file_as_bytes(saves.path)
+	visit(s, "fantasy", "sawmill")
+	check(s.sell_material("spruce", 3) and s.continue_game().is_empty() and s.state.data == original, "Discard restores stock and undoes credit")
+	visit(s, "fantasy", "sawmill")
+	check(s.sell_material("spruce", 3) and s.buy_material("spruce", 1), "Spend 4 S of the 6 S credit in the same visit")
+	check(s.end_round() and not s.sell_material("spruce", 1), "Frozen event refuses more sales")
+	saves.reject = true
+	check(not s.finish_event() and not s.finish_event(), "Resale save fails twice")
+	check(FileAccess.get_file_as_bytes(saves.path) == bytes and saves.load_game().state.data == original, "Failed writes preserve old balance and stock on disk")
+	saves.reject = false
+	check(s.finish_event() and not s.finish_event() and s.next_round(), "Commit mixed visit exactly once")
+	check(s.continue_game().is_empty() and s.state.data.money.fantasy_pfennig == 200 and s.state.data.inventory.materials.spruce == 23, "One credit and one expense survive retry and reload")
+	var entries: Array = s.state.data.last_summary.transactions
+	check(entries.size() == 2 and entries[0].get("kind") == "material_sale" and entries[0].amount == 600 and entries[1].get("kind") != "material_sale" and entries[1].amount == 400, "Resale and expense stay distinct and ordered")
 
 func _test_migration() -> void:
 	var old := GameState.new().data

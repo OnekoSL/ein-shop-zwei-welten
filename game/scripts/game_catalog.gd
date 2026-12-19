@@ -53,6 +53,11 @@ static func materials_for(world: String, merchant: String) -> Array[String]:
 static func currency(world: String) -> String:
 	return "eur_cent" if world == "real" else "fantasy_pfennig"
 
+static func resale_price(id: String) -> int:
+	# Weekly price changes and supplier surcharges only affect purchases.
+	@warning_ignore("integer_division")
+	return int(material(id).base_price) / 2
+
 static func prices(world: String, week: int) -> Dictionary:
 	var result: Dictionary = {}
 	for row in MATERIAL_ROWS:

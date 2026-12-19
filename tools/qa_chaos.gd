@@ -117,6 +117,7 @@ func _run() -> void:
 	check(s.continue_game().is_empty() and s.state.data == exact, "Discard restores previous familiarity and display")
 
 	_test_events()
+	_test_curiosity_sales()
 	_test_scale_and_recovery()
 	_test_dialogue()
 	_test_migration()
@@ -150,10 +151,11 @@ func _test_events() -> void:
 	state.data.money = {"eur_cent": 100000, "fantasy_pfennig": 100000}
 	var id := add_offer(state, "real", 0, ["oak", "magic_nails"])
 	var normal: int = MarketRules.demand(state, "real")[id]
-	check(normal > 0, "Demand fixture has buyers")
+	check(normal == 8, "Event fixture starts with eight buyers")
+	var expected := {"curiosity": 10, "quiet": 8, "rumors": 6, "concern": 4, "inspection": 0}
 	for event_id in ChaosRules.EVENTS:
 		var demand := ChaosRules.affected_demand(state, "real", event_id)
-		check(demand[id] == normal * int(ChaosRules.EVENTS[event_id].demand_percent) / 100, "Event scales demand: " + event_id)
+		check(demand[id] == expected[event_id], "Event scales demand: " + event_id)
 		var settled := TradeRules.settle(state, "real", demand)
 		check(settled.rows[0].demand == demand[id] and settled.rows[0].sold <= demand[id], "Settlement respects event: " + event_id)
 	state.data.money = {"eur_cent": 0, "fantasy_pfennig": 0}
@@ -167,6 +169,55 @@ func _test_events() -> void:
 	s.state.data.worlds.real.familiarity[key] = {"reduction": 1, "streak": 1}
 	day(s, "real", "shop")
 	check(not s.state.data.prototypes.has(id) and s.state.data.worlds.real.familiarity[key] == {"reduction": 1, "streak": 0}, "Selling last prototype interrupts only unfinished streak")
+
+func _test_curiosity_sales() -> void:
+	var s := GameSession.new(SaveService.new(directory.path_join("curiosity")))
+	check(s.new_game(), "New curiosity game")
+	var id := add_offer(s.state, "real", 0, ["moonwood", "magic_nails"])
+	s.state.data.worlds.real.display[0].price_minor = 8000
+	s.state.data.money.fantasy_pfennig = 17000 # Five chairs at 34 S each.
+	var source := s.state.copy()
+	var normal := TradeRules.settle(source, "real")
+	check(normal.rows[0].demand == 3 and normal.rows[0].sold == 3, "Single 80 EUR chair sells three without curiosity")
+	check(ChaosRules.affected_demand(source, "real", "concern")[id] == 1, "Concern still floors 1.5 buyers")
+	day(s, "real", "shop")
+	var report: Dictionary = s.state.data.last_summary
+	var sale: Dictionary = report.sales[0]
+	check(report.event_id == "curiosity" and report.chaos.offered == 20, "Single chair triggers curiosity at the lower boundary")
+	check(sale.demand == 4 and sale.sold == 4 and sale.limit == 4 and sale.affordable == 5, "Rounded curiosity sells a fourth chair")
+	check(report.costs == {"eur_cent": 0, "fantasy_pfennig": 13600} and report.income == {"eur_cent": 32000, "fantasy_pfennig": 0}, "Four chairs cost 136 S and bring in 320 EUR")
+	check(s.continue_game().is_empty() and s.state.data.last_summary == report, "Rounded curiosity report survives reload")
+
+	# Before 0.7.1, curiosity left demand at three for the same chair.
+	var old := s.state.copy()
+	old.data.money = normal.state.data.money
+	old.data.last_summary.merge({"sales": normal.rows, "end_money": old.data.money, "costs": normal.costs, "income": normal.income}, true)
+	var loaded := GameState.decode(old.data)
+	check(loaded.state != null and loaded.state.data.last_summary == old.data.last_summary, "Earlier curiosity sales remain as recorded")
+
+	var partial := source.copy()
+	partial.data.money.fantasy_pfennig = 6800
+	var limited := TradeRules.settle(partial, "real", ChaosRules.affected_demand(partial, "real", "curiosity"))
+	check(limited.rows[0].demand == 4 and limited.rows[0].sold == 2 and limited.state.data.prototypes.has(id), "Partial financing still limits sales and keeps the prototype")
+	check(limited.state.data.money == {"eur_cent": 26000, "fantasy_pfennig": 0}, "Two chairs use only the available 68 S")
+
+	# Price in cents, market demand, rounded demand, sales after the production cap.
+	for sample in [[7000, 4, 5, 4], [10000, 2, 2, 2], [14000, 1, 1, 1], [17000, 0, 0, 0]]:
+		var priced := source.copy()
+		priced.data.worlds.real.display[0].price_minor = sample[0]
+		var demand := ChaosRules.affected_demand(priced, "real", "curiosity")
+		var settled := TradeRules.settle(priced, "real", demand)
+		check(MarketRules.demand(priced, "real")[id] == sample[1] and demand[id] == sample[2] and settled.rows[0].sold == sample[3], "Rounded demand and capped sales at %d cents" % sample[0])
+
+	var local := add_offer(source, "real", 1, ["pine", "real_iron_nails"], "side_table")
+	source.data.worlds.real.display[1].price_minor = 2500
+	var familiar := add_offer(source, "real", 2, ["oak", "magic_nails"], "wooden_chest")
+	var key := ChaosRules.variant_key(source.data.prototypes[familiar])
+	source.data.worlds.real.familiarity[key] = {"reduction": 8, "streak": 0}
+	var base := MarketRules.demand(source, "real")
+	var bonus := ChaosRules.affected_demand(source, "real", "curiosity")
+	check(bonus[id] == 4 and base[local] >= 3 and bonus[local] == base[local], "Curiosity skips ordinary goods with buyers")
+	check(base[familiar] >= 3 and bonus[familiar] == base[familiar], "Curiosity skips fully familiar goods with buyers")
 
 func _test_migration() -> void:
 	var legacy := GameState.new().data

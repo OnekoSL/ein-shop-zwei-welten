@@ -125,6 +125,25 @@ func _price_input(parent: Node, key: String, initial: String = "") -> LineEdit:
 	unit.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	return edit
 
+func _offer_price_hint(card: Node, edit: LineEdit, index: int, current_price: int) -> void:
+	var hint := UiHelpers.label(card, "", 18)
+	hint.name = "OfferPriceHint_%d" % index
+	var amount := UiHelpers.money(current_price, world_id == "fantasy")
+	var update_hint := func(text: String) -> void:
+		var draft := parse_price(text)
+		hint.visible = draft != current_price
+		if not hint.visible:
+			hint.text = ""
+		elif draft < 0:
+			hint.text = "Ungültige Eingabe. Es gelten weiterhin %s pro Stück." % amount
+		else:
+			hint.text = "Bis du „Preis setzen“ wählst, gelten %s pro Stück." % amount
+	hint.resized.connect(func() -> void:
+		if hint.is_visible_in_tree() and edit.has_focus():
+			_scroll.ensure_control_visible(hint))
+	edit.text_changed.connect(update_hint)
+	update_hint.call(edit.text)
+
 static func parse_price(text: String) -> int:
 	var expression := RegEx.new()
 	expression.compile("^[0-9]+([,.][0-9]{1,2})?$")
@@ -172,11 +191,12 @@ func _merchant() -> void:
 	for id in GameCatalog.materials_for(world_id, location_id):
 		var item := GameCatalog.material(id)
 		var price: int = state.data.worlds[world_id].prices[id]
+		var stock: int = state.data.inventory.materials.get(id, 0)
 		var card := _card(item.name)
 		UiHelpers.label(card, item.description, 18, true)
 		if ReputationRules.surcharge(state.data.worlds[world_id].dumping_materials.get(id, 0)) > 0:
 			UiHelpers.label(card, "„Nach deinen Billigangeboten bekommst du diesen Rohstoff nur noch mit Aufschlag.“", 18, true)
-		UiHelpers.label(card, "%s je Posten · Lager: %d · Unbegrenzt lieferbar" % [UiHelpers.money(price, world_id == "fantasy"), state.data.inventory.materials.get(id, 0)], 20)
+		UiHelpers.label(card, "%s je Posten · Lager: %d · Unbegrenzt lieferbar" % [UiHelpers.money(price, world_id == "fantasy"), stock], 20)
 		var row := _row(card)
 		var quantity_label := UiHelpers.label(row, "Menge", 18)
 		quantity_label.autowrap_mode = TextServer.AUTOWRAP_OFF
@@ -185,6 +205,7 @@ func _merchant() -> void:
 		quantity.min_value = 1
 		quantity.max_value = 1_000_000
 		quantity.step = 1
+		quantity.update_on_text_changed = true
 		quantity.custom_minimum_size = Vector2(150, 48)
 		quantity.value = memory.get(quantity.name, 1)
 		row.add_child(quantity)
@@ -195,6 +216,25 @@ func _merchant() -> void:
 		UiHelpers.button(row, "Kaufen", "Buy_" + id, func() -> void:
 			quantity.apply()
 			command_requested.emit("buy_material", [id, int(quantity.value)]))
+		if stock > 0:
+			var resale_price := GameCatalog.resale_price(id)
+			UiHelpers.label(card, "Rückkauf für %s je Posten · 50 %% des Basispreises" % UiHelpers.money(resale_price, world_id == "fantasy"), 18, true)
+			var resale_row := _row(card)
+			var resale_total := UiHelpers.label(resale_row, "", 20)
+			resale_total.name = "ResaleTotal_" + id
+			resale_total.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			var sell := UiHelpers.button(resale_row, "Verkaufen", "Sell_" + id, func() -> void:
+				quantity.apply()
+				command_requested.emit("sell_material", [id, int(quantity.value)]), true)
+			var update_resale := func(value: float) -> void:
+				sell.disabled = int(value) > stock
+				if sell.disabled:
+					resale_total.text = "Du kannst höchstens %d Posten verkaufen." % stock
+					return
+				var amount := UiHelpers.money(resale_price * int(value), world_id == "fantasy")
+				resale_total.text = "Du erhältst %s für %d Posten." % [amount, int(value)]
+			quantity.value_changed.connect(update_resale)
+			update_resale.call(quantity.value)
 	UiHelpers.label(_body, "Einkäufe gehen ins gemeinsame Lager. Heute bleibt dein eigener Laden geschlossen.", 18, true)
 
 func _library() -> void:
@@ -282,6 +322,8 @@ func _warehouse() -> void:
 		if state.data.inventory.materials.has(row[0]):
 			lines.append("%s × %d · %s" % [row[1], state.data.inventory.materials[row[0]], UiHelpers.WORLD_NAMES[row[2]]])
 	UiHelpers.label(materials, "Noch keine Materialien eingelagert." if lines.is_empty() else "\n".join(lines), 20)
+	if not lines.is_empty():
+		UiHelpers.label(materials, "Unverarbeitete Rohstoffe kannst du beim ursprünglichen Händler verkaufen.", 18, true)
 	for recipe_id in GameCatalog.RECIPES:
 		var ids: Array = state.data.inventory.prototype_ids.filter(func(id: String) -> bool: return state.data.prototypes[id].recipe_id == recipe_id)
 		if ids.is_empty():
@@ -315,6 +357,7 @@ func _display() -> void:
 			var price := _price_input(row, "OfferPrice_%d" % index, _price_text(slot.price_minor))
 			UiHelpers.button(row, "Preis setzen", "Price_%d" % index, func() -> void: command_requested.emit("set_price", [index, parse_price(price.text)]))
 			UiHelpers.button(row, "Ins Lager", "Withdraw_%d" % index, func() -> void: command_requested.emit("withdraw", [index]), true)
+			_offer_price_hint(card, price, index, slot.price_minor)
 	UiHelpers.label(_body, "Ohne Geld für ein weiteres Stück kann bei Nachfrage der Prototyp selbst verkauft werden. Die Nachfrage erfährst du im Tagesabschluss.", 18, true)
 
 func _market() -> void:

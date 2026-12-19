@@ -114,7 +114,7 @@ func _show_game() -> void:
 
 
 func _trade_action(action: String, arguments: Array) -> void:
-	if action in ["buy_material", "buy_recipe", "learn", "craft", "exhibit", "withdraw", "set_price", "analyze"]:
+	if action in ["buy_material", "sell_material", "buy_recipe", "learn", "craft", "exhibit", "withdraw", "set_price", "analyze"]:
 		if action in ["exhibit", "withdraw"]:
 			var index: int = arguments[1] if action == "exhibit" else arguments[0]
 			_current_screen.view_memory.erase("OfferPrice_%d" % index)

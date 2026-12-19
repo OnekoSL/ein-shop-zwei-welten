@@ -1,4 +1,4 @@
-Ein Shop, zwei Welten — Prototyp 0.7.0
+Ein Shop, zwei Welten — Prototyp 0.7.1
 
 Den gesamten ZIP-Inhalt entpacken und EinShopZweiWelten.exe starten.
 Die EXE, die PCK-Datei und alle weiteren Exportdateien zusammen lassen.
@@ -17,6 +17,11 @@ Auf der Stadtkarte stehen Welt, Tag, Ortsauswahl und Betreten links;
 rechts sind die fuenf Gebaeude auswaehlbar.
 Beide Welten haben fuenf Orte. Saegewerk, Schmied und Schneider verkaufen
 je drei Materialien ins gemeinsame Lager. Preise aendern sich ab Tag 8 woechentlich.
+Unverbaute Rohstoffe kauft der urspruengliche Haendler zurueck. Waehle die
+Menge und pruefe den Erloes vor dem Klick auf Verkaufen. Du erhaeltst
+50 % des festen Basispreises in der Einkaufswaehrung. Wochenpreise und
+Haendleraufschlaege aendern diesen Betrag nicht. Zwei Posten Kiefernholz
+bringen beispielsweise 5 Euro. Das Geld ist im selben Besuch verfuegbar.
 In der Bibliothek einmal kostenlos lernen und zusaetzlich Rezepte kaufen.
 Analyse wird in der Fantasybibliothek statt Tischlern gelernt.
 
@@ -27,6 +32,8 @@ Ein Rezept und vorhandene Materialien waehlen, einen Prototyp herstellen,
 dann auf einem der drei Auslagenplaetze ausstellen und einen Preis eingeben.
 Preise in Euro bzw. Silber, mit Komma oder Punkt und bis zu zwei Nachkommastellen.
 Die Waehrung bleibt direkt neben jedem Preisfeld sichtbar.
+Bei einem bestehenden Angebot gilt der neue Preis erst nach Preis setzen.
+Bis dahin zeigt ein Hinweis den gueltigen Stueckpreis.
 Ruecknahme und Platzwechsel erfolgen ueber das Lager.
 Analyse zeigt an untersuchten Exemplaren die Werte beider Welten.
 Lange Ansichten mit Mausrad oder fokussiertem Scrollbereich und Pfeiltasten lesen.
@@ -35,7 +42,9 @@ Nur beim eigenen Ladenbesuch wird verkauft. Alle Plaetze teilen das Geld vor
 der Abrechnung; saemtliche Einnahmen werden erst danach gutgeschrieben.
 Normale Verkaeufe behalten den Prototyp. Bei Nachfrage ohne Geld fuer ein
 weiteres Stueck wird der Prototyp selbst verkauft. Der Tagesabschluss zeigt
-Nachfrage, Limit, Finanzierung, Kosten und Erloes.
+den abgerechneten Stueckpreis, Nachfrage, Limit, Finanzierung, Kosten und
+Erloes. Die Tagesbilanz zeigt Anfangsbestand, Aenderung und Endbestand
+getrennt nach Waehrung. Sie enthaelt auch Einkaeufe und Rohstoffverkaeufe.
 
 Ungewoehnliche Waren in der Auslage koennen Unruhe ausloesen, auch ohne Verkauf.
 Die beiden Welten reagieren unterschiedlich auf die verwendeten Materialien.
@@ -70,7 +79,7 @@ Speichern
   Bei Speicherfehlern erneut versuchen oder den ungespeicherten Tag verwerfen.
   Verwerfen nimmt auch Einkaeufe, Lernen, Bauten, Analyse und Auslagenwechsel zurueck.
   Spielstaende aus 0.2.0 bis 0.5.0 werden beim Laden migriert und erst beim Speichern ersetzt.
-  Spielstaende aus 0.6.0 verwenden bereits das unveraenderte Format 5.
+  Spielstaende aus 0.6.0 und 0.7.0 verwenden bereits das aktuelle Format 5.
 
 Das Fenster ist frei vergroesserbar; Mindestgroesse 960 x 540.
 

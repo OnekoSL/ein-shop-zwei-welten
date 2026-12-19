@@ -237,7 +237,12 @@ static func _validate_report(report: Dictionary) -> String:
 		return "Der Handelsbericht ist unvollständig."
 	for entry in report.transactions:
 		if not entry is Dictionary or not entry.get("label") is String or not entry.get("currency") in ["eur_cent", "fantasy_pfennig"] or not is_integer(entry.get("amount")):
-			return "Eine Ausgabe im Handelsbericht ist ungültig."
+			return "Eine Buchung im Handelsbericht ist ungültig."
+		# Older transactions were all expenses. Only raw material sales are credits.
+		if entry.has("kind"):
+			if entry.kind != "material_sale" or entry.amount <= 0 or entry.currency != GameCatalog.currency(report.world_id) \
+				or not report.location_id in ["sawmill", "smith", "tailor"]:
+				return "Ein Rohstoffverkauf im Handelsbericht ist ungültig."
 	for entry in report.sales:
 		if not entry is Dictionary:
 			return "Ein Verkauf im Handelsbericht ist ungültig."

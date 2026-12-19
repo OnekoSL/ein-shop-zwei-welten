@@ -1,6 +1,6 @@
 # Spielablauf
 
-**Stand:** 11. Oktober 2026  
+**Stand:** 19. Dezember 2026  
 **Status:** Tagesablauf mit Weltwahl, einem Ortsbesuch, Ereignis und Tagesabschluss bestätigt (E-032). Rolle, Einkaufs- und Währungsregeln sowie vier Endtypen sind ebenfalls bestätigt; weitere Mechaniken bleiben auszuarbeiten.
 
 ## Spielerrolle und Handlungsmöglichkeiten
@@ -13,7 +13,7 @@ Beide Geschäfte haben denselben Grundriss und nutzen ein einziges gemeinsames m
 | --- | --- |
 | Rolle | Isekai-Charakter und Erbe des Geschäfts seiner Oma; ihr Warenbestand bildet das Startkapital |
 | Aufgabe | Durch Handel Geld für die Gläubigerbesuche an Welttag 366 erwirtschaften; vorher keine Tilgung. Omas Warnung vor Chaos beachten. |
-| Handlungen | In fremden Läden Preise ansehen, einkaufen und Gespräche führen; im eigenen Laden Warensorten und Verkaufspreise wählen; Auswertung beim Rundenende |
+| Handlungen | Beim Händler Preise ansehen, einkaufen, unverbaute Rohstoffe verkaufen und Gespräche führen. Im eigenen Laden Sortiment und Verkaufspreise wählen. Abrechnung zum Rundenende. |
 | Grenzen | Die geheimen Chaoswerte möglichst niedrig halten. Wiederholte Dumpingpreise schaden dem Ansehen bei anderen Händlern; genaue Berechnung und Folgen offen. |
 | Rückmeldung | Ereignisse zeigen Auswirkungen; Gespräche können Misstrauen erkennen lassen. Eine mit Gewöhnung sinkende Preisdifferenz liefert einen weiteren Hinweis. Der Spieler erschließt Zusammenhänge selbst; Chaoswerte bleiben geheim (E-020, E-021 und E-023). |
 | Fortschritt | Offen: Was verändert sich durch wiederholtes Spielen? |
@@ -44,12 +44,12 @@ Auf einer Stadtkarte sind 5 bis 10 Gebäude mit Funktion vorgesehen. Genannt sin
 
 | Besuch als Aktion | Tätigkeiten am Ort |
 | --- | --- |
-| Anderer Laden | Waren und Preise ansehen, einkaufen und sich mit anderen unterhalten; Gespräche können indirekte Hinweise auf Misstrauen liefern |
+| Anderer Laden | Waren und Preise ansehen, einkaufen und Rohstoffe zurückverkaufen. Gespräche können indirekte Hinweise auf Misstrauen liefern. |
 | Wochenmarkt | Angebot ansehen, einkaufen und gegebenenfalls einen Stand mieten und eigene Waren anbieten |
 | Eigenes Geschäft | Produkte mit einfachem Rezept herstellen und im Lager sammeln; ein Exemplar für die Auslage wählen und seinen Verkaufspreis setzen. Das normale Ausstellungsstück bleibt bei Verkäufen erhalten. |
 | Bibliothek | Einmal lernen und zusätzlich neue Rezepte kaufen; der Besuch beansprucht den Tag und der eigene Laden verkauft nicht (E-064 und E-066). |
 
-Pro Tagesrunde wählt der Spieler einen Ort für seine Tagesgeschäfte. Die dort vorgesehenen Tätigkeiten gehören zu diesem einen Besuch (E-032). Ein Verkauf an fremde Geschäfte ist als zusätzliche Möglichkeit vorgeschlagen (I-072). Für den ersten Tischlerei-Test sind Schmied, Sägewerk und Schneider als Einkaufsorte sowie die Bibliothek bestätigt. Je drei Materialwaren und vorgeschlagene Testpreise stehen im [Testsortiment](testsortiment-und-startbestand.md).
+Pro Tagesrunde wählt der Spieler einen Ort für seine Tagesgeschäfte. Die dort vorgesehenen Tätigkeiten gehören zu diesem einen Besuch (E-032). Seit 0.7.1 kaufen Schmied, Sägewerk und Schneider jeweils ihre eigenen unverarbeiteten Rohstoffe für die Hälfte des Basispreises zurück. Der [Rohstoffverkauf](handel-und-waehrungen.md#rohstoffe-verkaufen) benötigt keinen zusätzlichen Tag. Weitere Verkaufsarten bei fremden Geschäften bleiben offen (I-072). Je drei Materialwaren und vorgeschlagene Testpreise stehen im [Testsortiment](testsortiment-und-startbestand.md).
 
 ## Bestätigter Tagesablauf
 

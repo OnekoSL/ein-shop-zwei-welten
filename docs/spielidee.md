@@ -80,7 +80,7 @@ Ein konkretes Beispiel soll zeigen, wie dieselbe Handelsaufgabe in beiden Welten
 | Funktion des Shops | Handwerksbetrieb mit Materialkauf und einfachen Rezepten. Gebautes kommt ins gemeinsame Lager; ausgewählte Exemplare werden dauerhaft ausgestellt. Spieler setzt Preise, Tagesverkäufe ergeben sich aus Preis-Wert-Differenz und Verkaufslimit (E-038 bis E-042). Genaue Berechnung F-26, Herstellung F-37, Auslage F-25. |
 | Zentrale Vorgabe | Ein eigener Chaoswert pro Welt; beide möglichst niedrig halten. Berechnung und Grenzen offen; siehe F-12, F-15 und F-16 |
 | Genre und Perspektive | PDF Richtung: Handelssimulation mit Stadtkarte als Zentrum der Bedienung; konkrete Perspektive offen |
-| Tagesablauf | Welt wählen, Stadtkarte, ein Gebäude für die Tagesgeschäfte, Runde beenden, Ereignis mit Reaktion und gegebenenfalls Entscheidung, Tagesabschluss (E-032). Verkauf in fremden Gebäuden bleibt eine Option. |
+| Tagesablauf | Welt wählen, Stadtkarte, ein Gebäude für die Tagesgeschäfte, Runde beenden, Ereignis mit Reaktion und gegebenenfalls Entscheidung, Tagesabschluss (E-032). Seit 0.7.1 kaufen Materialhändler unverbaute Rohstoffe mit 50 % Abschlag zurück (E-093). |
 | Stimmung und Erzählweise | Offen |
 | Zielgruppe, Plattform und Spielmodus | PDF nennt PC als Plattform (I-045); endgültige Entscheidung, Zielgruppe und Spielmodus offen |
 

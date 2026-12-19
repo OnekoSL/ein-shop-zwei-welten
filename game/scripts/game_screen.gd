@@ -154,6 +154,56 @@ func _event() -> void:
 		UiHelpers.label(body, "Dein Laden war heute geschlossen. Interessenten konnten deshalb nichts kaufen." if event_id == "curiosity" else "Dein Laden war heute geschlossen. Die Unruhe bleibt dennoch in der Stadt spürbar.", 18, true)
 	UiHelpers.button(%Content, "Weiter zum Tagesabschluss", "FinishEventButton", func() -> void: finish_requested.emit())
 
+func _balance_row(grid: GridContainer, title: String, euros: String, silver: String, size: int, muted: bool = false) -> void:
+	UiHelpers.label(grid, title, size, muted).custom_minimum_size.x = 135
+	for amount in [euros, silver]:
+		var cell := UiHelpers.label(grid, amount, size, muted)
+		cell.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if amount.begins_with("−"):
+			cell.add_theme_color_override("font_color", Color(0.61, 0.21, 0.14))
+		elif amount.begins_with("+"):
+			cell.add_theme_color_override("font_color", Color(0.09, 0.38, 0.26))
+
+func _daily_balance(body: Control, last: Dictionary) -> void:
+	var grid := GridContainer.new()
+	grid.name = "DailyBalance"
+	grid.columns = 3
+	grid.add_theme_constant_override("h_separation", 14)
+	grid.add_theme_constant_override("v_separation", 6)
+	body.add_child(grid)
+	_balance_row(grid, "Tagesbilanz", UiHelpers.WORLD_NAMES.real, UiHelpers.WORLD_NAMES.fantasy, 19)
+	var end_money: Dictionary = last.get("end_money", state.data.money)
+	if last.has("start_money"):
+		var start: Dictionary = last.start_money
+		_balance_row(grid, "Tagesbeginn", UiHelpers.money(start.eur_cent), UiHelpers.money(start.fantasy_pfennig, true), 18, true)
+		_balance_row(grid, "Änderung", UiHelpers.money_change(end_money.eur_cent - start.eur_cent),
+			UiHelpers.money_change(end_money.fantasy_pfennig - start.fantasy_pfennig, true), 21)
+	_balance_row(grid, "Endbestand", UiHelpers.money(end_money.eur_cent), UiHelpers.money(end_money.fantasy_pfennig, true), 21)
+
+func _sale_card(body: Control, sale: Dictionary, fantasy: bool) -> void:
+	var panel := PanelContainer.new()
+	panel.theme_type_variation = &"ItemPanel"
+	body.add_child(panel)
+	var card := UiHelpers.column(panel, 6)
+	var header := HBoxContainer.new()
+	card.add_child(header)
+	var title := UiHelpers.label(header, "Platz %d · %s" % [sale.slot, GameCatalog.name_for(sale.recipe_id)], 22)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var price := UiHelpers.label(header, "Stückpreis " + UiHelpers.money(sale.price_minor, fantasy), 19)
+	price.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	price.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	UiHelpers.label(card, "Nachfrage: %d · Tageslimit: %d · Vorfinanzierbar: %d" % [sale.demand, sale.limit, sale.affordable], 18, true)
+	var result := "%d zusätzliche Stücke verkauft" % sale.sold if sale.sold != 1 else "1 zusätzliches Stück verkauft"
+	if sale.prototype_sold:
+		result = "Geld für die Herstellung fehlte. Der Prototyp wurde verkauft."
+	elif sale.demand == 0:
+		result = "Keine Nachfrage. Der Prototyp bleibt in der Auslage."
+	else:
+		result += " · Prototyp bleibt in der Auslage."
+	UiHelpers.label(card, result, 20)
+	UiHelpers.label(card, "Materialkosten: %s + %s · Erlös: %s" % [UiHelpers.money(sale.costs.eur_cent), UiHelpers.money(sale.costs.fantasy_pfennig, true), UiHelpers.money(sale.revenue, fantasy)], 18)
+
 func _summary() -> void:
 	var last: Dictionary = state.data.last_summary
 	var ended := not state.chaos_defeat_worlds().is_empty()
@@ -169,10 +219,9 @@ func _summary() -> void:
 	UiHelpers.keyboard_scroll(scroll)
 	columns.body.add_child(scroll)
 	var body := UiHelpers.column(scroll, 12)
-	UiHelpers.label(body, UiHelpers.WORLD_NAMES[last.world_id] + " · " + UiHelpers.LOCATION_NAMES[last.location_id], 24)
 	if ended:
 		UiHelpers.label(body, "Deine Partie ist beendet. Die Unruhe hat den Weiterbetrieb deines Geschäfts unmöglich gemacht.", 22)
-	UiHelpers.label(body, "Endbestand: %s / %s" % [UiHelpers.money(state.data.money.eur_cent), UiHelpers.money(state.data.money.fantasy_pfennig, true)], 26)
+	_daily_balance(body, last)
 	if last.has("event_id"):
 		UiHelpers.label(body, "Ereignis: " + ChaosRules.EVENTS[last.event_id].title, 20)
 		if last.location_id == "shop" and last.event_id != "quiet":
@@ -185,19 +234,12 @@ func _summary() -> void:
 				materials.append(GameCatalog.name_for(id))
 			var reaction := "Die Händler haben höhere Preise angekündigt für: " if ended else "Ab dem nächsten Tag dieser Welt verlangen sie höhere Preise für: "
 			UiHelpers.label(body, reaction + ", ".join(materials) + ".", 18, true)
-	if last.has("start_money"):
-		UiHelpers.label(body, "Tagesbeginn: %s / %s" % [UiHelpers.money(last.start_money.eur_cent), UiHelpers.money(last.start_money.fantasy_pfennig, true)], 18, true)
 	for entry in last.get("transactions", []):
-		UiHelpers.label(body, entry.label + " · Ausgabe: " + UiHelpers.money(entry.amount, entry.currency == "fantasy_pfennig"), 20)
+		var credit: bool = entry.get("kind") == "material_sale"
+		var amount := UiHelpers.money_change(entry.amount if credit else -entry.amount, entry.currency == "fantasy_pfennig")
+		UiHelpers.label(body, "%s · %s · %s" % ["Rohstoffverkauf" if credit else "Einkauf", entry.label, amount], 20)
 	for sale in last.get("sales", []):
-		var panel := PanelContainer.new()
-		panel.theme_type_variation = &"ItemPanel"
-		body.add_child(panel)
-		var card := UiHelpers.column(panel, 6)
-		UiHelpers.label(card, "Platz %d · %s" % [sale.slot, GameCatalog.name_for(sale.recipe_id)], 24)
-		UiHelpers.label(card, "Nachfrage: %d · Tageslimit: %d · Vorfinanzierbar: %d" % [sale.demand, sale.limit, sale.affordable], 18)
-		UiHelpers.label(card, "Prototyp verkauft – der Platz ist jetzt frei." if sale.prototype_sold else "%d zusätzliche Stücke verkauft · Prototyp bleibt erhalten." % sale.sold, 20)
-		UiHelpers.label(card, "Materialkosten: %s + %s · Erlös: %s" % [UiHelpers.money(sale.costs.eur_cent), UiHelpers.money(sale.costs.fantasy_pfennig, true), UiHelpers.money(sale.revenue, last.world_id == "fantasy")], 18)
+		_sale_card(body, sale, last.world_id == "fantasy")
 	if last.location_id != "shop":
 		UiHelpers.label(body, "Dein eigener Laden war heute geschlossen.", 18, true)
 	elif last.get("sales", []).is_empty():

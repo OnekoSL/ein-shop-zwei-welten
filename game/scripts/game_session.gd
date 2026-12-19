@@ -169,6 +169,32 @@ func buy_material(id: String, quantity: int) -> bool:
 	return _accept("%d × %s liegt jetzt im gemeinsamen Lager." % [quantity, item.name])
 
 
+func _use_material(id: String, quantity: int) -> void:
+	state.data.inventory.materials[id] -= quantity
+	if state.data.inventory.materials[id] == 0:
+		state.data.inventory.materials.erase(id)
+
+
+func sell_material(id: String, quantity: int) -> bool:
+	var item := GameCatalog.material(id)
+	if item.is_empty() or not _at(item.merchant) or item.world != world_id:
+		return _reject("Du kannst diesen Rohstoff nur beim ursprünglichen Händler verkaufen.")
+	if quantity < 1 or quantity > 1_000_000:
+		return _reject("Wähle eine ganze Menge zwischen 1 und 1.000.000.")
+	var stock: int = state.data.inventory.materials.get(id, 0)
+	if quantity > stock:
+		return _reject("Von %s sind nur %d Posten im Lager." % [item.name, stock])
+	var currency := GameCatalog.currency(world_id)
+	var amount := quantity * GameCatalog.resale_price(id)
+	if state.data.money[currency] + amount > GameState.MAX_VALUE:
+		return _reject("Der Erlös würde den maximalen Geldbestand überschreiten.")
+	_use_material(id, quantity)
+	state.data.money[currency] += amount
+	var description := "%d × %s" % [quantity, item.name]
+	_transactions.append({"kind": "material_sale", "label": description, "currency": currency, "amount": amount})
+	return _accept("%s verkauft für %s." % [description, UiHelpers.money(amount, world_id == "fantasy")])
+
+
 func learn(skill: String) -> bool:
 	if not _at("library") or learned_today:
 		return _reject("Du kannst einmal pro Bibliotheksbesuch lernen.")
@@ -214,9 +240,7 @@ func craft(recipe_id: String, material_ids: Array) -> bool:
 		return _reject("Der Exemplar-Zähler ist ausgeschöpft.")
 	var id := "p%06d" % order
 	for material_id in material_ids:
-		state.data.inventory.materials[material_id] -= 1
-		if state.data.inventory.materials[material_id] == 0:
-			state.data.inventory.materials.erase(material_id)
+		_use_material(material_id, 1)
 	state.data.prototypes[id] = {"recipe_id": recipe_id, "material_ids": material_ids.duplicate(),
 		"quality": TradeRules.quality(material_ids, state.data.skills.carpentry), "created_order": order, "analyzed": false}
 	state.data.inventory.prototype_ids.append(id)

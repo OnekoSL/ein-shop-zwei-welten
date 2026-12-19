@@ -4,13 +4,13 @@ Spielkonzept und Godot-Prototyp für Windows: Handel und Herstellung in zwei Wel
 
 Öffentliches Repository: [OnekoSL/ein-shop-zwei-welten](https://github.com/OnekoSL/ein-shop-zwei-welten), Hauptbranch `main`.
 
-**Stand:** 31. Oktober 2026  
-**Status:** Windows-Testbuild 0.7.0 mit Chaos-Game-Over, letztem Tagesbericht und dauerhaftem Spielende sowie Handel, Gewöhnung, Erholung und Händlerreaktionen  
+**Stand:** 19. Dezember 2026  
+**Status:** Windows-Testbuild 0.7.1 mit Rohstoffverkauf, angepasstem Neugierbonus und Tagesbilanz für beide Währungen  
 **Titel:** „Ein Shop, zwei Welten“ beschreibt die Grundidee. Ein Spieltitel ist noch offen.
 
 ## Einblicke ins Spiel
 
-Echte Spielaufnahmen aus dem Windows-Prototyp **0.3.3**: Wähle eine Welt, kaufe Rohstoffe und kombiniere Materialien aus beiden Welten zu eigenen Waren. Bestücke deinen Laden, lege Verkaufspreise fest und sieh am Tagesende, was dein Handel eingebracht hat. Ein Klick auf ein Bild öffnet die volle Auflösung.
+Die Spielaufnahmen zeigen den Windows-Prototyp **0.7.1**. Wähle eine Welt, kaufe Rohstoffe und kombiniere Materialien aus beiden Welten zu eigenen Waren. Bestücke deinen Laden, lege Verkaufspreise fest und sieh am Tagesende, was dein Handel eingebracht hat. Ein Klick auf ein Bild öffnet die volle Auflösung.
 
 | Welt wählen | Stadt erkunden |
 | --- | --- |
@@ -25,11 +25,19 @@ Echte Spielaufnahmen aus dem Windows-Prototyp **0.3.3**: Wähle eine Welt, kaufe
 | Auslage und Verkaufspreise | Tagesabschluss |
 | --- | --- |
 | [![Küchenstuhl auf Auslagenplatz 1 mit einem Verkaufspreis von 40 Silbergroschen](docs/bilder/05-auslage.png)](docs/bilder/05-auslage.png) | [![Handelsbericht mit fünf verkauften Küchenstühlen, Materialkosten und Erlös](docs/bilder/06-tagesabschluss.png)](docs/bilder/06-tagesabschluss.png) |
-| Stelle gebaute Exemplare aus und bestimme ihren Preis – hier 40 Silbergroschen. | Der Bericht zeigt Nachfrage, verkaufte Stücke, Materialkosten und Erlös. |
+| Stelle gebaute Exemplare aus und bestimme ihren Preis – hier 40 Silbergroschen. | Fünf Verkäufe verändern die Kassen um −50 € und +150 Silbergroschen. |
 
 ## Prototyp starten
 
-Der Prototyp enthält zwei Stadtkarten, sechs Materialhändler, Bibliotheken, Herstellung, drei Auslagenplätze je Laden, berechnete Verkäufe und automatische Spielstände. Seit 0.4.0 erzeugen ausgestellte Waren je nach Zielwelt Chaos; Gewöhnung senkt ihren Beitrag nach je drei Angebotstagen. Ereignisse können die Nachfrage dämpfen oder einen Verkaufstag zum Erliegen bringen. Seit 0.6.0 ist Chaos auf 100 begrenzt; ein günstiger Aufmerksamkeitsbereich, langsame Erholung und Händlergespräche sind ergänzt. Seit 0.5.0 reagieren Händler auf Dumpingpreise mit gezielten Aufschlägen auf benötigte lokale Rohstoffe. [Chaosregeln](docs/chaoswert.md) und [Dumpingregeln](docs/reputation-und-gespraeche.md) ergänzen die [Handelsregeln 0.3.0](docs/handelsprototyp-0.3.md). Seit 0.7.0 beendet Weltchaos 100 in einer Welt die gesamte Partie: Auf den gespeicherten letzten Tagesbericht folgt das Game Over. Im Hauptmenü öffnet Spielende ansehen den verlorenen Stand; ein bestätigtes neues Spiel beginnt von vorn. Die portable ZIP liegt nach dem Build unter `build/windows/EinShopZweiWelten-0.7.0-windows-x64.zip`. Vollständig entpacken und `EinShopZweiWelten.exe` starten.
+Nach dem Build die portable ZIP unter `build/windows/EinShopZweiWelten-0.7.1-windows-x64.zip` vollständig entpacken und `EinShopZweiWelten.exe` starten. Vorhandene Spielstände aus 0.6.0 und 0.7.0 verwenden bereits das aktuelle Format 5.
+
+Der Prototyp enthält zwei Stadtkarten, sechs Materialhändler, Bibliotheken, Herstellung, drei Auslagenplätze je Laden, berechnete Verkäufe und automatische Spielstände. Die [Handelsregeln](docs/handelsprototyp-0.3.md), [Chaosregeln](docs/chaoswert.md) und [Händlerreaktionen](docs/reputation-und-gespraeche.md) erklären die Zusammenhänge. Bei Weltchaos 100 in einer der Welten folgt auf den letzten gespeicherten Tagesbericht das Game Over.
+
+### Neu in 0.7.1
+
+- **Zu viel Holz gekauft?** Wähle beim ursprünglichen Händler die Menge und dann **Verkaufen**. Für unverbaute Rohstoffe erhältst du 50 % des festen Basispreises in der Einkaufswährung. Zwei Posten Kiefernholz bringen 5 €. Der Händler zeigt den [Rückkaufpreis](docs/bilder/07-rohstoffverkauf.png) vorab an.
+- **Neugier** kann auch bei einem einzelnen ungewöhnlichen Angebot zu mehr Verkäufen führen. Aus drei Interessenten werden beim aktuellen Bonus vier. Tageslimit und verfügbares Geld begrenzen weiterhin den Absatz.
+- **Auslage und Tagesbilanz** zeigen den gültigen Stückpreis. Bei bestehenden Angeboten übernimmt **Preis setzen** die Änderung. Der Tagesabschluss zeigt getrennt für Euro und Silbergroschen, was hinzugekommen oder abgeflossen ist.
 
 Für Entwicklung und erneuten Export: [Einrichtung, Build und Prüfungen](docs/entwicklung.md). Verwendet werden Godot 4.7.2 Standard, GDScript und der Compatibility-Renderer für Windows x86_64. Engine, Importcache und Buildausgaben sind nicht Teil der Versionsverwaltung.
 
@@ -108,9 +116,9 @@ Auch die Orte der Stadtkarten spiegeln sich durch vergleichbare Funktionen, etwa
 
 Die aktuelle Ausrichtung liegt auf Handwerksbetrieben mit einfachen Rezepten und wenig Mikromanagement. Produkte werden im Lager gesammelt, ein konkretes Exemplar wird für die Auslage gewählt und bleibt bei normalen Verkäufen erhalten. Preiswahl, verborgener Wert, Materialkosten und maximale Tagesverkäufe bestimmen den Erlös. Die Objektdefinitionen, Analyse und die Abrechnung der Einzelstücke stehen in [Handwerk und Herstellung](docs/handwerk-und-herstellung.md). Frühere Ladenpaare bleiben als Varianten erhalten.
 
-Der Tagesablauf ist bestätigt: Welt wählen, Gebäude auf der Stadtkarte auswählen, dort Tagesgeschäfte erledigen, Runde beenden, Ereignis erleben und reagieren, zuletzt den Tagesabschluss ansehen. Preise ansehen, einkaufen und Gespräche gehören zum Besuch; im eigenen Laden werden Waren und Verkaufspreise vorbereitet. Verkauf in fremden Gebäuden bleibt eine Option. Der Ablauf steht in [Spielablauf](docs/spielablauf.md).
+Der Spieler wählt eine Welt, besucht ein Gebäude und beendet nach den Tagesgeschäften die Runde. Es folgen Ereignis und Tagesabschluss. Preise ansehen, einkaufen, Rohstoffe verkaufen und Gespräche führen gehören zum Händlerbesuch. Im eigenen Laden werden Waren und Verkaufspreise vorbereitet. Der Ablauf steht in [Spielablauf](docs/spielablauf.md).
 
-Einmal pro Woche bietet der Wochenmarkt exotische Händler und Kunden. Der Spieler kann dort einkaufen sowie einen eigenen Stand mieten und Waren anbieten. Die Teilnahme als Verkäufer führt zu einem besonderen Ereignis.
+Für eine spätere Version ist ein Wochenmarkt mit exotischen Händlern und Kunden geplant. Der Spieler soll dort einkaufen sowie einen eigenen Stand mieten und Waren anbieten können. Die Teilnahme als Verkäufer soll zu einem besonderen Ereignis führen.
 
 Für den aktuellen Entwurf sind keine laufenden Betriebskosten vorgesehen (Vorschlag I-067). Wareneinkäufe und die vorgesehene Miete eines eigenen Marktstands bleiben Ausgaben der gewählten Aktionen.
 

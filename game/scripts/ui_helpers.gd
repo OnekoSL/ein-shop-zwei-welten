@@ -63,6 +63,11 @@ static func money(value: int, fantasy: bool = false) -> String:
 	return "%d,%02d €" % [euros, value % 100]
 
 
+static func money_change(value: int, fantasy: bool = false) -> String:
+	var prefix := "+" if value > 0 else ("−" if value < 0 else "")
+	return prefix + money(absi(value), fantasy)
+
+
 static func focus_first(root: Node) -> void:
 	for node in root.find_children("*", "Button", true, false):
 		if node.is_visible_in_tree() and not node.disabled:

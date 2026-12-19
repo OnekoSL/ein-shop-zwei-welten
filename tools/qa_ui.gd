@@ -252,6 +252,7 @@ func _run() -> void:
 	await _press("RestoreButton")
 	await _press("DialogAccept")
 	_check(saves.load_game().state != null and not _button("ContinueButton").disabled, "Confirmed recovery re-enables Continue")
+	await _material_sale_flow()
 	await _trade_flow()
 	# Prepared nonempty data checks warehouse and isolated displays in the actual UI.
 	var rich := GameState.new()
@@ -280,8 +281,17 @@ func _run() -> void:
 		_check(_texts().contains("a · Eichenholz") == (world == "real"), "Real display accessible only in real world")
 		_check(_texts().contains("b · Eichenholz") == (world == "fantasy"), "Fantasy display accessible only in fantasy world")
 		await _capture("populated-shop-" + world)
+		if world == "real":
+			await _set_text("OfferPrice_0", "33,75")
+			_check(_texts().contains("9999,99 € pro Stück"), "Current euro price remains visible while editing")
+			await _press("Price_0")
+			_check(session.state.data.worlds.real.display[0].price_minor == 3375 and not _price_hint().visible, "Setting euro price clears draft hint")
 		await _press("EndRoundButton")
 		await _press("FinishEventButton")
+		if world == "real":
+			_check(_texts().contains("Stückpreis 33,75 €"), "Report shows the accepted euro price")
+		else:
+			_check(_texts().contains("Keine Nachfrage") and _texts().contains("Stückpreis 9999 S · 99 Pf"), "Unsold offer keeps its exact price in the report")
 		await _press("NextRoundButton")
 	await _chaos_events()
 	await _merchant_conversations()
@@ -533,6 +543,54 @@ func _set_text(node_name: String, text: String) -> void:
 	await _settle()
 
 
+func _material_sale_flow() -> void:
+	for world in GameState.WORLDS:
+		var fantasy: bool = world == "fantasy"
+		var wood := "spruce" if fantasy else "pine"
+		var currency := GameCatalog.currency(world)
+		var unit := 200 if fantasy else 250
+		root.size = Vector2i(1280, 720) if fantasy else Vector2i(960, 540)
+		await create_timer(0.2).timeout
+		await _press("StartButton")
+		await _press("DialogAccept")
+		await _enter(world, "sawmill")
+		_check(_button("Sell_" + wood) == null, "No sale option for empty stock " + world)
+		(app.find_child("Quantity_" + wood, true, false) as SpinBox).value = 3
+		await _press("Buy_" + wood)
+		var quantity := app.find_child("Quantity_" + wood, true, false) as SpinBox
+		quantity.value = 4
+		_check(_button("Sell_" + wood).disabled and not _button("Buy_" + wood).disabled, "Insufficient stock only disables selling " + world)
+		await _press("Sell_" + wood)
+		_check(session.state.data.inventory.materials[wood] == 3 and _texts().contains("höchstens 3 Posten"), "Cannot sell too many " + world)
+		quantity = app.find_child("Quantity_" + wood, true, false) as SpinBox
+		quantity.value = 2
+		await _settle()
+		var preview := app.find_child("ResaleTotal_" + wood, true, false) as Label
+		_check(not _button("Sell_" + wood).disabled and preview.text.contains(UiHelpers.money(unit * 2, fantasy)) and _texts().contains("50 % des Basispreises"), "Quantity previews correct resale credit " + world)
+		_layout("resale-" + world)
+		await _capture("resale-" + world)
+		await _press("Sell_" + wood)
+		_check(session.state.data.inventory.materials[wood] == 1 and session.state.data.money[currency] == 10000 - unit * 4, "Partial sale credits the source currency " + world)
+		(app.find_child("Quantity_" + wood, true, false) as SpinBox).value = 1
+		_button("Sell_" + wood).grab_focus()
+		await _key(KEY_ENTER)
+		_check(not session.state.data.inventory.materials.has(wood) and _button("Sell_" + wood) == null, "Keyboard sale removes final post and sale option " + world)
+		await _press("EndRoundButton")
+		await _press("FinishEventButton")
+		_check(_texts().contains("Rohstoffverkauf · 2 × " + GameCatalog.name_for(wood) + " · +" + UiHelpers.money(2 * unit, fantasy)), "Sale shown as credit " + world)
+		_check(_texts().contains("Einkauf · 3 × " + GameCatalog.name_for(wood) + " · −" + UiHelpers.money(6 * unit, fantasy)), "Purchase shown as expense " + world)
+		_check(_texts().contains("−" + UiHelpers.money(3 * unit, fantasy)) and saves.load_game().state.data.money[currency] == 10000 - 3 * unit, "Net daily change includes sales and purchases " + world)
+		_layout("resale-report-" + world)
+		await _capture("resale-report-" + world)
+		await _press("BackButton")
+	root.size = Vector2i(960, 540)
+	await create_timer(0.2).timeout
+
+
+func _price_hint() -> Label:
+	return app.find_child("OfferPriceHint_0", true, false) as Label
+
+
 func _trade_flow() -> void:
 	await _press("StartButton")
 	await _press("DialogAccept")
@@ -572,12 +630,24 @@ func _trade_flow() -> void:
 	_check(session.state.data.worlds.fantasy.display[0].price_minor == 4000, "UI exhibit at 40 S")
 	_check(not _texts().contains("Nachfrage: 6") and not _texts().contains("Qualität"), "No numerical quality or demand preview")
 	await _capture("display-minimum")
+	await _set_text("OfferPrice_0", "40.0")
+	_check(not _price_hint().visible, "Equivalent price spelling is not an edit")
+	await _set_text("OfferPrice_0", "1,234")
+	_check(_price_hint().visible and _price_hint().text.contains("Ungültige Eingabe") and _price_hint().text.contains("40 S · 00 Pf"), "Invalid draft keeps actual price visible")
+	await _set_text("OfferPrice_0", "1,50")
+	_check(_price_hint().visible and _price_hint().text.contains("40 S · 00 Pf pro Stück"), "Valid draft shows current price")
+	_layout("price-hint")
+	await _capture("price-hint")
 	await _press("Tab_Markt")
 	_check(_texts().contains("Alltagsmöbel") and _texts().contains("Feine Möbel"), "Competition visible")
 	await _capture("market-minimum")
+	await _press("Tab_Auslage")
+	_check(_price_hint().visible and (app.find_child("OfferPrice_0", true, false) as LineEdit).text == "1,50", "Tab change retains unconfirmed draft and current price")
 	await _press("EndRoundButton")
 	await _press("FinishEventButton")
 	_check(session.state.data.money == {"eur_cent": 4000, "fantasy_pfennig": 24000}, "UI full example exact balances")
+	_check(_texts().contains("Stückpreis 40 S · 00 Pf") and session.state.data.last_summary.dumping.offers.is_empty(), "Unconfirmed price changes neither report nor dumping assessment")
+	_check(_texts().contains("−50,00 €") and _texts().contains("+150 S · 00 Pf"), "Daily balance shows each currency separately")
 	_check(_texts().contains("Nachfrage: 6") and _texts().contains("5 zusätzliche"), "Report separates demand and actual sales")
 	await _capture("trade-report-minimum")
 	await _press("NextRoundButton")

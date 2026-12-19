@@ -1,7 +1,7 @@
 # Entwicklung und Windows-Testbuild
 
-**Stand:** 31. Oktober 2026  
-**Version:** 0.7.0  
+**Stand:** 19. Dezember 2026  
+**Version:** 0.7.1  
 **Engine:** Godot 4.7.2 Standard, `4.7.2.stable.official.ed1daf0bf`  
 **Ziel:** Windows x86_64, GDScript, Compatibility-Renderer
 
@@ -9,13 +9,15 @@ Der Prototyp enthält zwei Stadtkarten, vollständige Tagesrunden, Materialeinka
 
 ## Spielen
 
+Version 0.7.1 erlaubt den [Rohstoffverkauf](handel-und-waehrungen.md#rohstoffe-verkaufen). Beim ursprünglichen Händler eine Menge wählen und den angezeigten Erlös prüfen. **Verkaufen** schreibt die Hälfte des festen Basispreises je Posten in der Einkaufswährung gut. Der Betrag ist sofort verfügbar. Der Händlerbesuch und die Rücknahme werden mit dem Tagesabschluss gespeichert.
+
 Version 0.7.0 ergänzt das Game Over bei Weltchaos 100 einer Welt. Der letzte Tag wird vollständig abgerechnet und gespeichert. Im Bericht führt **Zum Spielende** zum Endbildschirm; beim Laden verlorener Partien öffnet **Spielende ansehen** direkt dieses Ende. Ein bestätigtes neues Spiel beginnt wieder an der Weltwahl.
 
 Version 0.6.0 begrenzt Chaos auf 100, belohnt ungewöhnliche Angebote im Bereich 20 bis 40 bei niedriger Weltunruhe und ergänzt langsame Erholung. Bei Materialhändlern öffnet **Über die Lage sprechen** Hinweise auf die aktuellen Auswirkungen, ohne einen zusätzlichen Tageszug zu verbrauchen.
 
 Version 0.5.0 ergänzt Dumpingprüfung, lokale Vergleichskosten und die ersten Händlerreaktionen. Wiederholte Dumpingangebote verteuern benötigte örtliche Rohstoffe; die neuen Preise gelten ab dem nächsten aktiven Welttag. Regeln und vorläufige Testwerte stehen in [Reputation und Gespräche](reputation-und-gespraeche.md).
 
-Die portable ZIP liegt unter `build/windows/EinShopZweiWelten-0.7.0-windows-x64.zip`. Vollständig entpacken und `EinShopZweiWelten.exe` starten. EXE, PCK und Begleitdateien bleiben zusammen; ein Editor ist nicht erforderlich. Eine SHA-256-Datei liegt neben der ZIP. Buildausgaben werden nicht ins Repository übertragen.
+Die portable ZIP liegt unter `build/windows/EinShopZweiWelten-0.7.1-windows-x64.zip`. Vollständig entpacken und `EinShopZweiWelten.exe` starten. EXE, PCK und Begleitdateien bleiben zusammen. Eine SHA-256-Datei liegt neben der ZIP. Buildausgaben werden nicht ins Repository übertragen.
 
 1. **Neues Spiel** legt eine Partie an. Ein vorhandener Stand wird erst nach Bestätigung und erfolgreicher Speicherung ersetzt.
 2. **Welt wählen**, ein Gebäude auf der Karte auswählen und mit **Betreten** bestätigen. Damit sind Welt und einziger Besuch für diesen Tag festgelegt.
@@ -90,7 +92,7 @@ Fehlende, beschädigte und inkompatible Spielstände werden unterschieden. Forts
 - **GameState** enthält ausschließlich Daten. Geld steht als ganze Cent/Pfennig, Zeit als nächster Welttag darin. `last_summary` merkt Welt, Ort und den tatsächlich abgeschlossenen Tag. Eine laufende Runde gehört nicht zum gespeicherten Zustand; Laden beginnt mit leerer Orts-/Weltauswahl. `chaos_defeat_worlds()` ermittelt zentral alle Welten mit Weltchaos mindestens 100. Das Ende wird aus diesen Werten abgeleitet; Format 5 braucht kein zusätzliches Feld.
 - **SaveService** kapselt Lesen, Validierung, temporäres Schreiben und ausdrückliche Wiederherstellung. Das Speicherverzeichnis ist für Tests austauschbar.
 - **CityMap** zeichnet die räumliche Karte mit beschrifteten, fokussierbaren Gebäudeschaltflächen. Beide Welten teilen den Aufbau und verwenden verschiedene Farben. Das Theme und die vorhandenen SVG-Ressourcen bleiben gemeinsam.
-- **TradeView** stellt Händler, Bibliothek und Ladenregister dar. Auswahl, Preiseingaben, Listenposition und Fokus bleiben bei Besuchsaktionen erhalten. Benutzerwünsche gehen über App an die validierten Session-Aktionen `buy_material`, `learn`, `buy_recipe`, `craft`, `analyze`, `exhibit`, `withdraw` und `set_price`. Fehler werden über `action_failed` angezeigt.
+- **TradeView** stellt Händler, Bibliothek und Ladenregister dar. Auswahl, Preiseingaben, Listenposition und Fokus bleiben bei Besuchsaktionen erhalten. Benutzerwünsche gehen über App an die validierten Session-Aktionen `buy_material`, `sell_material`, `learn`, `buy_recipe`, `craft`, `analyze`, `exhibit`, `withdraw` und `set_price`. Fehler werden über `action_failed` angezeigt.
 - **GameCatalog** hält Material-, Rezept-, Händler- und Testparameter zentral. **TradeRules** berechnet Qualität, Wert, Limit, Stückkosten und Abrechnung auf einer Zustandskopie. **MarketRules** berechnet die Nachfrage unabhängig von Finanzierung und Ladenposition.
 
 **Migration seit 0.6.0:** Formate 1 bis 4 werden nach Format 5 migriert. Bestände, Auslagen, Qualität und historische Berichte bleiben erhalten. Weltchaos wird auf 100 begrenzt; Gewöhnung wird proportional auf die neue Materialskala übertragen, angebrochene Gewöhnungsfolgen bleiben erhalten. Erholung beginnt bei 0. Vor Format 3 beginnen Chaos und Gewöhnung bei 0, vor Format 4 das Händleransehen bei 100 ohne Verstöße. Erst erfolgreiches Speichern ersetzt die alte Datei und sichert ihr Original.
@@ -158,6 +160,18 @@ Release-Exporte werden separat geprüft; sie unterstützen `--script` nicht. Daf
 Der optionale Spielparameter `--save-dir=...` überschreibt ausschließlich das Speicherverzeichnis. Ohne ihn gilt der normale Benutzerpfad. `--accessibility always` aktiviert den Windows-Zugänglichkeitsbaum ausdrücklich für die Bedienprüfung.
 
 Den oben beschriebenen Küchenstuhlablauf spielen, vollständig beenden, dieselbe EXE mit demselben Speicherordner neu starten und Fortsetzen prüfen: 40 € / 240 S, nächste Welttage 2/3, leeres Materiallager und der Küchenstuhl auf Fantasy-Platz 1. Zusätzlich einen begonnenen Folgetag abbrechen: Nach Fortsetzen muss wieder die letzte gespeicherte Weltwahl erscheinen.
+
+## Änderung und Prüfung 0.7.1
+
+- **Rohstoffe.** Der Rückverkauf verringert den Lagerbestand und erhöht die Kasse sofort. In `last_summary.transactions` erhalten Gutschriften das Merkmal `kind = "material_sale"` und einen positiven Betrag. Einträge ohne dieses Merkmal bleiben Ausgaben. Die Felder `income` und `sales` beschreiben weiterhin nur den eigenen Laden. Speicherformat 5 bleibt erhalten.
+- **Neugier.** Bei einem ungewöhnlichen Angebot werden 120 % der Nachfrage kaufmännisch gerundet. Bei negativen Ereignissen bleiben die bisherigen Abrundungen erhalten. Der Küchenstuhl aus Mondholz und magischen Nägeln für 80 € findet nun bei Neugier vier statt drei Käufer. Tageslimit und Finanzierung gelten weiter.
+- **Preise und Tagesbilanz.** Bei einem bestehenden Angebot zeigt die Auslage während der Eingabe den gültigen Preis. Erst **Preis setzen** übernimmt die Änderung. Die Bilanz verwendet pro Währung den Endbestand abzüglich des Anfangsbestands. Jede Verkaufszeile nennt den abgerechneten Stückpreis.
+
+Im frisch importierten Testprojekt bestanden **5.798 Prüfungen**. Davon entfielen 173 auf Zustand und Speichern, 620 auf Handel, 774 auf Chaos, 116 auf Ansehen, 206 auf das Spielende und 3.909 auf die Oberfläche. Die erwartete Fehlermeldung zum absichtlich blockierten Speicherpfad blieb auf den zugehörigen Test beschränkt. Geprüft wurden alle 18 Rohstoffe, beide Währungen, Mengen- und Geldgrenzen, Abbruch, erneutes Speichern und Laden sowie die Anzeige gültiger Preise und Beträge. Die Oberflächenprüfung nutzte den Godot-Renderer. Berichte liegen unter `build/qa/version-0.7.1/final/`.
+
+**Nachspielbar ab einem neuen Spiel.** 20 Posten Kiefer und 25 Posten Fichte kaufen, die Tage abschließen und neu laden. Bei 0 € und 0 S zwei Posten Kiefer an das Sägewerk zurückverkaufen. Von den 5 € beim nächsten Besuch für 3 € Eisennägel kaufen. Einen Küchenstuhl herstellen und für 20 € ausstellen. Die 2 € Restgeld reichen für keine weitere Produktion. Der Prototyp selbst wird verkauft. Der gespeicherte Endbestand beträgt 22 € und 0 S.
+
+Der Windows-Export wurde mit Dateiversion 0.7.1.0, ZIP-Prüfsumme und Inhaltsvergleich aller sechs Dateien geprüft. Die exportierte EXE startete ohne Fenster mit leerem Speicherordner und drei isolierten Testständen aus 0.7.0, nach Rohstoffverkauf und nach Chaosende. Sie veränderte keine Datei der Testpartien. Das Laden in die jeweils erwartete Phase wurde separat mit der Entwicklungsengine geprüft. Zusammenfassung unter `build/qa/version-0.7.1/release/report.json`.
 
 ## Änderung und Prüfung 0.7.0
 

@@ -1,8 +1,8 @@
 # Roadmap für die Umsetzung in Godot
 
-**Stand:** 18. Oktober 2026  
+**Stand:** 19. Dezember 2026  
 **Bestätigt:** Godot als Engine, zunächst ein PC-Spiel (E-046); erster Build mit Godot 4.7.2 Standard, GDScript und Windows x86_64 (E-069).  
-**Status:** Meilensteine 1 bis 3 sind umgesetzt. Meilenstein 4 ist mit Chaos, Gewöhnung und wirksamen Ereignissen in 0.4.0 begonnen. In 0.5.0 folgen Dumpingprüfung und gezielte Rohstoffaufschläge. Version 0.6.0 ergänzt Chaos bis 100, günstige Aufmerksamkeit bei 20 bis 40, langsame Erholung und erste Händlergespräche. Version 0.7.0 ergänzt das Game Over bei Weltchaos 100 nach dem gespeicherten letzten Tagesbericht. Preisangleichung, Erholung des Ansehens, verzweigte Gespräche und Ereignisentscheidungen fehlen noch. Die endgültige Balance bleibt offen. Details: [Handelsregeln 0.3.0](handelsprototyp-0.3.md), [Chaoswert](chaoswert.md) und [Prüfstand](entwicklung.md).
+**Status:** Meilensteine 1 bis 3 sind umgesetzt. Meilenstein 4 ist mit Chaos, Gewöhnung und wirksamen Ereignissen in 0.4.0 begonnen. In 0.5.0 folgen Dumpingprüfung und gezielte Rohstoffaufschläge. Version 0.6.0 ergänzt Chaos bis 100, günstige Aufmerksamkeit bei 20 bis 40, langsame Erholung und erste Händlergespräche. Version 0.7.0 ergänzt das Game Over bei Weltchaos 100 nach dem gespeicherten letzten Tagesbericht. Version 0.7.1 ergänzt den Rohstoffverkauf, passt die Rundung bei Neugier an und zeigt gültige Stückpreise sowie die Tagesänderung je Währung. Preisangleichung, Erholung des Ansehens, verzweigte Gespräche und Ereignisentscheidungen fehlen noch. Die endgültige Balance bleibt offen. Details: [Handelsregeln 0.3.0](handelsprototyp-0.3.md), [Chaoswert](chaoswert.md) und [Prüfstand](entwicklung.md).
 
 Das erste Ziel ist eine spielbare Fassung, in der der Spieler in beiden Welten Materialien beschafft, Produkte herstellt, Angebote vorbereitet und die wirtschaftlichen sowie gesellschaftlichen Folgen erlebt. Dafür wird zunächst eine Tischlerei umgesetzt. Das bereits ausgearbeitete Beispiel „Stuhl = Holz + Nägel“ erlaubt es, Materialwahl, Qualität, Preis, Tagesabsatz und Chaos gemeinsam zu prüfen. Danach folgen Wochenmarkt, Einzelstücke und die vollständigen Spielenden.
 
@@ -41,7 +41,7 @@ Weitere Handwerke, Rezepte über das erste Bibliotheksangebot hinaus, Startberuf
 | 3 | Beschaffung, Lernen, Rezeptkäufe, Herstellung, Auslage und berechnete Verkäufe | Meilenstein 2; Lern-, Rezept-, Verkaufs- und Kostenregeln |
 | 4 | Chaos, Reputation, Gewöhnung, Ereignisse und Gespräche | Meilenstein 3; Wirkungsregeln |
 | 5 | Wochenmarkt, Einzelstücke und eigener Stand | Meilenstein 4; Marktregeln |
-| 6 | Spielbeginn, Schuldenfristen und alle vier Endtypen | Meilensteine 4 und 5; Übergangsregeln |
+| 6 | Spielbeginn, Schuldenfristen und alle vier Endtypen | Für den vollständigen Umfang gelten Meilensteine 4 und 5 sowie die Übergangsregeln. |
 | 7 | Geprüfte und weitergebbare erste spielbare Fassung | Meilenstein 6 |
 
 ### Meilenstein 0 Regeln für den ersten Handelsablauf klären
@@ -100,7 +100,13 @@ Drei Auslagenplätze, unbegrenzte Händlervorräte, kostenlose Lernaktionen, Rez
 
 **Nächster Schritt:** Chaos, Reputation, Gewöhnung und Ereignisse konkretisieren. Reagierende Konkurrenz und neue Konkurrenzwaren benötigen anschließend eine eigene festgelegte Reaktionsregel.
 
+**Ergänzung 0.7.1.** Bei einem bestehenden Angebot zeigt die Auslage den gültigen Verkaufspreis auch während einer Änderung an. Bis zur Bestätigung mit „Preis setzen“ gilt der bisherige Preis. Der Tagesbericht nennt die Stückpreise und zeigt für jede Währung die Änderung vom Tagesbeginn bis zum Tagesende. Speicherformat 5 bleibt bestehen.
+
+Der [Rohstoffverkauf](handel-und-waehrungen.md) mit 50 % Abschlag ist bestätigt (E-093). In 0.7.1 kauft der ursprüngliche Materialhändler unverbaute Posten aus dem Lager zur Hälfte des festen Basispreises in der Einkaufswährung zurück. Der Verkauf gehört zum Händlerbesuch. Wochenpreise und Aufschläge haben im Test keinen Einfluss auf die Auszahlung. Leere Kassen allein lösen kein automatisches Spielende aus.
+
 ### Meilenstein 4 Gesellschaftliche Folgen erfahrbar machen
+
+**Testbalance in 0.7.1.** Neugier erhöht die Nachfrage je noch ungewöhnlichem Angebot um 20 %. Das Ergebnis wird kaufmännisch auf ganze Interessenten gerundet. Bei negativen Ereignissen wird die verbleibende Nachfrage weiterhin abgerundet.
 
 **Ergänzung 0.6.0:** Chaosobergrenze 100, günstiger Bereich 20 bis 40, langsame Erholung und zustandsabhängige Gespräche bei allen Materialhändlern sind umgesetzt. Zahlen und Nachfragefaktoren bleiben Testbalance. Das Chaos-Spielende folgt in 0.7.0 gemäß E-092.
 
@@ -193,16 +199,18 @@ Menüs lassen sich mit Control-Nodes und Containern aufbauen. Das Speichersystem
 | Punkt | Stand |
 | --- | --- |
 | Engine und Plattformfamilie | Godot 4.7.2 Standard, Windows x86_64, GDScript, Compatibility |
-| Roadmap | Mit tatsächlichem Stand von Version 0.3.0 ergänzt |
+| Roadmap | Stand 0.7.1 |
 | Erster Umfang und technische Aufteilung | 18 Materialien, vier Rezepte, Bibliothek und Handelsberechnung umgesetzt |
 | Meilenstein 0 | Regelgrundlage für den ersten Handelsablauf festgelegt; endgültige Balance bleibt offen |
 | Meilenstein 1 Umsetzung | Grundprojekt und Windows-Testbuild 0.1.0 umgesetzt und abgenommen; Prüfstand in der Entwicklungsanleitung |
 | Meilenstein 2 Regelgrundlage | Weltwahl und gemeinsamer Fähigkeits- und Rezeptstand bestätigt; Aufgaben und Abnahme konkretisiert |
 | Meilenstein 2 Umsetzung | Tagesablauf, zwei Welten und Spielstände in 0.2.0 umgesetzt und abgenommen; Prüfstand in der Entwicklungsanleitung |
-| Meilenstein 3 Umsetzung | Handelsablauf und Speicherformat 2 in Version 0.3.0 umgesetzt; Prüfstand in der Entwicklungsanleitung |
+| Meilenstein 3 Umsetzung | Handelsablauf und Speicherformat 2 in Version 0.3.0 umgesetzt. Version 0.7.1 ergänzt den Rohstoffverkauf, die Anzeige des gültigen Preises und den erweiterten Tagesbericht. |
 | Meilenstein 4 Umsetzung | Chaos, Gewöhnung und Ereignisse in 0.4.0; Dumping, lokales Händleransehen und Rohstoffaufschläge in 0.5.0; Chaos bis 100, günstige Aufmerksamkeit, Erholung und erste Gespräche in 0.6.0. Preisangleichung, Erholung des Händleransehens, verzweigte Gespräche und Entscheidungen noch offen |
-| Meilensteine 5 bis 7 Umsetzung | Noch nicht begonnen |
+| Meilenstein 5 Umsetzung | Wochenmarkt, Einzelstücke und eigener Stand stehen aus. |
+| Meilenstein 6 Umsetzung | Das Chaosende ist seit 0.7.0 spielbar. Erbe, Gläubigerbesuche und die drei Schuldenenden fehlen noch. |
+| Meilenstein 7 Umsetzung | Vollständige Testpartien für die vier Endtypen stehen aus. |
 
-**Als Nächstes:** Die Chaos-Testbalance aus 0.6.0 spielen und die verbleibenden Regeln für Meilenstein 4 klären: Preisangleichung durch Gewöhnung, Erholung des Händleransehens, verzweigte Gespräche und Ereignisentscheidungen. Ausgangsbasis sind [Chaoswert](chaoswert.md) und [Handelsregeln 0.3.0](handelsprototyp-0.3.md).
+**Vorschlag für die nächsten Schritte.** In 20 bis 30 Tagesrunden sichere und auffällige Auslagen vergleichen. Dabei prüfen, wann sich zusätzliche Nachfrage tatsächlich in Verkäufen und Einnahmen niederschlägt. Anschließend könnten Omas Erbe, ihr Brief und die beiden Forderungen aus Meilenstein 6 vor dem Wochenmarkt erprobt werden. So ließe sich früh prüfen, ob die Spieler ihr Ziel in beiden Welten kennen. Dafür zuerst Startwaren und Beträge (F-30), Ereignisfolge (F-27) und den Umgang mit zeitversetzten Fälligkeiten (F-29) klären.
 
 Kalendertermine folgen, sobald Umfang und verfügbare Arbeitszeit feststehen. Jeder Meilenstein wird anhand seines spielbaren Ergebnisses und seiner Fertig-Bedingung abgeschlossen. Nach Meilenstein 7 wird entschieden, welche zusätzlichen Handwerke, Inhalte und Gestaltungsschritte in die nächste Fassung kommen.

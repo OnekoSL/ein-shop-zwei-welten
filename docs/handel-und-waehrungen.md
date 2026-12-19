@@ -1,7 +1,7 @@
 # Handel und Währungen
 
-**Stand:** 11. Oktober 2026  
-**Status:** Gemeinsames Lager, eigene Währungen, Auslagenwechsel aus dem Lager, Vorfinanzierung in ursprünglichen Einkaufswährungen und Prototypverkauf bei fehlender Finanzierung bestätigt (E-049 bis E-052). Nachfrage- und Wertformeln des ersten Tests sind in [Handelsregeln 0.3.0](handelsprototyp-0.3.md) festgelegt.
+**Stand:** 19. Dezember 2026 (0.7.1)  
+**Status:** Gemeinsames Lager, eigene Währungen, Auslagenwechsel aus dem Lager, Vorfinanzierung in ursprünglichen Einkaufswährungen und Prototypverkauf bei fehlender Finanzierung bestätigt (E-049 bis E-052). Version 0.7.1 ergänzt den Rohstoffverkauf mit 50 % Abschlag (E-093). Nachfrage- und Wertformeln des ersten Tests sind in [Handelsregeln 0.3.0](handelsprototyp-0.3.md) festgelegt.
 
 Das [Küchenstuhlbeispiel](herstellungs-kosten-verkaufsregeln.md) bestätigt Materialkosten von 10 Euro und 10 Silber je zusätzlichem Produkt, vollständigen Kostenabzug vor den Einnahmen und eine durch beide Geldbestände begrenzte Verkaufszahl (E-049). Diese Regel ersetzt die frühere eigene Euro-Kostenbasis aus E-048.
 
@@ -10,6 +10,16 @@ Das [Küchenstuhlbeispiel](herstellungs-kosten-verkaufsregeln.md) bestätigt Mat
 Alle Waren, die der Spieler einkauft, landen im gemeinsamen Lager. Das gilt für Einkäufe in anderen Läden und auf dem Wochenmarkt in beiden Welten. Beide eigenen Geschäfte nutzen diesen einen Lagerbestand.
 
 Auch alle gebauten Produkte kommen ins gemeinsame Lager. Ein Rezept nennt Materialarten ohne Mengenangaben, etwa Stuhl = Holz + Nägel. Holzart und Nägelart verändern die Eigenschaften des fertigen Stuhls. Der Spieler wählt anschließend ein konkretes Exemplar für die Auslage (E-038). Siehe [Handwerk und Herstellung](handwerk-und-herstellung.md).
+
+### Rohstoffe verkaufen
+
+**Bestätigt durch E-093.** Der Spieler kann Rohstoffe mit 50 % Abschlag verkaufen.
+
+**Testregel in 0.7.1.** Nur der ursprüngliche Materialhändler nimmt unverbaute Rohstoffe aus dem gemeinsamen Lager an. Er zahlt je Posten die Hälfte des festen Basispreises in der ursprünglichen Einkaufswährung. Wochenpreise, Händleraufschläge und der tatsächlich gezahlte Einkaufspreis verändern die Auszahlung nicht. Der Verkauf gehört zum laufenden Händlerbesuch und verbraucht keinen zusätzlichen Tag. Der eigene Laden bleibt an diesem Tag geschlossen.
+
+Sobald ein Rohstoff im Lager liegt, zeigt der Händler den Rückkaufpreis an. Über die Mengenwahl lässt sich die Auszahlung vor dem Verkauf prüfen. Mit „Verkaufen“ wird die gewählte Menge aus dem Lager entfernt und der Erlös sofort gutgeschrieben.
+
+Ein Posten Kiefernholz hat einen Basispreis von 5 €. Für zwei Posten zahlt das Sägewerk unserer Welt insgesamt 5 €. Damit lassen sich bei einem späteren Besuch beim Schmied beispielsweise Eisennägel zum Startpreis von 3 € kaufen. Wer Fichtenholz im Sägewerk der Fantasywelt verkauft, erhält bei einem Basispreis von 4 Silbergroschen je Posten 2 Silbergroschen. Die Währungen bleiben getrennt.
 
 ### Bestückung der eigenen Geschäfte
 
@@ -63,13 +73,13 @@ Direkter Geldtausch und jeder zusätzliche Mechanismus zur Übertragung zwischen
 
 Jedes Produkt hat einen Wert in der Fantasywelt und einen Wert in unserer Welt. Dieser Wert entsteht aus Qualität und Chaoseinfluss (E-041). Er ergibt sich nicht durch Umrechnung anhand des Größenvergleichs zwischen Pfennig und Cent. Der eigene Verkaufspreis wird unabhängig davon vom Spieler gesetzt.
 
-Beim Einkauf sieht der Spieler die Preise der besuchten Läden und kennt die Materialkosten. Ohne Analyse sieht er den Produktwert nicht. Mit Analyse erhält er den Wert in Goldmark und Euro. Die Chaoswerte bleiben geheim.
+Beim Einkauf sieht der Spieler die Preise der besuchten Läden und kennt die Materialkosten. Bei einem bestehenden Angebot zeigt die Auslage weiterhin den gültigen Verkaufspreis, bis der Spieler die Änderung mit „Preis setzen“ bestätigt. Ohne Analyse sieht er den Produktwert nicht. Mit Analyse erhält er den Wert in Goldmark und Euro. Die Chaoswerte bleiben geheim.
 
 ### Tagesverkäufe und Erlös
 
 **Verkaufsbedingung, E-056:** Ladenverkäufe finden nur beim Besuch des eigenen Ladens in der aktiven Welt statt. Während eines anderen Ortsbesuchs und in der inaktiven Welt gibt es keine Ladenverkaufsabrechnung, keinen damit verbundenen Materialkostenabzug und keinen Prototypverkauf wegen fehlender Finanzierung. Der eigene Wochenmarktstand wird separat geregelt.
 
-Der [Entwurf für Nachfrage und Konkurrenz](nachfrage-und-konkurrenz.md) ergänzt die preisabhängige Nachfrage um Kundengruppen mit unterschiedlicher Kaufkraft, gemeinsame Kaufinteressen und Angebote anderer Geschäfte. Anpassungen und neue Waren der Konkurrenz sowie Marktfolgen von Chaos sind als Richtung aufgenommen (I-086 bis I-089); der erste Test mit drei Kundengruppen, festen Konkurrenten und deterministischer Nachfrage ist für 0.3.0 bestätigt. Anpassungen und Chaosfolgen folgen später. Die Ausarbeitung gehört zu F-26 und F-38.
+Der [Entwurf für Nachfrage und Konkurrenz](nachfrage-und-konkurrenz.md) ergänzt die preisabhängige Nachfrage um Kundengruppen mit unterschiedlicher Kaufkraft, gemeinsame Kaufinteressen und Angebote anderer Geschäfte. Anpassungen und neue Waren der Konkurrenz sowie Marktfolgen von Chaos sind als Richtung aufgenommen (I-086 bis I-089); der erste Test mit drei Kundengruppen, festen Konkurrenten und deterministischer Nachfrage ist für 0.3.0 bestätigt. Die Konkurrenz bleibt im Test unverändert. [Chaosereignisse](chaoswert.md) beeinflussen die Nachfrage vor der Verkaufsabrechnung. Die Ausarbeitung gehört zu F-26 und F-38.
 
 Die preisabhängige Nachfrage wird zunächst ohne Tageslimit geschätzt. Im Küchenstuhlbeispiel könnten zum Preis von 40 Silber sechs Stühle verkauft werden. Das Tageslimit von fünf und die vorab finanzierbare Anzahl begrenzen die tatsächlichen zusätzlichen Verkäufe (E-049).
 
@@ -81,7 +91,9 @@ Die Materialkosten werden in den ursprünglichen Einkaufswährungen bezahlt. Ihr
 
 Mehrere Angebote werden nach Ladenplätzen aus dem gemeinsamen Anfangsbudget finanziert. Erst werden die Produktionskosten aller Plätze abgezogen, danach sämtliche Einnahmen gutgeschrieben. Einnahmen früherer Plätze, auch aus Prototypverkäufen, finanzieren keine späteren Plätze derselben Runde (E-059 und E-062).
 
-**Geldänderung je Währung = Verkaufsgutschrift je Währung − Materialabzug je Währung**
+**Geldänderung durch Ladenverkäufe je Währung = Verkaufsgutschrift je Währung − Materialabzug je Währung**
+
+Der Tagesbericht zeigt seit 0.7.1 die Stückpreise der Angebote und die gesamte Tagesänderung je Währung. Diese entspricht dem Endbestand abzüglich des Anfangsbestands und erfasst auch Einkäufe und Rohstoffverkäufe. Speicherformat 5 bleibt bestehen.
 
 Die ältere Formel `Verkäufe × (Preis − Materialkosten)` gilt als Zusammenfassung, wenn alle betreffenden Beträge in derselben Währung vorliegen. Bei gemischten Kosten werden Euro- und Fantasykasse getrennt ausgewiesen. E-049 ersetzt die eigene Euro-Kostenbasis aus E-048. Direkter Währungstausch bleibt ausgeschlossen; indirekter Geldtransfer erfolgt ausschließlich über Warenhandel (E-053).
 

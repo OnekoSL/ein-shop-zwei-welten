@@ -164,10 +164,11 @@ static func prepare_day(state: GameState, world: String) -> Dictionary:
 static func affected_demand(state: GameState, world: String, event_id: String) -> Dictionary:
 	var demand := MarketRules.demand(state, world)
 	var percent: int = EVENTS[event_id].demand_percent
+	# Round curiosity to the nearest buyer. Negative events still round down.
+	var rounding := 50 if event_id == "curiosity" else 0
 	for id in demand:
 		# Attention follows currently unusual goods, not harmless companion offers.
-		var applied := percent
 		if event_id == "curiosity" and product_risk(state, world, state.data.prototypes[id]) == 0:
-			applied = 100
-		demand[id] = int(demand[id]) * applied / 100
+			continue
+		demand[id] = (int(demand[id]) * percent + rounding) / 100
 	return demand
