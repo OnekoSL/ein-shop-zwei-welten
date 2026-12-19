@@ -6,7 +6,7 @@ signal changed
 signal save_failed(message: String)
 signal action_failed(message: String)
 
-enum Phase { WORLD_SELECTION, CITY_MAP, VISIT, EVENT, SUMMARY }
+enum Phase { WORLD_SELECTION, CITY_MAP, VISIT, EVENT, SUMMARY, GAME_OVER }
 
 var state: GameState
 var phase := Phase.WORLD_SELECTION
@@ -16,6 +16,7 @@ var saves: SaveService
 var _busy := false
 var learned_today := false
 var notice := ""
+var event_id := ""
 var _day_start_money: Dictionary = {}
 var _transactions: Array = []
 var _pending: GameState
@@ -27,7 +28,7 @@ func _init(service: SaveService) -> void:
 
 func _adopt(next_state: GameState) -> void:
 	state = next_state
-	phase = Phase.WORLD_SELECTION
+	phase = Phase.WORLD_SELECTION if state.chaos_defeat_worlds().is_empty() else Phase.GAME_OVER
 	world_id = ""
 	location_id = ""
 	_reset_day()
@@ -37,6 +38,7 @@ func _adopt(next_state: GameState) -> void:
 func _reset_day() -> void:
 	learned_today = false
 	notice = ""
+	event_id = ""
 	_transactions = []
 	_day_start_money = state.data.money.duplicate()
 	_pending = null
@@ -61,19 +63,19 @@ func continue_game() -> String:
 
 
 func choose_world(id: String) -> bool:
-	if state == null or phase != Phase.WORLD_SELECTION or not id in GameState.WORLDS:
+	if state == null or phase != Phase.WORLD_SELECTION or not id in GameState.WORLDS or not state.chaos_defeat_worlds().is_empty():
 		return false
 	world_id = id
 	var week: int = (int(state.data.worlds[id].day) - 1) / 7
 	state.data.worlds[id].price_week = week
-	state.data.worlds[id].prices = GameCatalog.prices(id, week)
+	state.data.worlds[id].prices = ReputationRules.prices(state, id, week)
 	phase = Phase.CITY_MAP
 	changed.emit()
 	return true
 
 
 func visit(id: String) -> bool:
-	if phase != Phase.CITY_MAP or not id in GameState.LOCATIONS:
+	if phase != Phase.CITY_MAP or not id in GameState.LOCATIONS or not state.chaos_defeat_worlds().is_empty():
 		return false
 	location_id = id
 	phase = Phase.VISIT
@@ -82,26 +84,33 @@ func visit(id: String) -> bool:
 
 
 func end_round() -> bool:
-	if phase != Phase.VISIT:
+	if phase != Phase.VISIT or not state.chaos_defeat_worlds().is_empty():
 		return false
+	var effects := ChaosRules.prepare_day(state, world_id)
+	event_id = effects.event_id
+	var settled := {"state": effects.state, "rows": [], "costs": {"eur_cent": 0, "fantasy_pfennig": 0}, "income": {"eur_cent": 0, "fantasy_pfennig": 0}}
+	if location_id == "shop":
+		settled = TradeRules.settle(effects.state, world_id, ChaosRules.affected_demand(state, world_id, event_id))
+	_pending = settled.state
+	# Observe today's offered prices, including a prototype sold in this settlement.
+	# Supplier responses affect future price publication, never today's financing.
+	var dumping := ReputationRules.apply_response(state, _pending, world_id, location_id)
+	# A sold last prototype interrupts exposure, but today's completed learning stays.
+	ChaosRules.reset_absent_streaks(_pending, world_id)
+	_pending.data.last_summary = {"world_id": world_id, "location_id": location_id, "day": state.data.worlds[world_id].day,
+		"start_money": _day_start_money.duplicate(), "end_money": _pending.data.money.duplicate(),
+		"transactions": _transactions.duplicate(true), "sales": settled.rows, "costs": settled.costs, "income": settled.income,
+		"event_id": event_id, "chaos": effects.diagnostics, "dumping": dumping}
+	_pending.data.worlds[world_id].day += 1
 	phase = Phase.EVENT
 	changed.emit()
 	return true
 
 
 func finish_event() -> bool:
-	if phase != Phase.EVENT or _busy:
+	if phase != Phase.EVENT or _busy or _pending == null:
 		return false
 	_busy = true
-	if _pending == null:
-		var settled := {"state": state.copy(), "rows": [], "costs": {"eur_cent": 0, "fantasy_pfennig": 0}, "income": {"eur_cent": 0, "fantasy_pfennig": 0}}
-		if location_id == "shop":
-			settled = TradeRules.settle(state, world_id)
-		_pending = settled.state
-		_pending.data.last_summary = {"world_id": world_id, "location_id": location_id, "day": state.data.worlds[world_id].day,
-			"start_money": _day_start_money.duplicate(), "end_money": _pending.data.money.duplicate(),
-			"transactions": _transactions.duplicate(true), "sales": settled.rows, "costs": settled.costs, "income": settled.income}
-		_pending.data.worlds[world_id].day += 1
 	var error := saves.save_game(_pending)
 	_busy = false
 	if not error.is_empty():
@@ -117,11 +126,8 @@ func finish_event() -> bool:
 func next_round() -> bool:
 	if phase != Phase.SUMMARY:
 		return false
-	phase = Phase.WORLD_SELECTION
-	world_id = ""
-	location_id = ""
-	_reset_day()
-	changed.emit()
+	# A completed final day still shows its report; it cannot start another day.
+	_adopt(state)
 	return true
 
 
@@ -135,7 +141,7 @@ func _reject(message: String) -> bool:
 
 
 func _at(place: String) -> bool:
-	return state != null and phase == Phase.VISIT and location_id == place and not _busy
+	return state != null and phase == Phase.VISIT and location_id == place and not _busy and state.chaos_defeat_worlds().is_empty()
 
 
 func _accept(message: String) -> bool:
@@ -235,6 +241,7 @@ func withdraw(index: int) -> bool:
 		return _reject("Dieser Auslagenplatz ist nicht verfügbar.")
 	state.data.inventory.prototype_ids.append(state.data.worlds[world_id].display[index].prototype_id)
 	state.data.worlds[world_id].display[index] = null
+	ChaosRules.reset_absent_streaks(state, world_id)
 	return _accept("Das Exemplar liegt wieder im gemeinsamen Lager.")
 
 

@@ -229,7 +229,7 @@ func _test_migration() -> void:
 	var loaded: Dictionary = saves.load_game()
 	check(loaded.state != null, "Load format 1")
 	if loaded.state != null:
-		check(loaded.state.data.format_version == 2 and loaded.state.data.prototypes.stored.quality == 3.5 and loaded.state.data.skills.analysis == 2, "Migration preserves legacy quality and skills")
+		check(loaded.state.data.format_version == GameState.FORMAT_VERSION and loaded.state.data.prototypes.stored.quality == 3.5 and loaded.state.data.skills.analysis == 2, "Migration preserves legacy quality and skills")
 		check(loaded.state.data.worlds.real.display == [null, null, null] and loaded.state.data.inventory.materials == old.inventory.materials, "Migration adds slots without losing stock")
 		check(FileAccess.get_file_as_bytes(saves.path) == bytes, "Loading never rewrites legacy file")
 		check(saves.save_game(loaded.state).is_empty() and FileAccess.get_file_as_bytes(saves.path + ".bak") == bytes, "First new save preserves original legacy backup")

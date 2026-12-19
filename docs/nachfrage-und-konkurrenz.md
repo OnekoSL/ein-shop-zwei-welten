@@ -46,6 +46,8 @@ Preisoptimierung bedeutet deshalb, Kaufinteresse, verfügbare Produktionsmenge u
 
 ## Wie andere Geschäfte reagieren können
 
+**Bestätigt und in 0.5.0 umgesetzt:** Dumping liegt bei mindestens 20 % unter örtlichem Produktwert oder unter lokalen Vergleichskosten. Händler reagieren zuerst mit höheren Preisen für die benötigten lokalen Rohstoffe. Im Test: ab dem zweiten betroffenen Angebotstag +10 Prozentpunkte, höchstens +50 %, veröffentlicht ab dem nächsten aktiven Welttag. Vergleichsmaterialien für importierte Zutaten werden nur zur Kostenbewertung verwendet. Details, Zeitpunkt und Abgrenzung: [Reputation und Gespräche](reputation-und-gespraeche.md), E-086 bis E-088. Die folgenden weiteren Konkurrenzreaktionen bleiben Vorschläge.
+
 Konkurrenten erhalten ein kleines Profil: Sortiment, Preise, Qualität beziehungsweise verfügbare Varianten, Absatz und eine einfache Strategie. Ein günstiger Alltagsanbieter und ein Anbieter hochwertiger Waren reagieren unterschiedlich.
 
 | Veränderung durch den Spieler | Mögliche Reaktion der Konkurrenz |
@@ -71,6 +73,6 @@ Produktauffälligkeit, Gewöhnung, Reputation und Weltchaos bleiben getrennte Gr
 
 0.3.0 umfasst drei Kundengruppen, die Kategorien Stühle einschließlich Polsterstuhl, Tische und Truhen sowie zwei feste Konkurrenten je Welt. Bedarf, Kaufbudgets und Formeln sind als Testbalance festgelegt; Zahlen und Rechenproben stehen in [Handelsregeln 0.3.0](handelsprototyp-0.3.md).
 
-Verzögerte Konkurrenzreaktionen, neue Konkurrenzwaren, Chaos und Gewöhnung bleiben auszuarbeiten. Eine vollständige Haushalts- oder Lieferkettensimulation ist weiterhin keine Voraussetzung.
+Chaos und Gewöhnung sind in 0.4.0 ergänzt, Dumping und gezielte Rohstoffaufschläge in 0.5.0. Weitere Konkurrenzreaktionen, neue Konkurrenzwaren, Preiskonvergenz und Erholung des Händleransehens bleiben auszuarbeiten. Eine vollständige Haushalts- oder Lieferkettensimulation ist weiterhin keine Voraussetzung.
 
 Grundlagen: [Herstellung und Verkauf mit Kostenrechnung](herstellungs-kosten-verkaufsregeln.md), [Handel und Währungen](handel-und-waehrungen.md), [Chaoswert](chaoswert.md), [Reputation und Gespräche](reputation-und-gespraeche.md) und [Roadmap](roadmap.md). Offene Entscheidungen gehören zu F-26, F-31, F-36 und F-38 in [Offene Fragen](offene-fragen.md).

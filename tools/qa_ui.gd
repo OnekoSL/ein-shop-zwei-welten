@@ -117,7 +117,7 @@ func _press(name: String) -> void:
 
 func _run() -> void:
 	# A watchdog turns unexpected hangs into a failing test process.
-	create_timer(180).timeout.connect(func() -> void: printerr("UI QA timeout"); quit(1))
+	create_timer(240).timeout.connect(func() -> void: printerr("UI QA timeout"); quit(1))
 	app = load("res://scenes/app.tscn").instantiate() as Control
 	saves = SaveService.new(output_dir.path_join("saves-%d" % Time.get_ticks_usec()))
 	app.set("saves", saves)
@@ -283,6 +283,10 @@ func _run() -> void:
 		await _press("EndRoundButton")
 		await _press("FinishEventButton")
 		await _press("NextRoundButton")
+	await _chaos_events()
+	await _merchant_conversations()
+	await _dumping_flow()
+	await _game_over_flow()
 	await _press("BackButton")
 	root.size = Vector2i(320, 240)
 	await create_timer(0.2).timeout
@@ -294,6 +298,200 @@ func _run() -> void:
 	await _press("QuitButton")
 	printerr("Quit button failed to exit")
 	quit(1)
+
+
+func _game_over_flow() -> void:
+	for window_size in [Vector2i(960, 540), Vector2i(1280, 720)]:
+		root.mode = Window.MODE_WINDOWED
+		root.size = window_size
+		await create_timer(0.2).timeout
+		for world in GameState.WORLDS:
+			var fixture := GameState.new()
+			fixture.data.money = {"eur_cent": 1000000, "fantasy_pfennig": 1000000}
+			fixture.data.worlds[world].chaos = 99
+			for index in range(3):
+				var id := "p%d" % (index + 1)
+				fixture.data.prototypes[id] = {"recipe_id": "padded_chair", "material_ids": ["moonwood", "rune_nails", "fairy_silk"] if world == "real" else ["spruce", "stainless_nails", "velvet"], "quality": 30, "created_order": index + 1, "analyzed": false}
+				fixture.data.worlds[world].display[index] = {"prototype_id": id, "price_minor": 1}
+			fixture.data.next_prototype_id = 4
+			if world == "fantasy":
+				fixture.data.worlds.fantasy.dumping_materials["spruce"] = 1
+			for seed in range(1000):
+				fixture.data.event_seed = seed
+				if ChaosRules.prepare_day(fixture, world).event_id == "quiet":
+					break
+			_check(saves.save_game(fixture).is_empty(), "Save game-over UI fixture")
+			app.call("_show_main_menu")
+			await _settle()
+			_check(_button("ContinueButton").text == "Fortsetzen", "World chaos 99 still offers Continue")
+			await _press("ContinueButton")
+			await _enter(world, "shop")
+			await _press("EndRoundButton")
+			_check(session.phase == GameSession.Phase.EVENT and session.state.data.worlds[world].chaos == 99, "Final event precedes save and report")
+			if world == "real" and window_size.x == 960:
+				var before := FileAccess.get_file_as_bytes(saves.path)
+				DirAccess.make_dir_absolute(saves.path + ".tmp")
+				await _press("FinishEventButton")
+				_check(session.phase == GameSession.Phase.EVENT and session.state.data.worlds.real.chaos == 99 and FileAccess.get_file_as_bytes(saves.path) == before, "Final save failure retains playable boundary")
+				DirAccess.remove_absolute(saves.path + ".tmp")
+				await _press("DialogAccept")
+			else:
+				await _press("FinishEventButton")
+			_check(session.phase == GameSession.Phase.SUMMARY and saves.load_game().state.data.worlds[world].chaos == 100, "Saved final report shown before game over")
+			_check(_texts().contains("Deine Partie ist beendet") and not _texts().contains("Nächster Tag") and not _texts().contains("Ab dem nächsten Tag"), "Final report announces ending without another day")
+			_check(_button("NextRoundButton") == null and _button("GameOverButton").text == "Zum Spielende", "Final report replaces next-round action")
+			var label: String = "game-over-" + world + "-" + str(window_size.x)
+			_layout(label + "-report")
+			await _capture(label + "-report")
+			var ended := session.state.data.duplicate(true)
+			_button("GameOverButton").grab_focus()
+			await _key(KEY_ENTER)
+			_check(session.phase == GameSession.Phase.GAME_OVER and session.state.data == ended, "Report opens terminal screen without mutations")
+			_check(_texts().contains("Game Over") and _texts().contains(UiHelpers.WORLD_NAMES[world]), "Ending names affected world")
+			var reason := app.find_child("DefeatReasonLabel", true, false) as Label
+			_check(not reason.text.contains("100") and not reason.text.contains("Chaos"), "Game over keeps internal chaos numbers hidden")
+			_check(root.gui_get_focus_owner() == _button("BackButton"), "Game over focuses main menu safely")
+			_check(_button("RealWorldButton") == null and _button("FantasyWorldButton") == null and _button("EndRoundButton") == null, "Terminal screen has no gameplay actions")
+			_layout(label)
+			await _capture(label)
+			await _key(KEY_TAB)
+			_check(root.gui_get_focus_owner() == _button("NewGameButton"), "Tab reaches new game")
+			await _key(KEY_ENTER)
+			_check(root.gui_get_focus_owner() == _button("DialogCancel"), "New game keeps existing overwrite confirmation")
+			await _press("DialogCancel")
+			_check(session.phase == GameSession.Phase.GAME_OVER and session.state.data == ended, "Cancel preserves ended game")
+			await _key(KEY_ESCAPE)
+			_check(is_instance_valid(_button("ContinueButton")) and _button("ContinueButton").text == "Spielende ansehen" and _button("DialogAccept") == null, "Escape leaves ending without discard warning")
+			await _press("ContinueButton")
+			_check(session.phase == GameSession.Phase.GAME_OVER and session.state.data == ended, "Menu reopens saved ending directly")
+			await _press("NewGameButton")
+			await _press("DialogAccept")
+			_check(session.phase == GameSession.Phase.WORLD_SELECTION and session.state.chaos_defeat_worlds().is_empty(), "Confirmed new game returns to playable world selection")
+			await _press("BackButton")
+			_check(_button("ContinueButton").text == "Fortsetzen", "Fresh game restores normal Continue label")
+			await _press("ContinueButton")
+	# Old completed saves need no report, and can name both affected worlds.
+	var both := GameState.new()
+	both.data.worlds.real.chaos = 100
+	both.data.worlds.fantasy.chaos = 100
+	_check(saves.save_game(both).is_empty(), "Save both-world ending")
+	app.call("_show_main_menu")
+	await _settle()
+	await _press("ContinueButton")
+	var worlds_label := app.find_child("DefeatWorldsLabel", true, false) as Label
+	_check(worlds_label.text == "Unsere Welt und Fantasywelt", "Ending names both affected worlds")
+	_layout("game-over-both-worlds")
+	await _capture("game-over-both-worlds")
+
+
+func _chaos_events() -> void:
+	for window_size in [Vector2i(960, 540), Vector2i(1280, 720)]:
+		root.mode = Window.MODE_WINDOWED
+		root.size = window_size
+		await create_timer(0.2).timeout
+		for world in GameState.WORLDS:
+			for event_id in ChaosRules.EVENTS:
+				var fixture := GameState.new()
+				fixture.data.worlds[world].chaos = 80
+				if event_id == "curiosity":
+					fixture.data.worlds[world].chaos = 0
+					fixture.data.prototypes["p1"] = {"recipe_id": "padded_chair", "material_ids": ["moonwood", "rune_nails", "fairy_silk"] if world == "real" else ["oak", "stainless_nails", "velvet"], "quality": 30, "created_order": 1, "analyzed": false}
+					fixture.data.next_prototype_id = 2
+					fixture.data.worlds[world].display[0] = {"prototype_id": "p1", "price_minor": 4000}
+				for seed in range(1000):
+					fixture.data.event_seed = seed
+					if ChaosRules.prepare_day(fixture, world).event_id == event_id:
+						break
+				_check(saves.save_game(fixture).is_empty(), "Save " + event_id + " UI fixture")
+				app.call("_show_main_menu")
+				await _settle()
+				await _press("ContinueButton")
+				await _enter(world, "library" if event_id == "concern" else "shop")
+				await _press("EndRoundButton")
+				_check(session.event_id == event_id and _texts().contains(ChaosRules.EVENTS[event_id].title), "Correct visible event " + world + event_id)
+				_check(not _texts().to_lower().contains("chaos") and not _texts().contains("80"), "Risk and world chaos remain hidden")
+				var label := "chaos-%s-%s-%d" % [world, event_id, window_size.x]
+				_layout(label)
+				await _capture(label)
+				_check(root.gui_get_focus_owner() == _button("FinishEventButton"), "Event keyboard focus")
+				await _key(KEY_ENTER)
+				_check(session.phase == GameSession.Phase.SUMMARY and _texts().contains(ChaosRules.EVENTS[event_id].title), "Event preserved in daily report")
+				_layout(label + "-summary")
+				if world == "real" and event_id == "inspection" and window_size.x == 960:
+					await _capture("chaos-report-minimum")
+				await _press("NextRoundButton")
+
+
+func _dumping_flow() -> void:
+	for window_size in [Vector2i(960, 540), Vector2i(1280, 720)]:
+		root.mode = Window.MODE_WINDOWED
+		root.size = window_size
+		await create_timer(0.2).timeout
+		for world in GameState.WORLDS:
+			var wood := "oak" if world == "real" else "spruce"
+			var nails := "real_iron_nails" if world == "real" else "fantasy_iron_nails"
+			var fixture := GameState.new()
+			fixture.data.prototypes["p1"] = {"recipe_id": "kitchen_chair", "material_ids": [wood, nails], "quality": 15 if world == "real" else 10, "created_order": 1, "analyzed": false}
+			fixture.data.next_prototype_id = 2
+			fixture.data.worlds[world].display[0] = {"prototype_id": "p1", "price_minor": 2400 if world == "real" else 1200}
+			fixture.data.worlds[world].reputation = 99
+			fixture.data.worlds[world].dumping_materials[wood] = 1
+			fixture.data.worlds[world].dumping_materials[nails] = 1
+			var save_error := saves.save_game(fixture)
+			_check(save_error.is_empty(), "Save dumping UI fixture " + world + ": " + save_error)
+			if not save_error.is_empty():
+				return
+			app.call("_show_main_menu")
+			await _settle()
+			await _press("ContinueButton")
+			await _enter(world, "shop")
+			await _press("EndRoundButton")
+			await _press("FinishEventButton")
+			_check(_texts().contains("Andere Händler kritisieren") and _texts().contains("höhere Preise für: " + GameCatalog.name_for(wood)), "Report names affected raw materials")
+			_layout("dumping-summary-" + world + str(window_size.x))
+			await _capture("dumping-summary-" + world + str(window_size.x))
+			await _press("NextRoundButton")
+			await _enter(world, "sawmill")
+			_check(_texts().contains("nur noch mit Aufschlag"), "Supplier explains response")
+			_check(not _texts().contains("Reputation"), "Internal reputation remains hidden")
+			var price: int = session.state.data.worlds[world].prices[wood]
+			_check(price == (1100 if world == "real" else 440), "Visible supplier uses ten percent surcharge")
+			_check(_texts().contains(UiHelpers.money(price, world == "fantasy") + " je Posten"), "Displayed material price matches actual charge")
+			_layout("dumping-merchant-" + world + str(window_size.x))
+			await _capture("dumping-merchant-" + world + str(window_size.x))
+			var currency := GameCatalog.currency(world)
+			var before: int = session.state.data.money[currency]
+			await _press("Buy_" + wood)
+			_check(session.state.data.money[currency] == before - price, "Purchase button pays exact surcharged amount")
+			await _finish_day()
+
+
+func _merchant_conversations() -> void:
+	for window_size in [Vector2i(960, 540), Vector2i(1280, 720)]:
+		root.size = window_size
+		await create_timer(0.2).timeout
+		for world in GameState.WORLDS:
+			for merchant in ["smith", "sawmill", "tailor"]:
+				var fixture := GameState.new()
+				fixture.data.worlds[world].chaos = 80
+				fixture.data.worlds[world].recovery_days = 1
+				_check(saves.save_game(fixture).is_empty(), "Save conversation fixture")
+				app.call("_show_main_menu")
+				await _settle()
+				await _press("ContinueButton")
+				await _enter(world, merchant)
+				var before := session.state.data.duplicate(true)
+				var dialogue := app.find_child("MerchantDialogueText", true, false) as Label
+				_check(not dialogue.is_visible_in_tree(), "Conversation starts closed")
+				_button("TalkButton").grab_focus()
+				await _key(KEY_ENTER)
+				_check(dialogue.is_visible_in_tree() and dialogue.text.contains("trauen sich kaum") and dialogue.text.contains("legt sich die Unruhe"), "Keyboard opens truthful conversation " + world + merchant)
+				_check(not dialogue.text.contains("80") and not dialogue.text.contains("Chaos"), "Dialogue keeps internal values hidden")
+				_check(session.state.data == before and session.phase == GameSession.Phase.VISIT, "Talking uses no extra day or resources")
+				_layout("dialogue-" + world + merchant + str(window_size.x))
+				if merchant == "smith":
+					await _capture("dialogue-" + world + str(window_size.x))
+				await _finish_day()
 
 
 func _texts() -> String:

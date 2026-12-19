@@ -1,21 +1,27 @@
 # Entwicklung und Windows-Testbuild
 
-**Stand:** 11. Oktober 2026  
-**Version:** 0.3.3  
+**Stand:** 31. Oktober 2026  
+**Version:** 0.7.0  
 **Engine:** Godot 4.7.2 Standard, `4.7.2.stable.official.ed1daf0bf`  
 **Ziel:** Windows x86_64, GDScript, Compatibility-Renderer
 
-Der Prototyp enthält zwei Stadtkarten, vollständige Tagesrunden, Materialeinkauf, Bibliothek, Herstellung, Lager, drei Auslagenplätze je Welt, deterministische Nachfrage und Verkaufsabrechnung. Ein lokaler Spielstand erhält den vollständigen Zustand an Tagesgrenzen. Die vorläufige Balance steht in den [Handelsregeln 0.3.0](handelsprototyp-0.3.md).
+Der Prototyp enthält zwei Stadtkarten, vollständige Tagesrunden, Materialeinkauf, Bibliothek, Herstellung, Lager, drei Auslagenplätze je Welt sowie Markt- und Verkaufsabrechnung. Version 0.4.0 ergänzt verborgenes Chaos, Gewöhnung und risikogewichtete Ereignisse, die die berechnete Nachfrage verändern. Ein lokaler Spielstand erhält den vollständigen Zustand an Tagesgrenzen. Die vorläufige Balance steht in den [Handelsregeln 0.3.0](handelsprototyp-0.3.md) und [Chaosregeln](chaoswert.md).
 
 ## Spielen
 
-Die portable ZIP liegt unter `build/windows/EinShopZweiWelten-0.3.3-windows-x64.zip`. Vollständig entpacken und `EinShopZweiWelten.exe` starten. EXE, PCK und Begleitdateien bleiben zusammen; ein Editor ist nicht erforderlich. Eine SHA-256-Datei liegt neben der ZIP. Buildausgaben werden nicht ins Repository übertragen.
+Version 0.7.0 ergänzt das Game Over bei Weltchaos 100 einer Welt. Der letzte Tag wird vollständig abgerechnet und gespeichert. Im Bericht führt **Zum Spielende** zum Endbildschirm; beim Laden verlorener Partien öffnet **Spielende ansehen** direkt dieses Ende. Ein bestätigtes neues Spiel beginnt wieder an der Weltwahl.
+
+Version 0.6.0 begrenzt Chaos auf 100, belohnt ungewöhnliche Angebote im Bereich 20 bis 40 bei niedriger Weltunruhe und ergänzt langsame Erholung. Bei Materialhändlern öffnet **Über die Lage sprechen** Hinweise auf die aktuellen Auswirkungen, ohne einen zusätzlichen Tageszug zu verbrauchen.
+
+Version 0.5.0 ergänzt Dumpingprüfung, lokale Vergleichskosten und die ersten Händlerreaktionen. Wiederholte Dumpingangebote verteuern benötigte örtliche Rohstoffe; die neuen Preise gelten ab dem nächsten aktiven Welttag. Regeln und vorläufige Testwerte stehen in [Reputation und Gespräche](reputation-und-gespraeche.md).
+
+Die portable ZIP liegt unter `build/windows/EinShopZweiWelten-0.7.0-windows-x64.zip`. Vollständig entpacken und `EinShopZweiWelten.exe` starten. EXE, PCK und Begleitdateien bleiben zusammen; ein Editor ist nicht erforderlich. Eine SHA-256-Datei liegt neben der ZIP. Buildausgaben werden nicht ins Repository übertragen.
 
 1. **Neues Spiel** legt eine Partie an. Ein vorhandener Stand wird erst nach Bestätigung und erfolgreicher Speicherung ersetzt.
 2. **Welt wählen**, ein Gebäude auf der Karte auswählen und mit **Betreten** bestätigen. Damit sind Welt und einziger Besuch für diesen Tag festgelegt.
 3. Beim Händler Mengen wählen und kaufen; in der Bibliothek einmal lernen und zusätzliche Rezepte kaufen. Im eigenen Laden zwischen **Herstellen**, **Lager**, **Auslage** und **Markt** wechseln. Zum Ausstellen einen eigenen Prototyp und einen ausdrücklich eingegebenen Preis verwenden. Komma und Punkt mit höchstens zwei Nachkommastellen sind erlaubt.
-4. **Runde beenden**, das neutrale Ereignis mit **Weiter zum Tagesabschluss** bestätigen und den Handelsbericht ansehen. Nur der besuchte eigene Laden verkauft. Erst nach erfolgreichem Speichern werden Verkäufe und erhöhter Welttag übernommen.
-5. **Nächste Runde** öffnet die Weltwahl. **Fortsetzen** im Hauptmenü lädt stets diese Tagesgrenze, auch nach einem vollständigen Neustart.
+4. **Runde beenden**, das Ereignis mit **Weiter zum Tagesabschluss** bestätigen und den Handelsbericht ansehen. Nur der besuchte eigene Laden verkauft. Bestückte Auslagen tragen auch an Einkaufstagen zu Chaos und Gewöhnung bei. Erst nach erfolgreichem Speichern werden Verkäufe, Chaos, Gewöhnung und erhöhter Welttag übernommen.
+5. **Nächste Runde** öffnet die Weltwahl. **Fortsetzen** im Hauptmenü lädt diese Tagesgrenze, auch nach einem vollständigen Neustart. Bei Weltchaos 100 heißt die Schaltfläche **Spielende ansehen** und öffnet direkt das Game Over.
 
 Maus, Tab, Umschalt+Tab, Enter und Leertaste bedienen die Schaltflächen. Escape führt zum Hauptmenü; während einer begonnenen Runde erscheint vorher eine Rückfrage. Fensterschließen verwendet dieselbe Rückfrage. In Dialogen ist zunächst Abbrechen bzw. Zurück fokussiert. An der Weltwahl und nach gespeichertem Tagesabschluss kann man ohne Verlustwarnung verlassen. Startgröße 1280 × 720, Mindestgröße 960 × 540, maximierbar.
 
@@ -75,30 +81,39 @@ Godots `user://`-Verzeichnis liegt außerhalb der EXE und des Repositorys. Edito
 
 Der neue Zustand einschließlich Handelsbericht wird zunächst vorbereitet, in eine temporäre Datei geschrieben und geprüft. Nur ein gültiger bisheriger Hauptstand darf die Sicherung ersetzen. Danach wird die neue Datei veröffentlicht. Beim Fehler bleibt die laufende Runde vor dem Abschluss; **Erneut versuchen** speichert denselben vorbereiteten Zustand ohne doppelte Verkäufe oder Tagesfortschreibung. Über **Zurück** lässt sich der Dialog schließen und der ungespeicherte Tag anschließend bewusst verwerfen. Fortsetzen stellt dann auch Geld, Materialien, Lernen, Analyse und Auslagen der letzten gespeicherten Tagesgrenze wieder her.
 
-Fehlende, beschädigte und inkompatible Spielstände werden unterschieden. Fortsetzen ist ohne gültigen Hauptstand deaktiviert. Bei gültiger Sicherung erscheint **Sicherung wiederherstellen**, ebenfalls mit Bestätigung. Es gibt keine automatische Rücksetzung oder stillschweigende Wiederherstellung. Kompatible 0.2.0-Spielstände in Format 1 werden beim Laden ausschließlich im Speicher nach Format 2 migriert. Bestände, Fähigkeiten und gespeicherte Qualitäten bleiben erhalten. Erst der nächste erfolgreiche Speichervorgang ersetzt die Datei und sichert vorher das Original. Unbekannte Material-/Rezept-IDs oder mehr als drei bestehende Auslagenangebote führen zu einer verständlichen Fehlermeldung. Version 0.1.0 hatte keine Spielstände.
+Fehlende, beschädigte und inkompatible Spielstände werden unterschieden. Fortsetzen ist ohne gültigen Hauptstand deaktiviert. Bei gültiger Sicherung erscheint **Sicherung wiederherstellen**, ebenfalls mit Bestätigung. Es gibt keine automatische Rücksetzung oder stillschweigende Wiederherstellung. Kompatible Spielstände aus 0.2.0 bis 0.5.0 (Formate 1 bis 4) werden beim Laden ausschließlich im Speicher nach Format 5 migriert. Bestände, Fähigkeiten und gespeicherte Qualitäten bleiben erhalten. Erst der nächste erfolgreiche Speichervorgang ersetzt die Datei und sichert vorher das Original. Unbekannte Material-/Rezept-IDs oder mehr als drei bestehende Auslagenangebote führen zu einer verständlichen Fehlermeldung. Version 0.1.0 hatte keine Spielstände.
 
 ## Aufbau und Schnittstellen
 
 - **App** verwaltet die Ansichten, Bestätigungen und die laufende GameSession. Ansichten erhalten eine Kopie des Zustands und senden Benutzerwünsche als Signale; sie ändern keine Bestände direkt.
-- **GameSession** kontrolliert `WORLD_SELECTION → CITY_MAP → VISIT → EVENT → SUMMARY`. `choose_world`, `visit`, `end_round`, `finish_event` und `next_round` prüfen die erlaubte Phase. `changed` aktualisiert die Ansicht, `save_failed` öffnet den Fehlerdialog. Neue Partien und Fortsetzen verwenden dieselbe Zustandsverwaltung.
-- **GameState** enthält ausschließlich Daten. Geld steht als ganze Cent/Pfennig, Zeit als nächster Welttag darin. `last_summary` merkt Welt, Ort und den tatsächlich abgeschlossenen Tag. Eine laufende Runde gehört nicht zum gespeicherten Zustand; Laden beginnt mit leerer Orts-/Weltauswahl.
+- **GameSession** kontrolliert `WORLD_SELECTION → CITY_MAP → VISIT → EVENT → SUMMARY`; nach einem verlorenen Tagesabschluss folgt `GAME_OVER`. Laden einer verlorenen Partie führt unmittelbar zu `GAME_OVER`. `choose_world`, `visit`, `end_round`, `finish_event` und `next_round` prüfen die erlaubte Phase. `changed` aktualisiert die Ansicht, `save_failed` öffnet den Fehlerdialog. Neue Partien und Fortsetzen verwenden dieselbe Zustandsverwaltung.
+- **GameState** enthält ausschließlich Daten. Geld steht als ganze Cent/Pfennig, Zeit als nächster Welttag darin. `last_summary` merkt Welt, Ort und den tatsächlich abgeschlossenen Tag. Eine laufende Runde gehört nicht zum gespeicherten Zustand; Laden beginnt mit leerer Orts-/Weltauswahl. `chaos_defeat_worlds()` ermittelt zentral alle Welten mit Weltchaos mindestens 100. Das Ende wird aus diesen Werten abgeleitet; Format 5 braucht kein zusätzliches Feld.
 - **SaveService** kapselt Lesen, Validierung, temporäres Schreiben und ausdrückliche Wiederherstellung. Das Speicherverzeichnis ist für Tests austauschbar.
 - **CityMap** zeichnet die räumliche Karte mit beschrifteten, fokussierbaren Gebäudeschaltflächen. Beide Welten teilen den Aufbau und verwenden verschiedene Farben. Das Theme und die vorhandenen SVG-Ressourcen bleiben gemeinsam.
 - **TradeView** stellt Händler, Bibliothek und Ladenregister dar. Auswahl, Preiseingaben, Listenposition und Fokus bleiben bei Besuchsaktionen erhalten. Benutzerwünsche gehen über App an die validierten Session-Aktionen `buy_material`, `learn`, `buy_recipe`, `craft`, `analyze`, `exhibit`, `withdraw` und `set_price`. Fehler werden über `action_failed` angezeigt.
 - **GameCatalog** hält Material-, Rezept-, Händler- und Testparameter zentral. **TradeRules** berechnet Qualität, Wert, Limit, Stückkosten und Abrechnung auf einer Zustandskopie. **MarketRules** berechnet die Nachfrage unabhängig von Finanzierung und Ladenposition.
 
-Speicherformat `format_version: 2`:
+**Migration seit 0.6.0:** Formate 1 bis 4 werden nach Format 5 migriert. Bestände, Auslagen, Qualität und historische Berichte bleiben erhalten. Weltchaos wird auf 100 begrenzt; Gewöhnung wird proportional auf die neue Materialskala übertragen, angebrochene Gewöhnungsfolgen bleiben erhalten. Erholung beginnt bei 0. Vor Format 3 beginnen Chaos und Gewöhnung bei 0, vor Format 4 das Händleransehen bei 100 ohne Verstöße. Erst erfolgreiches Speichern ersetzt die alte Datei und sichert ihr Original.
+
+**ChaosRules** kapselt Materialrisiken, Warenart-Schlüssel, gedeckelte Auslagensumme, Wachstum, Erholung, Gewöhnung, Zufallsereignisse und Nachfragewirkung. **MerchantDialogue** erzeugt ausschließlich lesende, zustandsabhängige Gesprächshinweise. `end_round` bereitet einmalig den vollständigen Folgezustand vor und zeigt das gewählte Ereignis. `finish_event` speichert diesen Zustand; erneute Versuche berechnen nichts doppelt.
+
+**ReputationRules** bewertet Angebote am eigenen Ladenbesuch: mindestens 20 % unter Produktwert oder unter lokalen Vergleichskosten. Der reguläre Wochenpreis vergleichbarer lokaler Materialien bildet die Kostenbasis ohne Währungstausch oder Rückkopplung aus Aufschlägen. Nach wiederholten Verstößen steigen nur die Preise tatsächlich benötigter örtlicher Rohstoffe. `choose_world` veröffentlicht die neuen Preise; `end_round` bereitet Händlerreaktion, Chaos und Verkauf gemeinsam vor. Regeln und Testwerte: [Reputation und Gespräche](reputation-und-gespraeche.md).
+
+Speicherformat `format_version: 5`:
 
 | Feld | Inhalt |
 | --- | --- |
 | `money` | `eur_cent` und `fantasy_pfennig`, nichtnegative Ganzzahlen |
+| `event_seed` | Gespeicherter Partiezufall; zusammen mit Welt und Welttag Grundlage des reproduzierbaren Ereigniswurfs |
 | `inventory` | `materials`: Material-ID → positive Anzahl; `prototype_ids`: eindeutige Exemplar-IDs |
 | `prototypes` | Exemplar-ID → `recipe_id`, `material_ids`, gespeicherte `quality`, `created_order`, `analyzed` |
 | `next_prototype_id` | Fortlaufender Zähler für eindeutige IDs und die feste Erstellreihenfolge |
 | `skills`, `recipes` | Gemeinsame Fähigkeitswerte und eindeutige bekannte Rezept-IDs |
-| `worlds` | Genau `real` und `fantasy`, jeweils `day` ab 1, `display`, `price_week` und aktuelle `prices` |
+| `worlds` | Genau `real` und `fantasy`, jeweils `day` ab 1, `display`, `price_week`, aktuelle `prices`, `chaos` (0 bis 100), `recovery_days` (0 bis 2), `familiarity`, `reputation` und `dumping_materials` |
+| `familiarity` | Rezept plus sortierte Material-IDs → dauerhafte `reduction` und unvollständige `streak` (0 bis 2) |
+| `reputation`, `dumping_materials` | Verborgenes örtliches Händleransehen 0 bis 100 sowie Material-ID → erfasste Dumping-Angebotstage (1 bis 6, gedeckelt) |
 | Auslagenplatz | Drei feste Einträge je Welt; `null` für leer, sonst `prototype_id` und lokaler `price_minor` in Cent/Pfennig |
-| `last_summary` | Anfangs leer; später Welt, Ort, abgeschlossener Tag sowie `start_money`, `end_money`, `transactions`, `sales`, `costs` und `income` |
+| `last_summary` | Anfangs leer; später Welt, Ort, abgeschlossener Tag, `start_money`, `end_money`, `transactions`, `sales`, `costs`, `income`, `event_id`, interne `chaos`-Diagnose und `dumping` mit Angeboten/Prüfgründen sowie neu erhöhten Materialien. Alte migrierte Berichte bleiben ohne neue Felder lesbar. |
 
 Validierung prüft Pflichtfelder, Katalog-IDs, Typen, Wertebereiche, Preislisten, Handelsbericht, eindeutige Erstellreihenfolge und Exemplarzuordnung. Jedes gebaute Exemplar gehört genau einem Lager-/Auslagenplatz; verwaiste oder mehrfach zugeordnete Exemplare werden abgewiesen. Ganzzahlige JSON-Zahlen werden nach dem Laden in Integer überführt; ältere gebrochene Qualitätswerte bleiben erhalten. Technische Obergrenze numerischer Zustandswerte: 10¹²; keine Spielbalancegrenze. Orts-IDs: `shop`, `smith`, `sawmill`, `tailor`, `library`.
 
@@ -143,6 +158,80 @@ Release-Exporte werden separat geprüft; sie unterstützen `--script` nicht. Daf
 Der optionale Spielparameter `--save-dir=...` überschreibt ausschließlich das Speicherverzeichnis. Ohne ihn gilt der normale Benutzerpfad. `--accessibility always` aktiviert den Windows-Zugänglichkeitsbaum ausdrücklich für die Bedienprüfung.
 
 Den oben beschriebenen Küchenstuhlablauf spielen, vollständig beenden, dieselbe EXE mit demselben Speicherordner neu starten und Fortsetzen prüfen: 40 € / 240 S, nächste Welttage 2/3, leeres Materiallager und der Küchenstuhl auf Fantasy-Platz 1. Zusätzlich einen begonnenen Folgetag abbrechen: Nach Fortsetzen muss wieder die letzte gespeicherte Weltwahl erscheinen.
+
+## Änderung und Prüfung 0.7.0
+
+Weltchaos 100 in mindestens einer Welt beendet die gesamte Partie. Angebotschaos 100 allein reicht nicht. Der letzte Tag wird mit unveränderten Handels-, Ereignis-, Gewöhnungs- und Reputationsregeln vollständig abgerechnet und atomar gespeichert. Auf den abschließenden Tagesbericht folgt über **Zum Spielende** die Phase `GAME_OVER`. Weitere Spielaktionen sind gesperrt. **Spielende ansehen** lädt verlorene aktuelle oder ältere kompatible Partien direkt zum Endbildschirm; Format 5 bleibt unverändert.
+
+Der Endbildschirm nennt alle betroffenen Welten, zeigt keine internen Chaoszahlen und bietet Hauptmenü sowie bestätigtes neues Spiel. Der Tastaturfokus beginnt auf dem Hauptmenü. Ein Neustart aus der laufenden Spielansicht erzeugt die Folgeansicht nur einmal, sodass verzögerte Fokusaufrufe keine bereits entfernten Steuerelemente treffen.
+
+- Game-Over-Prüfung: **206 bestanden, 0 fehlgeschlagen**. Übergang 99 auf 100 in beiden Welten bei eigenem Laden und Händlerbesuch, vollständige Schlussabrechnung trotz ruhigem Ereignis, alle gesperrten Folgeaktionen, Erholung unterhalb der Grenze, Laden der Formate 3/4/5, zwei betroffene Welten, Verwerfen, Speicherfehler und erfolgloser Neustart geprüft.
+- Oberflächenprüfung: **3.384 bestanden, 0 fehlgeschlagen**, ohne Laufzeitfehler im abschließenden Lauf. Tagesbericht vor Game Over, beide Welten, Anzeige beider betroffener Welten, Speichern mit Wiederholung, Laden, Tastaturfokus, Escape und Neustart mit Abbrechen/Bestätigen bei 960 × 540 und 1280 × 720 geprüft. Neue Endbildschirme und letzter Bericht visuell kontrolliert. Bericht: `build/qa/game-over-0.7.0-ui-final/report.json`. Zusammen mit den folgenden Logikprüfungen sind **4.974 Prüfungen bestanden**. Die interaktive Prüfung verwendet den Renderer der Entwicklungsengine.
+- Chaos-/Gesprächsprüfung: **757 bestanden, 0 fehlgeschlagen**.
+- Dumping-/Reputationsprüfung: **116 bestanden, 0 fehlgeschlagen**.
+- Handelsprüfung: **338 bestanden, 0 fehlgeschlagen**.
+- Zustands-/Speicherprüfung: **173 bestanden, 0 fehlgeschlagen**; erwartete Meldung für den absichtlich blockierten Pfad.
+- Projektimport und Windows-Export erfolgreich. Separat entpackte EXE mit isolierten leeren und bereits verlorenen Spielständen im Headless-Modus gestartet; keine Laufzeitfehler, gespeicherte Niederlage beim Start nicht verändert. ZIP-SHA-256 und Dateiversion 0.7.0.0 geprüft. Bericht: `build/qa/release-0.7.0-ec9629c93dbc4ba08b9941fa4313d4d8/report.json`.
+
+Gezielte Prüfung wiederholen:
+
+```powershell
+$qaScript = (Resolve-Path .\tools\qa_game_over.gd).Path
+$qaOutput = Join-Path (Get-Location) 'build\qa\game-over'
+& .\.tools\godot-4.7.2\Godot_v4.7.2-stable_win64_console.exe --headless --path .\game --script $qaScript -- $qaOutput
+```
+
+## Änderung und Prüfung 0.6.0
+
+Angebots- und Weltchaos sind auf 100 begrenzt. In beiden Welten erreicht ein besonders ungewöhnlicher Polsterstuhl 36; drei solche Ausstellungsstücke erreichen die gedeckelte Summe 100. Angebotschaos 20 bis 40 bringt bei aktualisiertem Weltchaos höchstens 40 vorläufig 20 % mehr Nachfrage für noch ungewöhnliche Angebote. Negative Ereignisse beginnen oberhalb von 40, Untersuchungen oberhalb von 70. Bei niedrigerem Angebot sinkt Weltchaos nach drei aufeinanderfolgenden aktiven Welttagen um 1. Die andere Welt pausiert. Ein automatisches Chaos-Spielende bleibt offen.
+
+Materialhändler erklären über **Über die Lage sprechen** Aufmerksamkeit, Misstrauen, Gewöhnung, Erholung und Dumpingreaktionen. Gespräche zeigen keine internen Zahlen und verändern den Zustand nicht. Format 5 ergänzt Erholungszähler und versionierte Diagnosen; historische Ereignisse behalten ihre damalige Berechnung.
+
+- Chaos-/Gesprächsprüfung: **757 bestanden, 0 fehlgeschlagen**. Gesamte Ereigniskurve, Bandgrenzen, Obergrenzen beider Welten, Nachfragebonus, vollständige Erholung, unterbrochene Folgen, Weltpause, Migration alter Ereignisse und Gewöhnung sowie fehlgeschlagene Speicherung geprüft.
+- Dumping-/Reputationsprüfung: **116 bestanden, 0 fehlgeschlagen**.
+- Handelsprüfung: **338 bestanden, 0 fehlgeschlagen**.
+- Zustands-/Speicherprüfung: **173 bestanden, 0 fehlgeschlagen**; erwartete Meldung für den absichtlich blockierten Pfad.
+- Oberflächenprüfung: **3.095 bestanden, 0 fehlgeschlagen**, einschließlich Gesprächen bei allen sechs Materialhändlern, Tastaturbedienung und fünf Ereignisarten beider Welten bei 960 × 540 und 1280 × 720. Neue Gesprächs- und Neugieraufnahmen visuell kontrolliert. Bericht: `build/qa/chaos-0.6.0-ui/report.json`.
+- Insgesamt **4.479 Prüfungen bestanden**. Projektimport und Windows-Export erfolgreich. Separat entpackte EXE mit isoliertem Speicherpfad fehlerfrei im Headless-Modus gestartet; Dateiversion 0.6.0.0 und ZIP-SHA-256 geprüft. Startbericht: `build/qa/release-0.6.0-711eaca75ac448e599d9fde6874c90f8/report.json`. Interaktive Bedienprüfung erfolgte mit dem Renderer der Entwicklungsengine.
+
+## Änderung und Prüfung 0.5.0
+
+Dumping wird erkannt, wenn ein Angebot höchstens 80 % des örtlichen Produktwerts kostet oder streng unter den lokalen Vergleichskosten liegt. Importierte Materialien werden dafür durch lokale Materialien derselben Gruppe mit nächstliegendem Qualitätsbeitrag bewertet. Es gibt keine Währungsumrechnung. Händler reagieren gezielt auf tatsächlich benötigte lokale Rohstoffe; Preisaufschläge ändern weder die Vergleichsschwelle noch die schon laufende Abrechnung.
+
+Vorläufige Testbalance: pro betroffenem Öffnungstag ein Rufpunkt weniger und höchstens eine Warnung je Rohstoff; ab der zweiten Warnung +10 Prozentpunkte bis maximal +50 %. Bestehende Verstöße werden bei fairen Preisen nicht weiter erhöht. Erholung und weitere Eskalation folgen später. Format 4 migriert Formate 1 bis 3 und übernimmt bestehendes Chaos und gespeicherte Ereignisse.
+
+- Dumping-/Reputationsprüfung: **116 bestanden, 0 fehlgeschlagen**. Grenzen bei exakt 80 % und Kostengleichheit, lokale Materialvergleiche, doppelte Angebote, Nullabsatz, tatsächliche Einkaufs-/Produktionskosten, Wochenwechsel, Weltisolation, Obergrenzen, Format-3-Migration und Speicherfehler geprüft.
+- Handelsprüfung: **338 bestanden, 0 fehlgeschlagen**.
+- Chaosprüfung: **228 bestanden, 0 fehlgeschlagen**.
+- Zustands-/Speicherprüfung: **173 bestanden, 0 fehlgeschlagen**. Die absichtlich blockierte Verzeichniserstellung erzeugt wie vorgesehen eine Fehlermeldung.
+- Oberflächenprüfung: **2.349 bestanden, 0 fehlgeschlagen**. Dumpingberichte, betroffene Rohstoffe, Händlerhinweise und tatsächliche Abbuchungen in beiden Welten bei 960 × 540 und 1280 × 720 geprüft; bestehende Tagesphasen auch groß/maximiert. Neue Berichts- und Händleraufnahmen visuell kontrolliert. Maßgeblicher Bericht: `build/qa/dumping-0.5.0-ui-final/report.json`.
+- Projektimport und Windows-Release-Export erfolgreich. ZIP-SHA-256 und Dateiversion 0.5.0.0 geprüft. Separat entpackte EXE mit isoliertem Speicherpfad im Headless-Modus gestartet und fehlerfrei beendet. Interaktive Bedienung mit dem Renderer der Entwicklungsengine geprüft.
+
+Domänenberichte liegen unter `build/qa/dumping-0.5.0-{reputation,trade,chaos,state}/`. Die gezielte Prüfung wird so wiederholt:
+
+```powershell
+$qaScript = (Resolve-Path .\tools\qa_reputation.gd).Path
+$qaOutput = Join-Path (Get-Location) 'build\qa\reputation'
+& .\.tools\godot-4.7.2\Godot_v4.7.2-stable_win64_console.exe --headless --path .\game --script $qaScript -- $qaOutput
+```
+
+## Änderung und Prüfung 0.4.0
+
+Chaoslogik gemäß E-083 bis E-085 mit Materialwerten je Zielwelt, täglichem Wachstum um höchstens 1, Dreitagesgewöhnung und vier Ereignisarten umgesetzt. Schlechte Ereignisse lassen 80 %, 50 % oder 0 % der berechneten Nachfrage übrig. Werte bleiben verborgen; Materialpunkte und Wahrscheinlichkeiten sind Testbalance. Kein automatischer Rückgang, keine Preisangleichung, Reputation oder Chaos-Verlustgrenze in diesem Schritt.
+
+- Chaosprüfung: **228 bestanden, 0 fehlgeschlagen**, einschließlich 5.500 Kombinationen aus Risiko und Wurf, Nullnachfrage, doppelten Angeboten, Unterbrechung, neuen identischen Exemplaren, Weltpause, Prototypverkauf, Format-2-Migration und atomarem Speichern.
+- Handelsprüfung: **338 bestanden, 0 fehlgeschlagen**, einschließlich Küchenstuhlbeispiel und Format-1-Migration.
+- Zustands-/Speicherprüfung: **173 bestanden, 0 fehlgeschlagen**; die absichtlich blockierte Verzeichniserstellung erzeugt wie vorgesehen eine Fehlermeldung.
+- Oberflächenprüfung: **2.053 bestanden, 0 fehlgeschlagen**. Alle vier Ereignisse in beiden Welten bei 960 × 540 und 1280 × 720, Tagesphasen zusätzlich groß/maximiert. Ereignis- und Berichtsaufnahmen visuell geprüft.
+- Projektimport und Windows-Release-Export erfolgreich. ZIP-SHA-256 und Dateiversion 0.4.0.0 geprüft. Die separat entpackte EXE startet mit isoliertem Speicherpfad im Headless-Modus und beendet sich fehlerfrei; interaktive Bedienung wurde mit dem Renderer der Entwicklungsengine geprüft.
+
+Berichte liegen unter `build/qa/chaos-0.4.0-{chaos,trade,state,ui}/`. Die gezielte Chaosprüfung wird so wiederholt:
+
+```powershell
+$qaScript = (Resolve-Path .\tools\qa_chaos.gd).Path
+$qaOutput = Join-Path (Get-Location) 'build\qa\chaos'
+& .\.tools\godot-4.7.2\Godot_v4.7.2-stable_win64_console.exe --headless --path .\game --script $qaScript -- $qaOutput
+```
 
 ## Änderung und Prüfung 0.3.3
 

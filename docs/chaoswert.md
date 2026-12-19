@@ -1,10 +1,73 @@
 # Chaoswert
 
-**Status:** Eigene geheime Chaoswerte, Risikowarenangebote als Ursache eines Anstiegs und Lernen durch indirekte Hinweise bestätigt. Berechnung, möglicher Rückgang, konkrete Ereignisse und Verlustgrenzen bleiben offen.
+**Stand:** 31. Oktober 2026. **Status:** Version 0.6.0 begrenzt Angebots- und Weltchaos auf 0 bis 100, ergänzt einen günstigen Bereich von 20 bis 40, langsame Erholung und zustandsabhängige Händlergespräche (E-089 bis E-091). Materialpunkte, Nachfragebonus und Ereigniswahrscheinlichkeiten sind vorläufige Testbalance. Seit 0.7.0 beendet Weltchaos 100 einer Welt die gesamte Partie (E-092). Die Preiswirkung der Gewöhnung bleibt offen.
+
+## Umgesetzte Regel seit 0.6.0, Chaosende seit 0.7.0
+
+**Ergänzung 0.5.0:** Dumping und erste Händlerreaktionen sind inzwischen separat umgesetzt; siehe [Reputation und Gespräche](reputation-und-gespraeche.md). Sie erhöhen Weltchaos nicht automatisch und verändern die folgenden Chaosregeln nicht.
+
+Jede Welt führt ihren eigenen geheimen Weltchaoswert, anfangs 0, höchstens 100. Die Chaoswerte der ausgestellten Waren werden zum **Angebotschaos** addiert und ebenfalls auf 100 begrenzt. Lagerwaren zählen nicht. Jedes Ausstellungsstück zählt einmal, unabhängig von Preis, Nachfrage oder tatsächlich verkaufter Stückzahl. Die Materialkombination bestimmt den Grundwert je Zielwelt; erreichte Gewöhnung verringert ihn bis mindestens 0.
+
+Am Ende eines aktiven Welttags wird zuerst die Auslage ausgewertet. Liegt Weltchaos unter Angebotschaos, steigt es um genau 1. Liegt es darüber, sinkt es nach drei aufeinanderfolgenden aktiven Welttagen um 1; niemals unter das Angebotschaos. Gleiches oder höheres Angebotschaos setzt die unvollständige Erholungsfolge zurück. Die leere Auslage zählt als 0, sodass vollständige Erholung möglich ist. Es gibt keine zusätzliche Mindestdifferenz. Ein Rückgang von 60 auf 40 braucht bei durchgehend niedrigerem Angebot 60 aktive Welttage. Das Ereignisrisiko ist weiterhin der höhere Wert aus Angebotschaos und aktualisiertem Weltchaos.
+
+Bei **Angebotschaos 20 bis 40 und aktualisiertem Weltchaos höchstens 40** entsteht Neugier. Die vorläufige Nachfrage steigt für noch ungewöhnliche Angebote um 20 %. Gewöhnliche Begleitangebote erhalten keinen Bonus. Restliches Weltchaos allein erzeugt keinen Bonus; vollständig gewöhnte Waren ebenfalls nicht. Bis Risiko 40 gibt es keine schädlichen Chaosereignisse. Oberhalb von 40 wächst das Risiko schlechter Ereignisse, Untersuchungen sind erst oberhalb von 70 möglich. Erreicht der globale Chaoswert einer Welt 100, endet seit 0.7.0 die gesamte Partie nach dem gespeicherten letzten Tagesbericht. Angebotschaos 100 allein löst kein Game Over aus.
+
+Nach je drei aufeinanderfolgenden Angebotstagen sinkt der Chaosbeitrag einer Warenart um 1. Die Senkung gilt ab dem Folgetag. Bereits erreichte Gewöhnung bleibt erhalten; nur die unvollständige Dreitagesfolge wird beim Entfernen des letzten Exemplars dieser Art unterbrochen. Dies gilt auch beim Herausnehmen und erneuten Ausstellen am selben Tag. Ein Prototypverkauf zählt noch als heutiger Angebotstag und beendet danach die Folge. Mehrere identische Ausstellungsstücke lernen gemeinsam nur einmal pro Tag.
+
+**Konkretisierung für den Test:** Warenart bedeutet Rezept plus sortierte Material-IDs, unabhängig von Exemplar-ID, Qualität oder Verkaufspreis. Gewöhnung gehört jeweils zur Zielwelt. Ein neu gebautes identisches Exemplar übernimmt sie; eine andere Materialkombination beginnt separat. Bestückte Auslagen gelten auch an Einkaufstagen als sichtbar. Dies verursacht keine Ladenverkäufe außerhalb des eigenen Ladenbesuchs. In der inaktiven Welt pausieren Wachstum, Erholung und Gewöhnung; die Pause unterbricht keine Folge.
+
+| Aktiver Tag / Handlung | Angebotschaos | Weltchaos danach | Ereignisrisiko |
+| --- | ---: | ---: | ---: |
+| Zwei Waren mit Beiträgen 8 und 6 erstmals ausstellen | 14 | 1 | 14 |
+| Beide bleiben am zweiten Tag ausgestellt | 14 | 2 | 14 |
+| Beide vor Abschluss des dritten Tages entfernen | 0 | 2 | 2 |
+| Auslage bleibt am vierten Tag leer | 0 | 2 | 2 |
+| Dritter aufeinanderfolgender Tag mit leerer Auslage | 0 | 1 | 1 |
+
+## Vorläufige Materialwerte
+
+Die folgenden Punkte werden pro verwendeter Materialart addiert. Es sind Testwerte, keine bestätigte endgültige Balance. Alle nicht genannten Materialien des aktuellen Katalogs haben in beiden Welten Wert 0; alle genannten haben in ihrer Herkunftswelt ebenfalls Wert 0.
+
+| Material | Unsere Welt | Fantasywelt |
+| --- | ---: | ---: |
+| Stahlnägel | 0 | 8 |
+| Edelstahlnägel | 0 | 24 |
+| Samt | 0 | 12 |
+| Eisenholz | 4 | 0 |
+| Mondholz | 12 | 0 |
+| Magische Nägel | 8 | 0 |
+| Runennägel | 12 | 0 |
+| Spinnenseide | 6 | 0 |
+| Feenseide | 12 | 0 |
+
+Damit bleibt das bekannte Küchenstuhlbeispiel aus Eichenholz und magischen Nägeln in der Fantasywelt unverändert. Derselbe Stuhl hat in unserer Welt anfangs Chaosbeitrag 8. Ein Polsterstuhl aus Mondholz, Runennägeln und Feenseide erreicht dort 36. In der Fantasywelt erreicht ein Polsterstuhl aus Eichenholz, Edelstahlnägeln und Samt ebenfalls 36. Ein solches Exemplar erreicht den günstigen Bereich, zwei erreichen 72, drei überschreiten rechnerisch 100 und werden auf 100 begrenzt. Weltchaos wächst auch bei sofort sehr hoher Auslage nur um 1 pro aktivem Tag; Gewöhnung wirkt dem langfristig entgegen.
+
+## Ereignisse und Abrechnung im Test
+
+Bis Risiko 40 ist das Ereignis Neugier bei passendem Angebotschaos, sonst Ruhe. Oberhalb von 40 wird ein gleichverteilter Wurf von 0 bis 99 mit drei kumulativen Schwellen verglichen, wobei `R` das Ereignisrisiko ist. Die erste passende Zeile bestimmt das Ereignis; andernfalls bleibt der Abend ruhig.
+
+| Prüfung in dieser Reihenfolge | Ereignis | Verbleibende Nachfrage |
+| --- | --- | ---: |
+| Wurf kleiner als `min(40, max(0, R − 70) × 2)` | Unangenehme Aufmerksamkeit: Untersuchung | 0 % |
+| Wurf kleiner als `min(75, max(0, R − 50) × 2)` | Misstrauen macht die Runde | 50 % |
+| Wurf kleiner als `min(95, (R − 40) × 4)` | Gerüchte in der Nachbarschaft | 80 % |
+| Sonst | Ein ruhiger Abend | 100 % |
+
+Bei Risiko 41 gibt es 4 % Gerüchte und 96 % Ruhe. Bei 60 sind es 20 % Misstrauen, 60 % Gerüchte und 20 % Ruhe. Bei 100 sind es 40 % Untersuchung, 35 % Misstrauen, 20 % Gerüchte und 5 % Ruhe. Das sind vorläufige Testwahrscheinlichkeiten.
+
+Die bisherige Marktberechnung bleibt die Grundlage. Am eigenen Ladenbesuch wird ihre Nachfrage je Angebot mit dem Ereignisfaktor multipliziert und abgerundet. Danach folgen die bisherigen Grenzen für Produktion und Finanzierung. Bei Nachfrage 0 wird auch ein unfinanzierbarer Prototyp nicht verkauft. Bei anderen Ortsbesuchen entsteht durch ein Ereignis kein zusätzlicher Verkauf oder Kostenabzug. Es gibt eigene Ereignistexte für beide Welten; konkrete Auswahlentscheidungen folgen später.
+
+Interne Reihenfolge: Auslage und bisherige Gewöhnung lesen → Weltchaos und Erholung fortschreiben → Ereignis bestimmen → Gewöhnung für den Folgetag fortschreiben → gegebenenfalls Verkäufe mit Ereigniswirkung berechnen → Ereignis anzeigen → beim Bestätigen den gesamten Tagesabschluss atomar speichern. Der Nachfragebonus verwendet noch die heutige Gewöhnung, nicht die gerade für morgen verdiente Senkung. Bis zum erfolgreichen Speichern bleibt der Tageszustand unverändert. Wiederholte Speicherfehler vervielfachen keine Wirkung. Ein gespeicherter Partiezufall zusammen mit Welt und Welttag hält den Wurf auch beim erneuten Laden desselben Tages stabil.
+
+Die Spieleroberfläche zeigt Ereignis und Handelsfolgen, keine Chaoszahlen, Chancen oder Gewöhnungszähler. Bei Schmied, Sägewerk und Schneider öffnet „Über die Lage sprechen“ Hinweise auf die aktuelle Aufmerksamkeit, Misstrauen, beginnende Erholung, erreichte Gewöhnung und Händlerverärgerung. Gespräche kosten keinen zusätzlichen Tag und ändern keine Werte.
+
+Speicherformat 5 ergänzt je Welt `recovery_days` und versionierte Ereignisdiagnosen. Formate 1 bis 4 werden migriert. Vorhandenes Weltchaos wird bis zur Obergrenze beibehalten; die erreichte Gewöhnung wird proportional von den alten auf die neuen Materialpunkte übertragen und abgerundet, vollständig gewöhnte Waren bleiben gewöhnt. Angefangene Gewöhnungsfolgen bleiben erhalten, Erholung beginnt bei 0. Historische Tagesberichte und Ereignisse bleiben nach den damaligen Regeln gültig. Geld, Waren, Ansehen und Zufallsstartwert bleiben erhalten; vor Format 3 entsteht ein stabiler Zufallsstartwert. Erst erfolgreiches Speichern ersetzt die bisherige Datei und sichert deren Original.
+
+**Weiter offen:** Preisangleichung durch Gewöhnung (E-023), Erholung des Händleransehens, verzweigte Gespräche, Ereignisentscheidungen und weitere Spielenden. Dieser Schritt ergänzt Meilenstein 4, schließt ihn aber noch nicht ab.
 
 ## Bestätigter Kern
 
-Jede Welt hat einen eigenen Chaoswert. Der Spieler soll beide Werte möglichst niedrig halten. Dies gehört zur Vorgabe, Waren in beiden Welten zu verkaufen, ohne sie zu stark zu beeinflussen.
+Jede Welt hat einen eigenen Chaoswert. Seit E-089 ist ein mäßig auffälliges Angebot erwünscht: 20 bis 40 bringt Neugier, während hohe Unruhe schadet. Das ersetzt die ursprüngliche Vorgabe, beide Werte stets möglichst niedrig zu halten, und präzisiert den Handel ohne übermäßigen Einfluss auf die Welten.
 
 Der gemeinte Einfluss umfasst eine Mischung aus:
 
@@ -16,10 +79,10 @@ Der gemeinte Einfluss umfasst eine Mischung aus:
 
 | Welt | Zugeordneter Wert | Ziel |
 | --- | --- | --- |
-| Unsere Welt | Eigener Chaoswert für unsere Welt | Möglichst niedrig halten |
-| Fantasywelt | Eigener Chaoswert für die Fantasywelt | Möglichst niedrig halten |
+| Unsere Welt | Eigener Chaoswert für unsere Welt | Mäßige Aufmerksamkeit nutzen, hohe Unruhe vermeiden |
+| Fantasywelt | Eigener Chaoswert für die Fantasywelt | Mäßige Aufmerksamkeit nutzen, hohe Unruhe vermeiden |
 
-Die getrennte Führung ist bestätigt (E-012; F-15 geklärt). Anfangswerte und Skalen sind offen. Ebenso offen bleibt, ob die Folgen eines Ereignisses beide Welten erreichen und dadurch beide Werte beeinflussen können.
+Die getrennte Führung ist bestätigt (E-012; F-15 geklärt). In 0.4.0 beginnen beide Werte bei 0. Ereignisse wirken im Test nur auf die aktive Welt; eine künftige Wirkung über Weltgrenzen bleibt offen.
 
 ## Risikowaren erhöhen Chaos
 
@@ -30,7 +93,7 @@ Die getrennte Führung ist bestätigt (E-012; F-15 geklärt). Anfangswerte und S
 | Zu merkwürdige Gegenstände oder Waren | Auffällige Eigenschaften passen nicht zur Welt und können Verdacht auslösen. |
 | Entwertung anderer Waren | Durch das Angebot werden andere Waren wertlos; die wirtschaftliche Veränderung erhöht Chaos. |
 
-Bereits das Angebot ist als Auslöser genannt. Ein tatsächlicher Verkauf ist bisher keine Voraussetzung. Wie stark der Wert steigt und welchen Einfluss verfügbare Mengen, tatsächliche Verkäufe, Dauer und Gewöhnung haben, bleibt offen. Ob und wodurch Chaos wieder sinkt, ist ebenfalls noch nicht festgelegt.
+Bereits das Angebot löst die oben beschriebene Berechnung aus; Verkäufe sind keine Voraussetzung. E-083 bis E-085 konkretisieren Tageswachstum und Gewöhnung. Automatischer Rückgang ist im ersten Test ausgeschlossen; gezielt beruhigende Ereignisse sind eine spätere Möglichkeit.
 
 ## Bestätigte Problembeispiele
 
@@ -47,7 +110,7 @@ Die Beispiele Ogerfleisch und Uhr stammen aus E-025. Beim Ogerfleisch ist eine F
 
 ## Zeitpunkt eines Angebots
 
-Das Beispiel „zu früh ein Mobiltelefon anbieten“ macht den Zeitpunkt für den Entwurf relevant. Die Gewöhnung an eine Ware ist inzwischen als Mechanismus bestätigt; ihre genaue Entwicklung und Wirkung auf Chaos bleiben offen.
+Das Beispiel „zu früh ein Mobiltelefon anbieten“ macht den Zeitpunkt für den Entwurf relevant. Die Gewöhnung senkt den Warenchaosbeitrag nach der oben beschriebenen Dreitagesregel. Die Preiswirkung ist noch auszuarbeiten.
 
 **Bestätigter Indikator aus F-17, E-023:** Die Preisdifferenz einer Ware zwischen beiden Welten liefert einen wichtigen Hinweis auf ihre Gewöhnung. Mit zunehmender Gewöhnung wird der Unterschied kleiner. Der Spieler kann die Preisentwicklung beobachten und daraus selbst Rückschlüsse auf einen geeigneten Zeitpunkt ziehen. Welche Preise sich verändern und ab welchem Abstand ein Angebot verträglich ist, bleibt offen. Der Vergleich steht in [Handel und Währungen](handel-und-waehrungen.md).
 
@@ -59,7 +122,7 @@ Ein späterer Verkauf ist dadurch noch nicht automatisch als unproblematisch fes
 
 Die Chaoswerte werden intern geführt; ihr Zahlenwert wird nicht angezeigt. Gesprächshinweise können bereits während eines Ladenbesuchs wahrnehmbar sein. Der Spieler muss Aussagen, Ereignisse und eigenes Handeln selbst in Zusammenhang bringen. Eine exakte Risikoprognose oder Verlustgrenze wird dadurch nicht angezeigt.
 
-Eine Entscheidung kann das Spiel kosten, ohne dass vorher eine gesonderte Warnung erscheint. Die Erkenntnis, durch unzureichendes Nachdenken verloren zu haben, gehört ausdrücklich zum gewünschten Spielerlebnis. Zu hohes Chaos beendet die Partie vorzeitig mit Game Over (E-031). Der konkrete Grenzwert bleibt offen.
+Eine Entscheidung kann das Spiel kosten, ohne dass vorher eine gesonderte Warnung erscheint. Die Erkenntnis, durch unzureichendes Nachdenken verloren zu haben, gehört ausdrücklich zum gewünschten Spielerlebnis. Zu hohes Chaos beendet die Partie vorzeitig mit Game Over (E-031). Der Grenzwert ist seit E-092 Weltchaos 100 in mindestens einer Welt.
 
 Der PDF Vorschlag, gefährliche Verkäufe zwingend vorab erkennbar zu machen und eine unvermittelte Niederlage zu vermeiden (I-043), bleibt verworfen. Indirekte Hinweise in Gesprächen sind ausdrücklich möglich; eine gesonderte Vorabwarnung ist nicht erforderlich. Nach jeder beendeten Tagesrunde folgt ein Ereignis mit Reaktion und gegebenenfalls Entscheidung; danach wird der Tagesabschluss präsentiert (E-032). Gesprächsinhalte, konkrete Ereignisse, Folgen und Reaktionsmöglichkeiten werden weiterhin bei F-14, F-27 und F-29 ausgearbeitet.
 
@@ -82,26 +145,26 @@ Der Spieler benötigt außerdem einen Reputationswert für sein Ansehen. Wiederh
 
 Eine fremde Ware kann durch Gewöhnung später weniger riskant handelbar werden. Das PDF nennt kleine, vorsichtige Feuerzeugverkäufe in der Fantasywelt als Beispiel. Wiederholte Verkäufe und aktive Zeit können Akzeptanz steigern; an ruhigen aktiven Tagen kann Chaos sinken. Die inaktive Welt pausiert nach diesem Vorschlag auch diese Entwicklungen. Steigende Akzeptanz beseitigt bereits entstandenes Chaos nicht automatisch. I-032 und I-033; Berechnung und Grenzen bleiben bei F-16 und F-31 offen.
 
-**Bestätigtes Chaosende:** Zu hohes Chaos führt zu vorzeitigem Game Over (E-031, I-068). Die zuvor im PDF genannte Niederlage durch eine kritische Chaosgrenze (I-031) ist damit bestätigt. Chaos 100 und Stufen wie Gerüchte, Misstrauen und kritisch bleiben PDF Vorschläge; ein genauer Grenzwert ist weiterhin offen. Die vier Endtypen stehen in [Spielenden](spielenden.md).
+**Bestätigtes Chaosende:** Zu hohes Chaos soll zu vorzeitigem Game Over führen (E-031, I-068). Seit E-089 ist 100 die feste Obergrenze der Skala. Seit 0.7.0 führt Weltchaos 100 in einer Welt nach dem gespeicherten Tagesbericht zum Game Over. Laden öffnet direkt das Ende; weitere Spielaktionen sind gesperrt. Die vier Endtypen stehen in [Spielenden](spielenden.md).
 
 **Verworfener Informationsvorschlag:** Die verpflichtende Voraberkennung gefährlicher Verkäufe und Warnung vor einer sicheren Niederlage aus dem PDF (I-043) gilt nach E-020 nicht. Folgen werden über Ereignisse und Gesprächshinweise erfahrbar (E-021). Ein zusätzlicher Aufmerksamkeitswert bleibt eine optionale interne Erweiterung (I-044); er ist bisher weder mit Reputation gleichgesetzt noch als Anzeige festgelegt.
 
 ## Regeln, die noch festgelegt werden müssen
 
-**Bestätigter Ablauf, E-032:** Nach dem Beenden der Runde folgt ein Ereignis mit möglicher Reaktion oder Entscheidung; zuletzt wird der Tagesabschluss präsentiert. Verkäufe und Auswirkungen gehören weiterhin zur Rundenauswertung, ihre interne Berechnungsreihenfolge bleibt offen. Als Chaosursache ist das Angebot von Risikowaren bestätigt. Die genaue Berechnung und ihr Verhältnis zu tatsächlichen Verkäufen bleiben offen. Siehe I-023 bis I-025, I-060 und I-071 in [Ideensammlung](ideensammlung.md) sowie den Ablauf in [Spielablauf](spielablauf.md).
+**Bestätigter Ablauf, E-032:** Nach dem Beenden der Runde folgt ein Ereignis mit möglicher Reaktion oder Entscheidung; zuletzt wird der Tagesabschluss präsentiert. Für 0.4.0 gelten die Berechnungsreihenfolge und angebotsabhängige Chaosregel oben. Die Einbindung späterer Ereignisentscheidungen bleibt offen. Siehe I-023 bis I-025, I-060 und I-071 in [Ideensammlung](ideensammlung.md) sowie den Ablauf in [Spielablauf](spielablauf.md).
 
 | Thema | Offene Entscheidung | Frage-ID |
 | --- | --- | --- |
-| Entstehung und Rückgang | Risikowarenangebote erhöhen den Wert. Wie stark, nach welchen Regeln und mit welchem möglichen Rückgang? | F-16, E-024 |
+| Entstehung und Rückgang | Tageswachstum und Gewöhnung umgesetzt; Materialbalance und gezielt beruhigende Ereignisse weiter ausarbeiten. | F-16, E-024, E-083 bis E-085 |
 | Wechselwirkungen | Können die Folgen eines Ereignisses beide Chaoswerte beeinflussen? | F-05 und F-06 |
 | Zeitpunkt | Preisdifferenz als Indikator geklärt: Mehr Gewöhnung verringert den Unterschied. Was bedeutet „zu früh“, und welche Bedingungen gelten für einen geeigneten Zeitpunkt? | F-17, E-023 |
-| Produktakzeptanz | Gewöhnung und ihre Wirkung auf die Preisdifferenz sind bestätigt. Wie wächst sie, und wie verändert sie das Risiko einer Ware? | F-31 |
+| Produktakzeptanz | Dreitagesregel und Chaoswirkung umgesetzt; Preisangleichung noch auszuarbeiten. | F-31 |
 | Information und Reaktion | Ereignisse und Gespräche liefern indirekte Hinweise. Wie werden sie konkret dargestellt, und welche Reaktionen sind vor einer Niederlage möglich? | F-14 |
 | Risikoinformation | Geklärt: geheime Chaoswerte; indirekte Hinweise durch Auswirkungen, Gespräche und die Preisdifferenz als Gewöhnungsindikator. | F-35, E-020, E-021 und E-023 |
 | Reputation | Wie wird das Ansehen geführt und verändert, und wie wirkt es mit Chaos zusammen? | F-36 |
-| Grenze und Konsequenzen | Zu hohes Chaos führt zu vorzeitigem Game Over. Welcher Grenzwert gilt, und welche weiteren Folgen gibt es? | F-07, F-12 und E-031 |
+| Grenze und Konsequenzen | Weltchaos 100 führt seit 0.7.0 zum Game Over der gesamten Partie. Weitere Folgen und Spielenden bleiben auszuarbeiten. | F-07, F-12 und E-031 |
 
-Skala, Formel, Schwellenwerte und konkrete Sanktionen sind offen.
+Die Chaosformel ist bestätigt; Materialpunkte und Ereignisschwellen sind vorläufige Testbalance. Die Verlustgrenze ist seit E-092 Weltchaos 100 in mindestens einer Welt.
 
 ## Vorschlag zur Prüfung einer Ware
 

@@ -1,8 +1,8 @@
 # Roadmap für die Umsetzung in Godot
 
-**Stand:** 11. Oktober 2026  
+**Stand:** 18. Oktober 2026  
 **Bestätigt:** Godot als Engine, zunächst ein PC-Spiel (E-046); erster Build mit Godot 4.7.2 Standard, GDScript und Windows x86_64 (E-069).  
-**Status:** Meilensteine 1 bis 3 sind umgesetzt. Die Regeln des ersten Handelsablaufs sind als Testbalance festgelegt; die endgültige Balance und spätere Meilensteine bleiben offen. Details: [Handelsregeln 0.3.0](handelsprototyp-0.3.md) und [Prüfstand](entwicklung.md).
+**Status:** Meilensteine 1 bis 3 sind umgesetzt. Meilenstein 4 ist mit Chaos, Gewöhnung und wirksamen Ereignissen in 0.4.0 begonnen. In 0.5.0 folgen Dumpingprüfung und gezielte Rohstoffaufschläge. Version 0.6.0 ergänzt Chaos bis 100, günstige Aufmerksamkeit bei 20 bis 40, langsame Erholung und erste Händlergespräche. Version 0.7.0 ergänzt das Game Over bei Weltchaos 100 nach dem gespeicherten letzten Tagesbericht. Preisangleichung, Erholung des Ansehens, verzweigte Gespräche und Ereignisentscheidungen fehlen noch. Die endgültige Balance bleibt offen. Details: [Handelsregeln 0.3.0](handelsprototyp-0.3.md), [Chaoswert](chaoswert.md) und [Prüfstand](entwicklung.md).
 
 Das erste Ziel ist eine spielbare Fassung, in der der Spieler in beiden Welten Materialien beschafft, Produkte herstellt, Angebote vorbereitet und die wirtschaftlichen sowie gesellschaftlichen Folgen erlebt. Dafür wird zunächst eine Tischlerei umgesetzt. Das bereits ausgearbeitete Beispiel „Stuhl = Holz + Nägel“ erlaubt es, Materialwahl, Qualität, Preis, Tagesabsatz und Chaos gemeinsam zu prüfen. Danach folgen Wochenmarkt, Einzelstücke und die vollständigen Spielenden.
 
@@ -102,6 +102,12 @@ Drei Auslagenplätze, unbegrenzte Händlervorräte, kostenlose Lernaktionen, Rez
 
 ### Meilenstein 4 Gesellschaftliche Folgen erfahrbar machen
 
+**Ergänzung 0.6.0:** Chaosobergrenze 100, günstiger Bereich 20 bis 40, langsame Erholung und zustandsabhängige Gespräche bei allen Materialhändlern sind umgesetzt. Zahlen und Nachfragefaktoren bleiben Testbalance. Das Chaos-Spielende folgt in 0.7.0 gemäß E-092.
+
+**Ergänzung 0.5.0:** Dumpingdefinition und lokale Vergleichskosten sind geklärt. Örtliches Händleransehen, gezielte Rohstoffaufschläge und Rückmeldungen in Händleransicht und Tagesbericht sind umgesetzt. Wiederholung und Aufschlagshöhen verwenden Testwerte; Erholung und weitere Eskalationsstufen bleiben offen. Details: [Reputation und Gespräche](reputation-und-gespraeche.md).
+
+**Stand 0.4.0:** Umgesetzt sind getrenntes Angebots-/Weltchaos, Wachstum um höchstens 1 pro aktivem Welttag, Gewöhnung nach drei aufeinanderfolgenden Angebotstagen, vier Ereignisarten je Welt mit Nachfragewirkung und Speicherung in Format 3. Risiko besteht auch bei null Verkäufen, die inaktive Welt pausiert. Die Zahlen bleiben verborgen. Offen bleiben Preisangleichung durch Gewöhnung, Reputation, Gespräche und konkrete Ereignisentscheidungen. Details und vorläufige Material-/Ereignisbalance: [Chaoswert](chaoswert.md).
+
 **Arbeit:**
 
 - Risiko eines Angebots je Zielwelt bestimmen und dessen Beitrag zum geheimen Chaoswert berechnen. Bereits das Angebot muss wirken können, auch bei null Verkäufen.
@@ -114,7 +120,7 @@ Drei Auslagenplätze, unbegrenzte Händlervorräte, kostenlose Lernaktionen, Rez
 
 **Fertig, wenn:** Ein sicheres und ein auffälliges Angebot in der Zielwelt unterschiedliche Folgen auslösen. Eine Risikoware kann bei null Verkäufen Chaos verursachen. Wiederholtes Dumping verändert Reputation nach der festgelegten Regel. Gewöhnung verkleinert die vergleichbare Preisdifferenz. Der Spieler erlebt Folgen über Ereignisse und Gespräche; die Zahlenwerte des Chaos bleiben geheim.
 
-**Vorher klären:** F-14, F-16, F-17, F-27, F-31 und F-36. Ein Chaosrückgang und eine automatische Kopplung von Reputation und Chaos sind bisher nicht bestätigt.
+**Verbleibende Klärung:** F-14, F-17, F-27, F-31 und F-36 für Gespräche, Preisangleichung, Ereignisentscheidungen und Reputation. F-16 ist für den Chaos-Test aus 0.6.0 beantwortet, einschließlich langsamer Erholung bei niedrigerem Angebot. Eine automatische Kopplung von Reputation und Chaos bleibt offen.
 
 ### Meilenstein 5 Wochenmarkt und Einzelstücke ergänzen
 
@@ -132,18 +138,20 @@ Drei Auslagenplätze, unbegrenzte Händlervorräte, kostenlose Lernaktionen, Rez
 
 ### Meilenstein 6 Geschichte Schulden und Spielenden verbinden
 
+**Teilstand 0.7.0:** Das Chaosende bei Weltchaos 100 ist mit letztem Tagesbericht, Endbildschirm, Laden verlorener Partien und bestätigtem Neustart umgesetzt. Geschichte, Schuldenenden und deren gemeinsame Auswertung folgen später.
+
 **Arbeit:**
 
 - Erbe, einfache Startwaren, Omas Warnbrief und beide ersten Gläubigerbesuche integrieren.
 - Startwerte und Schuldenbeträge an der bisherigen Wirtschaft prüfen. Beide Schulden müssen in ihrer jeweiligen Währung durch Handel bezahlbar sein. Prüfen, dass Geldwerte ausschließlich über Warenhandel zwischen Euro und Fantasywährung übertragen werden können; direkter Tausch und zusätzliche Transfermechanismen sind ausgeschlossen (E-053).
 - Forderungen je Welt als noch offen, bezahlt oder gescheitert führen. Gläubigerbesuche an Welttag 1 und 366 genau einmal auslösen; vorzeitige Tilgung ausschließen.
 - Folgen eines zerstörten Ladens und Weiterlauf bis zur Fälligkeit der anderen Welt festlegen. Dabei klären, was nach einer bereits erfolgreichen Zahlung weiter möglich ist.
-- Chaosgrenze, Priorität gleichzeitiger Endauslöser und Darstellung der vier Endtypen umsetzen.
+- Chaosende ist umgesetzt. Priorität künftiger gleichzeitiger Endauslöser und Darstellung der Schuldenenden ergänzen.
 - Vorbereitete Spielstände kurz vor Fälligkeit und vor der Chaosgrenze anlegen.
 
 **Fertig, wenn:** Alle vier Endtypen mit Testspielständen erreichbar sind. Eine noch nicht fällige Schuld zählt nicht als gescheiterte Zahlung. Nur Tagesrunden in einer Welt bringen deren Frist näher; die inaktive Welt pausiert. Ladenzerstörung, Zahlung und Endauswertung funktionieren auch dann, wenn die beiden Fälligkeiten nacheinander erreicht werden.
 
-**Vorher klären:** F-27, F-29 und F-30; Chaosgrenze aus F-07 und F-16.
+**Vorher klären:** F-27, F-29 und F-30 für die übrigen Enden. Die Chaosgrenze ist mit E-092 auf Weltchaos 100 festgelegt.
 
 ### Meilenstein 7 Erste spielbare Fassung prüfen und weitergeben
 
@@ -192,8 +200,9 @@ Menüs lassen sich mit Control-Nodes und Containern aufbauen. Das Speichersystem
 | Meilenstein 2 Regelgrundlage | Weltwahl und gemeinsamer Fähigkeits- und Rezeptstand bestätigt; Aufgaben und Abnahme konkretisiert |
 | Meilenstein 2 Umsetzung | Tagesablauf, zwei Welten und Spielstände in 0.2.0 umgesetzt und abgenommen; Prüfstand in der Entwicklungsanleitung |
 | Meilenstein 3 Umsetzung | Handelsablauf und Speicherformat 2 in Version 0.3.0 umgesetzt; Prüfstand in der Entwicklungsanleitung |
-| Meilensteine 4 bis 7 Umsetzung | Noch nicht begonnen |
+| Meilenstein 4 Umsetzung | Chaos, Gewöhnung und Ereignisse in 0.4.0; Dumping, lokales Händleransehen und Rohstoffaufschläge in 0.5.0; Chaos bis 100, günstige Aufmerksamkeit, Erholung und erste Gespräche in 0.6.0. Preisangleichung, Erholung des Händleransehens, verzweigte Gespräche und Entscheidungen noch offen |
+| Meilensteine 5 bis 7 Umsetzung | Noch nicht begonnen |
 
-**Als Nächstes:** Den Handelsablauf mit der vorläufigen Balance spielen und anschließend Meilenstein 4 konkretisieren: erste wirksame Ereignisse, Chaos und Reaktionen der Welt. Die [Handelsregeln 0.3.0](handelsprototyp-0.3.md) sind dafür die überprüfbare Ausgangsbasis.
+**Als Nächstes:** Die Chaos-Testbalance aus 0.6.0 spielen und die verbleibenden Regeln für Meilenstein 4 klären: Preisangleichung durch Gewöhnung, Erholung des Händleransehens, verzweigte Gespräche und Ereignisentscheidungen. Ausgangsbasis sind [Chaoswert](chaoswert.md) und [Handelsregeln 0.3.0](handelsprototyp-0.3.md).
 
 Kalendertermine folgen, sobald Umfang und verfügbare Arbeitszeit feststehen. Jeder Meilenstein wird anhand seines spielbaren Ergebnisses und seiner Fertig-Bedingung abgeschlossen. Nach Meilenstein 7 wird entschieden, welche zusätzlichen Handwerke, Inhalte und Gestaltungsschritte in die nächste Fassung kommen.

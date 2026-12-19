@@ -105,7 +105,7 @@ Das Angebot von Risikowaren erhöht Chaos in der betroffenen Welt, wenn Waren zu
 
 ### Soziale Folgen der Preiswahl
 
-Der Spieler erhält einen Reputationswert. Wer dauerhaft mit Dumpingpreisen verkauft, macht sich andere Händler zu Feinden und verliert bei ihnen Ansehen (E-022). Die Preisentscheidung beeinflusst damit auch das Verhältnis zu anderen Händlern. Welche Preise als Dumping gelten, wie stark Reputation sich verändert und welche weiteren Folgen entstehen, bleibt bei F-36 offen. Siehe [Reputation und Gespräche](reputation-und-gespraeche.md).
+Wiederholte Dumpingpreise verschlechtern das Ansehen bei Händlern (E-022). Seit E-086 bis E-088 gilt: mindestens 20 % unter örtlichem Produktwert oder unter lokalen Vergleichskosten der Herstellung. Für importierte Materialien werden vergleichbare lokale Materialien bewertet; es entsteht kein Wechselkurs und die tatsächlichen Produktionskosten bleiben in ihren ursprünglichen Währungen. Händler erhöhen zuerst die Preise der benötigten lokalen Rohstoffe. Diese Reaktion ist in 0.5.0 mit Testwerten umgesetzt. Erholung und spätere Eskalation bleiben bei F-36 offen. Siehe [Reputation und Gespräche](reputation-und-gespraeche.md).
 
 ## Geerbter Warenbestand und Schulden
 

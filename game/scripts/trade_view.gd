@@ -162,11 +162,20 @@ func _select(parent: Node, key: String, choices: Array, labels: Array) -> Option
 func _merchant() -> void:
 	var greetings := {"sawmill": "Frisch zugeschnitten und bereit für deine Werkstatt.", "smith": "Gute Verbindungen beginnen mit dem richtigen Metall.", "tailor": "Ein schöner Bezug macht aus Holz einen Lieblingsplatz."}
 	UiHelpers.label(_body, greetings[location_id], 20, true)
+	var conversation := _card("Im Gespräch")
+	var dialogue := UiHelpers.label(conversation, "\n\n".join(MerchantDialogue.lines(state, world_id, location_id)), 18, true)
+	dialogue.name = "MerchantDialogueText"
+	dialogue.visible = memory.get("dialogue_open", false)
+	UiHelpers.button(conversation, "Über die Lage sprechen", "TalkButton", func() -> void:
+		memory.dialogue_open = true
+		dialogue.show())
 	for id in GameCatalog.materials_for(world_id, location_id):
 		var item := GameCatalog.material(id)
 		var price: int = state.data.worlds[world_id].prices[id]
 		var card := _card(item.name)
 		UiHelpers.label(card, item.description, 18, true)
+		if ReputationRules.surcharge(state.data.worlds[world_id].dumping_materials.get(id, 0)) > 0:
+			UiHelpers.label(card, "„Nach deinen Billigangeboten bekommst du diesen Rohstoff nur noch mit Aufschlag.“", 18, true)
 		UiHelpers.label(card, "%s je Posten · Lager: %d · Unbegrenzt lieferbar" % [UiHelpers.money(price, world_id == "fantasy"), state.data.inventory.materials.get(id, 0)], 20)
 		var row := _row(card)
 		var quantity_label := UiHelpers.label(row, "Menge", 18)

@@ -39,6 +39,7 @@ func _show_main_menu() -> void:
 	var current := saves.load_game()
 	var backup := saves.load_backup()
 	menu.can_continue = current.state != null
+	menu.ended_game = current.state != null and not current.state.chaos_defeat_worlds().is_empty()
 	menu.can_restore = current.state == null and backup.state != null
 	menu.save_status = "" if current.state != null or current.missing else current.error
 	if current.missing and backup.state != null:
@@ -57,7 +58,9 @@ func _request_new_game() -> void:
 
 func _new_game() -> void:
 	_retry_save = _new_game
-	if session.new_game():
+	# While already in game, the changed signal replaces the screen once.
+	# Building it again would leave deferred focus calls on detached controls.
+	if session.new_game() and not _in_game:
 		_in_game = true
 		_show_game()
 
@@ -96,12 +99,14 @@ func _show_game() -> void:
 	screen.location_id = session.location_id
 	screen.learned_today = session.learned_today
 	screen.notice = session.notice
+	screen.event_id = session.event_id
 	screen.world_requested.connect(session.choose_world)
 	screen.visit_requested.connect(session.visit)
 	screen.end_requested.connect(session.end_round)
 	screen.finish_requested.connect(_finish_event)
 	screen.next_requested.connect(session.next_round)
 	screen.back_requested.connect(_request_exit.bind(false))
+	screen.new_requested.connect(_request_new_game)
 	screen.trade_requested.connect(_trade_action)
 	screen.refresh_requested.connect(_show_game)
 	_replace_screen(screen)

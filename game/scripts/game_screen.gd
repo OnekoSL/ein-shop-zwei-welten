@@ -6,6 +6,7 @@ signal end_requested
 signal finish_requested
 signal next_requested
 signal back_requested
+signal new_requested
 signal trade_requested(action: String, arguments: Array)
 signal refresh_requested
 var state: GameState
@@ -17,6 +18,7 @@ var _enter_button: Button
 var _selection_label: Label
 var learned_today := false
 var notice := ""
+var event_id := ""
 var view_memory: Dictionary = {}
 var trade_view: TradeView
 
@@ -24,18 +26,21 @@ func _ready() -> void:
 	%MoneyLabel.text = "%s   /   %s" % [UiHelpers.money(state.data.money.eur_cent), UiHelpers.money(state.data.money.fantasy_pfennig, true)]
 	%BackButton.pressed.connect(func() -> void: back_requested.emit())
 	var phase_names := ["Weltwahl", "Stadtkarte", "Besuch", "Ereignis", "Tagesabschluss"]
-	%ProgressLabel.text = "  ›  ".join(phase_names.slice(0, phase + 1))
+	%ProgressLabel.text = "Partie beendet" if phase == GameSession.Phase.GAME_OVER else "  ›  ".join(phase_names.slice(0, phase + 1))
 	match phase:
 		GameSession.Phase.WORLD_SELECTION: _world_selection()
 		GameSession.Phase.CITY_MAP: _city_map()
 		GameSession.Phase.VISIT: _visit()
 		GameSession.Phase.EVENT: _event()
 		GameSession.Phase.SUMMARY: _summary()
+		GameSession.Phase.GAME_OVER: _game_over()
 	if view_memory.get("focus", "").is_empty():
 		if is_instance_valid(trade_view):
 			trade_view.focus_initial()
 		elif phase == GameSession.Phase.CITY_MAP:
 			UiHelpers.focus_first(%Content.find_child("CityMap", true, false))
+		elif phase == GameSession.Phase.GAME_OVER:
+			%BackButton.grab_focus.call_deferred()
 		else:
 			UiHelpers.focus_first(%Content)
 
@@ -142,12 +147,16 @@ func _event() -> void:
 	var body := UiHelpers.panel(%Content)
 	UiHelpers.label(body, _world_heading(), 18, true)
 	body.alignment = BoxContainer.ALIGNMENT_CENTER
-	UiHelpers.label(body, "Ein ruhiger Abend", 36)
-	UiHelpers.label(body, "Die Straßen werden still. Heute gibt es keine außergewöhnlichen Vorkommnisse.", 24, true)
+	var event: Dictionary = ChaosRules.EVENTS.get(event_id, ChaosRules.EVENTS.quiet)
+	UiHelpers.label(body, event.title, 30)
+	UiHelpers.label(body, event[world_id], 22, true)
+	if location_id != "shop" and event_id != "quiet":
+		UiHelpers.label(body, "Dein Laden war heute geschlossen. Interessenten konnten deshalb nichts kaufen." if event_id == "curiosity" else "Dein Laden war heute geschlossen. Die Unruhe bleibt dennoch in der Stadt spürbar.", 18, true)
 	UiHelpers.button(%Content, "Weiter zum Tagesabschluss", "FinishEventButton", func() -> void: finish_requested.emit())
 
 func _summary() -> void:
 	var last: Dictionary = state.data.last_summary
+	var ended := not state.chaos_defeat_worlds().is_empty()
 	%Heading.text = "Tag %d abgeschlossen" % last.day
 	var columns := _reading_columns()
 	UiHelpers.label(columns.sidebar, UiHelpers.WORLD_NAMES[last.world_id] + "\n" + UiHelpers.LOCATION_NAMES[last.location_id], 18, true)
@@ -161,7 +170,21 @@ func _summary() -> void:
 	columns.body.add_child(scroll)
 	var body := UiHelpers.column(scroll, 12)
 	UiHelpers.label(body, UiHelpers.WORLD_NAMES[last.world_id] + " · " + UiHelpers.LOCATION_NAMES[last.location_id], 24)
+	if ended:
+		UiHelpers.label(body, "Deine Partie ist beendet. Die Unruhe hat den Weiterbetrieb deines Geschäfts unmöglich gemacht.", 22)
 	UiHelpers.label(body, "Endbestand: %s / %s" % [UiHelpers.money(state.data.money.eur_cent), UiHelpers.money(state.data.money.fantasy_pfennig, true)], 26)
+	if last.has("event_id"):
+		UiHelpers.label(body, "Ereignis: " + ChaosRules.EVENTS[last.event_id].title, 20)
+		if last.location_id == "shop" and last.event_id != "quiet":
+			UiHelpers.label(body, "Die heutige Nachfrage berücksichtigt die Reaktion der Kundschaft.", 18, true)
+	if last.has("dumping") and not last.dumping.offers.is_empty():
+		UiHelpers.label(body, "Andere Händler kritisieren deine niedrigen Verkaufspreise.", 20)
+		if not last.dumping.raised_materials.is_empty():
+			var materials: Array[String] = []
+			for id in last.dumping.raised_materials:
+				materials.append(GameCatalog.name_for(id))
+			var reaction := "Die Händler haben höhere Preise angekündigt für: " if ended else "Ab dem nächsten Tag dieser Welt verlangen sie höhere Preise für: "
+			UiHelpers.label(body, reaction + ", ".join(materials) + ".", 18, true)
 	if last.has("start_money"):
 		UiHelpers.label(body, "Tagesbeginn: %s / %s" % [UiHelpers.money(last.start_money.eur_cent), UiHelpers.money(last.start_money.fantasy_pfennig, true)], 18, true)
 	for entry in last.get("transactions", []):
@@ -179,5 +202,19 @@ func _summary() -> void:
 		UiHelpers.label(body, "Dein eigener Laden war heute geschlossen.", 18, true)
 	elif last.get("sales", []).is_empty():
 		UiHelpers.label(body, "Die Auslage war leer. Heute gab es keine Verkäufe.", 20, true)
-	UiHelpers.label(columns.sidebar, "Gespeichert\nNächster Tag: Unsere Welt %d / Fantasywelt %d" % [state.data.worlds.real.day, state.data.worlds.fantasy.day], 18, true)
-	_sidebar_actions(columns.sidebar, "Nächste Runde", "NextRoundButton", func() -> void: next_requested.emit())
+	UiHelpers.label(columns.sidebar, "Gespeichert\nPartie beendet" if ended else "Gespeichert\nNächster Tag: Unsere Welt %d / Fantasywelt %d" % [state.data.worlds.real.day, state.data.worlds.fantasy.day], 18, true)
+	_sidebar_actions(columns.sidebar, "Zum Spielende" if ended else "Nächste Runde", "GameOverButton" if ended else "NextRoundButton", func() -> void: next_requested.emit())
+
+func _game_over() -> void:
+	%Heading.text = "Game Over"
+	var body := UiHelpers.panel(%Content)
+	body.alignment = BoxContainer.ALIGNMENT_CENTER
+	var names: Array[String] = []
+	for world in state.chaos_defeat_worlds():
+		names.append(UiHelpers.WORLD_NAMES[world])
+	var affected := UiHelpers.label(body, " und ".join(names), 28)
+	affected.name = "DefeatWorldsLabel"
+	var reason := UiHelpers.label(body, "Die entstandene Unruhe hat den Weiterbetrieb deines Geschäfts unmöglich gemacht. Deine Reise als Händler zwischen den Welten ist zu Ende.", 22, true)
+	reason.name = "DefeatReasonLabel"
+	%BackButton.reparent(%Content)
+	UiHelpers.button(%Content, "Neues Spiel", "NewGameButton", func() -> void: new_requested.emit(), true)

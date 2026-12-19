@@ -2,7 +2,7 @@ class_name GameState
 extends RefCounted
 ## Serializable domain data. UI nodes and the unfinished day never enter a save.
 
-const FORMAT_VERSION := 2
+const FORMAT_VERSION := 5
 const WORLDS := ["real", "fantasy"]
 const LOCATIONS := ["shop", "smith", "sawmill", "tailor", "library"]
 const MAX_VALUE := 1_000_000_000_000
@@ -13,6 +13,7 @@ var data: Dictionary
 func _init() -> void:
 	data = {
 		"format_version": FORMAT_VERSION,
+		"event_seed": randi(),
 		"money": {"eur_cent": 10000, "fantasy_pfennig": 10000},
 		"inventory": {"materials": {}, "prototype_ids": []},
 		"prototypes": {},
@@ -20,8 +21,8 @@ func _init() -> void:
 		"next_prototype_id": 1,
 		"recipes": ["kitchen_chair"],
 		"worlds": {
-			"real": {"day": 1, "display": [null, null, null], "price_week": 0, "prices": GameCatalog.prices("real", 0)},
-			"fantasy": {"day": 1, "display": [null, null, null], "price_week": 0, "prices": GameCatalog.prices("fantasy", 0)}
+			"real": {"day": 1, "display": [null, null, null], "price_week": 0, "prices": GameCatalog.prices("real", 0), "chaos": 0, "recovery_days": 0, "familiarity": {}, "reputation": ReputationRules.INITIAL_REPUTATION, "dumping_materials": {}},
+			"fantasy": {"day": 1, "display": [null, null, null], "price_week": 0, "prices": GameCatalog.prices("fantasy", 0), "chaos": 0, "recovery_days": 0, "familiarity": {}, "reputation": ReputationRules.INITIAL_REPUTATION, "dumping_materials": {}}
 		},
 		"last_summary": {}
 	}
@@ -30,6 +31,15 @@ func _init() -> void:
 func copy() -> GameState:
 	var result := GameState.new()
 	result.data = data.duplicate(true)
+	return result
+
+
+func chaos_defeat_worlds() -> Array[String]:
+	# The saved chaos values are the source of truth, including older saves.
+	var result: Array[String] = []
+	for world in WORLDS:
+		if data.worlds[world].chaos >= ChaosRules.MAX_CHAOS:
+			result.append(world)
 	return result
 
 
@@ -53,11 +63,15 @@ static func _id_list(value: Variant) -> bool:
 	return true
 
 
-static func validate(value: Variant, legacy: bool = false) -> String:
+static func validate(value: Variant, source_version: int = FORMAT_VERSION) -> String:
 	if not value is Dictionary:
 		return "Der Spielstand enthält kein gültiges Zustandsobjekt."
-	if not is_integer(value.get("format_version"), 1) or value.format_version != (1 if legacy else FORMAT_VERSION):
-		return "Diese Spielstandversion wird nicht unterstützt (lesbar: 1 und 2)."
+	if source_version < 1 or source_version > FORMAT_VERSION or not is_integer(value.get("format_version"), 1) or value.format_version != source_version:
+		return "Diese Spielstandversion wird nicht unterstützt (lesbar: 1 bis 5)."
+	var legacy := source_version == 1
+	var pre_chaos := source_version <= 2
+	if not legacy and not pre_chaos and (not is_integer(value.get("event_seed")) or value.event_seed > 4294967295):
+		return "Der gespeicherte Ereigniszufall ist ungültig."
 	for field in ["money", "inventory", "prototypes", "skills", "worlds", "last_summary"]:
 		if not value.get(field) is Dictionary:
 			return "Im Spielstand fehlt ein gültiger Bereich: " + field
@@ -121,6 +135,14 @@ static func validate(value: Variant, legacy: bool = false) -> String:
 			for material_id in expected:
 				if not is_integer(world.prices.get(material_id), 1):
 					return "Ungültiger Materialpreis: " + material_id
+		if not legacy and not pre_chaos:
+			var chaos_error := _validate_chaos(world, world_id, source_version)
+			if not chaos_error.is_empty():
+				return chaos_error
+		if source_version >= 4:
+			var reputation_error := ReputationRules.validate_world(world, world_id)
+			if not reputation_error.is_empty():
+				return reputation_error
 		for slot in world.display:
 			if slot == null and not legacy:
 				continue
@@ -144,6 +166,62 @@ static func validate(value: Variant, legacy: bool = false) -> String:
 			var report_error := _validate_report(summary)
 			if not report_error.is_empty():
 				return report_error
+		if not legacy and not pre_chaos and (summary.has("chaos") or summary.has("event_id")):
+			var trace: Variant = summary.get("chaos")
+			if not summary.get("event_id") in ChaosRules.EVENTS or not trace is Dictionary:
+				return "Das gespeicherte Tagesereignis ist ungültig."
+			for key in ["offered", "before", "after", "risk", "roll"]:
+				if not is_integer(trace.get(key)):
+					return "Der gespeicherte Chaosverlauf ist ungültig."
+			if trace.roll > 99 or trace.risk != maxi(trace.offered, trace.after):
+				return "Ereignis und Chaosverlauf stimmen nicht überein."
+			var old_rules: bool = source_version < 5 or trace.get("rules_version") == 1
+			var current: Dictionary = value.worlds[summary.world_id]
+			if old_rules:
+				if trace.after != trace.before + (1 if trace.before < trace.offered else 0) \
+					or (mini(ChaosRules.MAX_CHAOS, trace.after) if source_version >= 5 else trace.after) != current.chaos \
+					or summary.event_id != ChaosRules.legacy_event_for(trace.risk, trace.roll):
+					return "Der historische Chaosverlauf ist ungültig."
+			else:
+				if not is_integer(trace.get("rules_version"), 2) or trace.rules_version != 2:
+					return "Die Chaosregelversion fehlt."
+				for key in ["offered", "before", "after", "risk"]:
+					if trace[key] > ChaosRules.MAX_CHAOS:
+						return "Der Chaosverlauf überschreitet die Obergrenze."
+				for key in ["recovery_before", "recovery_after"]:
+					if not is_integer(trace.get(key)) or trace[key] >= ChaosRules.RECOVERY_DAYS:
+						return "Der Erholungsverlauf ist ungültig."
+				var expected := ChaosRules.evolution(trace.before, trace.offered, trace.recovery_before)
+				if trace.after != expected.chaos or trace.recovery_after != expected.recovery_days \
+					or current.chaos != trace.after or current.recovery_days != trace.recovery_after \
+					or summary.event_id != ChaosRules.event_for(trace.risk, trace.roll, trace.offered):
+					return "Ereignis, Erholung und Chaosverlauf stimmen nicht überein."
+		if source_version >= 4 and summary.has("dumping"):
+			var dumping_error := ReputationRules.validate_report(summary.dumping, summary.world_id)
+			if not dumping_error.is_empty():
+				return dumping_error
+	return ""
+
+
+static func _validate_chaos(world: Dictionary, world_id: String, source_version: int) -> String:
+	if not is_integer(world.get("chaos")) or not world.get("familiarity") is Dictionary:
+		return "Chaos oder Gewöhnung fehlt: " + world_id
+	if source_version >= 5:
+		if world.chaos > ChaosRules.MAX_CHAOS or not is_integer(world.get("recovery_days")) or world.recovery_days >= ChaosRules.RECOVERY_DAYS:
+			return "Chaos oder Erholung liegt außerhalb des gültigen Bereichs."
+	for key in world.familiarity:
+		if not key is String:
+			return "Die Warenart der Gewöhnung ist ungültig."
+		var prototype := ChaosRules.prototype_from_key(key)
+		var progress: Variant = world.familiarity[key]
+		if prototype.is_empty() or not progress is Dictionary:
+			return "Die gespeicherte Gewöhnung ist ungültig."
+		if not is_integer(progress.get("reduction")) or not is_integer(progress.get("streak")):
+			return "Die Gewöhnungszähler sind ungültig."
+		var base := ChaosRules.base_risk(prototype, world_id, source_version < 5)
+		if progress.reduction > base or progress.streak >= ChaosRules.HABITUATION_DAYS \
+			or (progress.reduction == base and progress.streak != 0):
+			return "Die Gewöhnungszähler liegen außerhalb ihres Bereichs."
 	return ""
 
 
@@ -174,8 +252,12 @@ static func _validate_report(report: Dictionary) -> String:
 static func decode(value: Variant) -> Dictionary:
 	if not value is Dictionary:
 		return {"state": null, "error": "Der Spielstand enthält kein gültiges Zustandsobjekt."}
-	var legacy: bool = value.get("format_version") == 1
-	var error := validate(value, legacy)
+	if not is_integer(value.get("format_version"), 1):
+		return {"state": null, "error": "Diese Spielstandversion wird nicht unterstützt (lesbar: 1 bis 5)."}
+	var source_version: int = value.format_version
+	var legacy := source_version == 1
+	var pre_chaos := source_version <= 2
+	var error := validate(value, source_version)
 	if not error.is_empty():
 		return {"state": null, "error": error}
 	var migrated: Dictionary = value.duplicate(true)
@@ -194,9 +276,36 @@ static func decode(value: Variant) -> Dictionary:
 				world.display.append(null)
 			world["price_week"] = 0
 			world["prices"] = GameCatalog.prices(world_id, 0)
-		error = validate(migrated)
-		if not error.is_empty():
-			return {"state": null, "error": error}
+	if legacy or pre_chaos:
+		migrated.format_version = FORMAT_VERSION
+		# Stable across repeated loads before the first save in the new format.
+		migrated["event_seed"] = hash(JSON.stringify(value))
+		for world in migrated.worlds.values():
+			world["chaos"] = 0
+			world["familiarity"] = {}
+	if source_version < 4:
+		migrated.format_version = FORMAT_VERSION
+		for world in migrated.worlds.values():
+			world["reputation"] = ReputationRules.INITIAL_REPUTATION
+			world["dumping_materials"] = {}
+	if source_version < 5:
+		migrated.format_version = FORMAT_VERSION
+		for world_id in WORLDS:
+			var world: Dictionary = migrated.worlds[world_id]
+			world.chaos = mini(ChaosRules.MAX_CHAOS, world.chaos)
+			world["recovery_days"] = 0
+			for key in world.familiarity:
+				var prototype := ChaosRules.prototype_from_key(key)
+				var old_base := ChaosRules.base_risk(prototype, world_id, true)
+				var new_base := ChaosRules.base_risk(prototype, world_id)
+				# Preserve the learned fraction, including fully familiar products.
+				world.familiarity[key].reduction = int(world.familiarity[key].reduction) * new_base / old_base if old_base > 0 else 0
+		if migrated.last_summary.has("chaos"):
+			# Keep historical sales and events under the rules that produced them.
+			migrated.last_summary.chaos["rules_version"] = 1
+	error = validate(migrated)
+	if not error.is_empty():
+		return {"state": null, "error": error}
 	return {"state": from_data(migrated), "error": ""}
 
 

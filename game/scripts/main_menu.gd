@@ -4,12 +4,14 @@ signal continue_requested
 signal restore_requested
 signal quit_requested
 var can_continue := false
+var ended_game := false
 var can_restore := false
 var save_status := ""
 
 func _ready() -> void:
 	%VersionLabel.text = "Prototyp %s" % ProjectSettings.get_setting("application/config/version")
 	%ContinueButton.disabled = not can_continue
+	%ContinueButton.text = "Spielende ansehen" if ended_game else "Fortsetzen"
 	%ContinueButton.pressed.connect(func() -> void: continue_requested.emit())
 	%StartButton.pressed.connect(func() -> void: new_requested.emit())
 	%QuitButton.pressed.connect(func() -> void: quit_requested.emit())

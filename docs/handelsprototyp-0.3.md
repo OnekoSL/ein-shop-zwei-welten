@@ -3,6 +3,8 @@
 **Stand:** 11. Oktober 2026  
 **Status:** Bestätigte Umsetzung von Meilenstein 3. Die Zahlen dienen der Testbalance. Chaos, Gewöhnung, Reputation und reagierende Konkurrenz folgen später.
 
+**Ergänzung 18. Oktober 2026:** Die Handelsgrundlage dieses Dokuments bleibt erhalten. Seit Version 0.4.0 ergänzen [Chaosregeln](chaoswert.md) sie um Angebots-/Weltchaos, Gewöhnung und risikogewichtete Ereignisse. Deren Nachfragefaktor wird vor Produktions- und Finanzierungsgrenzen angewandt. Preisangleichung durch Gewöhnung, Reputation und reagierende Konkurrenz folgen später.
+
 ## Besuch und Warenfluss
 
 Jede Welt besitzt Sägewerk, Schmied, Schneider, Bibliothek und eigenen Laden. Ein Tag erlaubt einen Ortsbesuch. Nur beim Besuch des eigenen Ladens wird dessen Auslage am Tagesende abgerechnet; die andere Welt bleibt unverändert. Die 18 Materialien und Rezeptpreise aus [Testsortiment](testsortiment-und-startbestand.md) sind übernommen. Jeder Händler bietet seine drei Materialien unbegrenzt an.
