@@ -1,4 +1,4 @@
-Ein Shop, zwei Welten — Prototyp 0.8.0
+Ein Shop, zwei Welten — Prototyp 0.9.0
 
 Den gesamten ZIP-Inhalt entpacken und EinShopZweiWelten.exe starten.
 Die EXE, die PCK-Datei und alle weiteren Exportdateien zusammen lassen.
@@ -33,11 +33,15 @@ Bedienung
   Maus: Schaltflaechen anklicken.
   Tab / Umschalt+Tab: Schaltflaeche wechseln.
   Enter / Leertaste: Gewaehlte Schaltflaeche ausloesen.
-  Escape: Zum Hauptmenue; ein begonnener Tag wird erst nach Rueckfrage verworfen.
+  Escape schliesst zuerst Brief oder Geschaeftsbuch. Im Spiel fuehrt die
+  Taste zum Hauptmenue. Ein begonnener Tag wird erst nach Rueckfrage verworfen.
   Beenden oder Fensterschliessen: Anwendung schliessen; ggf. mit Rueckfrage.
 
-Welt waehlen, ein Gebaeude auswaehlen, Betreten, Runde beenden,
-Ereignis bestaetigen und Tagesabschluss ansehen. Nur die besuchte Welt altert.
+Welt waehlen, ein Gebaeude auswaehlen, Betreten, Runde beenden.
+Bei bestueckter Auslage fuehrt Direkt zum Laden sofort dorthin. Beide
+Wege kosten denselben Tagesbesuch. Nur die besuchte Welt altert.
+Ruhige Tage enden direkt mit dem Tagesbericht. Einzelheiten anzeigen
+oeffnet die Abrechnung. Besondere Ereignisse erst bestaetigen.
 Auf der Stadtkarte stehen Welt, Tag, Ortsauswahl und Betreten links;
 rechts sind die fuenf Gebaeude auswaehlbar.
 Beide Welten haben fuenf Orte. Saegewerk, Schmied und Schneider verkaufen
@@ -51,6 +55,9 @@ In der Bibliothek einmal kostenlos lernen und zusaetzlich Rezepte kaufen.
 Analyse wird in der Fantasybibliothek statt Tischlern gelernt.
 
 Im eigenen Laden: Herstellen, Lager, Auslage und Markt.
+In der Auslage einen Teppich oder ein Moebel anklicken, um den Platz
+zu bearbeiten. In der Vorschau veraendern Holz, Naegel und Stoff das
+Aussehen des Moebels. Du kannst waehrend der Animation weiterspielen.
 Ueberschrift und Navigation stehen links, Waren und Formulare rechts.
 Runde beenden und Zum Hauptmenue bleiben unten in der linken Spalte erreichbar.
 Ein Rezept und vorhandene Materialien waehlen, einen Prototyp herstellen,
@@ -79,6 +86,15 @@ zusaetzliche Interessenten an. Ereignisse koennen Kunden abschrecken oder einen 
 zum Erliegen bringen. Die Zahlen hinter diesen Reaktionen bleiben verborgen.
 Die Auslage bleibt auch an Einkaufstagen sichtbar; die andere Welt pausiert.
 Bei den Materialhaendlern erklaert Ueber die Lage sprechen die aktuelle Stimmung.
+Jeder der sechs Haendler beantwortet ausserdem eine eigene Frage.
+Beide Gespraeche sind kostenlos und brauchen keinen weiteren Besuch.
+
+Omas Brief und Geschaeftsbuch
+  In einer Erbschaftspartie kannst du Omas Brief jederzeit nachlesen.
+  Das Geschaeftsbuch zeigt Einnahmen, Ausgaben und Gewinn getrennt nach
+  Waehrung. Die Filter gelten fuer die besuchte Welt. Produktionskosten
+  koennen aus beiden Kassen stammen. Buchungen zeigt einzelne Tage.
+  Zahlungen an die Glaeubiger erscheinen getrennt vom Betriebsergebnis.
 
 Dumpingpreise veraergern die oertlichen Haendler: mindestens 20 Prozent unter
 Produktwert oder unter den Kosten vergleichbarer lokaler Materialien.
@@ -105,7 +121,9 @@ Speichern
   Bei Speicherfehlern erneut versuchen oder den ungespeicherten Tag verwerfen.
   Verwerfen nimmt auch Einkaeufe, Lernen, Bauten, Analyse und Auslagenwechsel zurueck.
   Spielstaende aus 0.2.0 bis 0.7.1 bleiben als freies Spiel ohne Schulden
-  erhalten und werden erst beim naechsten Speichern auf Format 6 umgestellt.
+  erhalten. Version 0.8.0 behaelt auch Erbe, Fristen und Abrechnungen.
+  Der naechste Speichervorgang stellt auf Format 7 um. Das Geschaeftsbuch
+  beginnt bei alten Partien mit dem naechsten abgeschlossenen Tag.
 
 Das Fenster ist frei vergroesserbar; Mindestgroesse 960 x 540.
 

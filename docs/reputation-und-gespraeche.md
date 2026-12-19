@@ -1,13 +1,27 @@
 # Reputation und Gespräche
 
-**Stand:** 19. Oktober 2026  
-**Status:** Dumpingdefinition, lokale Vergleichskosten und höhere Preise benötigter Rohstoffe als erste Händlerreaktion sind bestätigt (E-086 bis E-088). Version 0.5.0 setzt diese Reaktion um. Höhe, Wiederholung und internes Händleransehen verwenden vorläufige Testwerte.
+**Stand:** 19. Dezember 2026  
+**Stand 0.9.0.** Sechs Materialhändler reagieren mit eigenen Begrüßungen und Antworten auf das örtliche Ansehen. Die Regeln zu Dumping und Rohstoffpreisen aus E-086 bis E-088 bleiben bestehen.
+
+## Die sechs Materialhändler
+
+Jeder Händler hat ein Porträt und eine eigene Frage zum Sortiment. Der Spieler kann zwischen dieser Frage und **Über die Lage sprechen** wählen. Beide Gespräche gehören zum laufenden Besuch und ändern weder Preise noch Ansehen (E-091 und E-101).
+
+| Ort | Unsere Welt | Fantasywelt |
+| --- | --- | --- |
+| Schmied | Hannes · „Reicht Eisen?“ | Rava · „Was summt da?“ |
+| Sägewerk | Jule · „Wohin mit Restholz?“ | Elian · „Leuchtet Mondholz?“ |
+| Schneider | Greta · „Wofür ist Samt?“ | Lyra · „Hält Feenseide?“ |
+
+**Stimmung im Test.** Die Begrüßung, die Antwort auf die persönliche Frage und die Markierung am Porträt spiegeln das Verhältnis zum Spieler wider. Anfangs ist der Empfang freundlich. Nach dem ersten örtlichen Dumpingtag oder einer eigenen Materialwarnung reagieren die Händler zurückhaltend. Ab drei örtlichen Dumpingtagen wird der Ton in der ganzen Stadt abweisend. Ein Händler, der bereits für mindestens einen seiner Rohstoffe einen Aufschlag verlangt, kann schon früher abweisend reagieren.
+
+Die Unruhe in der Stadt und das Ansehen bei den Händlern sind getrennte Hinweise. Die Stadtansicht deutet Unruhe an. Auch ein freundlich gesinnter Händler kann von Misstrauen gegenüber einer ungewöhnlichen Auslage berichten.
 
 ## Gespräche seit 0.6.0
 
 Bei Schmied, Sägewerk und Schneider beider Welten öffnet **Über die Lage sprechen** eine zustandsabhängige Antwort. Sie beschreibt, ob die aktuellen Waren Neugier wecken, Misstrauen auslösen oder kaum auffallen. Bei begonnener Erholung und erreichten Gewöhnungspunkten kommen entsprechende Hinweise hinzu. Betroffene Lieferanten sprechen zuerst eine Warnung und später ihre höheren Rohstoffpreise an; sonst kann allgemeine Händlerverärgerung erwähnt werden. Die Aussagen nennen keine Chaos-, Gewöhnungs- oder Reputationszahlen und ändern keine Werte. Das Gespräch gehört zum laufenden Besuch und verbraucht keinen zusätzlichen Tag. Es kann mit Maus oder Tastatur geöffnet werden.
 
-Die günstige Aufmerksamkeit bei 20 bis 40 und der langsame Chaosrückgang sind in [Chaoswert](chaoswert.md) beschrieben. Verzweigte Antworten und Ereignisentscheidungen bleiben eine spätere Erweiterung.
+Die günstige Aufmerksamkeit bei 20 bis 40 und der langsame Chaosrückgang sind in [Chaoswert](chaoswert.md) beschrieben. Weitere Gesprächsverläufe mit Folgen für den Handel und Entscheidungen bei Tagesereignissen bleiben offen.
 
 ## Dumping erkennen
 
@@ -64,11 +78,11 @@ Die Auswertung wird zusammen mit Chaos und Verkäufen vorbereitet und erst nach 
 
 In fremden Geschäften kann sich der Spieler mit anderen unterhalten. Das Gespräch gehört zu den Tätigkeiten des Ladenbesuchs und damit zur bereits definierten Ortsbesuchsaktion (E-013).
 
-Aus den Gesprächen kann der Spieler erkennen, dass die Leute misstrauisch werden. Er muss die Aussagen selbst deuten und mit seinen bisherigen Entscheidungen und Erfahrungen in Verbindung bringen. Gesprächspartner und konkrete Gesprächsinhalte bleiben auszuarbeiten.
+Aus den Gesprächen kann der Spieler erkennen, dass die Leute misstrauisch werden. Er muss die Aussagen selbst deuten und mit seinen bisherigen Entscheidungen und Erfahrungen in Verbindung bringen. Die ersten Gesprächspartner sind die sechs Materialhändler.
 
 ## Der Chaoswert bleibt geheim
 
-Jede Welt hat weiterhin einen eigenen Chaoswert. Sein Zahlenwert wird nicht angezeigt. Er ist nur indirekt anhand seiner Auswirkungen ersichtlich: durch die Ereignisse am Rundenende und durch Hinweise in Gesprächen.
+Jede Welt hat weiterhin einen eigenen Chaoswert. Sein Zahlenwert wird nicht angezeigt. Ereignisse am Rundenende, Hinweise in Gesprächen und die Stimmung auf der Stadtkarte lassen seine Auswirkungen erkennen.
 
 Damit erhält der Spieler auch während eines Ladenbesuchs Hinweise auf die Stimmung. Diese sind keine Anzeige eines exakten Chaoswerts oder einer Verlustgrenze. Lernen aus Konsequenzen und eine mögliche Niederlage ohne gesonderte Vorabwarnung bleiben Teil des Spielerlebnisses.
 
@@ -80,8 +94,8 @@ Der Spieler erhält einen eigenen Reputationswert, der sein Ansehen beschreibt. 
 
 | Größe | Bedeutung | Sichtbarkeit |
 | --- | --- | --- |
-| Chaoswert | Einfluss auf die jeweilige Welt; ein Wert pro Welt | Geheim, nur indirekt durch Auswirkungen und Gespräche erkennbar |
-| Reputation | Ansehen des Spielers bei örtlichen Händlern; im Test getrennt je Welt | Indirekt über Bericht, Händlerhinweis und Rohstoffpreise; Zahlenwert verborgen |
+| Chaoswert | Einfluss auf die jeweilige Welt; ein Wert pro Welt | Geheim, indirekt an Stadtbild, Gesprächen und Ereignissen erkennbar |
+| Reputation | Ansehen des Spielers bei örtlichen Händlern; im Test getrennt je Welt | Indirekt über Bericht, Porträt, Umgangston und Rohstoffpreise. Der Zahlenwert bleibt verborgen. |
 
 Die Reputation wird als eigene Größe geführt. Wie sie mit Chaos zusammenwirkt, ist noch offen. Aus einer Preisentscheidung folgt bisher keine festgelegte automatische Änderung beider Werte.
 

@@ -41,6 +41,14 @@ func _settle() -> void:
 	await process_frame
 
 
+func _resize(window_size: Vector2i) -> String:
+	root.mode = Window.MODE_MAXIMIZED if window_size == Vector2i.ZERO else Window.MODE_WINDOWED
+	if window_size != Vector2i.ZERO:
+		root.size = window_size
+	await create_timer(0.2).timeout
+	return "maximized" if window_size == Vector2i.ZERO else "%dx%d" % [window_size.x, window_size.y]
+
+
 func _key(code: int, shift: bool = false) -> void:
 	var event := InputEventKey.new()
 	event.keycode = code
@@ -148,6 +156,14 @@ func _run() -> void:
 	_check(saves.load_game().state != null, "New game saved")
 	await _capture("inheritance-worlds")
 	_check(root.gui_get_focus_owner() == _button("RealWorldButton"), "World choice focus")
+	_check(_button("QuickShop_real") == null and _button("QuickShop_fantasy") == null, "Empty displays have no shortcut")
+	await _press("LetterButton")
+	_check(_texts().contains("Kiefernstuhl") and _button("CloseReading").has_focus(), "Reopen the original letter")
+	await _key(KEY_ESCAPE)
+	_check(session.phase == GameSession.Phase.WORLD_SELECTION and _button("CloseReading") == null, "Escape closes only the reading page")
+	await _press("LedgerButton")
+	_check(_texts().contains("Noch keine Buchungen"), "New ledger begins empty")
+	await _press("CloseReading")
 	await _press("RealWorldButton")
 	_check(_button("EnterButton").disabled, "Cannot enter before selection")
 	await _press("Map_smith")
@@ -176,28 +192,49 @@ func _run() -> void:
 			await _press("Map_" + location)
 			await _press("EnterButton")
 			_check(session.world_id == world and session.location_id == location, "UI visit " + world + "/" + location)
+			if world == "real" and location == "shop":
+				await _press("WorkshopSlot_1")
+				_check(root.gui_get_focus_owner() == _button("SlotChoice_1"), "Empty workshop place opens its selector")
+				await _set_text("SlotPrice_1", "25,75")
+				await _press("LetterButton")
+				await _key(KEY_ESCAPE)
+				var draft := app.find_child("SlotPrice_1", true, false) as LineEdit
+				_check(draft.text == "25,75" and session.phase == GameSession.Phase.VISIT, "Reading preserves draft and visit")
 			await _press("EndRoundButton")
-			_check(session.phase == GameSession.Phase.EVENT, "Event shown")
 			if location == "shop":
+				_check(session.phase == GameSession.Phase.EVENT, "First visit still shows the creditor " + world)
 				_check(_texts().contains("Tag 366") and _texts().contains("Kredithaie" if world == "real" else "Halsabschneider"), "Creditor in " + world)
 				_layout("creditor-" + world)
 				await _capture("creditor-" + world)
+				if world == "real":
+					var initial_size := root.size
+					for window_size in [Vector2i(960, 540), Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i.ZERO]:
+						var label := await _resize(window_size)
+						_layout("event-" + label)
+						await _capture("event-" + label)
+					await _resize(initial_size)
+				_check(root.gui_get_focus_owner() == _button("FinishEventButton"), "Creditor event keyboard focus")
+				await _key(KEY_ENTER)
 			else:
+				_check(session.phase == GameSession.Phase.SUMMARY and _button("FinishEventButton") == null, "Quiet day goes straight to the report " + world + "/" + location)
 				_check(not _texts().contains("Tag 366"), "No repeated creditor after first day " + world)
-			await _press("FinishEventButton")
 			_check(session.phase == GameSession.Phase.SUMMARY, "Summary shown after save")
 			await _press("NextRoundButton")
 	_check(session.state.data.worlds.real.day == 6 and session.state.data.worlds.fantasy.day == 6, "Ten visits advance correct worlds")
-	# Each phase at each required window size; focus and input work throughout.
+	await _press("LedgerButton")
+	_layout("ledger-overview")
+	await _press("LedgerBookings")
+	_layout("ledger-bookings")
+	_check((app.find_child("LedgerList", true, false) as ItemList).item_count == 10, "Ledger contains ten visits")
+	await _press("LedgerFantasy")
+	_check((app.find_child("LedgerList", true, false) as ItemList).item_count == 5, "Ledger filters by visited world")
+	await _key(KEY_ESCAPE)
+	_check(session.state.data.ledger.entries.size() == 10 and session.phase == GameSession.Phase.WORLD_SELECTION, "Reading never adds days")
+	_check(_button("LedgerButton").has_focus(), "Escape returns to the reading button")
+	_button("RealWorldButton").grab_focus()
+	# Check the other phases at each required window size.
 	for window_size in [Vector2i(960, 540), Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i.ZERO]:
-		var label := "%dx%d" % [window_size.x, window_size.y]
-		if window_size == Vector2i.ZERO:
-			root.mode = Window.MODE_MAXIMIZED
-			label = "maximized"
-		else:
-			root.mode = Window.MODE_WINDOWED
-			root.size = window_size
-		await create_timer(0.2).timeout
+		var label := await _resize(window_size)
 		_layout("worlds-" + label)
 		await _capture("worlds-" + label)
 		await _key(KEY_ENTER)
@@ -208,9 +245,7 @@ func _run() -> void:
 		_layout("shop-" + label)
 		await _capture("shop-" + label)
 		await _press("EndRoundButton")
-		_layout("event-" + label)
-		await _capture("event-" + label)
-		await _key(KEY_ENTER)
+		_check(session.phase == GameSession.Phase.SUMMARY and root.gui_get_focus_owner() == _button("NextRoundButton"), "Quiet report focuses next round " + label)
 		_layout("summary-" + label)
 		await _capture("summary-" + label)
 		await _key(KEY_ESCAPE)
@@ -229,11 +264,11 @@ func _run() -> void:
 	await _press("FantasyWorldButton")
 	await _press("Map_library")
 	await _press("EnterButton")
-	await _press("EndRoundButton")
 	var before: int = session.state.data.worlds.fantasy.day
 	DirAccess.make_dir_absolute(saves.path + ".tmp")
-	await _press("FinishEventButton")
-	_check(session.phase == GameSession.Phase.EVENT, "Write failure leaves event open")
+	await _press("EndRoundButton")
+	_check(session.phase == GameSession.Phase.EVENT and session.can_combine_event() and _button("FinishEventButton") != null, "Automatic save failure leaves the prepared event open")
+	_check(session.state.data.worlds.fantasy.day == before and saves.load_game().state.data.worlds.fantasy.day == before, "Failed automatic save preserves the day")
 	_check(root.gui_get_focus_owner() == _button("DialogCancel"), "Error dialog safe focus")
 	await _capture("save-error")
 	DirAccess.remove_absolute(saves.path + ".tmp")
@@ -285,41 +320,53 @@ func _run() -> void:
 	var rich := GameState.new()
 	rich.data.inventory.materials = {"oak": 3}
 	rich.data.skills.carpentry = 8
-	rich.data.recipes.append("padded_chair")
+	rich.data.recipes.append_array(["padded_chair", "wooden_chest", "side_table"])
 	rich.data.prototypes = {
 		"a": {"recipe_id": "kitchen_chair", "material_ids": ["oak", "magic_nails"], "quality": 20, "created_order": 1, "analyzed": false},
-		"b": {"recipe_id": "padded_chair", "material_ids": ["oak", "magic_nails", "cotton"], "quality": 20, "created_order": 2, "analyzed": false}
+		"p000002": {"recipe_id": "padded_chair", "material_ids": ["oak", "magic_nails", "cotton"], "quality": 20, "created_order": 2, "analyzed": false},
+		"c": {"recipe_id": "wooden_chest", "material_ids": ["moonwood", "rune_nails"], "quality": 20, "created_order": 3, "analyzed": false},
+		"d": {"recipe_id": "side_table", "material_ids": ["spruce", "fantasy_iron_nails"], "quality": 20, "created_order": 4, "analyzed": false}
 	}
-	rich.data.next_prototype_id = 3
+	rich.data.next_prototype_id = 5
 	rich.data.worlds.real.display = [{"prototype_id": "a", "price_minor": 999999}, null, null]
-	rich.data.worlds.fantasy.display = [{"prototype_id": "b", "price_minor": 999999}, null, null]
-	saves.save_game(rich)
+	rich.data.worlds.fantasy.display = [{"prototype_id": "p000002", "price_minor": 8500}, {"prototype_id": "c", "price_minor": 12900}, {"prototype_id": "d", "price_minor": 6000}]
+	_check(saves.save_game(rich).is_empty(), "Save furnished showroom")
 	app.call("_show_main_menu")
 	await _settle()
 	await _press("ContinueButton")
 	for world in GameState.WORLDS:
-		await _press("RealWorldButton" if world == "real" else "FantasyWorldButton")
-		await _press("Map_shop")
-		await _press("EnterButton")
+		await _press("QuickShop_" + world)
+		_check(session.phase == GameSession.Phase.VISIT and session.world_id == world and session.location_id == "shop", "Quick visit opens only the chosen shop")
+		_check(root.gui_get_focus_owner() == _button("Tab_Auslage"), "Stocked shop starts on display in " + world)
+		await _press("Tab_Herstellen")
 		_check(_texts().contains("Tischlern: Stufe 8"), "Shared skill in " + world)
 		await _press("Tab_Lager")
 		_check(_texts().contains("Eichenholz × 3"), "Shared materials in " + world)
 		await _press("Tab_Auslage")
 		_check(_texts().contains("a · Eichenholz") == (world == "real"), "Real display accessible only in real world")
-		_check(_texts().contains("b · Eichenholz") == (world == "fantasy"), "Fantasy display accessible only in fantasy world")
+		_check(_texts().contains("p000002 · Eichenholz") == (world == "fantasy"), "Fantasy display accessible only in fantasy world")
 		await _capture("populated-shop-" + world)
+		await _press("WorkshopSlot_0")
+		_check(root.gui_get_focus_owner() == app.find_child("OfferPrice_0", true, false), "Occupied place opens its price editor")
+		if world == "fantasy":
+			await _resize(Vector2i(1280, 720))
+			await _press("Tab_Auslage")
+			_layout("furnished")
+			await _capture("furnished")
+			await _set_text("OfferPrice_0", "9999,99")
+			await _press("Price_0")
 		if world == "real":
 			await _set_text("OfferPrice_0", "33,75")
 			_check(_texts().contains("9999,99 € pro Stück"), "Current euro price remains visible while editing")
 			await _press("Price_0")
 			_check(session.state.data.worlds.real.display[0].price_minor == 3375 and not _price_hint().visible, "Setting euro price clears draft hint")
-		await _press("EndRoundButton")
-		await _press("FinishEventButton")
+		await _show_daily_report(true)
 		if world == "real":
 			_check(_texts().contains("Stückpreis 33,75 €"), "Report shows the accepted euro price")
 		else:
 			_check(_texts().contains("Keine Nachfrage") and _texts().contains("Stückpreis 9999 S · 99 Pf"), "Unsold offer keeps its exact price in the report")
 		await _press("NextRoundButton")
+		_check(session.state.data.worlds[world].day == 2 and session.state.data.ledger.entries.size() == (1 if world == "real" else 2), "Each quick visit consumes one day")
 	await _chaos_events()
 	await _merchant_conversations()
 	await _dumping_flow()
@@ -348,7 +395,7 @@ func _inheritance_flow() -> void:
 	await _press("ReadLetterButton")
 	_check(session.state.data.inheritance.difficulty == "hard", "Hard difficulty saved")
 	await _enter("real", "shop")
-	await _press("Tab_Auslage")
+	_check(root.gui_get_focus_owner() == _button("Tab_Auslage"), "Inherited prototypes open the display tab")
 	var choices := app.find_child("SlotChoice_0", true, false) as OptionButton
 	_check(choices.get_item_text(0).contains("Kiefernholz") and choices.get_item_text(1).contains("Fichtenholz"), "Inherited chairs distinguishable")
 	await _set_text("SlotPrice_0", "20")
@@ -464,7 +511,7 @@ func _game_over_flow() -> void:
 			_layout(label + "-report")
 			await _capture(label + "-report")
 			var ended := session.state.data.duplicate(true)
-			_button("GameOverButton").grab_focus()
+			_check(root.gui_get_focus_owner() == _button("GameOverButton"), "Final report focuses the ending")
 			await _key(KEY_ENTER)
 			_check(session.phase == GameSession.Phase.GAME_OVER and session.state.data == ended, "Report opens terminal screen without mutations")
 			_check(_texts().contains("Game Over") and _texts().contains(UiHelpers.WORLD_NAMES[world]), "Ending names affected world")
@@ -538,9 +585,13 @@ func _chaos_events() -> void:
 				var label := "chaos-%s-%s-%d" % [world, event_id, window_size.x]
 				_layout(label)
 				await _capture(label)
-				_check(root.gui_get_focus_owner() == _button("FinishEventButton"), "Event keyboard focus")
-				await _key(KEY_ENTER)
+				if event_id == "quiet":
+					_check(session.phase == GameSession.Phase.SUMMARY and _button("FinishEventButton") == null, "Quiet event is part of the report")
+				else:
+					_check(session.phase == GameSession.Phase.EVENT and root.gui_get_focus_owner() == _button("FinishEventButton"), "Event keyboard focus")
+					await _key(KEY_ENTER)
 				_check(session.phase == GameSession.Phase.SUMMARY and _texts().contains(ChaosRules.EVENTS[event_id].title), "Event preserved in daily report")
+				_check(root.gui_get_focus_owner() == _button("NextRoundButton"), "Report keyboard focus")
 				_layout(label + "-summary")
 				if world == "real" and event_id == "inspection" and window_size.x == 960:
 					await _capture("chaos-report-minimum")
@@ -571,6 +622,7 @@ func _dumping_flow() -> void:
 			await _press("ContinueButton")
 			await _enter(world, "shop")
 			await _press("EndRoundButton")
+			_check(session.phase == GameSession.Phase.EVENT and not session.can_combine_event(), "Dumping retains the separate event")
 			await _press("FinishEventButton")
 			_check(_texts().contains("Andere Händler kritisieren") and _texts().contains("höhere Preise für: " + GameCatalog.name_for(wood)), "Report names affected raw materials")
 			_layout("dumping-summary-" + world + str(window_size.x))
@@ -608,6 +660,9 @@ func _merchant_conversations() -> void:
 				var before := session.state.data.duplicate(true)
 				var dialogue := app.find_child("MerchantDialogueText", true, false) as Label
 				_check(not dialogue.is_visible_in_tree(), "Conversation starts closed")
+				_check(app.find_child("MerchantPortrait", true, false) is MerchantPortrait and _texts().contains(MerchantDialogue.name_for(world, merchant)), "Merchant name and portrait")
+				await _press("TopicButton")
+				_check(_texts().contains(MerchantDialogue.reply(session.state, world, merchant)), "Personal answer from " + world + merchant)
 				_button("TalkButton").grab_focus()
 				await _key(KEY_ENTER)
 				_check(dialogue.is_visible_in_tree() and dialogue.text.contains("trauen sich kaum") and dialogue.text.contains("legt sich die Unruhe"), "Keyboard opens truthful conversation " + world + merchant)
@@ -622,7 +677,8 @@ func _merchant_conversations() -> void:
 func _texts() -> String:
 	var text := ""
 	for node in app.find_children("*", "Label", true, false):
-		text += node.text + "\n"
+		if node.is_visible_in_tree():
+			text += node.text + "\n"
 	return text
 
 
@@ -632,9 +688,19 @@ func _enter(world: String, place: String) -> void:
 	await _press("EnterButton")
 
 
-func _finish_day() -> void:
+func _show_daily_report(show_details: bool = false) -> void:
 	await _press("EndRoundButton")
-	await _press("FinishEventButton")
+	var combined := session.phase == GameSession.Phase.SUMMARY
+	if not combined:
+		_check(session.phase == GameSession.Phase.EVENT and not session.can_combine_event(), "Only special events need confirmation")
+		await _press("FinishEventButton")
+	_check(session.phase == GameSession.Phase.SUMMARY and root.gui_get_focus_owner() == _button("NextRoundButton"), "Saved report focuses next round")
+	if show_details and combined:
+		await _press("ToggleDetailsButton")
+
+
+func _finish_day() -> void:
+	await _show_daily_report()
 	await _press("NextRoundButton")
 
 
@@ -698,8 +764,7 @@ func _material_sale_flow() -> void:
 		_button("Sell_" + wood).grab_focus()
 		await _key(KEY_ENTER)
 		_check(not session.state.data.inventory.materials.has(wood) and _button("Sell_" + wood) == null, "Keyboard sale removes final post and sale option " + world)
-		await _press("EndRoundButton")
-		await _press("FinishEventButton")
+		await _show_daily_report(true)
 		_check(_texts().contains("Rohstoffverkauf · 2 × " + GameCatalog.name_for(wood) + " · +" + UiHelpers.money(2 * unit, fantasy)), "Sale shown as credit " + world)
 		_check(_texts().contains("Einkauf · 3 × " + GameCatalog.name_for(wood) + " · −" + UiHelpers.money(6 * unit, fantasy)), "Purchase shown as expense " + world)
 		_check(_texts().contains("−" + UiHelpers.money(3 * unit, fantasy)) and saves.load_game().state.data.money[currency] == 10000 - 3 * unit, "Net daily change includes sales and purchases " + world)
@@ -736,9 +801,12 @@ func _trade_flow() -> void:
 	await _press("Buy_magic_nails")
 	await _finish_day()
 	await _enter("fantasy", "shop")
+	_check(root.gui_get_focus_owner() == _button("Tab_Herstellen"), "Shop without prototypes starts on crafting")
 	_check(not _button("CraftButton").disabled, "Materials enable crafting")
 	await _capture("craft-ready-minimum")
+	_check((app.find_child("CraftPreview", true, false) as FurnitureArt).prototype.material_ids == ["oak", "magic_nails"], "Craft preview uses selected materials")
 	await _press("CraftButton")
+	_check(app.find_child("CraftEffect", true, false) is ShopEffect, "Crafting confirmation is animated")
 	_check(session.state.data.inventory.prototype_ids.size() == 1 and session.state.data.inventory.materials.is_empty(), "UI craft consumes materials")
 	await _press("Tab_Lager")
 	_check(_texts().contains("p000001") and not _texts().contains("Wert:"), "Warehouse shows unique exemplar without hidden value")
@@ -750,8 +818,14 @@ func _trade_flow() -> void:
 	await _set_text("SlotPrice_0", "40")
 	await _press("Exhibit_0")
 	_check(session.state.data.worlds.fantasy.display[0].price_minor == 4000, "UI exhibit at 40 S")
+	_check(_button("WorkshopSlot_0").has_focus(), "Exhibiting returns to the chosen place")
 	_check(not _texts().contains("Nachfrage: 6") and not _texts().contains("Qualität"), "No numerical quality or demand preview")
 	await _capture("display-minimum")
+	await _press("WorkshopSlot_1")
+	_check(_button("BuildForSlot_1").has_focus(), "Empty warehouse offers crafting at a free place")
+	await _press("BuildForSlot_1")
+	_check(_button("Tab_Herstellen").has_focus(), "Workshop links to crafting")
+	await _press("Tab_Auslage")
 	await _set_text("OfferPrice_0", "40.0")
 	_check(not _price_hint().visible, "Equivalent price spelling is not an edit")
 	await _set_text("OfferPrice_0", "1,234")
@@ -765,13 +839,18 @@ func _trade_flow() -> void:
 	await _capture("market-minimum")
 	await _press("Tab_Auslage")
 	_check(_price_hint().visible and (app.find_child("OfferPrice_0", true, false) as LineEdit).text == "1,50", "Tab change retains unconfirmed draft and current price")
-	await _press("EndRoundButton")
-	await _press("FinishEventButton")
+	await _show_daily_report(true)
+	_check(app.find_child("SaleEffect", true, false) is ShopEffect and _texts().contains("5 Stück verkauft"), "Sale overview confirms the actual quantity")
 	_check(session.state.data.money == {"eur_cent": 4000, "fantasy_pfennig": 24000}, "UI full example exact balances")
 	_check(_texts().contains("Stückpreis 40 S · 00 Pf") and session.state.data.last_summary.dumping.offers.is_empty(), "Unconfirmed price changes neither report nor dumping assessment")
 	_check(_texts().contains("−50,00 €") and _texts().contains("+150 S · 00 Pf"), "Daily balance shows each currency separately")
 	_check(_texts().contains("Nachfrage: 6") and _texts().contains("5 zusätzliche"), "Report separates demand and actual sales")
+	await create_timer(1.05).timeout
 	await _capture("trade-report-minimum")
+	await _press("LedgerButton")
+	_check(_texts().contains("−60,00 €") and _texts().contains("+140 S · 00 Pf"), "Ledger includes purchases and cross-world production")
+	await _capture("trade-ledger")
+	await _press("CloseReading")
 	await _press("NextRoundButton")
 	await _enter("fantasy", "library")
 	await _press("LearnAnalysis")
@@ -781,7 +860,7 @@ func _trade_flow() -> void:
 	await _capture("library-minimum")
 	await _finish_day()
 	await _enter("fantasy", "shop")
-	await _press("Tab_Auslage")
+	_check(root.gui_get_focus_owner() == _button("Tab_Auslage"), "Returning to a stocked shop focuses the display")
 	await _press("Analyze_p000001")
 	_check(_texts().contains("50,00 €") and _texts().contains("0,4000 Goldmark"), "UI analysis reveals both values")
 	_check(not _texts().contains("Qualität"), "Analysis never reveals quality number")
@@ -798,11 +877,7 @@ func _trade_flow() -> void:
 	_check(session.state.data.worlds.fantasy.display[0] != null and not session.state.data.prototypes.p000001.analyzed, "Discard restores display and unperformed analysis")
 	# Each new functional view at start size, minimum and maximized, with keyboard scrolling.
 	for window_size in [Vector2i(960, 540), Vector2i(1280, 720), Vector2i.ZERO]:
-		root.mode = Window.MODE_MAXIMIZED if window_size == Vector2i.ZERO else Window.MODE_WINDOWED
-		if window_size != Vector2i.ZERO:
-			root.size = window_size
-		await create_timer(0.2).timeout
-		var label := "maximized" if window_size == Vector2i.ZERO else "%dx%d" % [window_size.x, window_size.y]
+		var label := await _resize(window_size)
 		await _enter("fantasy", "shop")
 		for tab in ["Herstellen", "Lager", "Auslage", "Markt"]:
 			await _press("Tab_" + tab)

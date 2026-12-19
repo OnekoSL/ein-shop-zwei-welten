@@ -37,6 +37,19 @@ static func column(parent: Node, spacing: int = 16) -> VBoxContainer:
 	return result
 
 
+static func small_button(parent: Node, text: String, node_name: String, callback: Callable, secondary: bool = true) -> Button:
+	var result := button(parent, text, node_name, callback, secondary)
+	result.custom_minimum_size.y = 36
+	result.add_theme_font_size_override("font_size", 17)
+	for key in ["normal", "hover", "pressed", "disabled"]:
+		var style := result.get_theme_stylebox(key).duplicate() as StyleBoxFlat
+		style.set_content_margin_all(7)
+		style.content_margin_left = 14
+		style.content_margin_right = 14
+		result.add_theme_stylebox_override(key, style)
+	return result
+
+
 static func panel(parent: Node) -> VBoxContainer:
 	var background := PanelContainer.new()
 	background.size_flags_horizontal = Control.SIZE_EXPAND_FILL

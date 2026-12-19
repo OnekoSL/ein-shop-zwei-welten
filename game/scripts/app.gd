@@ -101,7 +101,12 @@ func _restore_backup() -> void:
 
 func _on_session_changed() -> void:
 	if _in_game:
-		_show_game()
+		if session.can_combine_event():
+			# A failed automatic save must leave the prepared event reachable
+			# for a retry, just like a manually confirmed event.
+			_finish_event()
+		else:
+			_show_game()
 
 func _show_game() -> void:
 	_choosing_level = false
@@ -118,6 +123,7 @@ func _show_game() -> void:
 	screen.notice = session.notice
 	screen.event_id = session.event_id
 	screen.world_requested.connect(_choose_world)
+	screen.quick_shop_requested.connect(_quick_shop)
 	screen.letter_read.connect(_read_letter)
 	screen.resume_requested.connect(session.resume_journey)
 	screen.stay_requested.connect(_request_stay)
@@ -141,6 +147,9 @@ func _choose_world(id: String) -> void:
 	_retry_save = _choose_world.bind(id)
 	session.choose_world(id)
 
+func _quick_shop(id: String) -> void:
+	session.choose_world(id, true)
+
 func _request_stay() -> void:
 	var message := "Du bleibst für immer %s und gibst den anderen Laden auf. Damit endet die Partie als Teilerfolg." % ("in unserer Welt" if session.world_id == "real" else "in der Fantasywelt")
 	_confirm(message, "Hierbleiben", _stay)
@@ -155,10 +164,15 @@ func _trade_action(action: String, arguments: Array) -> void:
 		if action in ["exhibit", "withdraw"]:
 			var index: int = arguments[1] if action == "exhibit" else arguments[0]
 			_current_screen.view_memory.erase("OfferPrice_%d" % index)
+			_current_screen.view_memory.after_slot = index
+		elif action == "craft":
+			_current_screen.view_memory.just_crafted = true
 		session.callv(action, arguments)
 
 
 func _on_action_failed(message: String) -> void:
+	_current_screen.view_memory.erase("after_slot")
+	_current_screen.view_memory.erase("just_crafted")
 	session.notice = message
 	_show_game()
 
@@ -167,6 +181,8 @@ func _finish_event() -> void:
 	session.finish_event()
 
 func _on_save_failed(message: String) -> void:
+	if _in_game and not _choosing_level and session.phase == GameSession.Phase.EVENT and _current_screen.phase != GameSession.Phase.EVENT:
+		_show_game()
 	_confirm(message + "\nDein bisheriger Speicherstand bleibt erhalten.", "Erneut versuchen", _retry_save, "Zurück")
 
 func _confirm(message: String, accept_text: String, action: Callable, cancel_text: String = "Abbrechen") -> void:
@@ -196,5 +212,5 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		if _choosing_level:
 			_cancel_level()
-		else:
+		elif not _current_screen.close_reading():
 			_request_exit(false)

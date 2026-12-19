@@ -14,7 +14,7 @@ Der Spieler spielt einen Isekai-Charakter (E-004). Die Geschichte beginnt inzwis
 | ID | Idee | Einordnung |
 | --- | --- | --- |
 | I-062 | Der Spieler tritt das Erbe seiner Oma an und übernimmt ihr Geschäft; die vorhandenen Waren bilden sein Startkapital. | Bestätigt durch E-026 und E-094. Seit 0.8.0 gehören zwei Küchenstühle und Rohstoffe für zwei weitere zur Tischlerei. Beide Kassen sind leer. |
-| I-063 | Im Lager findet der Spieler einen Brief der Oma, der ihn warnt, die Welten nicht ins Chaos zu stürzen. | Bestätigt durch E-027. Ein konkreter Brieftext bleibt auszuarbeiten. |
+| I-063 | Im Lager findet der Spieler einen Brief der Oma, der ihn warnt, die Welten nicht ins Chaos zu stürzen. | E-027 und E-094. Omas Brief warnt vor Chaos und nennt ihre letzten Preise. Seit 0.9.0 lässt er sich jederzeit erneut lesen (E-104). |
 | I-064 | Kredithaie in unserer Welt fordern Omas Schulden zurück; Halsabschneider in der Fantasywelt haben eine ähnlich hohe Forderung. Beide geben ihm ein Jahr Zeit. | Bestätigt durch E-028 und E-029. Termine an Welttag 1 und 366; Zahlung nur beim zweiten Besuch. Enden sind durch E-031 geklärt (I-068); Die [Beträge je Schwierigkeit](spielstart-und-geschichte.md) und die Folgen für den Laden stehen in E-095 und E-096. |
 | I-065 | Die Gläubiger erscheinen je Welt an Tag 1 und genau 365 Tage später erneut. Rückzahlung ist nur beim zweiten Besuch möglich; sonst nehmen sie den Laden auseinander. | Bestätigt durch E-029. Zweiter Besuch an Welttag 366 nach lokal vergehenden Tagen. Vier Endtypen bestätigt (I-068, E-031). E-032 klärt die Ereignisphase nach dem Beenden der Runde. E-096 ergänzt die Forderung am ersten Tagesende und die Abrechnung vor jedem Geschäft an Tag 366. Danach gibt es dort keine weiteren Ortsbesuche. |
 | I-066 | Der geerbte Startbestand besteht aus einfachen Waren, die zum Geschäft passen. | Bestätigt durch E-030. Für die Tischlerei gilt seit 0.8.0 der [Startbestand](testsortiment-und-startbestand.md) aus E-094. |
@@ -95,7 +95,7 @@ Der Eingang gekaufter Waren ins Lager und die direkte Bestückung beider Geschä
 
 | ID | Idee | Einordnung |
 | --- | --- | --- |
-| I-001 | Der Spieler hat zwei Stadtkarten. | Im bestehenden Konzept jeweils eine für unsere Welt und eine für die Fantasywelt. |
+| I-001 | Der Spieler hat zwei Stadtkarten. | Seit 0.9.0 zeigen die beiden Karten unsere Welt und die Fantasywelt im Anime-Stil aus leicht isometrischer Perspektive (E-099). |
 | I-002 | Wenn der Spieler in seinem Shop ist, kann er die Welt wechseln. | Früherer Wechselort-Vorschlag. Als Zugangsvoraussetzung durch E-067 ersetzt: kostenlose Weltwahl zu Beginn jeder Runde, ohne vorherigen Ladenbesuch. Danach bleibt die Welt für die ganze Runde fest. F-19 ist geklärt. |
 
 ## Züge und Zeit
@@ -147,7 +147,7 @@ Die Zuordnung dient zunächst der Auswahl der Orte. Wie sich Waren, Leistungen u
 | ID | Idee | Einordnung |
 | --- | --- | --- |
 | I-049 | Eine Aktion ist ein Ortsbesuch. | Bestätigt durch E-013. Ladenbesuch: Preise und Waren ansehen, einkaufen und Gespräche führen (E-021). Marktbesuch: Angebot ansehen, einkaufen und gegebenenfalls einen Stand mieten und Waren anbieten. Eigener Geschäftsbesuch: Warenangebot und Verkaufspreise festlegen. |
-| I-070 | Der Tageszug beginnt mit der Weltwahl, danach folgen Stadtkarte und Auswahl eines Gebäudes für die Tagesgeschäfte. | Bestätigt durch E-032 am 9. Oktober 2026: Ein Ortsbesuch pro Tag mit den dort vorgesehenen Tätigkeiten. Im eigenen Geschäft bereitet der Spieler den heutigen Verkauf vor. E-056 ergänzt: Nur der besuchte eigene Laden der aktiven Welt verkauft. E-067 bestätigt die kostenlose Weltwahl und eine feste Welt für die gesamte Runde. |
+| I-070 | Der Tageszug beginnt mit der Weltwahl, danach folgen Stadtkarte und Auswahl eines Gebäudes für die Tagesgeschäfte. | Bestätigt durch E-032 am 9. Oktober 2026: Ein Ortsbesuch pro Tag mit den dort vorgesehenen Tätigkeiten. Im eigenen Geschäft bereitet der Spieler den heutigen Verkauf vor. E-056 ergänzt: Nur der besuchte eigene Laden der aktiven Welt verkauft. E-067 bestätigt die kostenlose Weltwahl und eine feste Welt für die gesamte Runde. Bei bestehender Auslage führt ein direkter Weg aus der Weltwahl in den eigenen Laden (E-102). |
 
 Der Tageszug umfasst einen ausgewählten Ortsbesuch (E-032). Die Tätigkeiten im Gebäude gehören zu diesem Besuch. Damit ist die Besuchszahl aus F-18 geklärt. Die Bibliothek ist inzwischen für den ersten Test bestätigt und erlaubt einmal Lernen zusätzlich zu Rezeptkäufen (E-064 und E-066).
 
@@ -163,11 +163,11 @@ In anderen Läden kann der Spieler die Preise sehen, Waren einkaufen und mit anw
 | I-023 | Beim Rundenende wird berechnet, was der Spieler verkauft. | Wie Warenwahl, Preise und Nachfrage die Verkäufe bestimmen, ist noch offen. |
 | I-024 | Beim Rundenende werden die Auswirkungen berechnet. | Risikowarenangebote als Ursache eines Chaosanstiegs sind inzwischen bestätigt (I-060, E-024). Die genaue Berechnung und ihr Verhältnis zu tatsächlichen Verkäufen bleiben offen. |
 | I-025 | Beim Rundenende wird berechnet, ob ein Ereignis passiert. | Frühere Idee zur Häufigkeit überholt durch E-032: Nach jeder beendeten Tagesrunde folgt ein Ereignis (I-071). Die erste Forderung ergänzt das Tagesereignis, die spätere Abrechnung erfolgt vor jedem Geschäft. Die Einbindung des Marktereignisses bleibt bei F-27 offen. |
-| I-071 | Der Spieler beendet die Runde selbst; danach folgt ein Ereignis mit Reaktion und gegebenenfalls Entscheidung. Zuletzt wird der Tagesabschluss präsentiert. | Bestätigt durch E-032 am 9. Oktober 2026. Sichtbare Reihenfolge geklärt; nicht jedes Ereignis muss eine Entscheidung verlangen. Konkrete Ereignisse, Folgen und interne Berechnungsreihenfolge bleiben bei F-26 und F-27 offen. |
+| I-071 | Der Spieler beendet die Runde selbst; danach folgt ein Ereignis mit Reaktion und gegebenenfalls Entscheidung. Zuletzt wird der Tagesabschluss präsentiert. | Bestätigt durch E-032 am 9. Oktober 2026. Seit 0.9.0 führt ein ruhiger Abend ohne Gläubiger, Dumping oder Chaosende direkt zum Tagesbericht (E-103). Weitere Ereignisentscheidungen bleiben bei F-27 offen. |
 
 Ein Tag vergeht nur in der zu Beginn des Zugs gewählten aktiven Welt (E-032). Die andere Welt pausiert.
 
-Die sichtbare Reihenfolge lautet: Runde beenden, Ereignis samt Reaktion, Tagesabschluss. Die interne Reihenfolge der Verkaufs- und Auswirkungsberechnung bleibt offen. Der Ablauf ist in [Spielablauf](spielablauf.md) zusammengeführt.
+Das Tagesereignis beeinflusst die Nachfrage vor der Verkaufsabrechnung. Bei einem ruhigen Abend kann das Ereignis im Tagesbericht erscheinen, ohne dass der Spieler es separat bestätigen muss. Das Geschäftsbuch erfasst die Einnahmen und Ausgaben ab dem gespeicherten Tagesabschluss (E-103 und E-104). Die Einzelheiten stehen im [Spielablauf](spielablauf.md).
 
 ## Kundengruppen und reagierende Konkurrenz
 
@@ -214,10 +214,10 @@ Der genaue Markttag, die Zuordnung zu den Welten und der Zusammenhang mit der nu
 
 | ID | Idee | Einordnung |
 | --- | --- | --- |
-| I-056 | Der Spieler entdeckt die Folgen seines Handelns durch Ereignisse am Rundenende und indirekte Gesprächshinweise; auch eine Niederlage ohne Vorabwarnung gehört zum Lernen. | Bestätigt durch E-020, präzisiert durch E-021. Chaoswerte bleiben geheim. Der PDF Vorschlag I-043 bleibt verworfen; gesonderte Warnungen sind nicht erforderlich. Konkrete Hinweise, Reaktionen und Niederlagebedingungen bleiben offen. |
-| I-057 | In fremden Geschäften kann der Spieler mit anderen reden und daraus zunehmendes Misstrauen erkennen. | Bestätigt durch E-021. Gespräche gehören zum Ladenbesuch und liefern indirekte Hinweise auf die Stimmung; der Chaoswert wird nicht angezeigt. |
+| I-056 | Der Spieler entdeckt die Folgen seines Handelns durch Ereignisse am Rundenende und indirekte Gesprächshinweise; auch eine Niederlage ohne Vorabwarnung gehört zum Lernen. | Bestätigt durch E-020, präzisiert durch E-021. Chaoswerte bleiben geheim. Der PDF Vorschlag I-043 bleibt verworfen; gesonderte Warnungen sind nicht erforderlich. Seit 0.9.0 deutet auch das Stadtbild Unruhe an (E-101). |
+| I-057 | In fremden Geschäften kann der Spieler mit anderen reden und daraus zunehmendes Misstrauen erkennen. | Bestätigt durch E-021 und E-091. Seit 0.9.0 können die sechs Materialhändler zur Lage oder zu einem eigenen Thema befragt werden. Die Stimmung zeigt sich auch am Porträt und am Umgangston (E-101). |
 
-Die Informationsregel steht in [Chaoswert](chaoswert.md) und [Spielablauf](spielablauf.md). E-032 bestätigt ein Ereignis nach jeder Tagesrunde; konkrete Ereignisse stehen bei F-27 aus. Die Endtypen sind durch E-031 bestätigt. Bei Weltchaos 100 endet die gesamte Partie (E-092).
+Die Informationsregel steht in [Chaoswert](chaoswert.md) und [Spielablauf](spielablauf.md). E-032 bestätigt ein Ereignis nach jeder Tagesrunde. Weitere Entscheidungen bei Ereignissen stehen bei F-27 aus. Die Endtypen sind durch E-031 bestätigt. Bei Weltchaos 100 endet die gesamte Partie (E-092).
 
 ## Risikowaren und Chaosanstieg
 
@@ -234,9 +234,9 @@ Die Regeln und Beispiele stehen in [Chaoswert](chaoswert.md). Die sozialen Folge
 
 | ID | Idee | Einordnung |
 | --- | --- | --- |
-| I-058 | Der Spieler benötigt einen Reputationswert. Wer dauerhaft mit Dumpingpreisen verkauft, macht sich andere Händler zu Feinden und verliert bei ihnen Ansehen. | Bestätigt durch E-022. Reputation ist eine eigene Größe. Führung, Anzeige, Berechnung, Erholung und weitere Folgen sind bei F-36 offen. |
+| I-058 | Der Spieler benötigt einen Reputationswert. Wer dauerhaft mit Dumpingpreisen verkauft, macht sich andere Händler zu Feinden und verliert bei ihnen Ansehen. | Bestätigt durch E-022. Reputation ist eine eigene Größe. Händler reagieren mit Warnungen, höheren Rohstoffpreisen und verändertem Umgangston (E-086 bis E-088 und E-101). Erholung und weitere Folgen bleiben bei F-36 offen. |
 
-Gespräche, der geheime Chaoswert und das Ansehen des Spielers sind in [Reputation und Gespräche](reputation-und-gespraeche.md) zusammengeführt. Das Dumpingbeispiel legt noch keine Preisschwelle oder konkrete Handelssanktion fest.
+Gespräche, der geheime Chaoswert und das Ansehen des Spielers sind in [Reputation und Gespräche](reputation-und-gespraeche.md) zusammengeführt. Die Definition von Dumping und die erste Händlerreaktion legen E-086 bis E-088 fest.
 
 ## Vier Enden und mögliche Fortsetzung
 
@@ -287,7 +287,7 @@ Die Berufsvorschläge umfassen medizinische Waren und Krankheiten beurteilen, Ma
 | I-038 | Beim Start wird eines von sechs fest gekoppelten Ladenpaaren gewählt. | Frühere PDF Variante, S. 5. Die aktuelle Ausrichtung des eigenen Geschäfts liegt auf Handwerksbetrieben (E-033); endgültige Startauswahl und Gegenstücke beider Welten bleiben bei F-22 offen. Die PDF Paarliste bleibt im [PDF Abgleich](pdf-abgleich.md) erhalten. |
 | I-039 | Das PDF schlägt genau einen Ortsbesuch pro Tagesrunde vor: eigenes Geschäft, anderer Laden beziehungsweise Markt oder Bibliothek. | PDF S. 2–3. Besuchseinheit und Besuchszahl inzwischen durch E-013 und E-032 bestätigt. E-056 bestätigt Ladenverkäufe nur beim eigenen Ladenbesuch; an anderen Besuchstagen keine Ladenverkäufe. Bibliothek im ersten Test durch E-064 bestätigt, einmal Lernen zusätzlich zu Rezeptkäufen durch E-066. |
 | I-040 | Der Charakter startet mit einer magischen Fähigkeit. | PDF S. 1 und 6. Alternative zu den zwei oder drei Startfähigkeiten in I-010; F-23 bleibt offen. |
-| I-041 | Nach jeder Tagesaktion folgt ein passendes Ereignis. | PDF S. 3. Ereignis nach jeder beendeten Tagesrunde inzwischen durch E-032 bestätigt: Reaktion oder gegebenenfalls Entscheidung, danach Tagesabschluss. Konkrete Auswahl und Verbindung mit dem besonderen Markt-Ereignis bleiben offen. |
+| I-041 | Nach jeder Tagesaktion folgt ein passendes Ereignis. | PDF S. 3. E-032 bestätigt ein Ereignis nach jeder beendeten Tagesrunde. Die Anzeige ruhiger Abende regelt E-103. Die Einbindung des besonderen Marktereignisses bleibt offen. |
 
 Die PDF Paarliste nennt Alchemielabor/Apotheke, Krämerladen/Discounter, Backstube/Bäckerei, Handwerksladen/Baumarkt, Schriftrollenladen/Buchhandlung und Artefakthändler/Juwelier. Baumarkt und Buchhandlung ergänzen die Ortsideen; Juwelier ist ein alternatives Gegenstück zum Elektroladen. Die bisherigen Gegenstücke bleiben erhalten.
 
@@ -305,7 +305,7 @@ Die PDF Paarliste nennt Alchemielabor/Apotheke, Krämerladen/Discounter, Backstu
 
 ## Fragen zur späteren Ausarbeitung
 
-- **F-18 (geklärt):** Weltwahl, Stadtkarte, ein Ortsbesuch für die Tagesgeschäfte, Runde beenden, Ereignis mit Reaktion, Tagesabschluss (E-032).
+- **F-18 (geklärt)** umfasst Weltwahl, einen Ortsbesuch über die Stadtkarte oder direkt im eigenen Laden, Rundenende, Ereignis und Tagesbericht (E-032, E-102 und E-103).
 - **F-19:** Verbraucht ein Weltenwechsel einen Zug, und hat er weitere Bedingungen oder Kosten?
 - **F-20:** Welche Gebäude und Funktionen gibt es je Stadtkarte? Zählen der eigene Shop und der Wochenmarkt zum Umfang?
 - **F-21:** Wann findet der Wochenmarkt statt, und wie hängt sein Rhythmus mit der Zeit der aktiven Welt zusammen?
@@ -323,7 +323,7 @@ Die PDF Paarliste nennt Alchemielabor/Apotheke, Krämerladen/Discounter, Backstu
 - **F-33:** Welche Kenntnisse und Fähigkeiten lassen sich durch Studieren verbessern, und wie funktioniert der Lernfortschritt?
 - **F-34:** Wie beeinflussen Kundenerwartungen die Verkäufe, und kann sich das Ladenprofil verändern?
 - **F-37:** Wie funktioniert die Herstellung aus Rohstoffen, und wie wird sie in Tagesablauf und gemeinsames Lager eingebunden?
-- **F-35 (geklärt):** Geheime Chaoswerte; Auswirkungen und Misstrauen werden indirekt durch Ereignisse und Gespräche erkennbar (E-020 und E-021).
+- **F-35 (geklärt)** umfasst verborgene Chaoswerte und indirekte Hinweise durch Ereignisse, Gespräche und Stadtbild (E-020, E-021 und E-101).
 - **F-36:** Wie wird Reputation geführt, angezeigt und verändert, und welche Folgen hat sie?
 
 Die Fragen werden zentral in [Offene Fragen](offene-fragen.md) geführt. Die Ideen zu Shopauswahl, Grundriss, Lager, Karten und Wechsel ergänzen [Welten und Shop](welten-und-shop.md); Spielstart, Fähigkeiten, Zeitideen, Einkauf und Verkauf sowie Marktteilnahme ergänzen [Spielablauf](spielablauf.md).

@@ -2,11 +2,18 @@
 
 **Stand:** 19. Dezember 2026  
 **Bestätigt:** Godot als Engine, zunächst ein PC-Spiel (E-046); erster Build mit Godot 4.7.2 Standard, GDScript und Windows x86_64 (E-069).  
-**Status:** Meilensteine 1 bis 3 sind umgesetzt. Meilenstein 4 ist mit Chaos, Gewöhnung und wirksamen Ereignissen in 0.4.0 begonnen. In 0.5.0 folgen Dumpingprüfung und gezielte Rohstoffaufschläge. Version 0.6.0 ergänzt Chaos bis 100, günstige Aufmerksamkeit bei 20 bis 40, langsame Erholung und erste Händlergespräche. Version 0.7.0 ergänzt das Game Over bei Weltchaos 100 nach dem gespeicherten letzten Tagesbericht. Version 0.7.1 ergänzt den Rohstoffverkauf, passt die Rundung bei Neugier an und zeigt gültige Stückpreise sowie die Tagesänderung je Währung. Version 0.8.0 verbindet Omas Erbe mit drei Schwierigkeitsstufen und den Schuldenenden aus Meilenstein 6. Preisangleichung, Erholung des Ansehens, verzweigte Gespräche und weitere Ereignisentscheidungen fehlen noch. Die endgültige Balance bleibt offen. Details: [Handelsregeln 0.3.0](handelsprototyp-0.3.md), [Chaoswert](chaoswert.md) und [Prüfstand](entwicklung.md).
+**Stand 0.9.0.** Meilensteine 1 bis 3 und die Spielenden aus Meilenstein 6 sind umgesetzt. Version 0.9.0 zieht die ersten Gesprächsverzweigungen aus Meilenstein 4 vor. Preisangleichung durch Gewöhnung, Erholung des Ansehens, weitere Ereignisentscheidungen und die endgültige Balance bleiben offen. Der [Prüfstand](entwicklung.md) beschreibt die bisherigen Tests.
 
 Das erste Ziel ist eine spielbare Fassung, in der der Spieler in beiden Welten Materialien beschafft, Produkte herstellt, Angebote vorbereitet und die wirtschaftlichen sowie gesellschaftlichen Folgen erlebt. Dafür wird zunächst eine Tischlerei umgesetzt. Das bereits ausgearbeitete Beispiel „Stuhl = Holz + Nägel“ erlaubt es, Materialwahl, Qualität, Preis, Tagesabsatz und Chaos gemeinsam zu prüfen. Der Einstieg und die Spielenden wurden vorgezogen. Wochenmarkt und Einzelstücke folgen später.
 
 Die bestätigten Regeln aus [Entscheidungen](entscheidungen.md) gelten als Grundlage. Offene Regeln werden vor dem jeweils abhängigen Arbeitsschritt konkretisiert. Vorläufige Formeln und Testwerte bleiben als solche gekennzeichnet und werden erst nach Bestätigung als verbindliche Festlegungen übernommen.
+
+## Neu in 0.9.0
+
+- **Städte und Laden.** Die Weltwahl und die beiden Stadtkarten sind im Anime-Stil illustriert. Die Karten zeigen die Städte aus leicht isometrischer Perspektive. Im Laden sind Werkbank, Regale, die magische Tür und drei Auslagenplätze zu sehen. Holz und Stoff prägen das Aussehen der Möbel. Kurze Animationen begleiten Herstellung und Verkauf (E-099 und E-100).
+- **Händler.** Alle sechs [Materialhändler](reputation-und-gespraeche.md) haben Porträts, Namen und eigene Gesprächsthemen. Ihr Umgangston spiegelt das Ansehen wider. Die Städte zeigen Anzeichen von Unruhe. Händlerstandorte und Sortiment bleiben gleich (E-101).
+- **Tagesablauf.** Bei bestehender Auslage führt ein direkter Weg aus der Weltwahl in den eigenen Laden. Der Spieler beendet den Tag weiterhin selbst. An ruhigen Abenden ohne Gläubiger, Dumping oder Chaosende geht es direkt zum kompakten [Tagesbericht](spielablauf.md#bestätigter-tagesablauf) mit aufklappbaren Details (E-102 und E-103).
+- **Wiedereinstieg.** Das [Geschäftsbuch](spielablauf.md#geschäftsbuch) zeigt Einnahmen, Ausgaben und Gewinnverlauf je Währung. Es weist Gläubigerzahlungen getrennt aus. Omas Brief lässt sich in Partien mit ihrem Erbe jederzeit nachlesen. Format 7 übernimmt die Formate 1 bis 6. Die Aufzeichnung beginnt mit dem nächsten Tagesabschluss (E-104 und E-105).
 
 ## Umfang der ersten spielbaren Fassung
 
@@ -22,14 +29,14 @@ Die bestätigten Einkaufsorte und Bibliotheksfunktionen werden mit folgenden vor
 | Bibliothek | Werte verbessern und Rezepte kaufen; einmal lernen je Besuch zusätzlich zu Rezeptkäufen. Tischlern kostenlos +1 bis Stufe 10; Analyse einmalig in der Fantasybibliothek statt Tischlern lernen |
 | Lager | Gemeinsames Lager für Materialien und gebaute Exemplare; praktisch unbegrenzter Platz |
 | Verkauf | Dauerhafte Ausstellungsstücke, Preiswahl, verborgener Wert, Analyse und qualitätsabhängiges Tageslimit |
-| Rückmeldung | Tagesabrechnung, Gespräche und ein Ereignis nach jeder beendeten Runde |
-| Markt | Ein einmaliges Material, ein daraus gebautes Einzelstück und ein eigener Marktstand |
+| Rückmeldung | Tagesbericht, Geschäftsbuch, Gespräche, sichtbare Stadtstimmung und ein Ereignis nach jeder beendeten Runde |
+| Markt | Für Meilenstein 5 vorgesehen sind ein einmaliges Material, ein daraus gebautes Einzelstück und ein eigener Marktstand. |
 | Ziele | Omas Erbe und Brief, Gläubigerbesuche an Welttag 1 und 366, vier Endtypen |
 | Spielstand | Speichern und Laden; zunächst an abgeschlossenen Tagesgrenzen |
 
 Für die erste Prüfung genügt eine Folge von ungefähr 20 bis 30 Tagesrunden mit mehreren Weltwechseln. Die Schuldenfristen bleiben bei Tag 366; vorbereitete Testspielstände erlauben das Prüfen der Enden ohne hunderte manuelle Runden. Eine vollständige Partie gehört zur anschließenden Prüfung der Wirtschaft.
 
-Weitere Handwerke, Rezepte über das erste Bibliotheksangebot hinaus, Startberufe, freie Fähigkeitsauswahl sowie eine Fortsetzung nach dem guten Ende folgen nach dem Prototyp. Bibliothek und Weiterbildung sind bereits Teil des ersten Tests. Der endgültige Grafikstil wird nach Prüfung des Ablaufs festgelegt; zunächst genügen einfache Karten, Symbole und Texte. Die acht genannten Handwerksbereiche bleiben Grundlage für die spätere Auswahl und Ausarbeitung.
+Weitere Handwerke, Rezepte über das erste Bibliotheksangebot hinaus, Startberufe, freie Fähigkeitsauswahl sowie eine Fortsetzung nach dem guten Ende folgen nach dem Prototyp. Bibliothek und Weiterbildung sind bereits Teil des ersten Tests. Die acht genannten Handwerksbereiche bleiben Grundlage für die spätere Auswahl und Ausarbeitung.
 
 ## Meilensteine und Abhängigkeiten
 
@@ -100,11 +107,15 @@ Drei Auslagenplätze, unbegrenzte Händlervorräte, kostenlose Lernaktionen, Rez
 
 **Nächster Schritt:** Chaos, Reputation, Gewöhnung und Ereignisse konkretisieren. Reagierende Konkurrenz und neue Konkurrenzwaren benötigen anschließend eine eigene festgelegte Reaktionsregel.
 
+**Ergänzung 0.9.0.** Bei bestehender Auslage können Spieler den Laden über die Stadtkarte oder direkt aus der Weltwahl besuchen. Beide Wege kosten genau einen Besuch. Die Buchung für das Geschäftsbuch wird zusammen mit dem Tagesbericht gespeichert. Materialkosten bleiben auch bei weltübergreifender Produktion in der jeweiligen Einkaufswährung.
+
 **Ergänzung 0.7.1.** Bei einem bestehenden Angebot zeigt die Auslage den gültigen Verkaufspreis auch während einer Änderung an. Bis zur Bestätigung mit „Preis setzen“ gilt der bisherige Preis. Der Tagesbericht nennt die Stückpreise und zeigt für jede Währung die Änderung vom Tagesbeginn bis zum Tagesende. Version 0.7.1 verwendete weiterhin Speicherformat 5.
 
 Der [Rohstoffverkauf](handel-und-waehrungen.md) mit 50 % Abschlag ist bestätigt (E-093). In 0.7.1 kauft der ursprüngliche Materialhändler unverbaute Posten aus dem Lager zur Hälfte des festen Basispreises in der Einkaufswährung zurück. Der Verkauf gehört zum Händlerbesuch. Wochenpreise und Aufschläge haben im Test keinen Einfluss auf die Auszahlung. Leere Kassen allein lösen kein automatisches Spielende aus.
 
 ### Meilenstein 4 Gesellschaftliche Folgen erfahrbar machen
+
+**Ergänzung 0.9.0.** Die Händler reagieren je nach örtlichem Ansehen und Materialwarnungen freundlich, zurückhaltend oder abweisend. Der Spieler kann nach der Lage oder einem persönlichen Thema fragen. Das Gespräch selbst ändert keine Werte. Die Verzweigungen sind damit vor dem Wochenmarkt spielbar. Entscheidungen mit Folgen für Tagesereignisse bleiben offen.
 
 **Testbalance in 0.7.1.** Neugier erhöht die Nachfrage je noch ungewöhnlichem Angebot um 20 %. Das Ergebnis wird kaufmännisch auf ganze Interessenten gerundet. Bei negativen Ereignissen wird die verbleibende Nachfrage weiterhin abgerundet.
 
@@ -144,7 +155,7 @@ Der [Rohstoffverkauf](handel-und-waehrungen.md) mit 50 % Abschlag ist bestätigt
 
 ### Meilenstein 6 Geschichte Schulden und Spielenden verbinden
 
-**Stand 0.8.0.** Die Tischlerei startet mit Waren und leeren Kassen. Omas Brief kostet keinen Tag. Vor dem Start wählt der Spieler Leicht, Normal oder Schwer und sieht beide [Forderungen](spielstart-und-geschichte.md). Das Chaosende aus 0.7.0 hat Vorrang. Format 6 übernimmt ältere Partien ohne nachträgliche Schulden als freies Spiel (E-094 bis E-098).
+**Stand 0.9.0.** Seit 0.8.0 startet die Tischlerei mit Waren und leeren Kassen. Vor dem Start wählt der Spieler Leicht, Normal oder Schwer und sieht beide [Forderungen](spielstart-und-geschichte.md). Das Chaosende aus 0.7.0 hat Vorrang (E-094 bis E-098). Omas Brief lässt sich jetzt jederzeit kostenlos nachlesen. Format 7 übernimmt die Formate 1 bis 5 als freies Spiel. Bei Format 6 bleibt die Partie mit oder ohne Omas Erbe erhalten (E-104 und E-105).
 
 **Arbeit:**
 
@@ -186,7 +197,7 @@ Die Oberfläche zeigt den Zustand und übergibt Spielerentscheidungen an die Spi
 | Weltfolgen | Chaos, Gewöhnung und Reputation gemäß den jeweils festgelegten Regeln |
 | Ereignisse und Enden | Auswahl, Reaktionen, feste Termine und Prüfung der Endbedingungen |
 | Spielstand | Speichern, Laden und Kennzeichnung der Datenversion |
-| Oberfläche | Startmenü, Weltwahl, Stadtkarte, Händler, Bibliothek, Werkstatt, Lager, Auslage, Ereignis und Tagesabschluss |
+| Oberfläche | Startmenü, Weltwahl, Stadtkarten, Händlerporträts und Gespräche, Bibliothek, Werkstatt, Lager, Auslage, Ereignis, Tagesbericht, Geschäftsbuch und Omas Brief |
 
 **Vorschlag für Daten:** Materialien, Rezepte, Produkteigenschaften und Ereignisdefinitionen als eigene Godot-Resources verwalten. Gebaute Exemplare erhalten stabile Kennungen; Auslagen und Spielstände verweisen darauf. Unveränderliche Definitionen und veränderlicher Spielzustand werden getrennt geführt. Godot stellt Resources als Datencontainer und für die Bearbeitung im Inspector bereit. [Godot Resources](https://docs.godotengine.org/en/stable/tutorials/scripting/resources.html)
 
@@ -199,18 +210,18 @@ Menüs lassen sich mit Control-Nodes und Containern aufbauen. Das Speichersystem
 | Punkt | Stand |
 | --- | --- |
 | Engine und Plattformfamilie | Godot 4.7.2 Standard, Windows x86_64, GDScript, Compatibility |
-| Roadmap | Stand 0.8.0 |
+| Roadmap | Stand 0.9.0 |
 | Erster Umfang und technische Aufteilung | 18 Materialien, vier Rezepte, Bibliothek und Handelsberechnung umgesetzt |
 | Meilenstein 0 | Regelgrundlage für den ersten Handelsablauf festgelegt; endgültige Balance bleibt offen |
 | Meilenstein 1 Umsetzung | Grundprojekt und Windows-Testbuild 0.1.0 umgesetzt und abgenommen; Prüfstand in der Entwicklungsanleitung |
 | Meilenstein 2 Regelgrundlage | Weltwahl und gemeinsamer Fähigkeits- und Rezeptstand bestätigt; Aufgaben und Abnahme konkretisiert |
 | Meilenstein 2 Umsetzung | Tagesablauf, zwei Welten und Spielstände in 0.2.0 umgesetzt und abgenommen; Prüfstand in der Entwicklungsanleitung |
-| Meilenstein 3 Umsetzung | Handelsablauf und Speicherformat 2 in Version 0.3.0 umgesetzt. Version 0.7.1 ergänzt den Rohstoffverkauf, die Anzeige des gültigen Preises und den erweiterten Tagesbericht. |
-| Meilenstein 4 Umsetzung | Chaos, Gewöhnung und Ereignisse in 0.4.0; Dumping, lokales Händleransehen und Rohstoffaufschläge in 0.5.0; Chaos bis 100, günstige Aufmerksamkeit, Erholung und erste Gespräche in 0.6.0. Preisangleichung, Erholung des Händleransehens, verzweigte Gespräche und Entscheidungen noch offen |
+| Meilenstein 3 Umsetzung | Handelsablauf seit 0.3.0, Rohstoffverkauf und erweiterter Tagesbericht seit 0.7.1. In 0.9.0 folgen der direkte Ladenbesuch, das Geschäftsbuch und der kompakte Tagesbericht. |
+| Meilenstein 4 Umsetzung | Die Versionen 0.4.0 bis 0.6.0 führen Chaos, Gewöhnung, Ereignisse, Dumping und erste Gespräche ein. Version 0.9.0 ergänzt sechs Händlerpersönlichkeiten, Gesprächsverzweigungen und sichtbare Unruhe. Preisangleichung, Erholung des Ansehens und Ereignisentscheidungen bleiben offen. |
 | Meilenstein 5 Umsetzung | Wochenmarkt, Einzelstücke und eigener Stand stehen aus. |
-| Meilenstein 6 Umsetzung | Chaosende seit 0.7.0. In 0.8.0 folgen Erbe, Schwierigkeitswahl, lokale Abrechnungen, freiwilliger Teilerfolg und Schuldenenden. |
+| Meilenstein 6 Umsetzung | Chaosende seit 0.7.0. Erbe, Schwierigkeitswahl, lokale Abrechnungen, freiwilliger Teilerfolg und Schuldenenden seit 0.8.0. Seit 0.9.0 lässt sich der Brief nachlesen. Das Geschäftsbuch weist Zahlungen an die Gläubiger aus. |
 | Meilenstein 7 Umsetzung | Vollständige Spieltests mit unterschiedlichen Handelsweisen und Rückmeldungen zur Balance bleiben vorgesehen. |
 
-**Vorschlag für die nächsten Schritte.** Den Warenstart über 20 bis 30 Runden mit mehreren Weltwechseln spielen. Prüfen, ob Omas Preise die ersten Verkäufe verständlich machen und beide Fristen nachvollziehbar sind. Für die Schlussphase die beiden Reihenfolgen der Abrechnung, die freiwillige Aufgabe und das Weiterspielen bis zum guten Ende vergleichen.
+**Vorschlag für die nächsten Schritte.** Den Warenstart 20 bis 30 Runden lang mit mehreren Weltwechseln spielen. Dabei prüfen, ob Stadtbild und Gespräche die Folgen der Preis- und Warenwahl verständlich machen. Beide Wege in den Laden vergleichen und bei gemischten Zutaten die Buchungen mit beiden Kassen abgleichen. Für die Schlussphase die beiden Reihenfolgen der Abrechnung, die freiwillige Aufgabe und das Weiterspielen bis zum guten Ende prüfen.
 
 Kalendertermine folgen, sobald Umfang und verfügbare Arbeitszeit feststehen. Jeder Meilenstein wird anhand seines spielbaren Ergebnisses und seiner Fertig-Bedingung abgeschlossen. Nach Meilenstein 7 wird entschieden, welche zusätzlichen Handwerke, Inhalte und Gestaltungsschritte in die nächste Fassung kommen.

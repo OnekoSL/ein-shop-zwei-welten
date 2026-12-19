@@ -1,7 +1,7 @@
 [gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/main_menu.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://assets/two_worlds.svg" id="2_art"]
+[ext_resource type="Texture2D" path="res://assets/titel.png" id="2_art"]
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -101,6 +101,7 @@ autowrap_mode = 2
 [node name="Illustration" type="TextureRect" parent="Margin/Layout/Hero"]
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.18
 mouse_filter = 2
 texture = ExtResource("2_art")
 expand_mode = 1

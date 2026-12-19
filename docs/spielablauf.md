@@ -1,13 +1,13 @@
 # Spielablauf
 
 **Stand:** 19. Dezember 2026  
-**Stand 0.8.0.** Omas Erbe führt zur freien Weltwahl. In jeder Welt gibt es bis zu 365 reguläre Tagesrunden und eine eigene Abrechnung beim Betreten von Tag 366.
+**Stand 0.9.0.** Weltwahl und Stadtkarten führen zu einem Ortsbesuch pro Tag. Bei bestehender Auslage ist der direkte Weg in den eigenen Laden möglich. Ein kompakter Tagesbericht und das Geschäftsbuch zeigen, was der Handel einbringt.
 
 ## Spielerrolle und Handlungsmöglichkeiten
 
 Der Spieler ist ein Isekai-Charakter und übernimmt das Geschäft seiner Oma mit einem Laden in beiden Welten. Einfache, zum Geschäft passende Waren bilden sein Startkapital. Er handelt, um beim zweiten Gläubigerbesuch jeder Welt die geforderte Summe verfügbar zu haben. Mäßige Aufmerksamkeit kann die Nachfrage steigern, zu hohes Chaos beendet die Partie.
 
-Beide Geschäfte haben denselben Grundriss und nutzen ein einziges gemeinsames magisches Lager mit praktisch unbegrenzt Platz. Die übrigen Räume sind getrennt. Einkäufe und gebaute Produkte kommen ins Lager; ein Exemplar wird für die Auslage gewählt und bleibt bei normalen Verkäufen erhalten (E-038 und E-039). Rücknahme und Wechsel führen immer über das Lager und betreffen nur den besuchten eigenen Laden der aktiven Welt. Für dieselbe Variante in beiden Auslagen werden zwei separate Prototypen benötigt (E-057 und E-058). Siehe [Handel und Währungen](handel-und-waehrungen.md); Auslagenplätze und physischer Lagerzugang bleiben bei F-25 offen.
+Beide Geschäfte haben denselben Grundriss und nutzen ein gemeinsames magisches Lager mit praktisch unbegrenztem Platz. Die übrigen Räume sind getrennt. Einkäufe und gebaute Produkte kommen ins Lager; ein Exemplar wird für die Auslage gewählt und bleibt bei normalen Verkäufen erhalten (E-038 und E-039). Rücknahme und Wechsel führen immer über das Lager und betreffen nur den besuchten eigenen Laden der aktiven Welt. Für dieselbe Variante in beiden Auslagen werden zwei separate Prototypen benötigt (E-057 und E-058). Die drei festen Plätze je Laden sind bestätigt (E-076), siehe [Handel und Währungen](handel-und-waehrungen.md). Der physische Lagerzugang bleibt bei F-25 offen.
 
 | Baustein | Aktueller Stand |
 | --- | --- |
@@ -15,7 +15,7 @@ Beide Geschäfte haben denselben Grundriss und nutzen ein einziges gemeinsames m
 | Aufgabe | Durch Handel Geld für die Gläubigerbesuche an Welttag 366 erwirtschaften; vorher keine Tilgung. Omas Warnung vor Chaos beachten. |
 | Handlungen | Beim Händler Preise ansehen, einkaufen, unverbaute Rohstoffe verkaufen und Gespräche führen. Im eigenen Laden Sortiment und Verkaufspreise wählen. Abrechnung zum Rundenende. |
 | Grenzen | Weltchaos 100 beendet die Partie. Wiederholte Dumpingpreise schaden dem Ansehen und können den Materialeinkauf verteuern. |
-| Rückmeldung | Ereignisse zeigen Auswirkungen; Gespräche können Misstrauen erkennen lassen. Eine mit Gewöhnung sinkende Preisdifferenz liefert einen weiteren Hinweis. Der Spieler erschließt Zusammenhänge selbst; Chaoswerte bleiben geheim (E-020, E-021 und E-023). |
+| Rückmeldung | Ereignisse, Stadtbild und Gespräche geben Hinweise auf Unruhe. An der Reaktion der Materialhändler erkennt der Spieler sein örtliches Ansehen. Die Zahlen bleiben verborgen. |
 | Fortschritt | Offen: Was verändert sich durch wiederholtes Spielen? |
 
 ## Bestätigter Spielbeginn
@@ -24,7 +24,7 @@ Nach der Wahl der Schwierigkeit übernimmt der Spieler Omas Tischlerei mit zwei 
 
 Die örtlichen Gläubiger melden sich am Ende des jeweils ersten Tages zusätzlich zum normalen Tagesereignis. Beim Betreten von Welttag 366 wird vor jeder weiteren Handlung abgerechnet. Tag 365 ist der letzte reguläre Geschäftstag dieser Welt. Vorzeitige Tilgung ist ausgeschlossen (E-029 und E-096).
 
-Den genauen [Startbestand](testsortiment-und-startbestand.md) und die [Forderungen je Schwierigkeitsstufe](spielstart-und-geschichte.md) legen E-094 und E-095 für 0.8.0 fest. Ältere Spielstände laufen ohne nachträgliche Schulden als freies Spiel weiter.
+Den genauen [Startbestand](testsortiment-und-startbestand.md) und die [Forderungen je Schwierigkeitsstufe](spielstart-und-geschichte.md) legen E-094 und E-095 für 0.8.0 fest. [Übernommene Spielstände](spielstart-und-geschichte.md#bestehende-spielstände-und-betriebskosten) behalten den bisherigen Spielmodus (E-105).
 
 ## Ideen zum Spielstart
 
@@ -37,6 +37,12 @@ Kommunikation ermöglicht es dem Charakter, mit mehr Rassen und Kulturen zu rede
 **Vorschläge aus der Ideensammlung vom 7. Oktober 2026:** Der Spieler hat zwei Stadtkarten und kann im eigenen Shop zwischen den Welten wechseln. Ein Zug entspricht einem Tag. Die Zeit vergeht nur in der aktiven Welt; die andere Welt pausiert.
 
 Auf einer Stadtkarte sind 5 bis 10 Gebäude mit Funktion vorgesehen. Genannt sind andere Geschäfte, Produktionsstätten und ein Wochenmarkt, der einmal pro Woche stattfindet. Der genaue Markttag, die Zuordnung zu den Welten und weitere Funktionen sind offen. Der Tagesablauf ist durch E-032 geklärt; E-067 bestätigt die kostenlose Weltwahl zu Rundenbeginn und die feste Welt während dieser Runde. Siehe I-001 bis I-008 in [Ideensammlung](ideensammlung.md) und F-19 bis F-21 in [Offene Fragen](offene-fragen.md).
+
+## Weltwahl, Stadtkarten und Laden in 0.9.0
+
+Die illustrierte Weltwahl und die beiden Stadtkarten greifen den Anime-Stil des Spiels auf. Die Städte sind aus leicht isometrischer Perspektive wie in einem Bilderbuch zu sehen. In beiden Welten stehen der eigene Laden, Schmied, Sägewerk, Schneider und Bibliothek zur Wahl. Steigt die Unruhe, verdunkelt sich die Karte und orangefarbene Funken ziehen über die Stadt (E-099 und E-101).
+
+Im eigenen Laden sind Werkbank, Regale, die magische Tür und alle drei Auslagenplätze sichtbar. An der Holzart und bei Polstermöbeln am Stoff erkennt der Spieler die verwendeten Materialien. Kurze Animationen begleiten Herstellung und Verkauf (E-100). Die magische Tür ändert die kostenlose Weltwahl zu Rundenbeginn nicht.
 
 ## Eine Aktion ist ein Ortsbesuch
 
@@ -56,13 +62,13 @@ Pro Tagesrunde wählt der Spieler einen Ort für seine Tagesgeschäfte. Die dort
 **Antwort auf F-18 vom 9. Oktober 2026, E-032:** Ein Zug entspricht einem Tag in der gewählten Welt. Der Spieler erledigt seine Tagesgeschäfte in einem ausgewählten Gebäude.
 
 1. **Welt wählen:** Zu Beginn des Zugs entscheidet der Spieler kostenlos, in welcher Welt er den Tag verbringt. Die Wahl benötigt keinen vorherigen Ladenbesuch und bleibt für die gesamte Runde fest (E-067).
-2. **Gebäude auf der Stadtkarte wählen:** Die Stadtkarte dieser Welt erscheint. Der Spieler wählt den Ort für seine Tagesgeschäfte.
+2. **Ort wählen.** Der Spieler wählt auf der Stadtkarte ein Gebäude. Ist bereits mindestens ein Auslagenplatz belegt, kann er in der Weltwahl über **Direkt zum Laden** die Karte überspringen. Das zählt als heutiger Ortsbesuch. Die Auslage lässt sich vor dem Verkauf noch ändern. Es wird nichts automatisch verkauft oder abgerechnet (E-102).
 3. **Tagesgeschäfte erledigen.** Beim Händler kann der Spieler einkaufen, unverarbeitete Rohstoffe zurückverkaufen und Gespräche führen. Im eigenen Geschäft kann er Waren herstellen, ausstellen und Preise setzen.
 4. **Runde beenden:** Wenn der Spieler seine Tätigkeiten abgeschlossen hat, beendet er die Runde selbst.
-5. **Ereignis erleben.** Auf das Tagesgeschäft folgt ein Ereignis. Am ersten Tag der jeweiligen Welt kommt die Forderung der Gläubiger hinzu.
-6. **Tagesabschluss ansehen:** Zuletzt wird der Tagesabschluss präsentiert.
+5. **Ereignis auswerten.** Nach jedem regulären Besuch folgt ein Ereignis. Am ersten Tag jeder Welt mit Omas Erbe kommt die Forderung der Gläubiger hinzu. Bei einem ruhigen Abend ohne Gläubigerbesuch, Dumping oder Chaosende entfällt die gesonderte Ereignisansicht (E-103).
+6. **Tagesabschluss ansehen.** Nach erfolgreichem Speichern erscheint der kompakte Tagesbericht. Er nennt auch den ruhigen Abend. Einzelheiten zur Abrechnung lassen sich aufklappen.
 
-Weltwahl und Gebäudeauswahl gehören zum Beginn derselben Tagesrunde. Nur in der gewählten aktiven Welt vergeht ein Tag. Der Wechsel selbst kostet weder Geld noch einen zusätzlichen Tageszug. Ein Weltwechsel während des Ortsbesuchs, des Ereignisses oder des Tagesabschlusses ist ausgeschlossen; die nächste Wahl erfolgt zu Beginn der nächsten Runde (E-067). F-19 ist damit geklärt.
+Auch beim direkten Ladenbesuch bleiben die Fristen verbindlich. An Tag 366 einer Partie mit Omas Erbe wird vor jedem Geschäft abgerechnet. In einer abgerechneten Welt ist kein Ladenbesuch mehr möglich (E-096). Nur in der gewählten aktiven Welt vergeht ein Tag. Der Wechsel selbst kostet weder Geld noch einen zusätzlichen Tageszug. Ein Weltwechsel während des Ortsbesuchs, des Ereignisses oder des Tagesabschlusses ist ausgeschlossen; die nächste Wahl erfolgt zu Beginn der nächsten Runde (E-067). F-19 ist damit geklärt.
 
 Fähigkeiten und gekaufte Rezepte werden gemeinsam für beide Welten geführt (E-068). Ein Bibliotheksbesuch verbessert denselben Fähigkeitsstand, den die Spielfigur später auch in der anderen Welt nutzt. Ein dort gekauftes Rezept benötigt keine zweite Freischaltung. Weltbezogene Zeitabläufe der inaktiven Welt pausieren weiterhin. Bestehende Prototypen behalten ihre beim Bau bestimmte Qualität (E-055).
 
@@ -74,7 +80,7 @@ Beim Besuch fremder Geschäfte kann der Spieler außerdem Gespräche führen. Si
 
 **Bestätigte Preis- und Währungsregeln:** In der Fantasywelt gelten Goldmark, Silbergroschen und Pfennig; in unserer Welt Euro und Cent. Ein direkter Währungstausch ist nicht möglich. Jede Ware hat eigene Preise in beiden Welten, die deren Wertunterschiede abbilden. Der Vergleich 1 Pfennig = 1 Cent dient nur der Orientierung. Die Unterteilungen und Regeln stehen in [Handel und Währungen](handel-und-waehrungen.md).
 
-Die sichtbare Reihenfolge eines regulären Tages bleibt erhalten. Der Spieler beendet die Runde, sieht das Ereignis und bestätigt anschließend den Tagesabschluss. Intern verändert das Chaosereignis die Nachfrage bereits vor der Abrechnung der Verkäufe. Der Gläubigerbesuch am ersten Tag lässt diese Berechnung unverändert.
+Das Chaosereignis beeinflusst die Nachfrage vor der Verkaufsabrechnung. Das gilt auch bei direkter Anzeige des Tagesberichts. Der Gläubigerbesuch am ersten Tag lässt diese Berechnung unverändert.
 
 Normale Verkäufe zusätzlicher Produkte verbrauchen den Prototyp nicht und sind nicht durch den Lagervorrat begrenzt. Nachfrage, Tageslimit und Vorfinanzierung bestimmen ihre Anzahl (E-049). Der Prototyp selbst wird bei fehlender Finanzierung verkauft; exotische Einzelstücke sind bereits beim Bau auf einen tatsächlichen Verkauf begrenzt. Beide Verkäufe entfernen das Produkt aus dem Besitz und schreiben den vollen Preis ohne erneuten Kostenabzug gut (E-043, E-044 und E-051). Weitere Fragen zur endgültigen Balance und zu Ereignisentscheidungen stehen in [Offene Fragen](offene-fragen.md) unter F-26 und F-27.
 
@@ -96,6 +102,16 @@ Auch eine Niederlage ohne gesonderte Vorabwarnung gehört zum gewünschten Spiel
 | Auswirkungen | Risikowarenangebote erhöhen Chaos durch Auffälligkeit oder Entwertung anderer Waren; wiederholte Dumpingpreise schaden der Reputation | Stärke, Mengenwirkung, Verhältnis zu Verkäufen und weitere Folgen |
 | Ereignis | Am ersten Tag kommt zum normalen Tagesereignis die Forderung der örtlichen Gläubiger hinzu. | Weitere Entscheidungen und besonderes Marktereignis |
 
+## Geschäftsbuch
+
+Das **Geschäftsbuch** fasst die abgeschlossenen Tage der Partie zusammen. Die Übersicht zeigt für Euro und Silbergroschen jeweils Einnahmen, Ausgaben und den Verlauf des bisherigen Gewinns. Über **Buchungen** lassen sich einzelne Besuche nachlesen. Der Spieler kann alle Besuche oder nur die einer Welt betrachten (E-104).
+
+- Einnahmen umfassen Warenverkäufe im eigenen Laden und den Rückverkauf von Rohstoffen.
+- Ausgaben umfassen Materialeinkäufe, Rezeptkäufe und die Kosten der laufenden Produktion. Ein Verkauf mit gemischten Zutaten kann in beiden Währungen Kosten verursachen. Auch beim Filtern nach besuchter Welt bleiben die Beträge getrennt.
+- Das **Betriebsergebnis** einer Währung ergibt sich aus Einnahmen abzüglich Ausgaben. Zahlungen an die Gläubiger mindern den Kassenbestand und werden gesondert ausgewiesen.
+
+Die Buchung wird mit dem Tagesabschluss gespeichert. Ein erneuter Speicherversuch erzeugt keinen zweiten Eintrag (E-081). In übernommenen Partien beginnt die Aufzeichnung mit dem ersten neu abgeschlossenen Tag (E-105). Das Geschäftsbuch und in Partien mit Omas Erbe auch **Omas Brief** lassen sich ohne Tagesverbrauch öffnen.
+
 ## Abschluss der Partie
 
 Weltchaos 100 beendet die gesamte Partie vorzeitig. Bei beiden fälligen Forderungen ergeben zwei Zahlungen das gute Ende, eine Zahlung den Teilerfolg und zwei Ausfälle eine Niederlage (E-031 und E-092).
@@ -104,7 +120,7 @@ In der abgerechneten Welt sind keine weiteren Geschäfte möglich. Hat der Spiel
 
 ## Tagesaktionsvariante und Weiterbildung aus dem PDF
 
-**Inzwischen bestätigte Besuchsregel:** Der PDF Vorschlag mit einem Ortsbesuch pro Tagesrunde entspricht der Antwort auf F-18 (E-032). Vor der Stadtkarte wird die Welt gewählt. Weitere Regeln dieser PDF Variante bleiben Vorschläge.
+**Inzwischen bestätigte Besuchsregel:** Der PDF Vorschlag mit einem Ortsbesuch pro Tagesrunde entspricht der Antwort auf F-18 (E-032). Die Weltwahl führt zur Stadtkarte oder direkt in den eigenen Laden (E-102). Weitere Regeln dieser PDF Variante bleiben Vorschläge.
 
 | Besuch als Tagesaktion | Inhalt | Einschränkung in dieser PDF Variante |
 | --- | --- | --- |
@@ -117,7 +133,7 @@ Die Preiswahl bleibt aus der bisherigen Beschreibung erhalten; das PDF bezeichne
 
 Das PDF ergänzt ein oder zwei Startberufe und Lernfortschritt. Arzt, Tischler, Apotheker und Bäcker sind Berufsbeispiele. Erlernbares Zusatzwissen kann Schwächen ausgleichen, ohne den Startberuf vollständig zu ersetzen; konkrete Effekte und Lernregeln sind offen. Siehe I-036 und I-037 sowie F-32 und F-33.
 
-**Inzwischen bestätigte Ereignisfolge:** Nach dem Beenden jeder Tagesrunde folgt ein Ereignis, auf das der Spieler reagieren und gegebenenfalls mit einer Entscheidung antworten kann (E-032, I-071). Damit ist die frühere Prüfung, ob überhaupt ein Ereignis eintritt (I-025), überholt; I-041 entspricht nun dem bestätigten Ablauf. Konkrete Ereignisauswahl, Verbindung mit dem besonderen Markt-Ereignis und Einfluss auf die Verkäufe bleiben bei F-27 offen.
+**Inzwischen bestätigte Ereignisfolge:** Nach dem Beenden jeder Tagesrunde folgt ein Ereignis, auf das der Spieler reagieren und gegebenenfalls mit einer Entscheidung antworten kann (E-032, I-071). Damit ist die frühere Prüfung, ob überhaupt ein Ereignis eintritt (I-025), überholt; I-041 entspricht nun dem bestätigten Ablauf. E-103 verkürzt die Anzeige ruhiger Abende. Weitere Entscheidungen und die Einbindung des besonderen Marktereignisses bleiben bei F-27 offen.
 
 ## Wochenmarkt als wöchentliche Gelegenheit
 

@@ -2,7 +2,7 @@ class_name GameState
 extends RefCounted
 ## Serializable domain data. UI nodes and the unfinished day never enter a save.
 
-const FORMAT_VERSION := 6
+const FORMAT_VERSION := 7
 const WORLDS := ["real", "fantasy"]
 const LOCATIONS := ["shop", "smith", "sawmill", "tailor", "library"]
 const MAX_VALUE := 1_000_000_000_000
@@ -14,6 +14,7 @@ func _init() -> void:
 	data = {
 		"format_version": FORMAT_VERSION,
 		"inheritance": {},
+		"ledger": {"migrated": false, "entries": []},
 		"event_seed": randi(),
 		"money": {"eur_cent": 10000, "fantasy_pfennig": 10000},
 		"inventory": {"materials": {}, "prototype_ids": []},
@@ -216,6 +217,8 @@ static func validate(value: Variant, source_version: int = FORMAT_VERSION) -> St
 			var dumping_error := ReputationRules.validate_report(summary.dumping, summary.world_id)
 			if not dumping_error.is_empty():
 				return dumping_error
+	if source_version >= 7:
+		return LedgerRules.validate(value)
 	return ""
 
 
@@ -281,6 +284,10 @@ static func decode(value: Variant) -> Dictionary:
 	var error := validate(value, source_version)
 	if not error.is_empty():
 		return {"state": null, "error": error}
+	# Save verification reads the entire history twice per day. Validate current
+	# saves once, then normalize into independent data without a migration copy.
+	if source_version == FORMAT_VERSION:
+		return {"state": _from_validated(value), "error": ""}
 	var migrated: Dictionary = value.duplicate(true)
 	if legacy:
 		migrated.format_version = FORMAT_VERSION
@@ -327,14 +334,21 @@ static func decode(value: Variant) -> Dictionary:
 	if source_version < 6:
 		migrated.format_version = FORMAT_VERSION
 		migrated["inheritance"] = {}
+	if source_version < 7:
+		migrated.format_version = FORMAT_VERSION
+		migrated["ledger"] = {"migrated": true, "entries": []}
 	error = validate(migrated)
 	if not error.is_empty():
 		return {"state": null, "error": error}
-	return {"state": from_data(migrated), "error": ""}
+	return {"state": _from_validated(migrated), "error": ""}
 
 
 static func from_data(value: Dictionary) -> GameState:
 	assert(validate(value).is_empty())
+	return _from_validated(value)
+
+
+static func _from_validated(value: Dictionary) -> GameState:
 	var result := GameState.new()
 	result.data = _normalize_numbers(value)
 	# JSON represents numbers without distinguishing integers and floats.

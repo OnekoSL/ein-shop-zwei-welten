@@ -86,9 +86,14 @@ func continue_game() -> String:
 	return ""
 
 
-func choose_world(id: String) -> bool:
+func choose_world(id: String, quick_shop: bool = false) -> bool:
 	if state == null or _busy or phase != Phase.WORLD_SELECTION or not id in GameState.WORLDS or not state.ending().is_empty():
 		return false
+	if quick_shop:
+		if state.data.worlds[id].display.count(null) == 3:
+			return false
+		if not state.data.inheritance.is_empty() and (state.data.inheritance.results[id] != "open" or state.data.worlds[id].day >= InheritanceRules.DUE_DAY):
+			return false
 	if not state.data.inheritance.is_empty():
 		match state.data.inheritance.results[id]:
 			"paid":
@@ -103,7 +108,11 @@ func choose_world(id: String) -> bool:
 	var week: int = (int(state.data.worlds[id].day) - 1) / 7
 	state.data.worlds[id].price_week = week
 	state.data.worlds[id].prices = ReputationRules.prices(state, id, week)
-	phase = Phase.CITY_MAP
+	if quick_shop:
+		location_id = "shop"
+		phase = Phase.VISIT
+	else:
+		phase = Phase.CITY_MAP
 	changed.emit()
 	return true
 
@@ -150,10 +159,21 @@ func end_round() -> bool:
 		"start_money": _day_start_money.duplicate(), "end_money": _pending.data.money.duplicate(),
 		"transactions": _transactions.duplicate(true), "sales": settled.rows, "costs": settled.costs, "income": settled.income,
 		"event_id": event_id, "chaos": effects.diagnostics, "dumping": dumping}
+	_pending.data.ledger.entries.append(LedgerRules.entry(_pending.data.last_summary))
 	_pending.data.worlds[world_id].day += 1
 	phase = Phase.EVENT
 	changed.emit()
 	return true
+
+
+func can_combine_event() -> bool:
+	return phase == Phase.EVENT and _pending != null and is_quiet_report(_pending, _pending.data.last_summary)
+
+
+static func is_quiet_report(result: GameState, report: Dictionary) -> bool:
+	if report.get("event_id") != "quiet" or (not result.data.inheritance.is_empty() and report.day == 1):
+		return false
+	return result.chaos_defeat_worlds().is_empty() and report.get("dumping", {}).get("offers", []).is_empty()
 
 
 func finish_event() -> bool:

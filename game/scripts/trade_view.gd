@@ -21,21 +21,28 @@ func _ready() -> void:
 	if navigation == null:
 		navigation = self
 	var subtitle := "Unsere Welt · Handwerk & Alltag" if world_id == "real" else "Fantasywelt · Magie & Möglichkeiten"
+	if location_id == "shop":
+		subtitle = UiHelpers.WORLD_NAMES[world_id]
 	UiHelpers.label(navigation, subtitle + "\nTag %d" % state.data.worlds[world_id].day, 18, true)
 	if location_id == "shop":
 		var tabs := VBoxContainer.new()
-		tabs.add_theme_constant_override("separation", 8)
+		tabs.add_theme_constant_override("separation", 6)
 		navigation.add_child(tabs)
 		for tab in ["Herstellen", "Lager", "Auslage", "Markt"]:
-			var button := UiHelpers.button(tabs, tab, "Tab_" + tab, func() -> void:
-				memory.tab = tab
-				memory.scroll = 0
-				memory.reset_scroll = true
-				memory.focus = "Tab_" + tab
-				refresh_requested.emit(), memory.get("tab", "Herstellen") != tab)
+			var button := UiHelpers.button(tabs, tab, "Tab_" + tab, _change_tab.bind(tab), memory.get("tab", "Herstellen") != tab)
 			button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			button.add_theme_font_size_override("font_size", 20)
+			button.custom_minimum_size.y = 48
 	if not notice.is_empty():
-		var status := UiHelpers.label(self, notice, 18)
+		var line := _row(self)
+		if memory.erase("just_crafted"):
+			var effect := ShopEffect.new()
+			effect.name = "CraftEffect"
+			effect.piece = state.data.prototypes[state.data.inventory.prototype_ids.back()]
+			line.add_child(effect)
+		var status := UiHelpers.label(line, notice, 18)
+		status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		status.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		status.name = "TradeNotice"
 	_scroll = ScrollContainer.new()
 	_scroll.name = "TradeScroll"
@@ -57,15 +64,27 @@ func _ready() -> void:
 		_: _merchant()
 	restore_view.call_deferred()
 
+func _change_tab(tab: String) -> void:
+	memory.tab = tab
+	memory.reset_scroll = true
+	refresh_requested.emit()
+
 func remember_view() -> void:
+	if memory.erase("reset_scroll"):
+		memory.scroll = 0
+		memory.focus = "Tab_" + memory.tab
+		return
 	if is_instance_valid(_scroll):
-		memory.scroll = 0 if memory.get("reset_scroll", false) else _scroll.scroll_vertical
-		memory.erase("reset_scroll")
+		memory.scroll = _scroll.scroll_vertical
 	var focus := get_viewport().gui_get_focus_owner()
 	if focus != null and (is_ancestor_of(focus) or navigation.is_ancestor_of(focus)):
 		memory.focus = str(focus.get_parent().name) if focus.get_parent() is SpinBox else str(focus.name)
 
 func restore_view() -> void:
+	if memory.has("after_slot"):
+		memory.focus = "WorkshopSlot_%d" % memory.after_slot
+		memory.scroll = 0
+		memory.erase("after_slot")
 	_scroll.scroll_vertical = int(memory.get("scroll", 0))
 	var focus_name: String = memory.get("focus", "")
 	if focus_name.is_empty():
@@ -85,7 +104,10 @@ func restore_view() -> void:
 			focus_initial()
 
 func focus_initial() -> void:
-	UiHelpers.focus_first(navigation if location_id == "shop" else self)
+	if location_id == "shop":
+		navigation.find_child("Tab_" + str(memory.get("tab", "Herstellen")), true, false).grab_focus.call_deferred()
+	else:
+		UiHelpers.focus_first(self)
 
 func _card(title: String) -> VBoxContainer:
 	var panel := PanelContainer.new()
@@ -179,15 +201,36 @@ func _select(parent: Node, key: String, choices: Array, labels: Array) -> Option
 	return selector
 
 func _merchant() -> void:
-	var greetings := {"sawmill": "Frisch zugeschnitten und bereit für deine Werkstatt.", "smith": "Gute Verbindungen beginnen mit dem richtigen Metall.", "tailor": "Ein schöner Bezug macht aus Holz einen Lieblingsplatz."}
-	UiHelpers.label(_body, greetings[location_id], 20, true)
-	var conversation := _card("Im Gespräch")
-	var dialogue := UiHelpers.label(conversation, "\n\n".join(MerchantDialogue.lines(state, world_id, location_id)), 18, true)
+	var conversation := _card(MerchantDialogue.name_for(world_id, location_id))
+	var scene := _row(conversation)
+	var portrait := MerchantPortrait.new()
+	portrait.name = "MerchantPortrait"
+	portrait.state = state
+	portrait.merchant_id = location_id
+	portrait.world_id = world_id
+	scene.add_child(portrait)
+	var speech := UiHelpers.column(scene, 12)
+	speech.alignment = BoxContainer.ALIGNMENT_CENTER
+	UiHelpers.label(speech, "„%s“" % MerchantDialogue.greeting(state, world_id, location_id), 21)
+	var topics := HFlowContainer.new()
+	topics.add_theme_constant_override("h_separation", 10)
+	speech.add_child(topics)
+	var dialogue := UiHelpers.label(conversation, "\n".join(MerchantDialogue.lines(state, world_id, location_id)), 18, true)
 	dialogue.name = "MerchantDialogueText"
 	dialogue.visible = memory.get("dialogue_open", false)
-	UiHelpers.button(conversation, "Über die Lage sprechen", "TalkButton", func() -> void:
-		memory.dialogue_open = true
-		dialogue.show())
+	var reply := UiHelpers.label(conversation, MerchantDialogue.reply(state, world_id, location_id), 19)
+	reply.name = "MerchantReply"
+	reply.visible = memory.get("reply_open", false)
+	UiHelpers.small_button(topics, "Über die Lage sprechen", "TalkButton", func() -> void:
+		memory.dialogue_open = not dialogue.visible
+		dialogue.visible = memory.dialogue_open
+		memory.reply_open = false
+		reply.hide(), false)
+	UiHelpers.small_button(topics, MerchantDialogue.topic(world_id, location_id), "TopicButton", func() -> void:
+		memory.reply_open = not reply.visible
+		reply.visible = memory.reply_open
+		memory.dialogue_open = false
+		dialogue.hide())
 	for id in GameCatalog.materials_for(world_id, location_id):
 		var item := GameCatalog.material(id)
 		var price: int = state.data.worlds[world_id].prices[id]
@@ -262,7 +305,9 @@ func _library() -> void:
 
 func _crafting() -> void:
 	UiHelpers.label(_body, "Tischlern: Stufe %d · Jeder Bau verbraucht deine gewählten Materialposten." % state.data.skills.carpentry, 20, true)
-	var card := _card("Ein neues Exemplar bauen")
+	var panel := _card("Ein neues Exemplar bauen")
+	var line := _row(panel)
+	var card := UiHelpers.column(line, 6)
 	var ids: Array = state.data.recipes
 	var labels: Array = []
 	for id in ids:
@@ -288,16 +333,27 @@ func _crafting() -> void:
 				names.append("%s · %s · Lager: %d" % [material_row[1], UiHelpers.WORLD_NAMES[material_row[2]], state.data.inventory.materials[id]])
 		selectors.append(_select(card, "Material_" + group, choices, names))
 		possible = possible and not choices.is_empty()
-	var build := UiHelpers.button(card, "Herstellen und einlagern", "CraftButton", func() -> void:
+	var preview := FurnitureArt.new()
+	preview.name = "CraftPreview"
+	preview.custom_minimum_size = Vector2(180, 190)
+	line.add_child(preview)
+	var update := func(_index: int) -> void:
 		var chosen: Array = []
 		for selector in selectors:
-			chosen.append(selector.get_selected_metadata())
-		command_requested.emit("craft", [recipe_id, chosen]))
+			if not selector.disabled:
+				chosen.append(selector.get_selected_metadata())
+		preview.prototype = {"recipe_id": recipe_id, "material_ids": chosen}
+		preview.modulate.a = 1.0 if possible else 0.48
+	for selector in selectors:
+		selector.item_selected.connect(update)
+	update.call(0)
+	var build := UiHelpers.button(panel, "Herstellen und einlagern", "CraftButton", func() -> void:
+		command_requested.emit("craft", [recipe_id, preview.prototype.material_ids]))
 	build.disabled = not possible
 	if not possible:
-		UiHelpers.label(card, "Es fehlen passende Materialien. Sägewerk, Schmied und Schneider liefern ins gemeinsame Lager.", 18, true)
+		UiHelpers.label(panel, "Es fehlen passende Materialien. Sägewerk, Schmied und Schneider liefern ins gemeinsame Lager.", 18, true)
 	else:
-		UiHelpers.label(card, "Keine zusätzliche Geldgebühr. Das fertige Exemplar findest du unter Lager und Auslage.", 18, true)
+		UiHelpers.label(panel, "Keine zusätzliche Geldgebühr. Das fertige Exemplar findest du unter Lager und Auslage.", 18, true)
 
 func _prototype_details(parent: Node, id: String) -> void:
 	var prototype: Dictionary = state.data.prototypes[id]
@@ -331,18 +387,33 @@ func _warehouse() -> void:
 		UiHelpers.label(_body, "%s · %d Exemplare" % [GameCatalog.name_for(recipe_id), ids.size()], 22)
 		for id in ids:
 			var card := _card(GameCatalog.name_for(recipe_id))
-			_prototype_details(card, id)
+			var line := _row(card)
+			var art := FurnitureArt.new()
+			art.custom_minimum_size = Vector2(112, 122)
+			art.prototype = state.data.prototypes[id]
+			line.add_child(art)
+			_prototype_details(UiHelpers.column(line, 6), id)
 	if state.data.inventory.prototype_ids.is_empty():
 		UiHelpers.label(_body, "Keine gebauten Exemplare im Lager. Unter Herstellen kannst du eines bauen.", 20, true)
 	UiHelpers.label(_body, "Zum Ausstellen öffne die Auslage und wähle einen freien Platz.", 18, true)
 
 func _display() -> void:
+	var studio := WorkshopView.new()
+	studio.name = "WorkshopView"
+	studio.state = state
+	studio.world_id = world_id
+	_body.add_child(studio)
+	studio.slot_selected.connect(_edit_slot)
 	UiHelpers.label(_body, "Platz 1 erhält zuerst Produktionsgeld. Einnahmen werden erst nach allen Plätzen gutgeschrieben.", 18, true)
 	for index in range(3):
 		var slot: Variant = state.data.worlds[world_id].display[index]
 		var card := _card("Platz %d · %s" % [index + 1, "Frei" if slot == null else GameCatalog.name_for(state.data.prototypes[slot.prototype_id].recipe_id)])
 		if slot == null:
 			var choices: Array = state.data.inventory.prototype_ids
+			if choices.is_empty():
+				UiHelpers.label(card, "Für diesen Platz fehlt noch ein Möbelstück im Lager.", 18, true)
+				UiHelpers.small_button(card, "Zur Herstellung", "BuildForSlot_%d" % index, _change_tab.bind("Herstellen"))
+				continue
 			var labels: Array = []
 			for id in choices:
 				var item: Dictionary = state.data.prototypes[id]
@@ -355,8 +426,7 @@ func _display() -> void:
 			var selector := _select(card, "SlotChoice_%d" % index, choices, labels)
 			var row := _row(card)
 			var price := _price_input(row, "SlotPrice_%d" % index)
-			var exhibit_button := UiHelpers.button(row, "Ausstellen", "Exhibit_%d" % index, func() -> void: command_requested.emit("exhibit", [selector.get_selected_metadata(), index, parse_price(price.text)]))
-			exhibit_button.disabled = choices.is_empty()
+			UiHelpers.button(row, "Ausstellen", "Exhibit_%d" % index, func() -> void: command_requested.emit("exhibit", [selector.get_selected_metadata(), index, parse_price(price.text)]))
 		else:
 			_prototype_details(card, slot.prototype_id)
 			var row := _row(card)
@@ -365,6 +435,18 @@ func _display() -> void:
 			UiHelpers.button(row, "Ins Lager", "Withdraw_%d" % index, func() -> void: command_requested.emit("withdraw", [index]), true)
 			_offer_price_hint(card, price, index, slot.price_minor)
 	UiHelpers.label(_body, "Ohne Geld für ein weiteres Stück kann bei Nachfrage der Prototyp selbst verkauft werden. Die Nachfrage erfährst du im Tagesabschluss.", 18, true)
+
+func _edit_slot(index: int) -> void:
+	var field := find_child("OfferPrice_%d" % index, true, false) as Control
+	if field == null:
+		field = find_child("SlotChoice_%d" % index, true, false) as OptionButton
+	if field == null:
+		field = find_child("BuildForSlot_%d" % index, true, false) as Button
+	field.grab_focus()
+	var card := field.get_parent()
+	if card is HBoxContainer:
+		card = card.get_parent()
+	_scroll.ensure_control_visible(card)
 
 func _market() -> void:
 	UiHelpers.label(_body, "Drei Kundengruppen vergleichen deine Waren mit diesen Angeboten. Stühle und Polsterstühle teilen denselben Bedarf.", 20, true)

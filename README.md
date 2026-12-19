@@ -1,25 +1,32 @@
 # Ein Shop, zwei Welten
 
-Spielkonzept und Godot-Prototyp für Windows: Handel und Herstellung in zwei Welten, Tagesablauf und Spielstände.
+Ein Handelsspiel für Windows. Du führst Omas Tischlerei in zwei Welten und kannst durch eine magische Tür im Lager zwischen ihnen wechseln.
 
 Öffentliches Repository: [OnekoSL/ein-shop-zwei-welten](https://github.com/OnekoSL/ein-shop-zwei-welten), Hauptbranch `main`.
 
 **Stand:** 19. Dezember 2026  
-**Status:** Windows-Testbuild 0.8.0 mit Omas Erbe, drei Schwierigkeitsstufen und vier Spielenden  
+**Status:** Windows-Testbuild 0.9.0 mit illustrierten Städten, Werkstatt und Geschäftsbuch
+
 **Titel:** „Ein Shop, zwei Welten“ beschreibt die Grundidee. Ein Spieltitel ist noch offen.
 
 ## Einblicke ins Spiel
 
 Du erbst zwei Läden, zwei Küchenstühle und Omas Schulden. Du hast in jeder Welt 365 Tage Zeit, um deinen Laden zu retten. Wähle ein Sortiment, lege Verkaufspreise fest und probiere aus, welche Waren du durch die Tür im Lager mitnehmen kannst.
 
+[![Die Auslage in der Fantasywelt mit Polsterstuhl, Holztruhe und Beistelltisch](docs/bilder/11-werkstatt.png)](docs/bilder/11-werkstatt.png)
+
+| Unsere Welt | Fantasywelt |
+| --- | --- |
+| [![Fünf Geschäfte in der Sonne mit einem Holzsteg über dem Fluss](docs/bilder/13-stadt-alltag.png)](docs/bilder/13-stadt-alltag.png) | [![Die gleichen fünf Orte bei Laternenlicht in der Fantasywelt](docs/bilder/02-stadtkarte.png)](docs/bilder/02-stadtkarte.png) |
+
 | Schwierigkeit wählen | Omas Brief lesen |
 | --- | --- |
 | [![Schulden je Schwierigkeitsstufe](docs/bilder/08-schwierigkeit.png)](docs/bilder/08-schwierigkeit.png) | [![Omas Brief nennt die Preise für die ersten Stühle](docs/bilder/09-omas-brief.png)](docs/bilder/09-omas-brief.png) |
 
-| Welt wählen | Stadt erkunden |
+| Welt wählen | Geschäftsbuch lesen |
 | --- | --- |
-| [![Weltwahl mit unserer Welt und der Fantasywelt, jeweils an Tag 1](docs/bilder/01-weltwahl.png)](docs/bilder/01-weltwahl.png) | [![Stadtkarte der Fantasywelt mit eigenem Laden, Schmied, Sägewerk, Schneider und Bibliothek](docs/bilder/02-stadtkarte.png)](docs/bilder/02-stadtkarte.png) |
-| Jede Runde beginnt mit der Wahl der Welt. Beide Welten zählen ihre Tage getrennt. | Wähle auf der Stadtkarte deinen Ortsbesuch für den Tag. |
+| [![Weltwahl mit beiden Schuldenständen am ersten Tag](docs/bilder/01-weltwahl.png)](docs/bilder/01-weltwahl.png) | [![Gewinnverlauf nach zwei Einkäufen und einem Verkaufstag](docs/bilder/12-geschaeftsbuch.png)](docs/bilder/12-geschaeftsbuch.png) |
+| Die Welten zählen ihre Tage getrennt. Nur die besuchte Welt rückt einen Tag vor. | Hier bringt das Geschäft Silber ein. Das Eichenholz kostet Euro. |
 
 | Materialien einkaufen | Waren herstellen |
 | --- | --- |
@@ -33,11 +40,21 @@ Du erbst zwei Läden, zwei Küchenstühle und Omas Schulden. Du hast in jeder We
 
 ## Prototyp starten
 
-Nach dem Build die portable ZIP unter `build/windows/EinShopZweiWelten-0.8.0-windows-x64.zip` vollständig entpacken und `EinShopZweiWelten.exe` starten. Bestehende Spielstände der Formate 1 bis 5 bleiben als freies Spiel ohne Schulden spielbar. Ein neues Spiel ersetzt den bisherigen Stand nach Bestätigung.
+Nach dem [Build](docs/entwicklung.md#windows-build-erstellen) die portable ZIP unter `build/windows/EinShopZweiWelten-0.9.0-windows-x64.zip` vollständig entpacken und `EinShopZweiWelten.exe` starten. Ein neues Spiel ersetzt den bisherigen Stand nach Bestätigung.
+
+Spielstände der Formate 1 bis 5 bleiben als freies Spiel ohne Schulden spielbar. Format 6 behält auch laufende Erbschaften und Abrechnungen. Bei älteren Spielständen beginnt das Geschäftsbuch mit dem nächsten Tagesabschluss. Die Umstellung auf Format 7 erfolgt beim ersten erfolgreichen Speichern.
 
 Der Prototyp enthält zwei Stadtkarten, sechs Materialhändler, Bibliotheken, Herstellung, drei Auslagenplätze je Laden, berechnete Verkäufe und automatische Spielstände. Die [Handelsregeln](docs/handelsprototyp-0.3.md), [Chaosregeln](docs/chaoswert.md) und [Händlerreaktionen](docs/reputation-und-gespraeche.md) erklären die Zusammenhänge. Bei Weltchaos 100 in einer der Welten folgt auf den letzten gespeicherten Tagesbericht das Game Over.
 
-### Neu in 0.8.0
+### Neu in 0.9.0
+
+- **Zwei illustrierte Städte.** Vom [Titelbild](docs/bilder/14-titel.png) bis zur leicht isometrischen Stadtkarte folgt die [Bildgestaltung](docs/bildgestaltung.md) dem Anime-Bilderbuchstil. Bei Unruhe verändert sich die Stimmung auf den Straßen.
+- **Einrichten und verkaufen.** Die Vorschau zeigt, wie Holz, Stoff und Nägel dein Möbelstück verändern. In der Werkstatt führt ein Klick auf einen der drei Teppiche zum jeweiligen Platz. Kurze Animationen begleiten Herstellung und Verkauf.
+- **Sechs Händler.** Frag Jule im Sägewerk, was sie mit Restholz macht. Auch die anderen Händler haben eigene Gesprächsthemen. Der Ton ihrer Antworten hängt von deinem Ansehen ab.
+- **Kürzere Tage.** Mit bestückter Auslage kannst du von der Weltwahl direkt zum Laden gehen. An ruhigen Abenden öffnet sich die Tagesbilanz sofort. **Einzelheiten anzeigen** schlüsselt Verkäufe und Einkäufe auf.
+- **Geschäftsbuch und Brief.** Oben im Spiel kannst du Omas Brief nachlesen und Einnahmen, Ausgaben sowie Gewinnverlauf je Währung prüfen. Filter zeigen die Buchungen der jeweils besuchten Welt. Zahlungen an die Gläubiger sind getrennt ausgewiesen.
+
+### Seit 0.8.0
 
 - **Omas Erbe.** Alle drei Stufen beginnen mit leeren Kassen, einem Kiefern- und einem Fichtenstuhl sowie den Rohstoffen für zwei weitere Stühle. Für den ersten Verkauf im eigenen Laden **Auslage** öffnen und den Preis selbst festlegen.
 - **Schwierigkeit.** Auf Leicht und Normal reichen heimische Rohstoffe für beide Forderungen aus. Auf Schwer erfordert das gute Ende den Handel zwischen beiden Welten. Die [Beträge und ihre Berechnung](docs/spielstart-und-geschichte.md) stehen vor dem ersten Zug fest.
@@ -127,7 +144,7 @@ Auch die Orte der Stadtkarten spiegeln sich durch vergleichbare Funktionen, etwa
 
 Die aktuelle Ausrichtung liegt auf Handwerksbetrieben mit einfachen Rezepten und wenig Mikromanagement. Produkte werden im Lager gesammelt, ein konkretes Exemplar wird für die Auslage gewählt und bleibt bei normalen Verkäufen erhalten. Preiswahl, verborgener Wert, Materialkosten und maximale Tagesverkäufe bestimmen den Erlös. Die Objektdefinitionen, Analyse und die Abrechnung der Einzelstücke stehen in [Handwerk und Herstellung](docs/handwerk-und-herstellung.md). Frühere Ladenpaare bleiben als Varianten erhalten.
 
-Der Spieler wählt eine Welt, besucht ein Gebäude und beendet nach den Tagesgeschäften die Runde. Es folgen Ereignis und Tagesabschluss. Preise ansehen, einkaufen, Rohstoffe verkaufen und Gespräche führen gehören zum Händlerbesuch. Im eigenen Laden werden Waren und Verkaufspreise vorbereitet. Der Ablauf steht in [Spielablauf](docs/spielablauf.md).
+Der Spieler wählt eine Welt, besucht ein Gebäude und beendet nach den Tagesgeschäften die Runde. Besondere Ereignisse erscheinen vor dem Tagesabschluss. Preise ansehen, einkaufen, Rohstoffe verkaufen und Gespräche führen gehören zum Händlerbesuch. Im eigenen Laden werden Waren und Verkaufspreise vorbereitet. Der Ablauf steht in [Spielablauf](docs/spielablauf.md).
 
 Für eine spätere Version ist ein Wochenmarkt mit exotischen Händlern und Kunden geplant. Der Spieler soll dort einkaufen sowie einen eigenen Stand mieten und Waren anbieten können. Die Teilnahme als Verkäufer soll zu einem besonderen Ereignis führen.
 

@@ -190,6 +190,9 @@ func _test_curiosity_sales() -> void:
 
 	# Before 0.7.1, curiosity left demand at three for the same chair.
 	var old := s.state.copy()
+	old.data.format_version = 5
+	old.data.erase("ledger")
+	old.data.erase("inheritance")
 	old.data.money = normal.state.data.money
 	old.data.last_summary.merge({"sales": normal.rows, "end_money": old.data.money, "costs": normal.costs, "income": normal.income}, true)
 	var loaded := GameState.decode(old.data)

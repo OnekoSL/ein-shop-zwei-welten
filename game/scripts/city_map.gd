@@ -3,62 +3,115 @@ extends Control
 
 signal location_selected(id: String)
 
-const POINTS := [Vector2(0.17, 0.32), Vector2(0.5, 0.32), Vector2(0.83, 0.32), Vector2(0.33, 0.81), Vector2(0.67, 0.81)]
+const REAL := preload("res://assets/stadt-alltag.png")
+const FANTASY := preload("res://assets/stadt-magie.png")
+# Doorsteps in the two paintings, in GameState.LOCATIONS order.
+const TOWN := [Vector2(0.21, 0.35), Vector2(0.50, 0.35), Vector2(0.80, 0.35), Vector2(0.28, 0.87), Vector2(0.73, 0.87)]
+const MAGIC := [Vector2(0.19, 0.35), Vector2(0.49, 0.35), Vector2(0.80, 0.35), Vector2(0.30, 0.88), Vector2(0.74, 0.88)]
+
 var fantasy := false
+var unrest := 0
 var selected := ""
 var _buttons: Array[Button] = []
+var _signs: Array[PanelContainer] = []
+var _elapsed := 0.0
+var _painting := Rect2()
+
+
+static func texture_for(world: String) -> Texture2D:
+	return FANTASY if world == "fantasy" else REAL
 
 
 func _ready() -> void:
 	custom_minimum_size = Vector2(0, 280)
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
+	size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	clip_contents = true
 	resized.connect(_layout)
 	for id in GameState.LOCATIONS:
-		var button := UiHelpers.button(self, UiHelpers.LOCATION_NAMES[id], "Map_" + id, _select.bind(id), true)
-		button.add_theme_font_size_override("font_size", 20)
+		var button := UiHelpers.button(self, "", "Map_" + id, _select.bind(id))
+		button.accessibility_name = UiHelpers.LOCATION_NAMES[id]
+		button.mouse_default_cursor_shape = CURSOR_POINTING_HAND
+		for key in ["normal", "pressed", "hover", "focus"]:
+			button.add_theme_stylebox_override(key, StyleBoxEmpty.new())
+		var sign := PanelContainer.new()
+		sign.mouse_filter = MOUSE_FILTER_IGNORE
+		button.add_child(sign)
+		var label := UiHelpers.label(sign, UiHelpers.LOCATION_NAMES[id], 19)
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.autowrap_mode = TextServer.AUTOWRAP_OFF
+		label.mouse_filter = MOUSE_FILTER_IGNORE
 		_buttons.append(button)
+		_signs.append(sign)
+		button.focus_entered.connect(_style)
+		button.focus_exited.connect(_style)
+		button.mouse_entered.connect(_style)
+		button.mouse_exited.connect(_style)
+	_style()
 	_layout.call_deferred()
 
 
 func _select(id: String) -> void:
 	selected = id
-	for index in _buttons.size():
-		_buttons[index].theme_type_variation = &"Button" if GameState.LOCATIONS[index] == id else &"SecondaryButton"
-	queue_redraw()
+	_style()
 	location_selected.emit(id)
 
 
+func _style() -> void:
+	for i in _buttons.size():
+		var active: bool = selected == GameState.LOCATIONS[i]
+		var highlighted := _buttons[i].is_hovered() or _buttons[i].has_focus()
+		var ink := Color("332950") if fantasy else Color("153e31")
+		var paper := Color("fff3d7")
+		var style := StyleBoxFlat.new()
+		style.bg_color = ink if active else paper
+		style.border_color = Color("f5b949") if highlighted or active else ink
+		style.set_border_width_all(3 if highlighted else 2)
+		style.set_corner_radius_all(10)
+		style.shadow_color = Color(0.1, 0.05, 0.05, 0.55)
+		style.shadow_size = 5
+		style.shadow_offset = Vector2(0, 3)
+		_signs[i].add_theme_stylebox_override("panel", style)
+		var label := _signs[i].get_child(0) as Label
+		label.text = ("✓  " if active else "") + UiHelpers.LOCATION_NAMES[GameState.LOCATIONS[i]]
+		label.add_theme_color_override("font_color", paper if active else ink)
+
+
 func _layout() -> void:
-	for index in _buttons.size():
-		_buttons[index].size = Vector2(184, 52)
-		_buttons[index].position = POINTS[index] * size - Vector2(92, 0)
+	var points := MAGIC if fantasy else TOWN
+	# Keep both banks visible and avoid stretching the painting on wide or tall screens.
+	var extent := Vector2(minf(size.x, size.y * 1.55), minf(size.y, size.x / 1.36))
+	_painting = Rect2((size - extent) * 0.5, extent)
+	for i in _buttons.size():
+		var area := extent * Vector2(0.28 if i < 3 else 0.37, 0.31)
+		_buttons[i].size = area
+		_buttons[i].position = _painting.position + points[i] * extent - Vector2(area.x / 2, area.y - 22)
+		var sign := _signs[i]
+		sign.size = Vector2(clampf(extent.x * 0.215, 164, 205), 44)
+		sign.position = Vector2((area.x - sign.size.x) / 2, area.y - sign.size.y)
 	queue_redraw()
 
 
+func _process(delta: float) -> void:
+	var frame := int(_elapsed * 24)
+	_elapsed += delta
+	if int(_elapsed * 24) != frame:
+		queue_redraw()
+
+
 func _draw() -> void:
-	var ground := Color("dedbcf") if not fantasy else Color("e0dce8")
-	var road := Color("faf4df") if not fantasy else Color("f0e5ca")
-	var roof := Color("426d5d") if not fantasy else Color("70658a")
-	draw_style_box(_background(ground), Rect2(Vector2.ZERO, size))
-	var junction := size * Vector2(0.5, 0.6)
-	for point in POINTS:
-		draw_line(junction, point * size, road, 18, true)
-	# River and small groves give the map spatial structure without external assets.
-	draw_polyline(PackedVector2Array([Vector2(0, size.y * 0.63), size * Vector2(0.2, 0.58), size * Vector2(0.42, 0.64), size * Vector2(0.73, 0.57), Vector2(size.x, size.y * 0.64)]), Color("92b4ac") if not fantasy else Color("afa0c5"), 10, true)
-	draw_line(junction - Vector2(22, 0), junction + Vector2(22, 0), road, 28, true)
-	for index in POINTS.size():
-		var center: Vector2 = POINTS[index] * size - Vector2(0, 38)
-		draw_rect(Rect2(center - Vector2(30, 10), Vector2(60, 44)), Color("fff8e7"))
-		draw_colored_polygon(PackedVector2Array([center + Vector2(-40, -10), center + Vector2(0, -42), center + Vector2(40, -10)]), roof)
-		draw_rect(Rect2(center + Vector2(-7, 10), Vector2(14, 24)), roof)
-		if GameState.LOCATIONS[index] == selected:
-			draw_circle(center + Vector2(39, -32), 8, Color("c7903d"))
-	for point in [Vector2(0.06, 0.7), Vector2(0.93, 0.8), Vector2(0.33, 0.15), Vector2(0.67, 0.15)]:
-		draw_circle(point * size, 14, roof.lightened(0.25))
-
-
-func _background(color: Color) -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = color
-	style.set_corner_radius_all(18)
-	return style
+	draw_texture_rect(FANTASY if fantasy else REAL, _painting, false)
+	var storm := unrest > ChaosRules.ATTENTION_MAX
+	if storm:
+		draw_rect(_painting, Color(0.15, 0.06, 0.23, 0.39 if unrest > 70 else 0.23))
+	# Keep ambient movement independent of the simulation's random sequence.
+	for i in (38 if storm else 24):
+		var t := _elapsed * (1.0 + 0.1 * (i % 5))
+		var pos := _painting.position + _painting.size * Vector2(fposmod(i * 0.38197 + t * (0.045 if storm else 0.008), 1.0),
+			fposmod(i * 0.14217 - t * 0.022 + 0.016 * sin(t + i), 1.0))
+		var light := Color("ff9751") if storm else Color("fff6ad")
+		light.a = 0.52 + 0.38 * sin(t * 2 + i)
+		if storm:
+			draw_line(pos, pos + Vector2(6, -3), light, 2, true)
+		else:
+			draw_circle(pos, 1.7, light, true, -1.0, true)
