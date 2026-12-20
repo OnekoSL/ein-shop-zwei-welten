@@ -1,14 +1,21 @@
 # Roadmap für die Umsetzung in Godot
 
-**Stand:** 19. Dezember 2026  
-**Bestätigt:** Godot als Engine, zunächst ein PC-Spiel (E-046); erster Build mit Godot 4.7.2 Standard, GDScript und Windows x86_64 (E-069).  
-**Stand 0.9.0.** Meilensteine 1 bis 3 und die Spielenden aus Meilenstein 6 sind umgesetzt. Version 0.9.0 zieht die ersten Gesprächsverzweigungen aus Meilenstein 4 vor. Preisangleichung durch Gewöhnung, Erholung des Ansehens, weitere Ereignisentscheidungen und die endgültige Balance bleiben offen. Der [Prüfstand](entwicklung.md) beschreibt die bisherigen Tests.
+**Stand 20. Dezember 2026**
 
-Das erste Ziel ist eine spielbare Fassung, in der der Spieler in beiden Welten Materialien beschafft, Produkte herstellt, Angebote vorbereitet und die wirtschaftlichen sowie gesellschaftlichen Folgen erlebt. Dafür wird zunächst eine Tischlerei umgesetzt. Das bereits ausgearbeitete Beispiel „Stuhl = Holz + Nägel“ erlaubt es, Materialwahl, Qualität, Preis, Tagesabsatz und Chaos gemeinsam zu prüfen. Der Einstieg und die Spielenden wurden vorgezogen. Wochenmarkt und Einzelstücke folgen später.
+**Bestätigt:** Godot als Engine, zunächst ein PC-Spiel (E-046); erster Build mit Godot 4.7.2 Standard, GDScript und Windows x86_64 (E-069).  
+**Stand 0.10.0.** Die Meilensteine 1 bis 3, 5 und 6 sind spielbar. Aus Meilenstein 4 sind die ersten Entscheidungen, Händlerreaktionen und eine langsame Erholung des Ansehens umgesetzt. Offen bleiben die Preisangleichung durch Gewöhnung, weitere Ereignisse und die endgültige Balance. Der [Prüfstand](entwicklung.md) beschreibt die bisherigen Tests.
+
+Das erste Ziel ist eine spielbare Fassung, in der der Spieler in beiden Welten Materialien beschafft, Produkte herstellt, Angebote vorbereitet und die wirtschaftlichen sowie gesellschaftlichen Folgen erlebt. Dafür wird zunächst eine Tischlerei umgesetzt. Das bereits ausgearbeitete Beispiel „Stuhl = Holz + Nägel“ erlaubt es, Materialwahl, Qualität, Preis, Tagesabsatz und Chaos gemeinsam zu prüfen. Der Einstieg und die Spielenden wurden vorgezogen. Wochenmarkt und Einzelstücke sind seit 0.10.0 spielbar.
 
 Die bestätigten Regeln aus [Entscheidungen](entscheidungen.md) gelten als Grundlage. Offene Regeln werden vor dem jeweils abhängigen Arbeitsschritt konkretisiert. Vorläufige Formeln und Testwerte bleiben als solche gekennzeichnet und werden erst nach Bestätigung als verbindliche Festlegungen übernommen.
 
-## Neu in 0.9.0
+## Neu in 0.10.0
+
+- Der [Wochenmarkt](wochenmarkt.md) öffnet an jedem siebten aktiven Tag je Welt. Die Weltwahl und der Kalender kündigen den Termin an. Drei von sechs Händlern je Welt bieten begrenzte Mengen exotischer Waren an.
+- Drei Standplätze, Miete im Voraus, besondere Kundschaft und Aufträge mit Vorschuss erweitern den Handel. Wer schnell liefert, kann eine höhere Vergütung aushandeln. Bei Verzug sinkt das Ansehen. Faire Preise fördern die Erholung.
+- Das Geschäftsbuch erfasst auch die Markttage. Format 8 übernimmt die Formate 1 bis 7. Die [Balanceprüfung](gewinnobergrenze.md) umfasst 37 Partien und eine gesonderte Obergrenze für rein lokale Fantasywaren.
+
+## Seit 0.9.0
 
 - **Städte und Laden.** Die Weltwahl und die beiden Stadtkarten sind im Anime-Stil illustriert. Die Karten zeigen die Städte aus leicht isometrischer Perspektive. Im Laden sind Werkbank, Regale, die magische Tür und drei Auslagenplätze zu sehen. Holz und Stoff prägen das Aussehen der Möbel. Kurze Animationen begleiten Herstellung und Verkauf (E-099 und E-100).
 - **Händler.** Alle sechs [Materialhändler](reputation-und-gespraeche.md) haben Porträts, Namen und eigene Gesprächsthemen. Ihr Umgangston spiegelt das Ansehen wider. Die Städte zeigen Anzeichen von Unruhe. Händlerstandorte und Sortiment bleiben gleich (E-101).
@@ -25,12 +32,12 @@ Die bestätigten Einkaufsorte und Bibliotheksfunktionen werden mit folgenden vor
 | Welten | Unsere Welt und Fantasywelt; getrennte Tageszähler, Geldbestände, Angebote und geheime Chaoswerte |
 | Handwerk | Eine Tischlerei in beiden Welten; Küchenstuhl als bekanntes Startrezept, drei weitere Rezepte als Bibliotheksangebot umgesetzt |
 | Materialien | Je drei verschiedene Waren bei Schmied, Sägewerk und Schneider sind bestätigt; umgesetzt sind je Welt drei Holzarten, drei Nägelarten und drei Stoffarten gemäß Testsortiment |
-| Orte | Eigener Laden, Schmied, Sägewerk, Schneider und Bibliothek; diese Orte sind in jeder Welt umgesetzt. Wochenmarkt ab Meilenstein 5 |
+| Orte | Eigener Laden, Schmied, Sägewerk, Schneider und Bibliothek. Der Wochenmarkt erscheint jeden siebten Tag. |
 | Bibliothek | Werte verbessern und Rezepte kaufen; einmal lernen je Besuch zusätzlich zu Rezeptkäufen. Tischlern kostenlos +1 bis Stufe 10; Analyse einmalig in der Fantasybibliothek statt Tischlern lernen |
 | Lager | Gemeinsames Lager für Materialien und gebaute Exemplare; praktisch unbegrenzter Platz |
 | Verkauf | Dauerhafte Ausstellungsstücke, Preiswahl, verborgener Wert, Analyse und qualitätsabhängiges Tageslimit |
 | Rückmeldung | Tagesbericht, Geschäftsbuch, Gespräche, sichtbare Stadtstimmung und ein Ereignis nach jeder beendeten Runde |
-| Markt | Für Meilenstein 5 vorgesehen sind ein einmaliges Material, ein daraus gebautes Einzelstück und ein eigener Marktstand. |
+| Markt | Acht seltene Rohstoffe, Einzelstücke, Stand mit drei Plätzen und Aufträge mit Frist. |
 | Ziele | Omas Erbe und Brief, Gläubigerbesuche an Welttag 1 und 366, vier Endtypen |
 | Spielstand | Speichern und Laden; zunächst an abgeschlossenen Tagesgrenzen |
 
@@ -151,7 +158,7 @@ Der [Rohstoffverkauf](handel-und-waehrungen.md) mit 50 % Abschlag ist bestätigt
 
 **Fertig, wenn:** Der Markt nur an den vorgesehenen Tagen verfügbar ist. Ein einmaliges Material lässt sich nicht doppelt verarbeiten und ein Einzelstück auch über beide Welten hinweg nicht doppelt verkaufen. Einkauf und Verkauf ergeben die vorgesehenen Geldänderungen. Der eigene Stand verursacht die vereinbarte Miete und löst das besondere Ereignis aus.
 
-**Vorher klären:** F-21, F-27 und F-28 sowie die Kaufentscheidung für Einzelstücke aus F-26.
+**Stand 0.10.0.** Die Marktregeln und vorläufigen Testwerte stehen in [Wochenmarkt und Aufträge](wochenmarkt.md), E-106 bis E-111.
 
 ### Meilenstein 6 Geschichte Schulden und Spielenden verbinden
 
@@ -210,17 +217,17 @@ Menüs lassen sich mit Control-Nodes und Containern aufbauen. Das Speichersystem
 | Punkt | Stand |
 | --- | --- |
 | Engine und Plattformfamilie | Godot 4.7.2 Standard, Windows x86_64, GDScript, Compatibility |
-| Roadmap | Stand 0.9.0 |
-| Erster Umfang und technische Aufteilung | 18 Materialien, vier Rezepte, Bibliothek und Handelsberechnung umgesetzt |
+| Roadmap | Stand 0.10.0 |
+| Erster Umfang und technische Aufteilung | 18 reguläre und acht exotische Materialien, vier Rezepte, Bibliothek und Handel in beiden Welten |
 | Meilenstein 0 | Regelgrundlage für den ersten Handelsablauf festgelegt; endgültige Balance bleibt offen |
 | Meilenstein 1 Umsetzung | Grundprojekt und Windows-Testbuild 0.1.0 umgesetzt und abgenommen; Prüfstand in der Entwicklungsanleitung |
 | Meilenstein 2 Regelgrundlage | Weltwahl und gemeinsamer Fähigkeits- und Rezeptstand bestätigt; Aufgaben und Abnahme konkretisiert |
 | Meilenstein 2 Umsetzung | Tagesablauf, zwei Welten und Spielstände in 0.2.0 umgesetzt und abgenommen; Prüfstand in der Entwicklungsanleitung |
 | Meilenstein 3 Umsetzung | Handelsablauf seit 0.3.0, Rohstoffverkauf und erweiterter Tagesbericht seit 0.7.1. In 0.9.0 folgen der direkte Ladenbesuch, das Geschäftsbuch und der kompakte Tagesbericht. |
-| Meilenstein 4 Umsetzung | Die Versionen 0.4.0 bis 0.6.0 führen Chaos, Gewöhnung, Ereignisse, Dumping und erste Gespräche ein. Version 0.9.0 ergänzt sechs Händlerpersönlichkeiten, Gesprächsverzweigungen und sichtbare Unruhe. Preisangleichung, Erholung des Ansehens und Ereignisentscheidungen bleiben offen. |
-| Meilenstein 5 Umsetzung | Wochenmarkt, Einzelstücke und eigener Stand stehen aus. |
+| Meilenstein 4 Umsetzung | Die Versionen 0.4.0 bis 0.6.0 führen Chaos, Gewöhnung, Ereignisse, Dumping und erste Gespräche ein. Version 0.9.0 ergänzt sechs Händlerpersönlichkeiten, Gesprächsverzweigungen und sichtbare Unruhe. Mit 0.10.0 folgen Erholung des Ansehens und Entscheidungen bei Aufträgen. Die Preisangleichung bleibt offen. |
+| Meilenstein 5 Umsetzung | Wochenmarkt, Einzelstücke, eigener Stand und Aufträge sind seit 0.10.0 spielbar. |
 | Meilenstein 6 Umsetzung | Chaosende seit 0.7.0. Erbe, Schwierigkeitswahl, lokale Abrechnungen, freiwilliger Teilerfolg und Schuldenenden seit 0.8.0. Seit 0.9.0 lässt sich der Brief nachlesen. Das Geschäftsbuch weist Zahlungen an die Gläubiger aus. |
-| Meilenstein 7 Umsetzung | Vollständige Spieltests mit unterschiedlichen Handelsweisen und Rückmeldungen zur Balance bleiben vorgesehen. |
+| Meilenstein 7 Umsetzung | Automatische Partien mit unterschiedlichen Handelsweisen sind geprüft. Rückmeldungen von Spielern zur Balance bleiben vorgesehen. |
 
 **Vorschlag für die nächsten Schritte.** Den Warenstart 20 bis 30 Runden lang mit mehreren Weltwechseln spielen. Dabei prüfen, ob Stadtbild und Gespräche die Folgen der Preis- und Warenwahl verständlich machen. Beide Wege in den Laden vergleichen und bei gemischten Zutaten die Buchungen mit beiden Kassen abgleichen. Für die Schlussphase die beiden Reihenfolgen der Abrechnung, die freiwillige Aufgabe und das Weiterspielen bis zum guten Ende prüfen.
 

@@ -36,7 +36,7 @@ func day(s: GameSession, world: String, place: String = "library") -> void:
 
 func _run() -> void:
 	var state := GameState.new()
-	check(ChaosRules.MATERIAL_RISK.size() == GameCatalog.MATERIAL_ROWS.size(), "All materials have test risk values")
+	check(ChaosRules.MATERIAL_RISK.size() == GameCatalog.ALL_MATERIAL_ROWS.size(), "All materials have test risk values")
 	var ordinary := {"recipe_id": "kitchen_chair", "material_ids": ["oak", "real_iron_nails"]}
 	check(ChaosRules.base_risk(ordinary, "real") == 0 and ChaosRules.base_risk(ordinary, "fantasy") == 0, "Ordinary wood is safe across worlds")
 	var a := add_offer(state, "real", 0, ["oak", "magic_nails"])

@@ -1,6 +1,6 @@
 # Ideensammlung
 
-**Stand:** 19. Dezember 2026  
+**Stand 20. Dezember 2026 · Version 0.10.0**
 **Status:** Vorschläge aus Gespräch und PDF sowie ausdrücklich bestätigte Klärungen; abweichende Varianten bleiben zur Klärung erhalten.
 
 Die Ideen ergänzen das bestehende Konzept mit einem Shop in unserer Welt und einem in einer Fantasywelt. Neue Einfälle werden nach Themen sortiert. Die IDs bleiben erhalten, wenn Ideen ergänzt, verändert oder später als Regeln bestätigt werden.
@@ -18,7 +18,7 @@ Der Spieler spielt einen Isekai-Charakter (E-004). Die Geschichte beginnt inzwis
 | I-064 | Kredithaie in unserer Welt fordern Omas Schulden zurück; Halsabschneider in der Fantasywelt haben eine ähnlich hohe Forderung. Beide geben ihm ein Jahr Zeit. | Bestätigt durch E-028 und E-029. Termine an Welttag 1 und 366; Zahlung nur beim zweiten Besuch. Enden sind durch E-031 geklärt (I-068); Die [Beträge je Schwierigkeit](spielstart-und-geschichte.md) und die Folgen für den Laden stehen in E-095 und E-096. |
 | I-065 | Die Gläubiger erscheinen je Welt an Tag 1 und genau 365 Tage später erneut. Rückzahlung ist nur beim zweiten Besuch möglich; sonst nehmen sie den Laden auseinander. | Bestätigt durch E-029. Zweiter Besuch an Welttag 366 nach lokal vergehenden Tagen. Vier Endtypen bestätigt (I-068, E-031). E-032 klärt die Ereignisphase nach dem Beenden der Runde. E-096 ergänzt die Forderung am ersten Tagesende und die Abrechnung vor jedem Geschäft an Tag 366. Danach gibt es dort keine weiteren Ortsbesuche. |
 | I-066 | Der geerbte Startbestand besteht aus einfachen Waren, die zum Geschäft passen. | Bestätigt durch E-030. Für die Tischlerei gilt seit 0.8.0 der [Startbestand](testsortiment-und-startbestand.md) aus E-094. |
-| I-067 | Für den aktuellen Entwurf werden keine laufenden Betriebskosten vorgesehen. | Vorschlag aus der Nachfrage des Nutzers zu F-30 und der Einordnung im Gespräch: Schuldenfrist, Chaos und Reputation liefern bereits Druck; regelmäßige Betriebskosten würden zusätzliche Verwaltung erzeugen. Wareneinkäufe und die vorgesehene Standmiete bleiben aktionsbezogene Ausgaben. |
+| I-067 | Für den aktuellen Entwurf werden keine laufenden Betriebskosten vorgesehen. | Vorschlag aus der Nachfrage des Nutzers zu F-30 und der Einordnung im Gespräch: Schuldenfrist, Chaos und Reputation liefern bereits Druck; regelmäßige Betriebskosten würden zusätzliche Verwaltung erzeugen. Wareneinkäufe und die freiwillige Standmiete (E-107) bleiben aktionsbezogene Ausgaben. |
 
 Die folgenden Ideen ergänzen die Auswahl beim Spielstart.
 
@@ -55,7 +55,7 @@ Die folgenden Ideen ergänzen die Auswahl beim Spielstart.
 | I-081 | Materialkosten abziehen und danach Einnahmen gutschreiben. | E-049 ersetzt E-048: Kosten bleiben in den ursprünglichen Einkaufswährungen, folgen gültigen Materialpreisen (E-061) und müssen vorab vollständig finanziert sein. Alle Angebote teilen das Anfangsbudget in Ladenplatzreihenfolge; sämtliche Einnahmen erst danach gutschreiben (E-059 und E-062). Nachfrage, Tageslimit und finanzierbare Anzahl begrenzen zusätzliche Verkäufe. Die frühere Erlösformel aus E-040 gilt bei einer gemeinsamen Währung; gemischte Beträge werden getrennt ausgewiesen. [Küchenstuhlbeispiel](herstellungs-kosten-verkaufsregeln.md). |
 | I-082 | Produktwert entsteht aus Qualität und Chaoseinfluss; Analyse zeigt ihn in Goldmark und Euro. | Bestätigt durch E-041. Ohne Analyse kennt der Spieler für die Kalkulation Materialkosten und den eigenen Preis. Wertformel und Anwendung offen. |
 | I-083 | Preis-Wert-Differenz bestimmt Tagesverkäufe; Produkte besitzen eine maximale Verkaufszahl pro Tag. | Bestätigt durch E-042 und die Antwort auf die Rückfrage. Gemeint ist eine Verkaufszahl, keine Umsatzgrenze. Zehn Stühle ist nur ein Beispiel. |
-| I-084 | Einzelstücke aus einmaligen, exotischen und besonders wertvollen Wochenmarkt-Materialien werden tatsächlich nur einmal verkauft. | Bestätigt durch E-043 und E-044. Gebautes zuerst ins Lager, für die Auslage wählen, nach dem Verkauf aus Besitz und Angebot entfernen. Materialkosten beim Einkauf bezahlt; Verkaufsgutschrift entspricht dem Preis ohne erneuten Kostenabzug. Vorschlag zur Abbildung: einmaliges Material bestimmt die Verkaufsart Einzelstück. |
+| I-084 | Einzelstücke aus einmaligen, exotischen und besonders wertvollen Wochenmarkt-Materialien werden tatsächlich nur einmal verkauft. | E-043, E-044 und E-109. Bereits eine exotische Zutat genügt. Die Werkstatt zeigt das Einzelstück mit Lichtreflexen und einer Plakette. Bei positiver Nachfrage erhält der Spieler den vollen Preis. Das Möbel verlässt den Besitz, eine Nachproduktion entfällt. |
 | I-085 | Die maximale Tagesverkaufszahl ist umgekehrt proportional zur Qualität: Masse aus günstigen Materialien oder hochwertige Waren mit geringerem Tageslimit. | Bestätigt durch E-045. Qualitätsskala, Mengenbasis und Rundung bleiben offen. Die Preis-Wert-Differenz bestimmt weiterhin den tatsächlichen Absatz. Einzelstücke bleiben insgesamt einmalig. |
 | I-090 | Produktqualität ergibt sich aus Materialien und Fähigkeiten der Spielfigur. | Bestätigt durch E-054 am 11. Oktober 2026; ergänzt den Materialeinfluss aus I-077. Relevante Fähigkeiten, Gewichtung, Skala und Formel bleiben offen. Bestehende Prototypen werden durch spätere Fähigkeitsverbesserungen nicht verändert (E-055, I-091). F-24, F-26 und F-37. |
 | I-091 | Fähigkeitsverbesserungen verändern bestehende Prototypen nicht nachträglich. | Bestätigt durch E-055 am 11. Oktober 2026. Die Fähigkeiten beim Bau bestimmen zusammen mit den Materialien die Qualität. Verbesserte Fähigkeiten werden bei neuen Prototypen berücksichtigt; zusätzliche Verkaufsware folgt weiterhin der Qualität des gewählten Ausstellungsstücks. |
@@ -114,9 +114,9 @@ Der Eingang gekaufter Waren ins Lager und die direkte Bestückung beider Geschä
 | I-005 | Eine Stadtkarte enthält 5 bis 10 Gebäude mit einer Funktion. | Die genaue Zahl und die Auswahl je Welt bleiben offen. |
 | I-006 | Andere Geschäfte gehören zu den funktionalen Gebäuden. | Der Spieler kann dort Preise ansehen und einkaufen (I-021) sowie Gespräche führen (I-057). Konkrete Sortimente, Gesprächspartner und weitere Handlungen bleiben offen. |
 | I-007 | Produktionsstätten gehören zu den funktionalen Gebäuden. | Handwerk und eigene Herstellung sind inzwischen als Ausrichtung ergänzt (E-033). Welche fremden Produktionsstätten Rohstoffe oder weitere Waren anbieten und wie der Spieler sie nutzt, bleibt offen. |
-| I-008 | Einmal pro Woche findet ein Wochenmarkt statt. | Der genaue Markttag und die Zuordnung zu den Welten sind noch offen. Besucher, Einkauf und eigener Stand sind in I-026 bis I-029 beschrieben. |
+| I-008 | Einmal pro Woche findet ein Wochenmarkt statt. | Die Markttage sind der 7., 14., 21. und jeder weitere siebte aktive Tag der jeweiligen Welt. Der Kalender zeigt die Termine (E-106 und E-111). |
 
-Ob der eigene Shop und der Wochenmarkt zu den 5 bis 10 Gebäuden zählen, ist noch offen. Für Geschäfte sind die folgenden Gegenstücke vorgesehen; die endgültige Auswahl sowie die Verteilung von Produktionsstätten und Wochenmarkt bleiben offen.
+Ob der eigene Shop und der Wochenmarkt zu den 5 bis 10 Gebäuden zählen, ist noch offen. Für Geschäfte sind die folgenden Gegenstücke vorgesehen; die endgültige Auswahl sowie die Verteilung von Produktionsstätten bleiben offen.
 
 ### Vergleichbare Orte in beiden Welten
 
@@ -158,12 +158,12 @@ In anderen Läden kann der Spieler die Preise sehen, Waren einkaufen und mit anw
 | ID | Idee | Einordnung |
 | --- | --- | --- |
 | I-021 | Der Spieler sieht in den anderen Läden die Preise und kann dort einkaufen. | Die Läden dienen als Warenquellen. Einkäufe landen im gemeinsamen Lager (I-050); Preise sind weltbezogen (I-053). Sortimente, verfügbare Mengen und mögliche Preisänderungen sind noch offen. |
-| I-072 | Beim Besuch eines fremden Gebäudes könnte der Spieler auch Waren verkaufen. | Option des Nutzers aus der Antwort auf F-18 vom 9. Oktober 2026. Noch keine bestätigte Verkaufsfunktion; Abnehmer, Preise, Mengen und Bedingungen bleiben offen. Der eigene Marktstand ist bereits separat in I-028 erfasst. |
+| I-072 | Beim Besuch eines fremden Gebäudes könnte der Spieler auch Waren verkaufen. | Schmied, Sägewerk und Schneider kaufen ihre eigenen regulären Rohstoffe für die Hälfte des Basispreises zurück (E-093). Marktwaren sind davon ausgenommen (E-109). Weitere Verkaufsarten bei fremden Geschäften bleiben offen. |
 | I-022 | Im eigenen Laden wählt der Spieler Exemplare für die Auslage und setzt ihre Verkaufspreise. | E-038 bis E-042 konkretisieren das Angebot: ein dauerhaftes Ausstellungsstück, Preis-Wert-Differenz als Absatzgrundlage und maximale Tagesverkäufe. Materialkosten werden im Erlös berücksichtigt; das normale Exemplar bleibt erhalten. |
 | I-023 | Beim Rundenende wird berechnet, was der Spieler verkauft. | Wie Warenwahl, Preise und Nachfrage die Verkäufe bestimmen, ist noch offen. |
 | I-024 | Beim Rundenende werden die Auswirkungen berechnet. | Risikowarenangebote als Ursache eines Chaosanstiegs sind inzwischen bestätigt (I-060, E-024). Die genaue Berechnung und ihr Verhältnis zu tatsächlichen Verkäufen bleiben offen. |
-| I-025 | Beim Rundenende wird berechnet, ob ein Ereignis passiert. | Frühere Idee zur Häufigkeit überholt durch E-032: Nach jeder beendeten Tagesrunde folgt ein Ereignis (I-071). Die erste Forderung ergänzt das Tagesereignis, die spätere Abrechnung erfolgt vor jedem Geschäft. Die Einbindung des Marktereignisses bleibt bei F-27 offen. |
-| I-071 | Der Spieler beendet die Runde selbst; danach folgt ein Ereignis mit Reaktion und gegebenenfalls Entscheidung. Zuletzt wird der Tagesabschluss präsentiert. | Bestätigt durch E-032 am 9. Oktober 2026. Seit 0.9.0 führt ein ruhiger Abend ohne Gläubiger, Dumping oder Chaosende direkt zum Tagesbericht (E-103). Weitere Ereignisentscheidungen bleiben bei F-27 offen. |
+| I-025 | Beim Rundenende wird berechnet, ob ein Ereignis passiert. | Frühere Idee zur Häufigkeit überholt durch E-032: Nach jeder beendeten Tagesrunde folgt ein Ereignis (I-071). Die erste Forderung ergänzt das Tagesereignis, die spätere Abrechnung erfolgt vor jedem Geschäft. Die Entscheidung über einen Auftrag fällt während des Standbesuchs (E-108). |
+| I-071 | Der Spieler beendet die Runde selbst; danach folgt ein Ereignis mit Reaktion und gegebenenfalls Entscheidung. Zuletzt wird der Tagesabschluss präsentiert. | Bestätigt durch E-032 am 9. Oktober 2026. Seit 0.9.0 führt ein ruhiger Abend ohne Gläubiger, Dumping oder Chaosende direkt zum Tagesbericht (E-103). Bei Standmiete, Auftragslieferung oder versäumter Frist bleibt die Ereignisansicht erhalten (E-108). Weitere Ereignisentscheidungen bleiben bei F-27 offen. |
 
 Ein Tag vergeht nur in der zu Beginn des Zugs gewählten aktiven Welt (E-032). Die andere Welt pausiert.
 
@@ -199,14 +199,14 @@ Die Regeln sind in [Handel und Währungen](handel-und-waehrungen.md) zusammengef
 
 | ID | Idee | Einordnung |
 | --- | --- | --- |
-| I-026 | Auf dem Wochenmarkt sind exotische Händler und exotische Kunden. | Die konkreten Händler, Kunden und Sortimente sind noch offen. |
-| I-027 | Der Spieler kann das Marktangebot anschauen und dort einkaufen. | Der Wochenmarkt ist eine weitere Warenquelle neben den Läden. Auch diese Einkäufe landen im gemeinsamen Lager (I-050). |
-| I-028 | Der Spieler kann einen Stand mieten und eigene Waren anbieten. | Mietkosten, Dauer, Warenmengen, Preisgestaltung und Verkaufsberechnung am Stand sind noch offen. |
-| I-029 | Ein eigener Marktstand mit angebotenen Waren führt zu einem besonderen Ereignis. | Der Auslöser ist die Teilnahme als Verkäufer. Art, Zeitpunkt und Folgen des Ereignisses sind noch offen. |
+| I-026 | Auf dem Wochenmarkt sind exotische Händler und exotische Kunden. | Pro Welt treten drei von sechs Händlern und ein Kunde mit Vorliebe für Einzelstücke, Stühle oder Tische und Truhen auf (E-106 und E-107). |
+| I-027 | Der Spieler kann das Marktangebot anschauen und dort einkaufen. | Drei von vier örtlichen Marktmaterialien stehen in begrenzter Menge zur Wahl. Einkäufe landen im gemeinsamen Lager. Für den Einkauf braucht der Spieler keinen Stand (E-106). |
+| I-028 | Der Spieler kann einen Stand mieten und eigene Waren anbieten. | Für 50 € oder 40 S stehen drei Plätze für diesen Tag bereit. Der Spieler setzt die Preise für einzelne Lagerstücke. Unverkaufte Möbel kehren nach Marktschluss zurück (E-107). |
+| I-029 | Am eigenen Marktstand spricht ein Kunde den Spieler an. | Die Miete löst das Gespräch aus. Ein Verkauf ist dafür keine Voraussetzung. Einen angebotenen Auftrag kann der Spieler annehmen, nachverhandeln oder ablehnen (E-108). |
 
-Der regelmäßige Besuch und die Teilnahme als Verkäufer sind eigene Möglichkeiten am Markttag. Die Teilnahme als Verkäufer führt zum besonderen Ereignis; ein erfolgreicher Verkauf ist bisher nicht als zusätzliche Voraussetzung genannt. Ob dieses Ereignis bei der allgemeinen Auswertung am Rundenende oder zu einem anderen Zeitpunkt auftritt, bleibt offen.
+In unserer Welt gibt es Ebenholz, Titanbeschläge, Kaschmir und Bernstein, in der Fantasywelt Drachenholz, Mithrilbeschläge, Phönixseide und Sternenkristall. Bereits ein Posten davon macht das Möbel zum [Einzelstück](herstellungs-kosten-verkaufsregeln.md) (E-109). Für das Angebotschaos werden die Waren an Stand und Ladenauslage der aktiven Welt zusammengezählt (E-110).
 
-Der genaue Markttag, die Zuordnung zu den Welten und der Zusammenhang mit der nur in der aktiven Welt vergehenden Zeit sind noch auszuarbeiten. Siehe F-21, F-27 und F-28 in [Offene Fragen](offene-fragen.md).
+Aufträge verlangen ein bestimmtes Holz und ein bekanntes Rezept. Neben dem Küchenstuhl kommen je nach Kunde der Beistelltisch oder die Holztruhe infrage. Ein Viertel des Gesamtpreises gibt es bei Annahme. Der Rest folgt bei fristgerechter Lieferung. Termine, Stand und Auftrag sind im [Wochenmarkt](wochenmarkt.md) beschrieben (E-106 bis E-111).
 
 ## Auswirkungen entdecken und aus Fehlern lernen
 
@@ -234,7 +234,7 @@ Die Regeln und Beispiele stehen in [Chaoswert](chaoswert.md). Die sozialen Folge
 
 | ID | Idee | Einordnung |
 | --- | --- | --- |
-| I-058 | Der Spieler benötigt einen Reputationswert. Wer dauerhaft mit Dumpingpreisen verkauft, macht sich andere Händler zu Feinden und verliert bei ihnen Ansehen. | Bestätigt durch E-022. Reputation ist eine eigene Größe. Händler reagieren mit Warnungen, höheren Rohstoffpreisen und verändertem Umgangston (E-086 bis E-088 und E-101). Erholung und weitere Folgen bleiben bei F-36 offen. |
+| I-058 | Der Spieler benötigt einen Reputationswert. Wer dauerhaft mit Dumpingpreisen verkauft, macht sich andere Händler zu Feinden und verliert bei ihnen Ansehen. | Bestätigt durch E-022. Reputation ist eine eigene Größe. Händler reagieren mit Warnungen, höheren Rohstoffpreisen und verändertem Umgangston (E-086 bis E-088 und E-101). Nach drei fairen Öffnungstagen steigt das Ansehen um einen Punkt und jede Warnung sinkt um eine Stufe. Bei einem verpassten Auftrag gehen fünf Ansehenspunkte verloren (E-108 und E-110). |
 
 Gespräche, der geheime Chaoswert und das Ansehen des Spielers sind in [Reputation und Gespräche](reputation-und-gespraeche.md) zusammengeführt. Die Definition von Dumping und die erste Händlerreaktion legen E-086 bis E-088 fest.
 
@@ -287,7 +287,7 @@ Die Berufsvorschläge umfassen medizinische Waren und Krankheiten beurteilen, Ma
 | I-038 | Beim Start wird eines von sechs fest gekoppelten Ladenpaaren gewählt. | Frühere PDF Variante, S. 5. Die aktuelle Ausrichtung des eigenen Geschäfts liegt auf Handwerksbetrieben (E-033); endgültige Startauswahl und Gegenstücke beider Welten bleiben bei F-22 offen. Die PDF Paarliste bleibt im [PDF Abgleich](pdf-abgleich.md) erhalten. |
 | I-039 | Das PDF schlägt genau einen Ortsbesuch pro Tagesrunde vor: eigenes Geschäft, anderer Laden beziehungsweise Markt oder Bibliothek. | PDF S. 2–3. Besuchseinheit und Besuchszahl inzwischen durch E-013 und E-032 bestätigt. E-056 bestätigt Ladenverkäufe nur beim eigenen Ladenbesuch; an anderen Besuchstagen keine Ladenverkäufe. Bibliothek im ersten Test durch E-064 bestätigt, einmal Lernen zusätzlich zu Rezeptkäufen durch E-066. |
 | I-040 | Der Charakter startet mit einer magischen Fähigkeit. | PDF S. 1 und 6. Alternative zu den zwei oder drei Startfähigkeiten in I-010; F-23 bleibt offen. |
-| I-041 | Nach jeder Tagesaktion folgt ein passendes Ereignis. | PDF S. 3. E-032 bestätigt ein Ereignis nach jeder beendeten Tagesrunde. Die Anzeige ruhiger Abende regelt E-103. Die Einbindung des besonderen Marktereignisses bleibt offen. |
+| I-041 | Nach jeder Tagesaktion folgt ein passendes Ereignis. | PDF S. 3. E-032 bestätigt ein Ereignis nach jeder beendeten Tagesrunde. Die Anzeige ruhiger Abende regelt E-103. Standmiete, Lieferung oder Fristablauf führen auch bei ruhigem Abend zur Ereignisansicht (E-108). |
 
 Die PDF Paarliste nennt Alchemielabor/Apotheke, Krämerladen/Discounter, Backstube/Bäckerei, Handwerksladen/Baumarkt, Schriftrollenladen/Buchhandlung und Artefakthändler/Juwelier. Baumarkt und Buchhandlung ergänzen die Ortsideen; Juwelier ist ein alternatives Gegenstück zum Elektroladen. Die bisherigen Gegenstücke bleiben erhalten.
 
@@ -301,21 +301,21 @@ Die PDF Paarliste nennt Alchemielabor/Apotheke, Krämerladen/Discounter, Backstu
 | I-045 | PC ist als Plattform genannt; das PDF nutzt den beschreibenden Arbeitstitel Isekai-Handelssimulation. | PDF S. 1. Ergänzt die offenen Eckdaten; endgültiger Titel und Plattformentscheidung bleiben offen. |
 | I-046 | Eine erste spielbare Prüfung enthält zwei Karten, ein Ladenpaar, gemeinsames Lager, getrennte Tageszähler, drei Aktionsarten aus dem PDF und ein kleines Sortiment. | Vorschlag aus PDF S. 7. Ein Ortsbesuch pro Tagesrunde und die Ereignisfolge sind durch E-032 bestätigt. Studium und konkreter Prüfumfang bleiben Vorschläge. Sichere und auffällige Waren prüfen Handel, Akzeptanz und Chaos. |
 | I-047 | Drei Handelsweisen stehen gegenüber: sicherer Alltagshandel, vorsichtige Markterschließung und riskanter Importhandel. | PDF S. 1 und 7. Weniger Gewinn gegen Sicherheit, Gewöhnungszeit gegen Frist und hohe Gewinnchance gegen Chaosrisiko abwägen. |
-| I-048 | Der Wochenmarkt kann alle sieben aktiven Tage jeder Welt stattfinden; seltene Waren und käufliche Informationen ergänzen ihn. | Vorschläge aus PDF S. 3. Der Marktbesuch umfasst die dort vorgesehenen Tätigkeiten als eine Aktion (E-013). Standmiete und besonderes Ereignis aus I-028 und I-029 bleiben erhalten. |
+| I-048 | Der Wochenmarkt kann alle sieben aktiven Tage jeder Welt stattfinden; seltene Waren und käufliche Informationen ergänzen ihn. | Der Siebentagesrhythmus und die seltenen Waren aus dem PDF-Vorschlag sind seit 0.10.0 umgesetzt (E-106 und E-109). Käufliche Informationen bleiben eine Idee. |
 
 ## Fragen zur späteren Ausarbeitung
 
 - **F-18 (geklärt)** umfasst Weltwahl, einen Ortsbesuch über die Stadtkarte oder direkt im eigenen Laden, Rundenende, Ereignis und Tagesbericht (E-032, E-102 und E-103).
 - **F-19:** Verbraucht ein Weltenwechsel einen Zug, und hat er weitere Bedingungen oder Kosten?
 - **F-20:** Welche Gebäude und Funktionen gibt es je Stadtkarte? Zählen der eigene Shop und der Wochenmarkt zum Umfang?
-- **F-21:** Wann findet der Wochenmarkt statt, und wie hängt sein Rhythmus mit der Zeit der aktiven Welt zusammen?
+- **F-21 (geklärt)** umfasst den siebten aktiven Tag jeder Welt und den Kalender (E-106 und E-111).
 - **F-22:** Welche Shops stehen beim Start zur Wahl, worin unterscheiden sie sich, und wie passt die Auswahl zur Erbschaft des Geschäfts?
 - **F-23:** Wie viele magische Fähigkeiten wählt der Spieler beim Start: eine, zwei oder drei?
 - **F-24:** Was bewirken die einzelnen Fähigkeiten, welche Kosten und Grenzen haben sie, und in welchen Welten wirken sie?
 - **F-25:** Wie gelangen Waren zwischen dem gemeinsamen Lager und den jeweiligen Verkaufsbereichen, und wer darf das Lager betreten?
 - **F-26:** Wie bestimmen Warenwahl, Preise und Nachfrage die Verkäufe, und wie entstehen daraus Auswirkungen?
 - **F-27:** Welche Ereignisse können am Rundenende auftreten, und wodurch werden sie ausgelöst?
-- **F-28:** Wie funktionieren Standmiete, Warenangebot und Verkauf auf dem Wochenmarkt?
+- **F-28 (für 0.10.0 geklärt)** umfasst Tagesmiete, drei Standplätze und den Verkauf einzelner Lagerstücke. Die Balance bleibt vorläufig (E-107).
 - **F-29:** Wann gelten Schulden als rechtzeitig getilgt, wann ist die Partie gewonnen oder verloren, und was passiert nach der Tilgung in einer Welt?
 - **F-30:** Wie hoch sind Schulden, Startkapital und laufende Kosten, und welche Währungen gelten?
 - **F-31:** Wie entsteht Produktakzeptanz, wie verändert sie Risiken, und wie wirkt aktive Zeit darauf?

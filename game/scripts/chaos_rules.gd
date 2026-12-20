@@ -22,7 +22,9 @@ const MATERIAL_RISK := {
 	"linen": [0, 0], "cotton": [0, 0], "velvet": [0, 12],
 	"spruce": [0, 0], "ironwood": [4, 0], "moonwood": [12, 0],
 	"fantasy_iron_nails": [0, 0], "magic_nails": [8, 0], "rune_nails": [12, 0],
-	"wool": [0, 0], "spider_silk": [6, 0], "fairy_silk": [12, 0]
+	"wool": [0, 0], "spider_silk": [6, 0], "fairy_silk": [12, 0],
+	"ebony": [0, 20], "titanium": [0, 16], "cashmere": [0, 14], "amber": [0, 18],
+	"dragonwood": [20, 0], "mithril": [16, 0], "phoenix_silk": [14, 0], "star_crystal": [18, 0]
 }
 const EVENTS := {
 	"curiosity": {"demand_percent": 120, "title": "Neugier auf deine Waren",
@@ -60,16 +62,24 @@ static func prototype_from_key(key: String) -> Dictionary:
 static func base_risk(prototype: Dictionary, world: String, legacy: bool = false) -> int:
 	var total := 0
 	for id in prototype.material_ids:
-		total += (LEGACY_MATERIAL_RISK if legacy else MATERIAL_RISK)[id][0 if world == "real" else 1]
+		var risk: Array = LEGACY_MATERIAL_RISK.get(id, [0, 0]) if legacy else MATERIAL_RISK[id]
+		total += risk[0 if world == "real" else 1]
 	return total
 
 static func product_risk(state: GameState, world: String, prototype: Dictionary) -> int:
 	var reduction: int = state.data.worlds[world].familiarity.get(variant_key(prototype), {}).get("reduction", 0)
 	return maxi(0, base_risk(prototype, world) - reduction)
 
+static func _visible_slots(state: GameState, world: String) -> Array:
+	var display: Array = state.data.worlds[world].display
+	var visit: Dictionary = state.data.get("weekly", {})
+	if visit.get("world") == world and visit.rented:
+		return display + visit.slots
+	return display
+
 static func active_variants(state: GameState, world: String) -> Dictionary:
 	var result: Dictionary = {}
-	for slot in state.data.worlds[world].display:
+	for slot in _visible_slots(state, world):
 		if slot != null:
 			var prototype: Dictionary = state.data.prototypes[slot.prototype_id]
 			result[variant_key(prototype)] = prototype
@@ -77,7 +87,7 @@ static func active_variants(state: GameState, world: String) -> Dictionary:
 
 static func offer_risk(state: GameState, world: String) -> int:
 	var total := 0
-	for slot in state.data.worlds[world].display:
+	for slot in _visible_slots(state, world):
 		if slot == null:
 			continue
 		var prototype: Dictionary = state.data.prototypes[slot.prototype_id]

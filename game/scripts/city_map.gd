@@ -51,6 +51,10 @@ func _ready() -> void:
 	_layout.call_deferred()
 
 
+func select_weekly() -> void:
+	_select("weekly")
+
+
 func _select(id: String) -> void:
 	selected = id
 	_style()

@@ -4,14 +4,17 @@ Ein Handelsspiel für Windows. Du führst Omas Tischlerei in zwei Welten und kan
 
 Öffentliches Repository: [OnekoSL/ein-shop-zwei-welten](https://github.com/OnekoSL/ein-shop-zwei-welten), Hauptbranch `main`.
 
-**Stand:** 19. Dezember 2026  
-**Status:** Windows-Testbuild 0.9.0 mit illustrierten Städten, Werkstatt und Geschäftsbuch
+**Stand 20. Dezember 2026**
+
+**Windows-Testbuild 0.10.0** mit Wochenmarkt, Einzelstücken und Aufträgen
 
 **Titel:** „Ein Shop, zwei Welten“ beschreibt die Grundidee. Ein Spieltitel ist noch offen.
 
 ## Einblicke ins Spiel
 
 Du erbst zwei Läden, zwei Küchenstühle und Omas Schulden. Du hast in jeder Welt 365 Tage Zeit, um deinen Laden zu retten. Wähle ein Sortiment, lege Verkaufspreise fest und probiere aus, welche Waren du durch die Tür im Lager mitnehmen kannst.
+
+[![Drei Händler auf dem Wochenmarkt der Fantasywelt](docs/bilder/15-wochenmarkt-magie.png)](docs/bilder/15-wochenmarkt-magie.png)
 
 [![Die Auslage in der Fantasywelt mit Polsterstuhl, Holztruhe und Beistelltisch](docs/bilder/11-werkstatt.png)](docs/bilder/11-werkstatt.png)
 
@@ -40,13 +43,25 @@ Du erbst zwei Läden, zwei Küchenstühle und Omas Schulden. Du hast in jeder We
 
 ## Prototyp starten
 
-Nach dem [Build](docs/entwicklung.md#windows-build-erstellen) die portable ZIP unter `build/windows/EinShopZweiWelten-0.9.0-windows-x64.zip` vollständig entpacken und `EinShopZweiWelten.exe` starten. Ein neues Spiel ersetzt den bisherigen Stand nach Bestätigung.
+Nach dem [Build](docs/entwicklung.md#windows-build-erstellen) die portable ZIP unter `build/windows/EinShopZweiWelten-0.10.0-windows-x64.zip` vollständig entpacken und `EinShopZweiWelten.exe` starten. Ein neues Spiel ersetzt den bisherigen Stand nach Bestätigung.
 
-Spielstände der Formate 1 bis 5 bleiben als freies Spiel ohne Schulden spielbar. Format 6 behält auch laufende Erbschaften und Abrechnungen. Bei älteren Spielständen beginnt das Geschäftsbuch mit dem nächsten Tagesabschluss. Die Umstellung auf Format 7 erfolgt beim ersten erfolgreichen Speichern.
+Die Formate 1 bis 7 bleiben lesbar. Die ersten fünf bleiben im freien Spiel. Ab Format 6 bleiben auch die Erbschaftsdaten erhalten, ab Format 7 das Geschäftsbuch. Frühere Umsätze werden nicht nachträglich geschätzt. Erst das nächste erfolgreiche Speichern schreibt Format 8.
 
 Der Prototyp enthält zwei Stadtkarten, sechs Materialhändler, Bibliotheken, Herstellung, drei Auslagenplätze je Laden, berechnete Verkäufe und automatische Spielstände. Die [Handelsregeln](docs/handelsprototyp-0.3.md), [Chaosregeln](docs/chaoswert.md) und [Händlerreaktionen](docs/reputation-und-gespraeche.md) erklären die Zusammenhänge. Bei Weltchaos 100 in einer der Welten folgt auf den letzten gespeicherten Tagesbericht das Game Over.
 
-### Neu in 0.9.0
+### Neu in 0.10.0
+
+- **[Wochenmarkt](docs/wochenmarkt.md)** an jedem siebten Tag je Welt. Die Weltwahl kündigt den nächsten Markt an. Auf der Stadtkarte links **Wochenmarkt** auswählen und **Betreten** drücken.
+- **Acht seltene Rohstoffe** von zwölf wechselnden Händlern. Schon ein exotischer Posten macht ein Möbelstück zum Einzelstück. Es wird nur einmal verkauft.
+- **Eigener Stand** mit drei Plätzen für 50 € oder 40 S. Die Miete geht sofort ab. Unverkaufte Möbel kehren in das Lager zurück. Du kannst im selben Besuch einkaufen.
+- **Aufträge** mit Vorschuss, verhandelter Lieferfrist und Folgen für das Ansehen. Der [Kalender](docs/bilder/17-kalender.png) zeigt beide Welten. Über **Auftrag** kannst du bestehende Bestellungen ab dem Folgetag im Laden oder am Markt ausliefern.
+- **[Balanceprüfung](docs/gewinnobergrenze.md)** mit sieben Referenzpartien und 30 zusätzlichen Durchläufen. Die bisherigen Schuldenbeträge bleiben bestehen. Auf Leicht und Normal reichen heimische Materialien aus. Auf Schwer braucht die Fantasywelt Importe.
+
+| [Wochenmarkt in unserer Welt](docs/bilder/16-wochenmarkt-alltag.png) | [Anfrage in der Fantasywelt](docs/bilder/18-marktauftrag.png) |
+| --- | --- |
+| ![Drei Marktstände mit knappem Vorrat](docs/bilder/16-wochenmarkt-alltag.png) | ![Ein Auftrag für eine Truhe aus Drachenholz](docs/bilder/18-marktauftrag.png) |
+
+### Seit 0.9.0
 
 - **Zwei illustrierte Städte.** Vom [Titelbild](docs/bilder/14-titel.png) bis zur leicht isometrischen Stadtkarte folgt die [Bildgestaltung](docs/bildgestaltung.md) dem Anime-Bilderbuchstil. Bei Unruhe verändert sich die Stimmung auf den Straßen.
 - **Einrichten und verkaufen.** Die Vorschau zeigt, wie Holz, Stoff und Nägel dein Möbelstück verändern. In der Werkstatt führt ein Klick auf einen der drei Teppiche zum jeweiligen Platz. Kurze Animationen begleiten Herstellung und Verkauf.
@@ -146,10 +161,10 @@ Die aktuelle Ausrichtung liegt auf Handwerksbetrieben mit einfachen Rezepten und
 
 Der Spieler wählt eine Welt, besucht ein Gebäude und beendet nach den Tagesgeschäften die Runde. Besondere Ereignisse erscheinen vor dem Tagesabschluss. Preise ansehen, einkaufen, Rohstoffe verkaufen und Gespräche führen gehören zum Händlerbesuch. Im eigenen Laden werden Waren und Verkaufspreise vorbereitet. Der Ablauf steht in [Spielablauf](docs/spielablauf.md).
 
-Für eine spätere Version ist ein Wochenmarkt mit exotischen Händlern und Kunden geplant. Der Spieler soll dort einkaufen sowie einen eigenen Stand mieten und Waren anbieten können. Die Teilnahme als Verkäufer soll zu einem besonderen Ereignis führen.
+Der [Wochenmarkt](docs/wochenmarkt.md) ist seit 0.10.0 spielbar. Die Miete, Standumsätze und Zahlungen für Aufträge werden im Geschäftsbuch getrennt ausgewiesen.
 
 Für den aktuellen Entwurf sind keine laufenden Betriebskosten vorgesehen (Vorschlag I-067). Wareneinkäufe und die vorgesehene Miete eines eigenen Marktstands bleiben Ausgaben der gewählten Aktionen.
 
 Das PDF ergänzt Berufe, Weiterbildung, Produktakzeptanz, Kundenerwartungen und weitere Optionen. Die Schuldenfristen sind inzwischen konkretisiert: Erster Gläubigerbesuch an Welttag 1, Rückkehr 365 Tage später an Tag 366. Die Varianten zu Startmagie, Tagesaktionen, Ereignissen und Ladenpaaren stehen im [PDF Abgleich](docs/pdf-abgleich.md); eine unveränderte Quellenkopie liegt in `docs/quellen/`.
 
-**F-18** ist geklärt: ein Ortsbesuch pro Tag, Ereignis nach dem Beenden der Runde, Tagesabschluss zuletzt. **F-37** beschreibt Rezepte und Materialverbrauch; **F-25** den Transfer über das Lager. **F-26** hält die Vorfinanzierung in den Einkaufswährungen sowie den Prototypverkauf bei fehlendem Geld fest. Nachfrage- und Wertformeln, Qualität, drei Auslagenplätze, Preisperioden und Analyse sind für 0.3.0 in den [Handelsregeln](docs/handelsprototyp-0.3.md) festgelegt. Chaos und erste wirksame Ereignisse sind seit 0.4.0 umgesetzt. Dumping und erste Rohstoffreaktionen sind seit 0.5.0 umgesetzt. Endgültige Balance, Preisangleichung durch Gewöhnung, Erholung des Ansehens, exotische Wochenmarkt-Einzelstücke und weitere Konkurrenzreaktionen folgen später. Weitere Fragen stehen in [Offene Fragen](docs/offene-fragen.md).
+**F-18** ist geklärt: ein Ortsbesuch pro Tag, Ereignis nach dem Beenden der Runde, Tagesabschluss zuletzt. **F-37** beschreibt Rezepte und Materialverbrauch; **F-25** den Transfer über das Lager. **F-26** hält die Vorfinanzierung in den Einkaufswährungen sowie den Prototypverkauf bei fehlendem Geld fest. Nachfrage- und Wertformeln, Qualität, drei Auslagenplätze, Preisperioden und Analyse sind für 0.3.0 in den [Handelsregeln](docs/handelsprototyp-0.3.md) festgelegt. Chaos und erste wirksame Ereignisse sind seit 0.4.0 umgesetzt. Dumping und erste Rohstoffreaktionen sind seit 0.5.0 umgesetzt. Endgültige Balance, Preisangleichung durch Gewöhnung, weitere Ereignisse und Konkurrenzreaktionen folgen später. Weitere Fragen stehen in [Offene Fragen](docs/offene-fragen.md).

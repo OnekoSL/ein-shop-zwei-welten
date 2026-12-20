@@ -1,43 +1,62 @@
 # Entwicklung und Windows-Testbuild
 
-**Stand:** 19. Dezember 2026  
-**Version:** 0.9.0  
-**Engine:** Godot 4.7.2 Standard, `4.7.2.stable.official.ed1daf0bf`  
-**Ziel:** Windows x86_64, GDScript, Compatibility-Renderer
+**Stand 20. Dezember 2026 · Version 0.10.0**
 
-Der Prototyp enthält zwei Stadtkarten, vollständige Tagesrunden, Materialeinkauf, Bibliothek, Herstellung, Lager, drei Auslagenplätze je Welt sowie Markt- und Verkaufsabrechnung. Version 0.4.0 ergänzt verborgenes Chaos, Gewöhnung und risikogewichtete Ereignisse, die die berechnete Nachfrage verändern. Ein lokaler Spielstand erhält den vollständigen Zustand an Tagesgrenzen. Die vorläufige Balance steht in den [Handelsregeln 0.3.0](handelsprototyp-0.3.md) und [Chaosregeln](chaoswert.md).
+Godot 4.7.2 Standard (`4.7.2.stable.official.ed1daf0bf`), GDScript, Compatibility-Renderer, Windows x86_64.
+
+Die beiden Welten haben eigene Kassen, Auslagen und Tageszähler. Lager, Rezepte und Fähigkeiten sind gemeinsam. In 0.10.0 kommen der **Wochenmarkt**, die Herstellung von **Einzelstücken**, **Lieferaufträge** und die Erholung des Händleransehens hinzu. Die Gestaltung ist für die [Städte und die Werkstatt](bildgestaltung.md) sowie den [Wochenmarkt](bildgestaltung-wochenmarkt.md) dokumentiert.
 
 ## Spielen
 
-Version 0.9.0 zeigt die Städte und die Werkstatt im [Anime-Bilderbuchstil](bildgestaltung.md). In der **Auslage** öffnet ein Klick auf einen Teppich oder ein Möbel den zugehörigen Platz. **Herstellen** zeigt eine Vorschau der gewählten Materialien. Sechs Händler haben Porträts und beantworten persönliche Fragen. Ihr Ton ändert sich mit dem Ansehen.
+Die portable ZIP unter `build/windows/EinShopZweiWelten-0.10.0-windows-x64.zip` vollständig entpacken und `EinShopZweiWelten.exe` starten. EXE, PCK und Begleitdateien zusammenlassen. Neben der ZIP liegt die SHA-256-Datei. Der Build gehört nicht ins Repository.
 
-**Geschäftsbuch** fasst abgeschlossene Besuche zusammen. Der Filter wählt die besuchte Welt. Jeder Verkauf behält seine Materialkosten in beiden Einkaufswährungen. Die Kurven zeigen das kumulierte Betriebsergebnis pro Währung. Schuldenzahlungen stehen separat unter der Übersicht. **Buchungen** zeigt die einzelnen Tage. **Omas Brief** bleibt in Erbschaftspartien während des Spiels erreichbar. Escape schließt die Leseansicht und erhält laufende Eingaben.
+### Vom Erbe zum ersten Verkauf
 
-Version 0.8.0 startet mit [Omas Erbe](spielstart-und-geschichte.md). Leicht und Normal sind mit örtlichen Rohstoffen lösbar. Schwer verlangt für das gute Ende den Handel zwischen beiden Welten. Die Schwierigkeit legt die Forderungen fest und bleibt während der Partie unverändert.
+1. **Neues Spiel** öffnet die Wahl der Schwierigkeit. Die Auswahl legt die beiden Forderungen für die ganze Partie fest. Ein vorhandener Stand wird erst nach Bestätigung und erfolgreicher Speicherung ersetzt. [Omas Brief](spielstart-und-geschichte.md) kostet keinen Spieltag.
+2. **Welt wählen**, auf der Stadtkarte das gewünschte Gebäude auswählen und **Betreten** drücken. Pro Welttag gibt es einen Besuch. Mit bestückter Auslage führt **Direkt zum Laden** sofort in den eigenen Laden. Diese Abkürzung entfällt bei fälliger oder bereits erfolgter Abrechnung.
+3. Im Laden zwischen **Herstellen**, **Lager**, **Auslage** und **Konkurrenz** wechseln. Bei einem offenen Lieferauftrag gibt es zusätzlich **Auftrag**. In der Auslage einen Teppich oder ein Möbel anklicken, ein Lagerstück auswählen und einen Preis in Euro oder Silbergroschen eingeben. Komma oder Punkt und bis zu zwei Nachkommastellen sind zulässig. Änderungen eines bestehenden Angebots erst mit **Preis setzen** übernehmen.
+4. **Runde beenden** öffnet an ruhigen Tagen sofort den Bericht. **Einzelheiten anzeigen** schlüsselt Verkäufe und Buchungen auf. Unter anderem bei Gläubigerbesuchen, Standmiete, Lieferung, Fristablauf, Dumping oder Chaosende führt **Weiter zum Tagesabschluss** zum gespeicherten Bericht.
+5. **Nächste Runde** öffnet die Weltwahl mit Kassenstand, Forderung und Fehlbetrag. Nur die besuchte Welt zählt weiter. **Fortsetzen** lädt die letzte gespeicherte Tagesgrenze oder den noch ungelesenen Brief.
 
-Version 0.7.1 erlaubt den [Rohstoffverkauf](handel-und-waehrungen.md#rohstoffe-verkaufen). Beim ursprünglichen Händler eine Menge wählen und den angezeigten Erlös prüfen. **Verkaufen** schreibt die Hälfte des festen Basispreises je Posten in der Einkaufswährung gut. Der Betrag ist sofort verfügbar. Der Händlerbesuch und die Rücknahme werden mit dem Tagesabschluss gespeichert.
+**Erste Verkäufe zum Ausprobieren.** Beide Kassen sind leer. Am ersten Tag unserer Welt den Kiefernstuhl im eigenen Laden für 20 € ausstellen. Am ersten Tag der Fantasywelt den Fichtenstuhl für 15 S anbieten. Beide Male wird das geerbte Exemplar selbst verkauft. Am zweiten Tag jeder Welt aus dem örtlichen Holz und den örtlichen Eisennägeln einen neuen Stuhl herstellen und zum selben Preis ausstellen. Jetzt bleiben beide Stühle in der Auslage. Die Kassen enthalten 44 € und 22 S.
 
-Version 0.7.0 ergänzt das Game Over bei Weltchaos 100 einer Welt. Der letzte Tag wird vollständig abgerechnet und gespeichert. Im Bericht führt **Zum Spielende** zum Endbildschirm. **Spielende ansehen** öffnet direkt das gespeicherte Ende.
+**Waren und Wissen.** Bei Sägewerk, Schmied und Schneider die Menge wählen und den Kauf abschließen. Beim [Rohstoffverkauf](handel-und-waehrungen.md#rohstoffe-verkaufen) zahlt der ursprüngliche Händler für unverbaute reguläre Rohstoffe 50 % des festen Basispreises. In der Bibliothek einmal pro Besuch lernen und zusätzlich Rezepte kaufen. Analyse lässt sich in der Fantasybibliothek lernen.
 
-Version 0.6.0 begrenzt Chaos auf 100, belohnt ungewöhnliche Angebote im Bereich 20 bis 40 bei niedriger Weltunruhe und ergänzt langsame Erholung. Bei Materialhändlern öffnet **Über die Lage sprechen** Hinweise auf die aktuellen Auswirkungen, ohne einen zusätzlichen Tageszug zu verbrauchen.
+### Wochenmarkt und Aufträge
 
-Version 0.5.0 ergänzt Dumpingprüfung, lokale Vergleichskosten und die ersten Händlerreaktionen. Wiederholte Dumpingangebote verteuern benötigte örtliche Rohstoffe; die neuen Preise gelten ab dem nächsten aktiven Welttag. Regeln und vorläufige Testwerte stehen in [Reputation und Gespräche](reputation-und-gespraeche.md).
+Über **Kalender** neben **Geschäftsbuch** die aktuelle und die kommende Woche beider Welten prüfen. Der Markt findet an den örtlichen Tagen 7, 14, 21 und so weiter statt. Wer an diesem Tag den Markt besuchen möchte, wählt links auf der Stadtkarte **Wochenmarkt** und dann **Betreten**. Der Besuch ersetzt den Ladenbesuch. Die Ladenauslage verkauft an diesem Tag nichts, beeinflusst aber weiterhin Chaos und Gewöhnung.
 
-Die portable ZIP liegt unter `build/windows/EinShopZweiWelten-0.9.0-windows-x64.zip`. Vollständig entpacken und `EinShopZweiWelten.exe` starten. EXE, PCK und Begleitdateien bleiben zusammen. Eine SHA-256-Datei liegt neben der ZIP. Buildausgaben werden nicht ins Repository übertragen.
+| Register | Bedienung und Wirkung |
+| --- | --- |
+| **Marktgasse** | Drei von sechs Händlern bieten drei verschiedene exotische Rohstoffe der Welt an. Pro Ware sind ein oder zwei Posten verfügbar. Jeder Klick auf **Kaufen** legt einen Posten ins gemeinsame Lager. Dafür ist kein Stand nötig. Marktwaren haben keinen Rückkauf. |
+| **Mein Stand** | Für 50 € oder 40 S einen Stand für diesen Tag mieten. Maximal drei Lagerstücke auswählen, den Preis festlegen und **Anbieten** drücken. Einkaufen bleibt im selben Besuch möglich. Die Kundschaft zahlt für bevorzugte Möbel bis zu 20 % mehr. Jedes ausgestellte Stück kann einmal verkauft werden. Unverkaufte Möbel kehren abends ins Lager zurück. |
+| **Auftrag** | Nach der Miete öffnet sich eine neue Bestellung, sofern verfügbar. **Annehmen**, **Verhandeln** oder **Auftrag ablehnen** wählen. Über **Auftrag beantworten** lässt sich eine ausstehende Entscheidung wieder öffnen. Eine laufende Bestellung hat am Folgemarkt Vorrang. Am letzten Markt vor der Abrechnung gibt es keinen neuen Auftrag. |
 
-1. **Neues Spiel** öffnet die Wahl der Schwierigkeit. Ein vorhandener Stand wird erst nach Auswahl, Bestätigung und erfolgreicher Speicherung ersetzt. Omas Brief kostet keinen Spieltag.
-2. **Welt wählen**, ein Gebäude auf der Karte auswählen und mit **Betreten** bestätigen. Damit sind Welt und einziger Besuch für diesen Tag festgelegt. Mit bestehender Auslage führt **Direkt zum Laden** ohne Stadtkarte zum selben Ladenbesuch. Bei fälliger oder bereits erfolgter Abrechnung entfällt diese Möglichkeit.
-3. Beim Händler Mengen wählen und kaufen; in der Bibliothek einmal lernen und zusätzliche Rezepte kaufen. Im eigenen Laden zwischen **Herstellen**, **Lager**, **Auslage** und **Markt** wechseln. Zum Ausstellen einen eigenen Prototyp und einen ausdrücklich eingegebenen Preis verwenden. Komma und Punkt mit höchstens zwei Nachkommastellen sind erlaubt.
-4. **Runde beenden** zeigt an ruhigen Tagen sofort den Bericht. **Einzelheiten anzeigen** öffnet die Aufschlüsselung. Beim Gläubigerbesuch, bei besonderen Ereignissen, Dumping oder Chaosende bleibt **Weiter zum Tagesabschluss** erforderlich. Nur der besuchte eigene Laden verkauft. Bestückte Auslagen tragen auch an Einkaufstagen zu Chaos und Gewöhnung bei. Erst nach erfolgreichem Speichern werden Verkäufe, Chaos, Gewöhnung und erhöhter Welttag übernommen.
-5. **Nächste Runde** öffnet die Weltwahl. Dort sind Kassenstand, Forderung und Fehlbetrag pro Welt sichtbar. **Fortsetzen** lädt die letzte gespeicherte Tagesgrenze oder den noch ungelesenen Brief.
-6. **Zur Abrechnung** zieht die jeweilige Schuld zu Beginn von Tag 366 automatisch ein. Bei Nichtzahlung geht der Laden mit seiner Auslage verloren. Das gemeinsame Lager und vorhandenes Restgeld bleiben nutzbar.
-7. Nach der ersten Zahlung erlaubt **Für immer hierbleiben** einen freiwilligen Teilerfolg mit Bestätigung. Wer sich erst später entscheiden möchte, wählt **Weiter zur Weltwahl**. Bis zur zweiten Abrechnung öffnet **Zurückkehren** wieder dieselbe Entscheidung. Es gibt keine neuen Handelstage im abgerechneten Laden. Das Hauptmenü öffnet über **Spielende ansehen** jedes [gespeicherte Ende](spielenden.md).
+Schon ein exotischer Bestandteil macht ein Möbel zum **Einzelstück**. Es lässt sich im eigenen Laden ausstellen oder am Stand anbieten. Ein erfolgreicher Verkauf entfernt das Exemplar und schreibt den vollen Preis gut. Die Materialien sind bereits bezahlt. Ohne Nachfrage bleibt das Einzelstück im Laden ausgestellt.
 
-Maus, Tab, Umschalt+Tab, Enter und Leertaste bedienen die Schaltflächen. Escape führt zum Hauptmenü; während einer begonnenen Runde erscheint vorher eine Rückfrage. Fensterschließen verwendet dieselbe Rückfrage. In Dialogen ist zunächst Abbrechen bzw. Zurück fokussiert. An der Weltwahl und nach gespeichertem Tagesabschluss kann man ohne Verlustwarnung verlassen. Startgröße 1280 × 720, Mindestgröße 960 × 540, maximierbar.
+| Entscheidung | Gesamtpreis in unserer Welt | Gesamtpreis in der Fantasywelt | Lieferfrist |
+| --- | ---: | ---: | --- |
+| Annehmen | 75 € | 60 S | Bis zum nächsten Markttag einschließlich, sieben örtliche Folgetage |
+| Verhandeln | 90 € | 72 S | Bis einschließlich des dritten örtlichen Folgetags |
+| Ablehnen | – | – | Keine Verpflichtung |
 
-Lange Warenlisten und Berichte lassen sich per Mausrad lesen. Ist der Listenbereich per Tab fokussiert, scrollen Pfeiltasten, Bild auf/ab sowie Pos1/Ende. Tab auf ein Eingabefeld oder eine Schaltfläche bringt dieses Element automatisch ins Sichtfeld.
+Ein Viertel des Gesamtpreises fließt sofort als Vorschuss. Der Kalender nennt Möbel, Holzart, Frist und Restzahlung. Je nach Kundenwunsch kann die Bestellung eine Holztruhe oder ein Beistelltisch sein, sobald das passende Rezept bekannt ist. Sonst wird ein Küchenstuhl bestellt. Am ersten Markt wird Eichenholz bzw. Fichtenholz verlangt, am zweiten Ebenholz bzw. Drachenholz. Danach wechseln sich die Holzwünsche ab. Das gewünschte exotische Holz ist am Auftragstag erhältlich. Die Nägel sind frei wählbar.
 
-**Erste Verkäufe.** Beide Kassen sind leer. Am ersten Tag unserer Welt den Kiefernstuhl im eigenen Laden für 20 € ausstellen. Am ersten Tag der Fantasywelt den Fichtenstuhl für 15 S anbieten. Beide Male wird das geerbte Exemplar selbst verkauft. Am zweiten Tag jeder Welt aus dem örtlichen Holz und den örtlichen Eisennägeln einen neuen Stuhl herstellen und zum selben Preis ausstellen. Bei diesen Preisen bleiben die beiden neuen Stühle in der Auslage. Die Kassen enthalten jetzt 44 € und 22 S.
+Ab dem Folgetag in der Auftragswelt im eigenen Laden **Auftrag → Aus dem Lager liefern** wählen. Ein passendes vorhandenes Exemplar genügt. Auch Herstellung und Lieferung im selben Ladenbesuch sind möglich. Eine noch gültige Bestellung kann am nächsten Markt ohne erneute Standmiete abgegeben werden. Die Lieferung entfernt das Möbel und bringt die Restzahlung. Bei Verzug bleibt der Vorschuss erhalten, der Auftrag verfällt und das örtliche Ansehen sinkt um bis zu fünf Punkte.
+
+### Geschäftsbuch und Spielende
+
+**Geschäftsbuch** zeigt Einnahmen, Ausgaben und kumuliertes Betriebsergebnis pro Währung. Der Filter wählt die besuchte Welt. Produktionskosten können aus beiden Kassen stammen. Standverkäufe, Aufträge und Standmieten werden getrennt ausgewiesen. **Buchungen** zeigt die einzelnen Tage. Schuldenzahlungen stehen separat unter der Übersicht.
+
+**Zur Abrechnung** zieht die jeweilige Schuld zu Beginn des örtlichen Tages 366 automatisch ein. Bei Nichtzahlung geht der Laden mit seiner Auslage verloren. Das gemeinsame Lager und vorhandenes Restgeld bleiben nutzbar. Es gibt keine weiteren Handelstage in der abgerechneten Welt. Leicht und Normal sind mit örtlichen Rohstoffen lösbar. Auf Schwer erfordert das gute Ende [Handel zwischen den Welten](gewinnobergrenze.md).
+
+Nach der ersten Zahlung erlaubt **Für immer hierbleiben** einen freiwilligen Teilerfolg mit Bestätigung. **Weiter zur Weltwahl** verschiebt die Entscheidung. Bis zur zweiten Abrechnung öffnet **Zurückkehren** wieder dieselbe Wahl. Erreicht das Weltchaos in einer Welt 100, endet die gesamte Partie nach dem letzten gespeicherten Tagesbericht. **Zum Spielende** öffnet den Endbildschirm. Im Hauptmenü führt **Spielende ansehen** direkt zum [gespeicherten Ende](spielenden.md).
+
+### Bedienung
+
+Maus, Tab, Umschalt+Tab, Enter und Leertaste bedienen die Schaltflächen. Escape schließt zunächst Kalender, Brief oder Geschäftsbuch und erhält laufende Eingaben. Im Spiel führt Escape zum Hauptmenü. Bei einer begonnenen Runde erscheint vor dem Verwerfen eine Rückfrage, ebenso beim Fensterschließen. In Dialogen ist zunächst Abbrechen bzw. Zurück fokussiert. Die Weltwahl und den gespeicherten Tagesabschluss kann man ohne Verlustwarnung verlassen.
+
+Lange Listen und Berichte per Mausrad lesen. Bei fokussiertem Listenbereich scrollen Pfeiltasten, Bild auf/ab sowie Pos1/Ende. Tab auf ein Eingabefeld oder eine Schaltfläche bringt das Element ins Sichtfeld. Das Fenster startet mit 1280 × 720, lässt sich maximieren und hat eine Mindestgröße von 960 × 540.
 
 ## Entwicklungsumgebung einrichten
 
@@ -91,7 +110,20 @@ Godots `user://`-Verzeichnis liegt außerhalb der EXE und des Repositorys. Edito
 
 Der neue Zustand einschließlich Handelsbericht wird zunächst vorbereitet, in eine temporäre Datei geschrieben und geprüft. Nur ein gültiger bisheriger Hauptstand darf die Sicherung ersetzen. Danach wird die neue Datei veröffentlicht. Beim Fehler bleibt die laufende Runde vor dem Abschluss; **Erneut versuchen** speichert denselben vorbereiteten Zustand ohne doppelte Verkäufe oder Tagesfortschreibung. Über **Zurück** lässt sich der Dialog schließen und der ungespeicherte Tag anschließend bewusst verwerfen. Fortsetzen stellt dann auch Geld, Materialien, Lernen, Analyse und Auslagen der letzten gespeicherten Tagesgrenze wieder her.
 
-Fehlende, beschädigte und inkompatible Spielstände werden unterschieden. Fortsetzen ist ohne gültigen Hauptstand deaktiviert. Bei gültiger Sicherung erscheint **Sicherung wiederherstellen**, ebenfalls mit Bestätigung. Es gibt keine automatische Rücksetzung oder stillschweigende Wiederherstellung. Kompatible Spielstände aus 0.2.0 bis 0.7.1 (Formate 1 bis 5) werden beim Laden im Speicher in Format 7 überführt. Sie bleiben im freien Spiel ohne Gläubiger, Brief und Frist. Bei Version 0.8.0 (Format 6) bleiben der bisherige Modus und alle vorhandenen Erbschaftsdaten erhalten. Das Geschäftsbuch beginnt bei allen übernommenen Partien mit dem nächsten abgeschlossenen Tag. Bereits eingetretene Chaosenden gelten weiter. Bestände, Fähigkeiten und gespeicherte Qualitäten bleiben erhalten. Erst der nächste erfolgreiche Speichervorgang ersetzt die Datei und sichert vorher das Original. Unbekannte Material-/Rezept-IDs oder mehr als drei bestehende Auslagenangebote führen zu einer verständlichen Fehlermeldung. Version 0.1.0 hatte keine Spielstände.
+Fehlende, beschädigte und inkompatible Spielstände werden unterschieden. Ohne gültigen Hauptstand bleibt **Fortsetzen** deaktiviert. Bei gültiger Sicherung erscheint **Sicherung wiederherstellen** mit Bestätigung. Es gibt keine automatische Rücksetzung oder stillschweigende Wiederherstellung.
+
+### Umstieg auf Format 8
+
+`GameState.decode` prüft zuerst das ursprüngliche Format. Die Umstellung erfolgt im Speicher. Erst der nächste erfolgreiche Speichervorgang ersetzt die Datei und sichert das Original. Tageszähler, Materialbestand, Fähigkeiten, Auslagen, Qualitäten, gespeicherte Berichte und bereits eingetretene Spielenden bleiben erhalten. Abrechnung und gespeicherter Spielmodus gelten unverändert weiter.
+
+| Ausgangsversion | Was beim Laden geschieht |
+| --- | --- |
+| 0.2.0 bis 0.7.1, Formate 1 bis 5 | Die Partie bleibt im freien Spiel ohne Gläubiger, Brief und Frist. Die erste neue Buchung entsteht beim nächsten abgeschlossenen Besuch. |
+| 0.8.0, Format 6 | Erbschaft, Fristen und Zahlungsergebnisse bleiben erhalten. Das Geschäftsbuch beginnt beim nächsten abgeschlossenen Besuch. |
+| 0.9.0, Format 7 | Bestehende Buchungen einschließlich des bisherigen Übernahmestatus bleiben erhalten. Die neun Felder jeder früheren Zeile behalten ihre Bedeutung. |
+| 0.10.0, Format 8 | Laden nach Prüfung der aktuellen Daten. Offene Aufträge und Fortschritte bei der Erholung des Ansehens werden fortgesetzt. |
+
+Für jedes ältere Format beginnen beide Welten mit `order = {}` und `fair_days = 0`. Steht eine Welt beim Laden beispielsweise vor Tag 7 oder 14, ist der Wochenmarkt sofort erreichbar. Für vergangene Tage werden keine Aufträge oder Marktumsätze ergänzt. Unbekannte Material- oder Rezept-IDs und mehr als drei Auslagenplätze je Welt führen zu einer Fehlermeldung. Version 0.1.0 hatte keine Spielstände.
 
 ## Aufbau und Schnittstellen
 
@@ -104,75 +136,113 @@ Fehlende, beschädigte und inkompatible Spielstände werden unterschieden. Forts
 - **WorkshopView** und **FurnitureArt** verwenden dieselben Rezept- und Materialdaten für die drei Auslagenplätze, das Lager und die Vorschau. **ShopEffect** zeichnet Hammer und Münzen. **MerchantPortrait** liest sechs Motive aus einem gemeinsamen Bild.
 - **LedgerRules** erzeugt, validiert und summiert Tagesbuchungen. **LedgerView** und **LedgerChart** zeigen Verlauf und Buchungen an. Der direkte Ladenbesuch nutzt `choose_world(id, true)` einschließlich der regulären Preisberechnung.
 - **TradeView** stellt Händler, Bibliothek und Ladenregister dar. Auswahl, Preiseingaben, Listenposition und Fokus bleiben bei Besuchsaktionen erhalten. Benutzerwünsche gehen über App an die validierten Session-Aktionen `buy_material`, `sell_material`, `learn`, `buy_recipe`, `craft`, `analyze`, `exhibit`, `withdraw` und `set_price`. Fehler werden über `action_failed` angezeigt.
-- **GameCatalog** hält Material-, Rezept-, Händler- und Testparameter zentral. **TradeRules** berechnet Qualität, Wert, Limit, Stückkosten und Abrechnung auf einer Zustandskopie. **MarketRules** berechnet die Nachfrage unabhängig von Finanzierung und Ladenposition.
+- **MarketCalendar** zeigt beide Wochenfolgen und die lokalen Lieferfristen. **WeeklyView** ergänzt `TradeView` um Marktgasse, Stand und Auftrag. Die Abgabe im eigenen Laden und am Markt verwendet dieselbe Prüfung.
+- **WeeklyMarket** leitet die drei Händler aus `event_seed`, Welt und lokaler Woche ab. Ein eigener Zufallsgenerator zieht ohne Zurücklegen. Angebot, Bestand und Kundenwunsch bleiben beim erneuten Öffnen desselben Tages reproduzierbar. Je nach Kunde gelten Einzelstücke, Stühle oder Tische und Truhen als bevorzugt. Die Zahlungsgrenze je Standplatz beträgt höchstens 240 € bzw. 200 S.
+- **GameSession** prüft `visit("weekly")` separat. Die fünf dauerhaft zugänglichen Orte in `GameState.LOCATIONS` bleiben unverändert. `buy_weekly`, `rent_stall`, `stall_exhibit`, `stall_withdraw` und `stall_price` gelten nur beim Marktbesuch. `answer_order` verarbeitet `accept`, `negotiate` und `decline`. `deliver_order` verlangt ein passendes Lagerstück in der richtigen Welt innerhalb der Frist.
+- **GameCatalog** trennt die acht exotischen Materialien in `EXOTIC_ROWS` von den regulären Rohstoffen und ihrer wöchentlichen Preisliste. Die Händlerkennung `market` bezeichnet die Bezugsquelle der Exoten. **TradeRules** erkennt Einzelstücke an den Material-IDs. **MarketRules** berechnet ihre Ladennachfrage separat, damit ein Einzelangebot die Nachfrage nach Serienmöbeln nicht erhöht.
 
 **Migration älterer Chaoswerte.** Für Formate 1 bis 4 gelten weiterhin die Umrechnungen aus Version 0.6.0. Bestände, Auslagen, Qualität und historische Berichte bleiben erhalten. Weltchaos wird auf 100 begrenzt; Gewöhnung wird proportional auf die neue Materialskala übertragen, angebrochene Gewöhnungsfolgen bleiben erhalten. Erholung beginnt bei 0. Vor Format 3 beginnen Chaos und Gewöhnung bei 0, vor Format 4 das Händleransehen bei 100 ohne Verstöße. Erst erfolgreiches Speichern ersetzt die alte Datei und sichert ihr Original.
 
 **ChaosRules** kapselt Materialrisiken, Warenart-Schlüssel, gedeckelte Auslagensumme, Wachstum, Erholung, Gewöhnung, Zufallsereignisse und Nachfragewirkung. **MerchantDialogue** erzeugt ausschließlich lesende, zustandsabhängige Gesprächshinweise. `end_round` bereitet den Folgezustand mit Tagesbericht und Buchung einmalig vor. Bei `can_combine_event()` ruft die App `finish_event` automatisch auf. Schlägt das Speichern fehl, bleibt derselbe vorbereitete Tag zur Wiederholung erreichbar.
 
-**ReputationRules** bewertet Angebote am eigenen Ladenbesuch: mindestens 20 % unter Produktwert oder unter lokalen Vergleichskosten. Der reguläre Wochenpreis vergleichbarer lokaler Materialien bildet die Kostenbasis ohne Währungstausch oder Rückkopplung aus Aufschlägen. Nach wiederholten Verstößen steigen nur die Preise tatsächlich benötigter örtlicher Rohstoffe. `choose_world` veröffentlicht die neuen Preise; `end_round` bereitet Händlerreaktion, Chaos und Verkauf gemeinsam vor. Regeln und Testwerte: [Reputation und Gespräche](reputation-und-gespraeche.md).
+**ReputationRules** erkennt Dumping bei einem Ladenbesuch, wenn ein Angebot mindestens 20 % unter dem örtlichen Produktwert oder unter den lokalen Vergleichskosten liegt. Die Vergleichsrechnung nutzt reguläre Wochenpreise und für Exoten den Basispreis des örtlichen Gegenstücks. Aufschläge betreffen nur benötigte reguläre Rohstoffe der Welt. Nach drei fairen Ladenöffnungen mit belegter Auslage steigt das Ansehen um bis zu einen Punkt und jede Materialwarnung sinkt um eine Stufe. Andere Besuche und leere Auslagen pausieren die Zählung. Dumping und verpasste Lieferfristen setzen sie auf null. Die Preise werden bei `choose_world` neu veröffentlicht. Weitere Einzelheiten stehen unter [Reputation und Gespräche](reputation-und-gespraeche.md).
 
-### Speicherformat 7
+### Speicherformat 8
 
 | Feld | Inhalt |
 | --- | --- |
+| `format_version` | Ganzzahl 8 |
 | `inheritance` | Im freien Spiel leer. Sonst `difficulty`, `amounts` in Cent bzw. Pfennig, `letter_read` und je Welt ein Eintrag in `results` mit `open`, `paid`, `lost` oder `abandoned`. |
-| `ledger` | `migrated` kennzeichnet übernommene Partien ohne frühere Buchungen. Jede Zeile in `entries` enthält Welt, Welttag, Ort, Ladenumsatz, Rohstoffverkauf, Materialeinkauf, Rezeptkauf und die beiden Herstellungskosten in Cent und Pfennig. |
-| `money` | `eur_cent` und `fantasy_pfennig`, nichtnegative Ganzzahlen |
-| `event_seed` | Gespeicherter Partiezufall; zusammen mit Welt und Welttag Grundlage des reproduzierbaren Ereigniswurfs |
-| `inventory` | `materials`: Material-ID → positive Anzahl; `prototype_ids`: eindeutige Exemplar-IDs |
-| `prototypes` | Exemplar-ID → `recipe_id`, `material_ids`, gespeicherte `quality`, `created_order`, `analyzed` |
+| `ledger` | `migrated` kennzeichnet übernommene Partien ohne frühere Buchungen. Jede Zeile in `entries` enthält Welt, Welttag, Ort, Ladenumsatz, Rohstoffverkauf, Materialeinkauf, Rezeptkauf und die beiden Herstellungskosten in Cent und Pfennig. Bei Marktbesuchen und Auftragslieferungen folgen drei weitere Beträge für Standmiete, Standumsatz und Auftragszahlungen. |
+| `money` | `eur_cent` und `fantasy_pfennig` als nichtnegative Ganzzahlen |
+| `event_seed` | Gespeicherter Partiezufall für reproduzierbare Tagesereignisse und Markthändler |
+| `inventory` | `materials` ordnet jeder Material-ID eine positive Anzahl zu. `prototype_ids` enthält eindeutige Exemplar-IDs. |
+| `prototypes` | Je Exemplar-ID die Felder `recipe_id`, `material_ids`, gespeicherte `quality`, `created_order` und `analyzed` |
 | `next_prototype_id` | Fortlaufender Zähler für eindeutige IDs und die feste Erstellreihenfolge |
 | `skills`, `recipes` | Gemeinsame Fähigkeitswerte und eindeutige bekannte Rezept-IDs |
-| `worlds` | Genau `real` und `fantasy`, jeweils `day` ab 1, `display`, `price_week`, aktuelle `prices`, `chaos` (0 bis 100), `recovery_days` (0 bis 2), `familiarity`, `reputation` und `dumping_materials` |
-| `familiarity` | Rezept plus sortierte Material-IDs → dauerhafte `reduction` und unvollständige `streak` (0 bis 2) |
-| `reputation`, `dumping_materials` | Verborgenes örtliches Händleransehen 0 bis 100 sowie Material-ID → erfasste Dumping-Angebotstage (1 bis 6, gedeckelt) |
-| Auslagenplatz | Drei feste Einträge je Welt; `null` für leer, sonst `prototype_id` und lokaler `price_minor` in Cent/Pfennig |
-| `last_summary` | Anfangs leer; später Welt, Ort, abgeschlossener Tag, `start_money`, `end_money`, `transactions`, `sales`, `costs`, `income`, `event_id`, interne `chaos`-Diagnose und `dumping` mit Angeboten/Prüfgründen sowie neu erhöhten Materialien. Alte migrierte Berichte bleiben ohne neue Felder lesbar. |
+| `worlds` | Genau `real` und `fantasy`. Jede Welt enthält `day` ab 1, `display`, `price_week`, aktuelle `prices`, `chaos` (0 bis 100), `recovery_days` (0 bis 2), `familiarity`, `reputation`, `dumping_materials`, `fair_days` und `order`. |
+| `familiarity` | Rezept plus sortierte Material-IDs bestimmen die Warenart mit dauerhafter `reduction` und unvollständiger `streak` (0 bis 2). |
+| `reputation`, `dumping_materials`, `fair_days` | Örtliches Händleransehen (0 bis 100), erfasste Dumpingtage je Material (1 bis 6) und bisherige faire Öffnungstage (0 bis 2) |
+| `order` | Leer oder ein lokaler Auftrag mit `recipe_id`, `material_id`, `start`, `due`, `advance` und `total`. Die Frist enthält den letzten zulässigen Liefertag. |
+| `display` | Drei feste Einträge je Welt. Leere Plätze enthalten `null`, belegte `prototype_id` und `price_minor` in örtlicher Währung. |
+| `last_summary` | Anfangs leer. Später enthält der Bericht Welt, Ort, Tag, `start_money`, `end_money`, `transactions`, `sales`, `costs`, `income`, `event_id`, interne `chaos`-Diagnose und `dumping`. Einzelstücke tragen in `sales` das Merkmal `unique`. Historische Berichte bleiben lesbar. |
+| `last_summary.weekly` | Bei einem Marktbesuch, einer Lieferung oder einem Fristablauf enthält der Bericht `rented`, `customer`, `choice`, `results`, `delivered` und `expired`. Die abgeschlossene Lieferung enthält zusätzlich die Restzahlung `payment`. |
 
-Validierung prüft Pflichtfelder, Katalog-IDs, Typen, Wertebereiche, Preislisten, Handelsbericht, eindeutige Erstellreihenfolge und Exemplarzuordnung. Jedes gebaute Exemplar gehört genau einem Lager-/Auslagenplatz; verwaiste oder mehrfach zugeordnete Exemplare werden abgewiesen. Ganzzahlige JSON-Zahlen werden nach dem Laden in Integer überführt; ältere gebrochene Qualitätswerte bleiben erhalten. Technische Obergrenze numerischer Zustandswerte: 10¹²; keine Spielbalancegrenze. Orts-IDs: `shop`, `smith`, `sawmill`, `tailor`, `library`.
+Während des Marktbesuchs liegen gekaufte Mengen, Standplätze und die Entscheidung im vorläufigen `state.data.weekly`. Das Einsetzen am Stand nimmt ein Exemplar vorübergehend aus der Lagerliste. Beim Abschluss entfernt die Session verkaufte Stücke, legt die übrigen zurück und verwirft den temporären Bereich. Ein Spielstand mit laufendem Marktbesuch wird abgewiesen.
+
+Der Tagesbericht führt `weekly_purchase` und `stall_rent` als Ausgaben sowie `stall_sale`, `order_advance` und `order_delivery` als Einnahmen in `transactions`. Das Geschäftsbuch zählt Markteinkäufe zu den Materialeinkäufen. Vorschuss und Restzahlung gehören jeweils zum tatsächlichen Zahlungstag. Standverkäufe werden getrennt von Ladenumsätzen geführt.
+
+Die Validierung prüft Pflichtfelder, IDs, Wertebereiche, Preislisten, Handelsbericht, Erstellreihenfolge und Eigentum. Jedes gespeicherte Exemplar liegt entweder im Lager oder auf genau einem Auslagenplatz. Die Prüfung umfasst auch Auftragspreise und -fristen sowie die Übereinstimmung von Marktbuchungen, Zahlungseingängen und Tagesbilanz. Ganzzahlige JSON-Zahlen werden beim Laden in Integer überführt. Ältere gebrochene Qualitätswerte bleiben erhalten. Die technische Obergrenze für numerische Zustandswerte beträgt 10¹². Zu den Orts-IDs `shop`, `smith`, `sawmill`, `tailor` und `library` kommt an Markttagen `weekly` hinzu.
 
 Git führt Quellen, Ressourcen, UID-Dateien, Dokumentation und Werkzeuge. `.tools/`, `game/.godot/`, `build/` und `tmp/` sind ausgeschlossen. Das öffentliche Repository ist [OnekoSL/ein-shop-zwei-welten](https://github.com/OnekoSL/ein-shop-zwei-welten); `main` folgt `origin/main`.
 
 ## Prüfungen wiederholen
 
-Zustands- und Speichertests ohne Fenster:
+Alle Befehle im Projektstamm in PowerShell 7 ausführen. Beim ersten Durchlauf oder nach dem Hinzufügen neuer Skripte und Bilder das Projekt importieren. Die folgenden Tests verwenden eigene Speicherverzeichnisse.
 
 ```powershell
-$qaScript = (Resolve-Path .\tools\qa_state.gd).Path
-$qaOutput = Join-Path (Get-Location) 'build\qa\state'
-& .\.tools\godot-4.7.2\Godot_v4.7.2-stable_win64_console.exe --headless --path .\game --script $qaScript -- $qaOutput
+$engine = (Resolve-Path .\.tools\godot-4.7.2\Godot_v4.7.2-stable_win64_console.exe).Path
+$out = Join-Path (Get-Location) 'build\qa\version-0100'
+& $engine --headless --path .\game --editor --import
+if ($LASTEXITCODE -ne 0) { throw 'Projektimport fehlgeschlagen' }
 ```
 
-Diese Prüfung erzeugt pro Lauf einen eigenen Unterordner mit `report.json`. Ein absichtlich blockierter Verzeichnispfad erzeugt die erwartete Godot-Meldung `Could not create directory`; der Test prüft, dass diese Situation korrekt abgefangen wird. Maßgeblich sind Bericht und Exitcode.
-
-Handelsregeln, Session-Aktionen und Migration ohne Fenster:
+Die Wochenmarktprüfung lässt sich anschließend einzeln aufrufen.
 
 ```powershell
-$qaScript = (Resolve-Path .\tools\qa_trade.gd).Path
-$qaOutput = Join-Path (Get-Location) 'build\qa\trade'
-& .\.tools\godot-4.7.2\Godot_v4.7.2-stable_win64_console.exe --headless --path .\game --script $qaScript -- $qaOutput
+$scriptFile = (Resolve-Path .\tools\qa_weekly.gd).Path
+& $engine --headless --path .\game --script $scriptFile -- (Join-Path $out 'weekly')
+if ($LASTEXITCODE -ne 0) { throw 'Wochenmarktprüfung fehlgeschlagen' }
 ```
 
-Oberflächenprüfung mit echtem Renderer und Viewport-Eingabeereignissen:
+[qa_weekly.gd](../tools/qa_weekly.gd) prüft in beiden Welten Händlerauswahl, Warenbestand, Standmiete, Preisgrenzen, ausbleibende Verkäufe, Aufträge und Fristen. Die Prüfung umfasst auch einen fehlgeschlagenen Speicherversuch, einen erneuten Abschluss und die Migration aus Format 7 direkt vor der Abrechnung. [qa_exotics.gd](../tools/qa_exotics.gd) prüft die acht Exoten, Einzelstückverkäufe, Risiko und die Erholung des Händleransehens.
+
+Für die vollständige Godot-Prüfung nach dem Import die folgende Schleife verwenden. Geschäftsbuch, Möbel und Oberfläche laufen mit dem Renderer. Die übrigen Tests benötigen kein Fenster.
 
 ```powershell
-$qaScript = (Resolve-Path .\tools\qa_ui.gd).Path
-$qaOutput = Join-Path (Get-Location) 'build\qa\m3-ui'
-& .\.tools\godot-4.7.2\Godot_v4.7.2-stable_win64_console.exe --path .\game --script $qaScript -- $qaOutput
+foreach ($name in 'state','trade','reputation','chaos','game_over','inheritance','merchants','weekly','exotics','balance','ledger','furniture','ui') {
+    $scriptFile = (Resolve-Path ".\tools\qa_$name.gd").Path
+    $mode = if ($name -in 'ledger','furniture','ui') { '--disable-vsync' } else { '--headless' }
+    & $engine $mode --path .\game --script $scriptFile -- (Join-Path $out $name)
+    if ($LASTEXITCODE -ne 0) { throw "Prüfung fehlgeschlagen bei $name" }
+}
 ```
 
-Die Prüfung besucht alle zehn Orte und durchläuft Einkauf, Herstellung, Ausstellen, Verkauf, Bibliothek, Analyse und Rezeptkauf. Maus- und Tastaturereignisse prüfen Fokus, Preiseingabe, Scrollen, Bestätigungen, Verwerfen, Speicherfehler und Wiederherstellung. Die Ansichten werden bei 960 × 540, 1280 × 720 sowie maximiertem Fenster geprüft; Tagesphasen zusätzlich bei 1920 × 1080. PNGs und `report.json` liegen im Ausgabeordner. Testspielstände verwenden separate Unterordner. Die Skripte liegen außerhalb des Spiels und werden nicht exportiert; Fehler liefern Exitcode 1. Bilder zusätzlich visuell prüfen.
+`report.json` liegt je nach Test im jeweiligen Ausgabeordner oder dessen Laufunterordner. Der Zustandstest blockiert absichtlich einen Verzeichnispfad. Die Godot-Meldung `Could not create directory` für genau diesen Fall ist erwartet. Exitcode, Prüfbericht und Protokoll kontrollieren. Die Oberflächenprüfung verwendet Maus- und Tastaturereignisse im Viewport. Die PNGs zusätzlich bei Mindestgröße 960 × 540, Startgröße 1280 × 720 und maximiertem Fenster auf abgeschnittene Texte, erreichbare Aktionen und Fokus prüfen.
 
-Release-Exporte werden separat geprüft; sie unterstützen `--script` nicht. Dafür die ZIP außerhalb des Projektordners entpacken, den Editor schließen und mit einem eigenen Test-Speicherordner starten:
+[qa_balance.gd](../tools/qa_balance.gd) spielt alle Schwierigkeitsgrade mit und ohne Markt. Eine weitere Partie auf Schwer beschränkt die Rohstoffe auf die jeweilige Welt. Die unabhängige [Rechnung zur Gewinnobergrenze](gewinnobergrenze.md) lässt sich mit Node.js ohne Zusatzpakete wiederholen.
 
 ```powershell
-& .\EinShopZweiWelten.exe --accessibility always -- '--save-dir=C:\Temp\Shop-Testspielstand'
+node .\tools\qa_fantasy_bound.cjs
+if ($LASTEXITCODE -ne 0) { throw 'Prüfung der Gewinnobergrenze fehlgeschlagen' }
 ```
 
-Der optionale Spielparameter `--save-dir=...` überschreibt ausschließlich das Speicherverzeichnis. Ohne ihn gilt der normale Benutzerpfad. `--accessibility always` aktiviert den Windows-Zugänglichkeitsbaum ausdrücklich für die Bedienprüfung.
+### Windows-Paket von Hand prüfen
 
-Die oben beschriebenen ersten Verkäufe spielen, vollständig beenden und dieselbe EXE mit demselben Speicherordner neu starten. Nach **Fortsetzen** werden 44 € und 22 S erwartet. Beide Welten stehen vor Tag 3, das Materiallager ist leer und beide Stühle stehen in der Auslage. Nach einem abgebrochenen Folgetag muss wieder die letzte gespeicherte Weltwahl erscheinen.
+Die Testskripte gehören zur Entwicklungsumgebung. Die exportierte EXE unterstützt `--script` nicht. Die ZIP außerhalb des Projekts entpacken, den Editor schließen und im Ordner der EXE einen separaten Speicherpfad verwenden.
+
+```powershell
+$saveDir = Join-Path $env:TEMP ("Shop-Test-" + [guid]::NewGuid().ToString('N'))
+& .\EinShopZweiWelten.exe --accessibility always -- "--save-dir=$saveDir"
+```
+
+Der optionale Spielparameter `--save-dir=...` überschreibt ausschließlich das Speicherverzeichnis. Ohne ihn gilt der normale Benutzerpfad. `--accessibility always` aktiviert den Windows-Zugänglichkeitsbaum für die Bedienprüfung. Für einen Neustart nur die zweite Befehlszeile mit demselben `$saveDir` wiederholen.
+
+1. Die oben beschriebenen ersten Verkäufe spielen. Vollständig beenden, neu starten und **Fortsetzen** wählen. Erwartet werden 44 € und 22 S, in beiden Welten Tag 3, ein leeres Materiallager und je ein ausgestellter Stuhl.
+2. In unserer Welt den Laden an Tag 3 und 4 erneut öffnen. An Tag 5 im Sägewerk einen Posten Eichenholz und an Tag 6 beim Schmied einen Posten Eisennägel kaufen. Der Kalender sollte jetzt den Wochenmarkt unserer Welt anzeigen. Die Fantasywelt bleibt bei Tag 3.
+3. **Wochenmarkt → Betreten** wählen. Händler und Bestände notieren, einen Posten kaufen und über das Hauptmenü den begonnenen Tag verwerfen. Nach **Fortsetzen** denselben Markt erneut öffnen. Händler, Bestände und Geld müssen wieder dem Tagesbeginn entsprechen.
+4. Über **Mein Stand** für 50 € mieten. Da im Beispiel nur das Startrezept bekannt ist, erscheint ein Auftrag für einen Küchenstuhl aus Eichenholz. **Annehmen** wählen und die Runde beenden. Im Tagesbericht 18,75 € Vorschuss, den Auftrag bis Tag 14 und die Standmiete prüfen. Der eigene Laden hat keinen Umsatz. Nach einem Neustart muss der Kalender den offenen Auftrag weiter anzeigen.
+5. An Tag 8 im eigenen Laden den bestellten Küchenstuhl herstellen. Im Register **Auftrag** den Stuhl auswählen und **Aus dem Lager liefern** drücken. Nach dem Abschluss müssen die 56,25 € Restzahlung im Geschäftsbuch stehen. Der gelieferte Stuhl und der offene Auftrag sind entfernt. Der ausgestellte Kiefernstuhl kann am selben Tag regulär verkaufen.
+
+## Änderung und Prüfung 0.10.0
+
+Die Abschlussprüfung vom 20. Dezember 2026 enthält **9.553 bestandene Prüfungen**. Davon betreffen 5.962 die Bedienung und Darstellung, 139 den Wochenmarkt, 141 die exotischen Materialien, 153 die Möbel und 107 das Geschäftsbuch. Weitere Prüfungen betreffen Spielstand (176), Handel (620), Ansehen (116), Chaos (774), Chaosende (206), Erbe (361), Händler (132), Referenzpartien (120) und abweichende Preisstrategien (546). Die erwartete Fehlermeldung im absichtlich blockierten Speicherpfad blieb auf die Fehlerprüfung beschränkt.
+
+Die [Balanceprüfung](gewinnobergrenze.md) umfasst 37 abgeschlossene Partien mit insgesamt 27.010 Tageszügen. Die Simulation nutzt bei Zwischenständen einen Speicher im Arbeitsspeicher. Sie prüft ausgewählte echte Speichervorgänge und erneutes Laden. Die Forderungen bleiben unverändert.
+
+Der Windows-Export wurde separat geprüft. ZIP-Prüfsumme, alle sechs entpackten Dateien und beide Versionsfelder 0.10.0.0 stimmen. Die entpackte EXE startete in zwölf isolierten Prüfungen ohne Fenster, unter anderem mit den Formaten 5 bis 7, einem offenen Auftrag und allen vier Spielenden. Kein Start veränderte eine Testdatei. Protokolle und Bilder liegen lokal unter `build/qa/version-0100/`.
+
+Zusätzlich wurden 26 archivierte Spielstände der Prüfläufe von 0.8.0 und 0.9.0 eingelesen. Alle vorhandenen Daten einschließlich der bisherigen Buchungen blieben nach der Migration erhalten. Aufträge und Zähler für faire Handelstage waren leer beziehungsweise null.
 
 ## Änderung und Prüfung 0.9.0
 

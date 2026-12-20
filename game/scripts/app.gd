@@ -160,13 +160,17 @@ func _stay() -> void:
 
 
 func _trade_action(action: String, arguments: Array) -> void:
-	if action in ["buy_material", "sell_material", "buy_recipe", "learn", "craft", "exhibit", "withdraw", "set_price", "analyze"]:
+	if action in ["buy_material", "sell_material", "buy_recipe", "learn", "craft", "exhibit", "withdraw", "set_price", "analyze",
+			"buy_weekly", "rent_stall", "stall_exhibit", "stall_withdraw", "stall_price", "answer_order", "deliver_order"]:
 		if action in ["exhibit", "withdraw"]:
 			var index: int = arguments[1] if action == "exhibit" else arguments[0]
 			_current_screen.view_memory.erase("OfferPrice_%d" % index)
 			_current_screen.view_memory.after_slot = index
 		elif action == "craft":
 			_current_screen.view_memory.just_crafted = true
+		elif action in ["stall_exhibit", "stall_withdraw"]:
+			var slot: int = arguments[1] if action == "stall_exhibit" else arguments[0]
+			_current_screen.view_memory.erase("StallPrice_%d" % slot)
 		session.callv(action, arguments)
 
 

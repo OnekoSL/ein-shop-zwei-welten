@@ -1,6 +1,8 @@
 # Chaoswert
 
-**Stand:** 19. Dezember 2026 (0.8.0). **Status:** Version 0.6.0 begrenzt Angebots- und Weltchaos auf 0 bis 100, ergänzt einen günstigen Bereich von 20 bis 40, langsame Erholung und zustandsabhängige Händlergespräche (E-089 bis E-091). Materialpunkte, Nachfragebonus und Ereigniswahrscheinlichkeiten sind vorläufige Testbalance. Seit 0.7.0 beendet Weltchaos 100 einer Welt die gesamte Partie (E-092). Die Preiswirkung der Gewöhnung bleibt offen.
+**Stand 20. Dezember 2026 · Version 0.10.0**
+
+Die acht exotischen Rohstoffe vom Wochenmarkt ergänzen die Risikotabelle. Für die Ladenauslage gelten weiterhin die Skala von 0 bis 100, der günstige Bereich von 20 bis 40, die langsame Erholung und zustandsabhängige Händlergespräche (E-089 bis E-091). Weltchaos 100 in einer Welt beendet die gesamte Partie (E-092). Materialpunkte, Nachfragebonus und Ereigniswahrscheinlichkeiten sind vorläufige Testwerte.
 
 ## Chaos, Gewöhnung und Spielende
 
@@ -8,7 +10,7 @@
 
 Jede Welt führt ihren eigenen geheimen Weltchaoswert, anfangs 0, höchstens 100. Die Chaoswerte der ausgestellten Waren werden zum **Angebotschaos** addiert und ebenfalls auf 100 begrenzt. Lagerwaren zählen nicht. Jedes Ausstellungsstück zählt einmal, unabhängig von Preis, Nachfrage oder tatsächlich verkaufter Stückzahl. Die Materialkombination bestimmt den Grundwert je Zielwelt; erreichte Gewöhnung verringert ihn bis mindestens 0.
 
-Am Ende eines aktiven Welttags wird zuerst die Auslage ausgewertet. Liegt Weltchaos unter Angebotschaos, steigt es um genau 1. Liegt es darüber, sinkt es nach drei aufeinanderfolgenden aktiven Welttagen um 1; niemals unter das Angebotschaos. Gleiches oder höheres Angebotschaos setzt die unvollständige Erholungsfolge zurück. Die leere Auslage zählt als 0, sodass vollständige Erholung möglich ist. Es gibt keine zusätzliche Mindestdifferenz. Ein Rückgang von 60 auf 40 braucht bei durchgehend niedrigerem Angebot 60 aktive Welttage. Das Ereignisrisiko ist weiterhin der höhere Wert aus Angebotschaos und aktualisiertem Weltchaos.
+Am Ende eines aktiven Welttags zählen alle belegten Plätze im Laden und am gemieteten Wochenmarktstand dieser Welt. Liegt das Weltchaos unter dem Angebotschaos, steigt es um genau 1. Liegt es darüber, sinkt es nach drei aufeinanderfolgenden aktiven Welttagen um 1 bis mindestens zum aktuellen Angebotschaos. Gleiches oder höheres Angebotschaos setzt die unvollständige Erholungsfolge zurück. Ohne ausgestellte Waren beträgt das Angebotschaos 0, sodass vollständige Erholung möglich ist. Ein Rückgang von 60 auf 40 braucht bei durchgehend niedrigerem Angebot 60 aktive Welttage. Das Ereignisrisiko ist der höhere Wert aus Angebotschaos und aktualisiertem Weltchaos.
 
 Bei **Angebotschaos 20 bis 40 und aktualisiertem Weltchaos höchstens 40** entsteht Neugier. Die vorläufige Nachfrage steigt für noch ungewöhnliche Angebote um 20 %. Gewöhnliche Begleitangebote erhalten keinen Bonus. Restliches Weltchaos allein erzeugt keinen Bonus; vollständig gewöhnte Waren ebenfalls nicht. Bis Risiko 40 gibt es keine schädlichen Chaosereignisse. Oberhalb von 40 wächst das Risiko schlechter Ereignisse, Untersuchungen sind erst oberhalb von 70 möglich. Erreicht der globale Chaoswert einer Welt 100, endet seit 0.7.0 die gesamte Partie nach dem gespeicherten letzten Tagesbericht. Angebotschaos 100 allein löst kein Game Over aus.
 
@@ -39,6 +41,26 @@ Die folgenden Punkte werden pro verwendeter Materialart addiert. Es sind Testwer
 | Runennägel | 12 | 0 |
 | Spinnenseide | 6 | 0 |
 | Feenseide | 12 | 0 |
+| Ebenholz | 0 | 20 |
+| Titanbeschläge | 0 | 16 |
+| Kaschmir | 0 | 14 |
+| Bernstein | 0 | 18 |
+| Drachenholz | 20 | 0 |
+| Mithrilbeschläge | 16 | 0 |
+| Phönixseide | 14 | 0 |
+| Sternenkristall | 18 | 0 |
+
+### Einzelstücke in der Ladenauslage
+
+Ein Küchenstuhl aus Ebenholz und Titanbeschlägen bringt in der Fantasywelt anfangs **36 Punkte** mit. Bei einer ansonsten leeren Auslage und niedrigem Weltchaos weckt er Neugier. Zu 120 S und 1 Pfennig liegt er über jedem örtlichen Stuhlbudget. Die Nachfrage bleibt trotz Neugier bei null. Der Stuhl bleibt stehen und zählt für die Gewöhnung. Bei einem Verkauf am Folgetag zählt er noch einmal zum Angebotschaos. Danach endet die angefangene Gewöhnungsfolge, wenn kein gleiches Exemplar mehr ausgestellt ist.
+
+Die goldgerahmte Plakette „Einzelstück“ kennzeichnet die [besondere Verkaufsregel](herstellungs-kosten-verkaufsregeln.md). Auch ein vollständig heimisches Einzelstück trägt sie und hat einen Chaosbeitrag von 0.
+
+### Laden und Wochenmarktstand am selben Tag
+
+Am Markttag wird die Summe aus den drei Ladenplätzen und den drei Standplätzen der aktiven Welt gemeinsam auf 100 begrenzt. Jedes ausgestellte Möbel zählt auch dann, wenn der Standkunde es ablehnt und es nach Marktschluss ins Lager zurückkehrt. Unverbaute Rohstoffe im Lager bleiben ohne Einfluss. In der anderen Welt pausiert die Berechnung.
+
+Steht der oben beschriebene Stuhl im Fantasygeschäft und stehen zwei weitere gleichartige Stühle erstmals auf dem Markt dieser Welt, ergeben sich vor Gewöhnung **36 + 36 + 36 = 108 Punkte**. Das Angebotschaos beträgt 100. Das Weltchaos steigt bei einem Startwert von 0 an diesem Tag auf 1. Die Marktabrechnung betrifft nur die Standstücke. Im Laden findet an diesem Tag kein Verkauf statt.
 
 Damit bleibt das bekannte Küchenstuhlbeispiel aus Eichenholz und magischen Nägeln in der Fantasywelt unverändert. Derselbe Stuhl hat in unserer Welt anfangs Chaosbeitrag 8. Ein Polsterstuhl aus Mondholz, Runennägeln und Feenseide erreicht dort 36. In der Fantasywelt erreicht ein Polsterstuhl aus Eichenholz, Edelstahlnägeln und Samt ebenfalls 36. Ein solches Exemplar erreicht den günstigen Bereich, zwei erreichen 72, drei überschreiten rechnerisch 100 und werden auf 100 begrenzt. Weltchaos wächst auch bei sofort sehr hoher Auslage nur um 1 pro aktivem Tag; Gewöhnung wirkt dem langfristig entgegen.
 
@@ -67,7 +89,7 @@ Version 0.7.1 behält Speicherformat 5 bei. Dieses ergänzt je Welt `recovery_da
 
 **Omas Erbe in 0.8.0.** Die Forderung an Welttag 1 ergänzt das normale Ereignis und lässt dessen Nachfragewirkung unverändert. Beim Betreten von Tag 366 gibt es keine weitere Handelsrunde und damit keinen neuen Chaoswurf. Erreicht Weltchaos zuvor 100, endet die gesamte Partie auch nach einer erfolgreichen Zahlung in der anderen Welt. Format 6 übernimmt frühere Partien als freies Spiel mit den bisherigen Chaosregeln.
 
-**Weiter offen:** Preisangleichung durch Gewöhnung (E-023), Erholung des Händleransehens, verzweigte Gespräche und weitere Ereignisentscheidungen. Dieser Schritt ergänzt Meilenstein 4, schließt ihn aber noch nicht ab.
+Seit Format 8 können Spielstände Gewöhnung an exotische Materialkombinationen enthalten. Die [Erholung des Händleransehens](reputation-und-gespraeche.md) hat einen eigenen Zähler je Welt. Offen bleiben die Preisangleichung durch Gewöhnung (E-023), verzweigte Gespräche und weitere Ereignisentscheidungen.
 
 ## Bestätigter Kern
 
@@ -97,7 +119,7 @@ Die getrennte Führung ist bestätigt (E-012; F-15 geklärt). In 0.4.0 beginnen 
 | Zu merkwürdige Gegenstände oder Waren | Auffällige Eigenschaften passen nicht zur Welt und können Verdacht auslösen. |
 | Entwertung anderer Waren | Durch das Angebot werden andere Waren wertlos; die wirtschaftliche Veränderung erhöht Chaos. |
 
-Bereits das Angebot löst die oben beschriebene Berechnung aus; Verkäufe sind keine Voraussetzung. E-083 bis E-085 konkretisieren Tageswachstum und Gewöhnung. Automatischer Rückgang ist im ersten Test ausgeschlossen; gezielt beruhigende Ereignisse sind eine spätere Möglichkeit.
+Bereits das Angebot löst die oben beschriebene Berechnung aus. E-083 bis E-085 konkretisieren Tageswachstum und Gewöhnung. Seit 0.6.0 sinkt das Weltchaos bei anhaltend niedrigerem Angebotschaos. Gezielte Beruhigung durch Ereignisse bleibt eine spätere Möglichkeit.
 
 ## Bestätigte Problembeispiele
 

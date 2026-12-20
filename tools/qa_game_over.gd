@@ -41,7 +41,7 @@ func fixture(world: String, chaos: int = 99) -> GameState:
 	return state
 
 func _run() -> void:
-	check(GameState.FORMAT_VERSION == 7, "Ledger save format")
+	check(GameState.FORMAT_VERSION == 8, "Weekly market save format")
 	for world in GameState.WORLDS:
 		for location in ["shop", "smith"]:
 			_test_final_day(world, location)

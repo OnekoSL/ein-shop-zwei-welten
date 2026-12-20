@@ -19,6 +19,7 @@ var notice := ""
 var event_id := ""
 var _day_start_money: Dictionary = {}
 var _transactions: Array = []
+var _delivered: Dictionary = {}
 var _pending: GameState
 
 
@@ -47,6 +48,7 @@ func _reset_day() -> void:
 	notice = ""
 	event_id = ""
 	_transactions = []
+	_delivered = {}
 	_day_start_money = state.data.money.duplicate()
 	_pending = null
 
@@ -133,7 +135,14 @@ func stay_here() -> bool:
 
 
 func visit(id: String) -> bool:
-	if phase != Phase.CITY_MAP or not id in GameState.LOCATIONS or not state.chaos_defeat_worlds().is_empty():
+	if phase != Phase.CITY_MAP or not state.chaos_defeat_worlds().is_empty():
+		return false
+	if id == "weekly":
+		if not WeeklyMarket.is_open(state.data.worlds[world_id].day):
+			return false
+		state.data.weekly = WeeklyMarket.visit()
+		state.data.weekly.world = world_id
+	elif not id in GameState.LOCATIONS:
 		return false
 	location_id = id
 	phase = Phase.VISIT
@@ -142,8 +151,10 @@ func visit(id: String) -> bool:
 
 
 func end_round() -> bool:
-	if phase != Phase.VISIT or not state.chaos_defeat_worlds().is_empty():
+	if phase != Phase.VISIT or _busy or not state.chaos_defeat_worlds().is_empty():
 		return false
+	if location_id == "weekly" and state.data.weekly.rented and state.data.weekly.choice.is_empty():
+		return _reject("Entscheide dich am Stand noch für oder gegen den Auftrag.")
 	var effects := ChaosRules.prepare_day(state, world_id)
 	event_id = effects.event_id
 	var settled := {"state": effects.state, "rows": [], "costs": {"eur_cent": 0, "fantasy_pfennig": 0}, "income": {"eur_cent": 0, "fantasy_pfennig": 0}}
@@ -153,12 +164,16 @@ func end_round() -> bool:
 	# Observe today's offered prices, including a prototype sold in this settlement.
 	# Supplier responses affect future price publication, never today's financing.
 	var dumping := ReputationRules.apply_response(state, _pending, world_id, location_id)
+	var transactions := _transactions.duplicate(true)
+	var weekly := WeeklyMarket.settle(_pending, world_id, transactions, _delivered)
 	# A sold last prototype interrupts exposure, but today's completed learning stays.
 	ChaosRules.reset_absent_streaks(_pending, world_id)
 	_pending.data.last_summary = {"world_id": world_id, "location_id": location_id, "day": state.data.worlds[world_id].day,
 		"start_money": _day_start_money.duplicate(), "end_money": _pending.data.money.duplicate(),
-		"transactions": _transactions.duplicate(true), "sales": settled.rows, "costs": settled.costs, "income": settled.income,
+		"transactions": transactions, "sales": settled.rows, "costs": settled.costs, "income": settled.income,
 		"event_id": event_id, "chaos": effects.diagnostics, "dumping": dumping}
+	if not weekly.is_empty():
+		_pending.data.last_summary.weekly = weekly
 	_pending.data.ledger.entries.append(LedgerRules.entry(_pending.data.last_summary))
 	_pending.data.worlds[world_id].day += 1
 	phase = Phase.EVENT
@@ -172,6 +187,9 @@ func can_combine_event() -> bool:
 
 static func is_quiet_report(result: GameState, report: Dictionary) -> bool:
 	if report.get("event_id") != "quiet" or (not result.data.inheritance.is_empty() and report.day == 1):
+		return false
+	var weekly: Dictionary = report.get("weekly", {})
+	if weekly.get("rented", false) or weekly.get("expired", false) or not weekly.get("delivered", {}).is_empty():
 		return false
 	return result.chaos_defeat_worlds().is_empty() and report.get("dumping", {}).get("offers", []).is_empty()
 
@@ -221,7 +239,7 @@ func _accept(message: String) -> bool:
 
 func buy_material(id: String, quantity: int) -> bool:
 	var item := GameCatalog.material(id)
-	if item.is_empty() or not _at(item.merchant) or item.world != world_id:
+	if item.is_empty() or GameCatalog.is_exotic(id) or not _at(item.merchant) or item.world != world_id:
 		return _reject("Dieses Material kannst du hier nicht kaufen.")
 	if quantity < 1 or quantity > 1_000_000:
 		return _reject("Wähle eine ganze Menge zwischen 1 und 1.000.000.")
@@ -246,7 +264,7 @@ func _use_material(id: String, quantity: int) -> void:
 
 func sell_material(id: String, quantity: int) -> bool:
 	var item := GameCatalog.material(id)
-	if item.is_empty() or not _at(item.merchant) or item.world != world_id:
+	if item.is_empty() or GameCatalog.is_exotic(id) or not _at(item.merchant) or item.world != world_id:
 		return _reject("Du kannst diesen Rohstoff nur beim ursprünglichen Händler verkaufen.")
 	if quantity < 1 or quantity > 1_000_000:
 		return _reject("Wähle eine ganze Menge zwischen 1 und 1.000.000.")
@@ -358,3 +376,118 @@ func analyze(id: String) -> bool:
 		return _reject("Dieses Exemplar ist in diesem Laden nicht zugänglich.")
 	state.data.prototypes[id].analyzed = true
 	return _accept("Die Werte dieses Exemplars sind jetzt sichtbar.")
+
+
+func _market_payment(kind: String, label: String, amount: int) -> bool:
+	var currency := GameCatalog.currency(world_id)
+	var balance: int = state.data.money[currency] + (amount if WeeklyMarket.is_credit(kind) else -amount)
+	if balance < 0:
+		return _reject("Dir fehlen " + UiHelpers.money(-balance, world_id == "fantasy") + ".")
+	if balance > GameState.MAX_VALUE:
+		return _reject("Die Zahlung würde den maximalen Geldbestand überschreiten.")
+	state.data.money[currency] = balance
+	_transactions.append({"kind": kind, "label": label, "currency": currency, "amount": amount})
+	return true
+
+
+func buy_weekly(id: String, quantity: int) -> bool:
+	if not _at("weekly"):
+		return false
+	for item in WeeklyMarket.offers(state, world_id):
+		if item.id != id:
+			continue
+		if quantity < 1 or quantity > item.stock:
+			return _reject("Wähle mindestens einen Posten. Verfügbar sind noch %d." % item.stock)
+		var stock: int = state.data.inventory.materials.get(id, 0)
+		if stock + quantity > GameState.MAX_VALUE:
+			return _reject("Der Materialbestand ist zu groß.")
+		var label := "%d × %s" % [quantity, GameCatalog.name_for(id)]
+		if not _market_payment("weekly_purchase", label, quantity * item.price):
+			return false
+		var bought: Dictionary = state.data.weekly.bought
+		bought[id] = bought.get(id, 0) + quantity
+		state.data.inventory.materials[id] = stock + quantity
+		return _accept(label + " liegt jetzt im gemeinsamen Lager.")
+	return _reject("Dieser Rohstoff wird heute nicht angeboten.")
+
+
+func rent_stall() -> bool:
+	if not _at("weekly") or state.data.weekly.rented:
+		return false
+	if not _market_payment("stall_rent", "Wochenmarkt", WeeklyMarket.rent(world_id)):
+		return false
+	var market: Dictionary = state.data.weekly
+	market.rented = true
+	if not _delivered.is_empty():
+		market.choice = "delivered"
+	elif not state.data.worlds[world_id].order.is_empty():
+		market.choice = "reminder"
+	elif WeeklyMarket.offer(state, world_id).is_empty():
+		market.choice = "farewell"
+	return _accept("Dein Stand ist für heute gemietet.")
+
+
+func _stall(index: int) -> bool:
+	return _at("weekly") and state.data.weekly.rented and index >= 0 and index < 3
+
+
+func stall_exhibit(id: String, index: int, price: int) -> bool:
+	if not _stall(index) or state.data.weekly.slots[index] != null or not id in state.data.inventory.prototype_ids:
+		return _reject("Wähle ein Exemplar aus dem Lager und einen freien Standplatz.")
+	if price < 1 or price > GameState.MAX_VALUE:
+		return _reject("Gib einen positiven Preis mit höchstens zwei Nachkommastellen ein.")
+	state.data.inventory.prototype_ids.erase(id)
+	state.data.weekly.slots[index] = {"prototype_id": id, "price_minor": price}
+	return _accept("Standplatz %d ist bestückt." % (index + 1))
+
+
+func stall_withdraw(index: int) -> bool:
+	if not _stall(index) or state.data.weekly.slots[index] == null:
+		return false
+	state.data.inventory.prototype_ids.append(state.data.weekly.slots[index].prototype_id)
+	state.data.weekly.slots[index] = null
+	return _accept("Das Stück liegt wieder im Lager.")
+
+
+func stall_price(index: int, price: int) -> bool:
+	if not _stall(index) or state.data.weekly.slots[index] == null:
+		return false
+	if price < 1 or price > GameState.MAX_VALUE:
+		return _reject("Gib einen positiven Preis mit höchstens zwei Nachkommastellen ein.")
+	state.data.weekly.slots[index].price_minor = price
+	return _accept("Standpreis aktualisiert.")
+
+
+func answer_order(choice: String) -> bool:
+	if not _at("weekly") or not state.data.weekly.rented or not choice in ["accept", "negotiate", "decline"]:
+		return false
+	var order := WeeklyMarket.offer(state, world_id, choice == "negotiate")
+	if order.is_empty():
+		return false
+	if choice == "decline":
+		state.data.weekly.choice = choice
+		return _accept("Du hast den Auftrag abgelehnt.")
+	if not _market_payment("order_advance", GameCatalog.name_for(order.recipe_id), order.advance):
+		return false
+	state.data.worlds[world_id].order = order
+	state.data.weekly.choice = choice
+	return _accept("Vorschuss erhalten. Liefere die Bestellung bis einschließlich Tag %d." % order.due)
+
+
+func deliver_order(id: String) -> bool:
+	if not (_at("shop") or _at("weekly")) or not WeeklyMarket.can_deliver(state, world_id):
+		return false
+	var order: Dictionary = state.data.worlds[world_id].order
+	if not id in state.data.inventory.prototype_ids or not WeeklyMarket.matches(state.data.prototypes[id], order):
+		return _reject("Wähle das passende Möbel aus " + GameCatalog.name_for(order.material_id) + " im Lager.")
+	var payment: int = order.total - order.advance
+	if not _market_payment("order_delivery", GameCatalog.name_for(order.recipe_id), payment):
+		return false
+	_delivered = order.duplicate()
+	_delivered.payment = payment
+	state.data.inventory.prototype_ids.erase(id)
+	state.data.prototypes.erase(id)
+	state.data.worlds[world_id].order = {}
+	if location_id == "weekly":
+		state.data.weekly.choice = "delivered"
+	return _accept("Auftrag erfüllt. Du erhältst noch " + UiHelpers.money(payment, world_id == "fantasy") + ".")

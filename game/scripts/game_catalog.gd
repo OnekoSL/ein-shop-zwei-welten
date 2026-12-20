@@ -22,13 +22,26 @@ const MATERIAL_ROWS := [
 	["spider_silk", "Spinnenseide", "fantasy", "tailor", "fabric", 900, 20, "Erstaunlich feste Fäden, sorgsam verwebt."],
 	["fairy_silk", "Feenseide", "fantasy", "tailor", "fabric", 2200, 30, "Ein Stoff, der beinahe schwerelos erscheint."]
 ]
+# Weekly stock is separate from the 18 regular materials. Old weekly price
+# tables keep their original keys and only permanent suppliers buy stock back.
+const EXOTIC_ROWS := [
+	["ebony", "Ebenholz", "real", "market", "wood", 3000, 40, "Fast schwarzes Holz mit einem feinen, seidigen Schimmer."],
+	["titanium", "Titanbeschläge", "real", "market", "nails", 2400, 35, "Leichte Beschläge mit blaugrauer Oberfläche."],
+	["cashmere", "Kaschmir", "real", "market", "fabric", 2400, 35, "Weicher, fein gewebter Stoff in zartem Rosé."],
+	["amber", "Bernstein", "real", "market", "nails", 2200, 35, "Goldene Zierbeschläge mit poliertem Bernstein."],
+	["dragonwood", "Drachenholz", "fantasy", "market", "wood", 3000, 40, "Dunkelrotes Holz mit einer glühenden Maserung."],
+	["mithril", "Mithrilbeschläge", "fantasy", "market", "nails", 2400, 35, "Fein geschmiedete Beschläge mit grünem Schimmer."],
+	["phoenix_silk", "Phönixseide", "fantasy", "market", "fabric", 2400, 35, "Leuchtend roter Stoff mit feurigen Goldfäden."],
+	["star_crystal", "Sternenkristall", "fantasy", "market", "nails", 2200, 35, "Funkelnde Zierbeschläge aus blauem Sternenkristall."]
+]
+const ALL_MATERIAL_ROWS := MATERIAL_ROWS + EXOTIC_ROWS
 const RECIPES := {
 	"kitchen_chair": {"name": "Küchenstuhl", "groups": ["wood", "nails"], "category": "chairs", "basis": 100, "real_value": 200, "fantasy_value": 150, "real_price": 0, "fantasy_price": 0},
 	"side_table": {"name": "Beistelltisch", "groups": ["wood", "nails"], "category": "tables", "basis": 80, "real_value": 250, "fantasy_value": 200, "real_price": 1500, "fantasy_price": 1200},
 	"wooden_chest": {"name": "Holztruhe", "groups": ["wood", "nails"], "category": "chests", "basis": 60, "real_value": 300, "fantasy_value": 250, "real_price": 2500, "fantasy_price": 2000},
 	"padded_chair": {"name": "Polsterstuhl", "groups": ["wood", "nails", "fabric"], "category": "chairs", "basis": 80, "real_value": 350, "fantasy_value": 300, "real_price": 3500, "fantasy_price": 3000}
 }
-const GROUP_NAMES := {"wood": "Holz", "nails": "Nägel", "fabric": "Stoff"}
+const GROUP_NAMES := {"wood": "Holz", "nails": "Nägel und Beschläge", "fabric": "Stoff"}
 const CATEGORY_NAMES := {"chairs": "Stühle", "tables": "Tische", "chests": "Truhen"}
 const MARKET := {
 	"chairs": {"buyers": [12, 12, 8], "real": [2500, 6000, 16000], "fantasy": [2000, 5000, 12000], "recipe": "kitchen_chair"},
@@ -38,23 +51,31 @@ const MARKET := {
 const PRICE_CYCLES := {"sawmill": [110, 90, 100], "smith": [90, 100, 110], "tailor": [100, 110, 90]}
 
 static func material(id: String) -> Dictionary:
-	for row in MATERIAL_ROWS:
+	for row in ALL_MATERIAL_ROWS:
 		if row[0] == id:
 			return {"id": row[0], "name": row[1], "world": row[2], "merchant": row[3], "group": row[4], "base_price": row[5], "quality": row[6], "description": row[7]}
 	return {}
 
 static func materials_for(world: String, merchant: String) -> Array[String]:
 	var result: Array[String] = []
-	for row in MATERIAL_ROWS:
+	for row in ALL_MATERIAL_ROWS:
 		if row[2] == world and row[3] == merchant:
 			result.append(row[0])
 	return result
+
+static func is_exotic(id: String) -> bool:
+	for row in EXOTIC_ROWS:
+		if row[0] == id:
+			return true
+	return false
 
 static func currency(world: String) -> String:
 	return "eur_cent" if world == "real" else "fantasy_pfennig"
 
 static func resale_price(id: String) -> int:
 	# Weekly price changes and supplier surcharges only affect purchases.
+	if is_exotic(id):
+		return 0
 	@warning_ignore("integer_division")
 	return int(material(id).base_price) / 2
 

@@ -1,6 +1,7 @@
 extends SceneTree
-## Play three full campaigns from the inheritance through both payments.
-## Use only public game actions and isolated on-disk saves, never seeded balances.
+## Play full campaigns from the inheritance through both payments.
+## Use only public game actions, never seeded balances.
+## Pass -- <output directory> [--sensitivity] after the Godot script path.
 
 const REAL := "real"
 const FANTASY := "fantasy"
@@ -9,6 +10,9 @@ const TABLE := "side_table"
 const CHEST := "wooden_chest"
 const PADDED := "padded_chair"
 const CURRENCIES := ["eur_cent", "fantasy_pfennig"]
+const FIRST_MARKET := 35
+const LAST_MARKET := 364
+const SAMPLE_SEEDS := [101, 202, 303, 404, 505]
 
 var directory: String
 var session: GameSession
@@ -16,12 +20,30 @@ var run: Dictionary
 var runs: Array[Dictionary] = []
 var passed: Array[String] = []
 var failed: Array[String] = []
+var next_stall: Dictionary
+var fittings: Dictionary
+var returned: Array[String] = []
+
+
+class InMemorySave extends SaveService:
+	# Keep ordinary turns in memory. Use real files for sample markets, a
+	# delivery, the last day and both settlements, including validation.
+	func save_game(state: GameState, preserve_backup: bool = false) -> String:
+		var last: Dictionary = state.data.last_summary
+		var sample: bool = last.has("weekly") and last.day in [35, 36, 42, 364]
+		if sample or (state.data.worlds.real.day == 366 and state.data.worlds.fantasy.day == 366):
+			var error := super.save_game(state, preserve_backup)
+			if not error.is_empty():
+				printerr("JSON round trip: ", GameState.decode(JSON.parse_string(JSON.stringify(state.data))).error)
+			return error
+		return ""
 
 
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
-	if args.is_empty() or args[0].is_empty():
-		printerr("Pass an isolated output directory after --")
+	if args.is_empty() or args[0].is_empty() or args[0].begins_with("--") or args.size() > 2 \
+			or (args.size() == 2 and args[1] != "--sensitivity"):
+		printerr("Usage: -- <isolated output directory> [--sensitivity]")
 		quit(1)
 		return
 	directory = args[0].path_join("run-%d-%d" % [OS.get_process_id(), Time.get_ticks_usec()])
@@ -29,25 +51,56 @@ func _initialize() -> void:
 		printerr("Cannot create " + directory)
 		quit(1)
 		return
-	_run.call_deferred()
+	_run.call_deferred(args.size() == 2)
 
 
-func _run() -> void:
+func _run(sensitivity: bool) -> void:
+	var summaries: Array[Dictionary] = []
 	for level in ["easy", "normal", "hard"]:
-		_campaign(level)
+		if sensitivity:
+			for percent in [100, 110]:
+				summaries.append(_sample(level, percent))
+		else:
+			_campaign(level, false)
+			_campaign(level, true)
+	if not sensitivity:
+		# Counterexample check, not the proof. Only local ingredients on hard.
+		_campaign("hard", true, true)
 	var file := FileAccess.open(directory.path_join("report.json"), FileAccess.WRITE)
 	if file == null:
 		printerr("Cannot write balance report")
 		quit(1)
 		return
-	file.store_string(JSON.stringify({"passed": passed, "failed": failed, "campaigns": runs}, "\t"))
+	file.store_string(JSON.stringify({"passed": passed, "failed": failed, "campaigns": runs, "sensitivity": summaries}, "\t"))
 	file.close()
 	print("BALANCE QA: %d passed, %d failed; %s" % [passed.size(), failed.size(), directory])
 	quit(0 if failed.is_empty() else 1)
 
 
+func _sample(level: String, percent: int) -> Dictionary:
+	var euro: Array[int] = []
+	var fantasy: Array[int] = []
+	var unsold: Array[int] = []
+	var good := 0
+	for initial in SAMPLE_SEEDS:
+		_campaign(level, true, false, initial, percent)
+		if not run.has("ending"):
+			continue # An incomplete test is a QA failure, never a successful campaign.
+		if run.ending == "good":
+			good += 1
+		euro.append(run.before_payment.eur_cent)
+		fantasy.append(run.before_payment.fantasy_pfennig)
+		unsold.append(run.unsold)
+	_check(euro.size() == SAMPLE_SEEDS.size(), "All sensitivity campaigns reached settlement")
+	var summary := {"level": level, "price_percent": percent, "attempts": SAMPLE_SEEDS.size(),
+		"completed": euro.size(), "good": good, "eur_cent": [euro.min(), euro.max()],
+		"fantasy_pfennig": [fantasy.min(), fantasy.max()], "unsold": [unsold.min(), unsold.max()]}
+	print("SENSITIVITY ", JSON.stringify(summary))
+	return summary
+
+
 func _check(ok: bool, label: String) -> bool:
-	var line: String = run.level + " / " + label
+	var line: String = run.strategy + " / " + label
 	if ok:
 		passed.append(line)
 	else:
@@ -56,11 +109,24 @@ func _check(ok: bool, label: String) -> bool:
 	return ok
 
 
-func _campaign(level: String) -> void:
+func _campaign(level: String, market: bool, domestic_control: bool = false, initial: int = 1010, percent: int = 0) -> void:
+	seed(initial) # Same initial RNG state for each pair, no edits to the game state.
+	var strategy := level + ("-weekly" if market else "-shops") + ("-local" if domestic_control else "")
+	if percent > 0:
+		strategy += "-%d-%d" % [percent, initial]
+	next_stall = {}
+	fittings = {}
+	returned.clear()
 	run = {"level": level, "turns": 0, "shop_days": {"real": 0, "fantasy": 0}, "first_funded_day": 0,
-		"import_days": 0, "opening_days_per_week": 6 if level == "hard" else 5}
+		"seed": initial, "price_percent": percent, "unsold": 0,
+		"strategy": strategy, "market_days": 0, "stall_sales": 0, "orders": 0, "delivered": 0,
+		"order_recipes": {},
+		"stall_slots": 3 if domestic_control else (1 if market else 0),
+		"exotic_purchases": 0, "rents": 0,
+		"import_days": 0, "imports_allowed": level == "hard" and not domestic_control,
+		"opening_days_per_week": 6 if level == "hard" else 5}
 	runs.append(run)
-	var saves := SaveService.new(directory.path_join(level))
+	var saves := InMemorySave.new(directory.path_join(strategy))
 	session = GameSession.new(saves)
 	session.save_failed.connect(func(message: String): printerr(message))
 	session.action_failed.connect(func(message: String): printerr(message))
@@ -72,30 +138,131 @@ func _campaign(level: String) -> void:
 		return
 	if not _check(_start_trading(), "Inherited chairs, replacement stock and first five days"):
 		return
-	if level == "normal" and not _check(_local_furniture(), "Three local products at analyzed prices"):
+	if (level == "normal" or domestic_control) and not _check(_local_furniture(domestic_control), "Three local products"):
 		return
-	if level == "hard" and not _check(_imports(), "Three cross-world offers per shop"):
+	if run.imports_allowed and not _check(_imports(), "Three cross-world offers per shop"):
 		return
 	var first: int = session.state.data.worlds.real.day
 	if not _check(first == session.state.data.worlds.fantasy.day, "Both shops set up by day %d" % (first - 1)):
 		return
 	for day in range(first, 366):
-		var place := "shop" if (day - first) % 7 < run.opening_days_per_week else "library"
 		for world in GameState.WORLDS:
-			if not (_enter(world, place) and _finish()):
-				_check(false, "%s day %d at %s" % [world, day, place])
+			if not _play_day(world, day, first, market):
+				_check(false, "%s day %d at %s" % [world, day, session.location_id])
 				return
 		var money: Dictionary = session.state.data.money
 		if run.first_funded_day == 0 and money.eur_cent >= run.amounts.real and money.fantasy_pfennig >= run.amounts.fantasy:
 			run.first_funded_day = day
 	if not _check(run.turns == 730 and session.state.data.worlds.real.day == 366 and session.state.data.worlds.fantasy.day == 366, "365 ordinary days in each world"):
 		return
-	if not _check((run.import_days > 0) == (level == "hard"), "Foreign production costs only on hard"):
+	if not _check((run.import_days > 0) == run.imports_allowed, "Foreign production costs only in the two import campaigns"):
+		return
+	var visits := 96 if market else 0
+	var commissions := 94 if market else 0
+	run.unsold = returned.size()
+	if not _check(run.market_days == visits and run.rents == visits and run.orders == commissions \
+			and run.delivered == commissions and run.stall_sales + run.unsold == commissions * run.stall_slots \
+			and (run.unsold > 0) == (percent == 110) \
+			and run.exotic_purchases == (140 if market else 0) and next_stall.is_empty() and fittings.is_empty(),
+			"Market visits, rents, exotic supplies, stall sales and completed orders"):
 		return
 	run.before_payment = session.state.data.money.duplicate()
-	if not _check(run.first_funded_day > 0 and session.state.data.inheritance.results == {"real": "open", "fantasy": "open"}, "Both debts funded and still open"):
+	var ledger := LedgerRules.summarize(session.state.data.ledger.entries)
+	if not _check(ledger.entries.size() == run.turns and ledger.eur_cent.profit == run.before_payment.eur_cent \
+			and ledger.fantasy_pfennig.profit == run.before_payment.fantasy_pfennig, "Ledger reconciles with both wallets"):
+		return
+	if domestic_control:
+		if not _check(run.first_funded_day == 0 and run.before_payment.eur_cent >= run.amounts.real \
+				and run.before_payment.fantasy_pfennig < run.amounts.fantasy, "Only euro debt funded in the local control"):
+			return
+		_settle(true)
+		return
+	# Sensitivity measures outcomes. A loss is a valid result, not a QA error.
+	if not _check((percent > 0 or run.first_funded_day > 0) and session.state.data.inheritance.results == {"real": "open", "fantasy": "open"}, "Debts open and reference funding verified"):
 		return
 	_settle(level != "easy")
+
+
+func _play_day(world: String, day: int, first: int, market: bool) -> bool:
+	if market:
+		# 47 chairs for the stall and 47 orders, 24 of them using ordinary wood.
+		# The local control adds two padded chairs to each of the 47 sales days.
+		var extra: int = 47 * (run.stall_slots - 1)
+		if extra > 0 and day == FIRST_MARKET - 3:
+			var fabric := "linen" if world == REAL else "wool"
+			return _buy(world, "tailor", {fabric: extra})
+		if day == FIRST_MARKET - 2:
+			return _buy(world, "sawmill", {"pine": 47 + extra, "oak": 24} if world == REAL else {"spruce": 71 + extra})
+		if day == FIRST_MARKET - 1:
+			return _buy(world, "smith", {_materials(world)[1]: 47 + extra})
+		if day >= FIRST_MARKET:
+			if WeeklyMarket.is_open(day):
+				return _market(world, day) and _finish()
+			first = FIRST_MARKET + 1
+	var place := "shop" if (day - first) % 7 < run.opening_days_per_week else "library"
+	if not _enter(world, place):
+		return false
+	if run.price_percent > 0 and place == "library" and world == FANTASY and session.state.data.skills.analysis == 0:
+		if not session.learn("analysis"):
+			return false
+	if fittings.has(world) and not _fill_order(world):
+		return false
+	return _finish()
+
+
+func _market(world: String, day: int) -> bool:
+	if not _enter(world, "weekly") or not session.rent_stall():
+		return false
+	if next_stall.has(world):
+		for slot in run.stall_slots:
+			var id: String = next_stall[world][slot]
+			var price: int
+			if run.price_percent > 0:
+				var item: Dictionary = session.state.data.prototypes[id]
+				if not item.analyzed:
+					return false
+				price = roundi(TradeRules.value(item, world) * run.price_percent / 100.0)
+			else:
+				price = WeeklyMarket.limit(session.state, world, id)
+			if not session.stall_exhibit(id, slot, price):
+				return false
+		next_stall.erase(world)
+	var offer := WeeklyMarket.offer(session.state, world, true)
+	if day == LAST_MARKET:
+		return offer.is_empty()
+	if offer.is_empty() or not session.answer_order("negotiate"):
+		return false
+	if GameCatalog.is_exotic(offer.material_id) and not session.buy_weekly(offer.material_id, 1):
+		return false
+	for row in WeeklyMarket.offers(session.state, world):
+		if GameCatalog.material(row.id).group == "nails" and row.stock > 0:
+			fittings[world] = row.id
+			return session.buy_weekly(row.id, 1)
+	return false
+
+
+func _fill_order(world: String) -> bool:
+	# Deliver in the shop the following day. Build a separate, unique chair
+	# from local wood and this week's fittings for the next stall.
+	var order: Dictionary = session.state.data.worlds[world].order
+	var local := _materials(world)
+	if order.is_empty() or not _craft(order.recipe_id, [order.material_id, local[1]]):
+		return false
+	run.order_recipes[order.recipe_id] = 1 + run.order_recipes.get(order.recipe_id, 0)
+	if not session.deliver_order(session.state.data.inventory.prototype_ids.back()):
+		return false
+	if not _craft(CHAIR, [local[0], fittings[world]]):
+		return false
+	var unique_id: String = session.state.data.inventory.prototype_ids.back()
+	if run.price_percent > 0 and not session.analyze(unique_id):
+		return false
+	next_stall[world] = [unique_id]
+	for slot in range(1, run.stall_slots):
+		if not _craft(PADDED, local + ["linen" if world == REAL else "wool"]):
+			return false
+		next_stall[world].append(session.state.data.inventory.prototype_ids.back())
+	fittings.erase(world)
+	return TradeRules.is_unique(session.state.data.prototypes[unique_id])
 
 
 func _enter(world: String, place: String) -> bool:
@@ -111,13 +278,29 @@ func _finish() -> bool:
 	run.turns += 1
 	if report.location_id == "shop":
 		run.shop_days[report.world_id] += 1
+	elif report.location_id == "weekly":
+		run.market_days += 1
+		for result in report.weekly.results:
+			if result.sold:
+				continue
+			var id: String = result.prototype_id
+			if id in returned or session.state.data.inventory.prototype_ids.count(id) != 1:
+				return false
+			returned.append(id)
 	var foreign := "fantasy_pfennig" if report.world_id == REAL else "eur_cent"
 	if report.costs[foreign] > 0:
 		run.import_days += 1
-	# All transactions in these strategies are purchases. Check the two currencies independently.
+	# Check both wallets independently, including the split order payments.
 	var expected: Dictionary = report.start_money.duplicate()
 	for entry in report.transactions:
-		expected[entry.currency] -= entry.amount
+		match entry.get("kind", ""):
+			"stall_rent": run.rents += 1
+			"stall_sale": run.stall_sales += 1
+			"order_advance": run.orders += 1
+			"order_delivery": run.delivered += 1
+			"weekly_purchase": run.exotic_purchases += 1
+		var credit: bool = entry.get("kind", "") in ["stall_sale", "order_advance", "order_delivery"]
+		expected[entry.currency] += entry.amount if credit else -entry.amount
 	for currency in CURRENCIES:
 		expected[currency] += report.income[currency] - report.costs[currency]
 	return expected == report.end_money and expected == session.state.data.money
@@ -127,8 +310,18 @@ func _materials(world: String) -> Array:
 	return ["pine", "real_iron_nails"] if world == REAL else ["spruce", "fantasy_iron_nails"]
 
 
+func _craft(recipe: String, materials: Array) -> bool:
+	# One-offs and commissions never incur production costs at settlement.
+	# Check the actual ingredient origins at the workbench, too.
+	if not run.imports_allowed:
+		for id in materials:
+			if GameCatalog.material(id).world != session.world_id:
+				return false
+	return session.craft(recipe, materials)
+
+
 func _put(recipe: String, materials: Array, slot: int, price: int = 0) -> bool:
-	if not session.craft(recipe, materials):
+	if not _craft(recipe, materials):
 		return false
 	var id: String = session.state.data.inventory.prototype_ids.back()
 	if price == 0:
@@ -171,8 +364,9 @@ func _start_trading() -> bool:
 	return session.state.data.money == {"eur_cent": 29600, "fantasy_pfennig": 12000}
 
 
-func _local_furniture() -> bool:
-	if not _library(REAL, [TABLE, CHEST]) or not _library(FANTASY, [], "analysis"):
+func _local_furniture(domestic_control: bool) -> bool:
+	var books := [TABLE, CHEST, PADDED] if domestic_control else [TABLE, CHEST]
+	if not _library(REAL, books) or not _library(FANTASY, [], "analysis"):
 		return false
 	for index in 4:
 		if not _library(REAL) or not _library(FANTASY):
@@ -181,9 +375,20 @@ func _local_furniture() -> bool:
 		var ids := _materials(world)
 		if not _buy(world, "sawmill", {ids[0]: 3}) or not _buy(world, "smith", {ids[1]: 3}):
 			return false
+		var fabric := "linen" if world == REAL else "wool"
+		if domestic_control and not _buy(world, "tailor", {fabric: 1}):
+			return false
 		if not _enter(world, "shop") or not session.withdraw(0):
 			return false
-		if not _put(CHAIR, ids, 0) or not _put(TABLE, ids, 1) or not _put(CHEST, ids, 2) or not _finish():
+		if domestic_control:
+			# Target the premium customers, keeping two sales per slot.
+			var prices := [15400, 8650, 10400] if world == REAL else [11900, 7000, 9000]
+			if not _put(PADDED, ids + [fabric], 0, prices[0]) or not _put(TABLE, ids, 1, prices[1]) \
+					or not _put(CHEST, ids, 2, prices[2]):
+				return false
+		elif not _put(CHAIR, ids, 0) or not _put(TABLE, ids, 1) or not _put(CHEST, ids, 2):
+			return false
+		if not _finish():
 			return false
 	return true
 
@@ -233,22 +438,35 @@ func _settle(reload: bool) -> void:
 	if reload and not _check(_reload(GameSession.Phase.WORLD_SELECTION), "Continue before first payment"):
 		return
 	var expected: Dictionary = run.before_payment.duplicate()
-	expected.eur_cent -= run.amounts.real
+	var pays_real: bool = expected.eur_cent >= run.amounts.real
+	var pays_fantasy: bool = expected.fantasy_pfennig >= run.amounts.fantasy
+	var results := {"real": "paid" if pays_real else "lost", "fantasy": "open"}
+	if pays_real:
+		expected.eur_cent -= run.amounts.real
 	if not _check(session.choose_world(REAL) and session.phase == GameSession.Phase.SETTLEMENT, "First creditor visit"):
 		return
-	if not _check(session.state.data.money == expected and session.state.data.inheritance.results == {"real": "paid", "fantasy": "open"}, "First payment debits only euros"):
+	if not _check(session.state.data.money == expected and session.state.data.inheritance.results == results, "First payment debits only available euros"):
 		return
-	if reload:
+	if reload and pays_real:
 		if not _check(_reload(GameSession.Phase.WORLD_SELECTION) and session.choose_world(REAL) and session.phase == GameSession.Phase.SETTLEMENT and session.state.data.money == expected, "Review after reload without another payment"):
 			return
 	if not _check(session.resume_journey() and session.phase == GameSession.Phase.WORLD_SELECTION, "Continue to second creditor"):
 		return
-	expected.fantasy_pfennig -= run.amounts.fantasy
-	if not _check(session.choose_world(FANTASY) and session.phase == GameSession.Phase.GAME_OVER and session.state.ending() == "good", "Good ending"):
+	var ending: String = ["debt", "partial", "good"][int(pays_real) + int(pays_fantasy)]
+	results.fantasy = "paid" if pays_fantasy else "lost"
+	if pays_fantasy:
+		expected.fantasy_pfennig -= run.amounts.fantasy
+	if not _check(session.choose_world(FANTASY) and session.phase == GameSession.Phase.GAME_OVER and session.state.ending() == ending, "Expected ending: " + ending):
 		return
-	if not _check(session.state.data.money == expected and session.state.data.inheritance.results == {"real": "paid", "fantasy": "paid"}, "Both claims paid exactly once"):
+	if not _check(session.state.data.money == expected and session.state.data.inheritance.results == results, "Payments match results"):
 		return
 	run.after_payment = session.state.data.money.duplicate()
 	run.ending = session.state.ending()
-	_check(_reload(GameSession.Phase.GAME_OVER) and session.state.ending() == "good", "Good ending persists")
-	print(JSON.stringify(run))
+	if not _check(_reload(GameSession.Phase.GAME_OVER) and session.state.ending() == ending, "Ending persists"):
+		return
+	if run.price_percent > 0:
+		_check(returned.all(func(id: String) -> bool:
+			return session.state.data.prototypes.has(id) and session.state.data.inventory.prototype_ids.count(id) == 1
+		), "Unsold pieces remain in inventory after reload")
+	else:
+		print(JSON.stringify(run))

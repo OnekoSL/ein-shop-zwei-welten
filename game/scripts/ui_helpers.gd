@@ -2,7 +2,7 @@ class_name UiHelpers
 extends RefCounted
 
 const WORLD_NAMES := {"real": "Unsere Welt", "fantasy": "Fantasywelt"}
-const LOCATION_NAMES := {"shop": "Eigener Laden", "smith": "Schmied", "sawmill": "Sägewerk", "tailor": "Schneider", "library": "Bibliothek"}
+const LOCATION_NAMES := {"shop": "Eigener Laden", "smith": "Schmied", "sawmill": "Sägewerk", "tailor": "Schneider", "library": "Bibliothek", "weekly": "Wochenmarkt"}
 const NAMES := {"kitchen_chair": "Küchenstuhl", "carpentry": "Tischlerei", "oak": "Eichenholz", "magic_nails": "Magische Nägel"}
 
 

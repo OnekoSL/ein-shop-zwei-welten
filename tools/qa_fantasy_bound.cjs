@@ -7,11 +7,12 @@ const fs = require("node:fs")
 
 function constant(file, id) {
   const script = fs.readFileSync("game/scripts/" + file + ".gd", "utf8")
-  const data = script.split("const " + id + " := ")[1].split("\nconst ")[0].split("\nstatic ")[0]
+  const data = script.split("const " + id + " := ")[1].split(/\n(?:const |static |#)/)[0]
   return JSON.parse(data.trim().replace(/(?<=\d)_(?=\d)/g, ""))
 }
 
 const materials = constant("game_catalog", "MATERIAL_ROWS")
+const exotic = constant("game_catalog", "EXOTIC_ROWS")
 const recipes = constant("game_catalog", "RECIPES")
 const markets = constant("game_catalog", "MARKET")
 const cycles = constant("game_catalog", "PRICE_CYCLES")
@@ -19,14 +20,14 @@ const risks = constant("chaos_rules", "MATERIAL_RISK")
 const threshold = 20050 // Pfennig je Platz
 const minCost = row => Math.round(row[5] * Math.min(100, ...cycles[row[3]]) / 100)
 
-function* localSets(groups) {
+function* localSets(groups, stock = materials) {
   if (!groups.length) {
     yield []
     return
   }
-  for (const item of materials) {
+  for (const item of stock) {
     if (item[2] !== "fantasy" || item[4] !== groups[0]) continue
-    for (const rest of localSets(groups.slice(1))) yield [item, ...rest]
+    for (const rest of localSets(groups.slice(1), stock)) yield [item, ...rest]
   }
 }
 
@@ -109,11 +110,42 @@ const daily = topChair + topTable + threshold
 const gift = 2 * (minCost(materials.find(t => t[0] === "spruce"))
   + minCost(materials.find(t => t[0] === "fantasy_iron_nails")))
 const days = constant("inheritance_rules", "DUE_DAY") - 1
-const total = days * daily + gift
+// Ein Einzelstück belegt einen Platz, wird separat beurteilt und kann
+// selbst bei beliebigem Qualitäts-/Wertbonus nur ein einziges Mal zum
+// höchsten Kundenbudget verkauft werden. Materialkosten hier geschenkt.
+const all = materials.concat(exotic)
+let uniqueSets = 0
+let uniqueCeiling = 0
+for (const recipe of Object.values(recipes)) {
+  for (const set of localSets(recipe.groups, all)) {
+    if (!set.some(item => exotic.includes(item))) continue
+    uniqueSets++
+    assert(set.every(item => risks[item[0]][1] === 0 && item[5] >= 0))
+    uniqueCeiling = Math.max(uniqueCeiling, ...markets[recipe.category].fantasy)
+  }
+}
+assert.equal(uniqueSets, 86)
+assert(uniqueCeiling <= threshold)
+assert(materials.every(item => minCost(item) >= item[5] / 2))
+
+// Am Markttag ruht der eigene Laden. Der gesamte Auftragswert zählt hier
+// bereits am Tag der Annahme. Spätere Lieferungen sind keine neue Einnahme
+// in dieser Rechnung. Auch ein einbehaltener Vorschuss ist so abgedeckt.
+const stallSlot = constant("weekly_market", "FANTASY_LIMIT")
+const order = constant("weekly_market", "FANTASY_MAX_ORDER")
+const rent = constant("weekly_market", "FANTASY_RENT")
+const market = 3 * stallSlot + order - rent
+assert.deepEqual([stallSlot, order, rent, market], [20000, 7200, 4000, 63200])
+assert(market < daily)
+const marketDays = Math.floor(days / 7)
+const bound = visits => (days - visits) * daily + visits * market + gift
+const total = Math.max(...Array.from({length: marketDays + 1}, (_, visits) => bound(visits)))
 assert.deepEqual([variants, prices], [540, 7560000])
 assert.deepEqual([topChair, topTwoSales, topTable, threshold], [27450, 22020, 21710, 20050])
 assert.deepEqual([daily, gift, total], [69210, 1440, 25263090])
 const hard = constant("inheritance_rules", "LEVELS").hard.fantasy
 assert(total < hard)
 console.log({variants, prices, topChair, topTwoSales, topTable, threshold, daily, gift,
+  uniqueSets, uniqueCeiling, stallSlot, order, rent, market, marketDays,
+  everyMarketGM: bound(marketDays) / 10000,
   totalPfennig: total, totalGM: total / 10000, shortfallGM: (hard - total) / 10000})

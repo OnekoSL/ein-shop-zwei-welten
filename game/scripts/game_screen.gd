@@ -34,8 +34,9 @@ func _ready() -> void:
 	top.add_theme_constant_override("separation", 14)
 	if phase != GameSession.Phase.LETTER:
 		if not state.data.inheritance.is_empty():
-			UiHelpers.small_button(top, "Omas Brief", "LetterButton", _open_reading.bind(true))
-		UiHelpers.small_button(top, "Geschäftsbuch", "LedgerButton", _open_reading.bind(false))
+			UiHelpers.small_button(top, "Omas Brief", "LetterButton", _open_reading.bind("Omas Brief"))
+		UiHelpers.small_button(top, "Kalender", "CalendarButton", _open_reading.bind("Kalender"))
+		UiHelpers.small_button(top, "Geschäftsbuch", "LedgerButton", _open_reading.bind("Geschäftsbuch"))
 	%BackButton.pressed.connect(func() -> void: back_requested.emit())
 	var phase_names := ["Weltwahl", "Stadtkarte", "Besuch", "Ereignis", "Tagesabschluss"]
 	%ProgressLabel.text = "  ›  ".join(phase_names.slice(0, phase + 1))
@@ -93,7 +94,7 @@ func _letter_text(paper: VBoxContainer) -> void:
 	UiHelpers.label(paper, "In Liebe, deine Oma", 24, true)
 
 
-func _open_reading(letter: bool) -> void:
+func _open_reading(title: String) -> void:
 	if is_instance_valid(_reading):
 		return
 	_previous_focus = get_viewport().gui_get_focus_owner()
@@ -105,9 +106,14 @@ func _open_reading(letter: bool) -> void:
 	var page := UiHelpers.column(_reading, 14)
 	var top := HBoxContainer.new()
 	page.add_child(top)
-	UiHelpers.label(top, "Omas Brief" if letter else "Geschäftsbuch", 34).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	UiHelpers.label(top, title, 34).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var back := UiHelpers.button(top, "Zurück", "CloseReading", close_reading, true)
-	if letter:
+	if title == "Kalender":
+		var calendar := MarketCalendar.new()
+		calendar.name = "MarketCalendar"
+		calendar.state = state
+		page.add_child(calendar)
+	elif title == "Omas Brief":
 		var paper := UiHelpers.panel(page)
 		paper.alignment = BoxContainer.ALIGNMENT_CENTER
 		_letter_text(paper)
@@ -149,6 +155,20 @@ func _world_card(row: Control, id: String, status: String) -> VBoxContainer:
 	banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	banner.clip_contents = true
 	card.add_child(banner)
+	var today: int = state.data.worlds[id].day
+	if state.data.inheritance.is_empty() or today < InheritanceRules.DUE_DAY:
+		var badge := PanelContainer.new()
+		var frame := StyleBoxFlat.new()
+		frame.bg_color = Color("ffdb88") if WeeklyMarket.is_open(today) else Color("fff5dcf5")
+		frame.set_content_margin_all(7)
+		frame.content_margin_left = 12
+		frame.content_margin_right = 12
+		frame.set_corner_radius_all(7)
+		badge.add_theme_stylebox_override("panel", frame)
+		badge.position = Vector2(10, 10)
+		var text := UiHelpers.label(badge, MarketCalendar.upcoming(state, id), 17)
+		text.autowrap_mode = TextServer.AUTOWRAP_OFF
+		banner.add_child(badge)
 	var strip := PanelContainer.new()
 	var shade := StyleBoxFlat.new()
 	shade.bg_color = Color("183a33ec") if id == "real" else Color("332955ef")
@@ -258,7 +278,8 @@ func _world_heading() -> String:
 func _city_map() -> void:
 	%Heading.text = UiHelpers.WORLD_NAMES[world_id]
 	var columns := _reading_columns()
-	UiHelpers.label(columns.sidebar, "Tag %d" % state.data.worlds[world_id].day, 22, true)
+	var today: int = state.data.worlds[world_id].day
+	UiHelpers.label(columns.sidebar, "Tag %d" % today, 22, true)
 	_selection_label = UiHelpers.label(columns.sidebar, "Wähle einen Ort für deinen heutigen Besuch.", 20, true)
 	var map := CityMap.new()
 	map.name = "CityMap"
@@ -266,12 +287,18 @@ func _city_map() -> void:
 	map.unrest = state.data.worlds[world_id].chaos
 	map.location_selected.connect(_select_location)
 	columns.body.add_child(map)
+	if WeeklyMarket.is_open(today):
+		MarketCalendar.banner(columns.sidebar, world_id, 90)
+		var market := UiHelpers.button(columns.sidebar, "Wochenmarkt", "Map_weekly", map.select_weekly, true)
+		map.location_selected.connect(func(id: String) -> void:
+			market.theme_type_variation = &"Button" if id == "weekly" else &"SecondaryButton")
 	_enter_button = _sidebar_actions(columns.sidebar, "Betreten", "EnterButton", func() -> void: visit_requested.emit(_selected_location))
 	_enter_button.disabled = true
 
 func _select_location(id: String) -> void:
 	_selected_location = id
-	var notes := {"shop": "Möbel bauen, Preise festlegen und deine Auslage verkaufen.", "library": "Lernen und Rezepte für beide Läden kaufen."}
+	var notes := {"shop": "Möbel bauen, Preise festlegen und deine Auslage verkaufen.", "library": "Lernen und Rezepte für beide Läden kaufen.",
+		"weekly": "Seltene Waren kaufen oder einen Stand mieten. Dein Laden bleibt heute zu."}
 	if id in ["smith", "sawmill", "tailor"]:
 		var stock: Array[String] = []
 		for material in GameCatalog.materials_for(world_id, id):
@@ -284,7 +311,7 @@ func _select_location(id: String) -> void:
 func _visit() -> void:
 	%Heading.text = UiHelpers.LOCATION_NAMES[location_id]
 	var columns := _reading_columns()
-	trade_view = TradeView.new()
+	trade_view = WeeklyView.new() if location_id == "weekly" else TradeView.new()
 	trade_view.name = "TradeView"
 	trade_view.state = state
 	trade_view.world_id = world_id
@@ -294,12 +321,24 @@ func _visit() -> void:
 	if location_id == "shop" and not view_memory.has("tab"):
 		var stocked: bool = state.data.worlds[world_id].display.count(null) < 3 or not state.data.inventory.prototype_ids.is_empty()
 		view_memory.tab = "Auslage" if stocked else "Herstellen"
+	if location_id == "weekly" and state.data.weekly.rented and state.data.weekly.choice.is_empty() and not view_memory.has("introduced"):
+		view_memory.introduced = true
+		view_memory.tab = "Auftrag"
+		view_memory.scroll = 0
+		view_memory.focus = "Tab_Auftrag"
 	trade_view.memory = view_memory
 	trade_view.navigation = columns.sidebar
 	trade_view.command_requested.connect(func(action: String, arguments: Array) -> void: trade_requested.emit(action, arguments))
 	trade_view.refresh_requested.connect(func() -> void: refresh_requested.emit())
 	columns.body.add_child(trade_view)
-	_sidebar_actions(columns.sidebar, "Runde beenden", "EndRoundButton", func() -> void: end_requested.emit())
+	if location_id == "weekly" and state.data.weekly.rented and state.data.weekly.choice.is_empty():
+		if view_memory.tab == "Auftrag":
+			_sidebar_actions(columns.sidebar, "Antwort ausstehend", "AwaitChoice", func() -> void: pass).disabled = true
+		else:
+			_sidebar_actions(columns.sidebar, "Auftrag beantworten", "ReviewBeforeEnd", func() -> void:
+				trade_view._change_tab("Auftrag"))
+	else:
+		_sidebar_actions(columns.sidebar, "Runde beenden", "EndRoundButton", func() -> void: end_requested.emit())
 
 func _reading_columns() -> Dictionary:
 	var split := HBoxContainer.new()
@@ -346,8 +385,27 @@ func _event() -> void:
 		var demand := UiHelpers.debt(state.data.inheritance.amounts, world_id)
 		UiHelpers.label(body, "„Deine Oma schuldet uns %s.“" % demand, 29)
 		UiHelpers.label(body, "„Wir kommen an Tag 366 vor Ladenöffnung zurück. Dann nehmen wir das Geld. Fehlt auch nur ein bisschen, nehmen wir stattdessen den Laden auseinander.“", 22)
-	UiHelpers.label(body, event.title, 21 if first_visit else 30)
-	UiHelpers.label(body, event[world_id], 19 if first_visit else 22, true)
+	var order: Dictionary = state.data.worlds[world_id].order
+	var last_chance: bool = not order.is_empty() and order.due == state.data.worlds[world_id].day
+	var rented: bool = location_id == "weekly" and state.data.weekly.rented
+	if rented:
+		%Heading.text = "Die Stände schließen"
+		MarketCalendar.banner(body, world_id, 125)
+		UiHelpers.label(body, WeeklyMarket.customer(state, world_id) + " hat sich an deinem Stand umgesehen.", 23)
+		var reply: String = {
+			"accept": "„Danke für die Zusage. Ich freue mich schon auf deine Arbeit!“",
+			"negotiate": "„Abgemacht, der höhere Preis geht in Ordnung, wenn du in drei Tagen lieferst.“",
+			"decline": "„Dann frage ich bei einer anderen Tischlerei nach.“",
+			"delivered": "„Genau so habe ich mir das vorgestellt. Vielen Dank!“",
+			"reminder": "„Ich habe den ganzen Tag auf die Lieferung gewartet.“",
+			"farewell": "„Morgen ist dein letzter Handelstag. Viel Glück mit den Gläubigern!“"
+		}.get(state.data.weekly.choice, "")
+		UiHelpers.label(body, reply, 20, true)
+	if last_chance:
+		UiHelpers.label(body, "Die Lieferfrist ist verstrichen. Der nicht erfüllte Auftrag schadet deinem Ansehen.", 21)
+	if not rented or event_id != "quiet":
+		UiHelpers.label(body, event.title, 21 if first_visit or rented else 30)
+		UiHelpers.label(body, event[world_id], 19 if first_visit or rented else 22, true)
 	if location_id != "shop" and event_id != "quiet":
 		UiHelpers.label(body, "Dein Laden war heute geschlossen. Interessenten konnten deshalb nichts kaufen." if event_id == "curiosity" else "Dein Laden war heute geschlossen. Die Unruhe bleibt dennoch in der Stadt spürbar.", 18, true)
 	UiHelpers.button(%Content, "Weiter zum Tagesabschluss", "FinishEventButton", func() -> void: finish_requested.emit())
@@ -391,6 +449,10 @@ func _sale_card(body: Control, sale: Dictionary, fantasy: bool) -> void:
 	var price := UiHelpers.label(header, "Stückpreis " + UiHelpers.money(sale.price_minor, fantasy), 19)
 	price.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	price.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	if sale.get("unique", false):
+		var text := "Einzelstück verkauft. Der volle Verkaufspreis geht in deine Kasse." if sale.prototype_sold else "Das Einzelstück bleibt in deiner Auslage."
+		UiHelpers.label(card, text, 20)
+		return
 	UiHelpers.label(card, "Nachfrage: %d · Tageslimit: %d · Vorfinanzierbar: %d" % [sale.demand, sale.limit, sale.affordable], 18, true)
 	var result := "%d zusätzliche Stücke verkauft" % sale.sold if sale.sold != 1 else "1 zusätzliches Stück verkauft"
 	if sale.prototype_sold:
@@ -406,12 +468,16 @@ func _sales_overview(body: Control, last: Dictionary) -> void:
 	var total := 0
 	var revenue := 0
 	var lost: Array[String] = []
+	var uniques: Array[String] = []
 	for sale in last.sales:
 		revenue += sale.revenue
 		total += sale.sold
 		if sale.prototype_sold:
 			total += 1
-			lost.append(str(sale.slot))
+			if sale.get("unique", false):
+				uniques.append(str(sale.slot))
+			else:
+				lost.append(str(sale.slot))
 	if total == 0:
 		UiHelpers.label(body, "Heute hat niemand ein Möbelstück gekauft.", 20, true)
 		return
@@ -426,6 +492,27 @@ func _sales_overview(body: Control, last: Dictionary) -> void:
 	result.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	if not lost.is_empty():
 		UiHelpers.label(body, "Für die Herstellung fehlte Geld. Prototyp verkauft auf Platz " + ", ".join(lost) + ".", 20)
+	if not uniques.is_empty():
+		UiHelpers.label(body, "Einzelstück verkauft auf Platz " + ", ".join(uniques) + ".", 20)
+
+func _weekly_overview(body: Control, last: Dictionary) -> void:
+	var market: Dictionary = last.weekly
+	if market.rented:
+		var sold := 0
+		for slot in market.results:
+			if slot.sold:
+				sold += 1
+		UiHelpers.label(body, "Marktstand · %d von %d Möbeln verkauft" % [sold, market.results.size()] if not market.results.is_empty() else "Der gemietete Stand blieb leer.", 21)
+		for slot in market.results:
+			if not slot.sold:
+				UiHelpers.label(body, "Platz %d · %s geht zurück ins Lager." % [slot.slot, GameCatalog.name_for(slot.recipe_id)], 18, true)
+		if market.choice in ["accept", "negotiate"]:
+			var order: Dictionary = state.data.worlds[last.world_id].order
+			UiHelpers.label(body, "Auftrag · %s bis Tag %d" % [MarketCalendar.order_text(order), order.due], 20)
+	if market.expired:
+		UiHelpers.label(body, "Lieferfrist verpasst. Dein Ansehen ist gesunken.", 20)
+	if not market.delivered.is_empty():
+		UiHelpers.label(body, "Auftrag erfüllt · " + MarketCalendar.order_text(market.delivered), 20)
 
 func _summary() -> void:
 	var last: Dictionary = state.data.last_summary
@@ -446,6 +533,8 @@ func _summary() -> void:
 		UiHelpers.label(body, "Deine Partie ist beendet. Die Unruhe hat den Weiterbetrieb deines Geschäfts unmöglich gemacht.", 22)
 	if not last.get("sales", []).is_empty():
 		_sales_overview(body, last)
+	if last.has("weekly"):
+		_weekly_overview(body, last)
 	_daily_balance(body, last)
 	if not state.data.inheritance.is_empty() and last.day == 1:
 		UiHelpers.label(body, "Omas Schulden · %s fällig an Tag 366 vor Ladenöffnung" % UiHelpers.debt(state.data.inheritance.amounts, last.world_id), 20)
@@ -453,6 +542,8 @@ func _summary() -> void:
 		UiHelpers.label(body, "Ereignis: " + ChaosRules.EVENTS[last.event_id].title, 20)
 		if last.location_id == "shop" and last.event_id != "quiet":
 			UiHelpers.label(body, "Die heutige Nachfrage berücksichtigt die Reaktion der Kundschaft.", 18, true)
+	if last.get("dumping", {}).get("recovered", false):
+		UiHelpers.label(body, "Deine fairen Preise stärken das Vertrauen der Händler.", 19)
 	if last.has("dumping") and not last.dumping.offers.is_empty():
 		UiHelpers.label(body, "Andere Händler kritisieren deine niedrigen Verkaufspreise.", 20)
 		if not last.dumping.raised_materials.is_empty():
@@ -476,9 +567,10 @@ func _summary() -> void:
 			toggle.text = "Einzelheiten ausblenden" if details.visible else "Einzelheiten anzeigen")
 		body.move_child(toggle, details.get_index())
 	for entry in transactions:
-		var credit: bool = entry.get("kind") == "material_sale"
+		var kind: String = entry.get("kind", "")
+		var credit := WeeklyMarket.is_credit(kind)
 		var amount := UiHelpers.money_change(entry.amount if credit else -entry.amount, entry.currency == "fantasy_pfennig")
-		UiHelpers.label(details, "%s · %s · %s" % ["Rohstoffverkauf" if credit else "Einkauf", entry.label, amount], 20)
+		UiHelpers.label(details, "%s · %s · %s" % [WeeklyMarket.TRANSACTION_NAMES.get(kind, "Einkauf"), entry.label, amount], 20)
 	for sale in sales:
 		_sale_card(details, sale, last.world_id == "fantasy")
 	var status := "Gespeichert"

@@ -1,7 +1,8 @@
 # Reputation und Gespräche
 
-**Stand:** 19. Dezember 2026  
-**Stand 0.9.0.** Sechs Materialhändler reagieren mit eigenen Begrüßungen und Antworten auf das örtliche Ansehen. Die Regeln zu Dumping und Rohstoffpreisen aus E-086 bis E-088 bleiben bestehen.
+**Stand 20. Dezember 2026 · Version 0.10.0**
+
+Sechs Materialhändler reagieren mit eigenen Begrüßungen und Antworten auf das örtliche Ansehen. Faire Preise im eigenen Laden bauen seit 0.10.0 das Ansehen wieder auf und senken bestehende Aufschläge. Auch das Versäumen eines Wochenmarktauftrags wirkt sich auf den örtlichen Ruf aus.
 
 ## Die sechs Materialhändler
 
@@ -13,7 +14,7 @@ Jeder Händler hat ein Porträt und eine eigene Frage zum Sortiment. Der Spieler
 | Sägewerk | Jule · „Wohin mit Restholz?“ | Elian · „Leuchtet Mondholz?“ |
 | Schneider | Greta · „Wofür ist Samt?“ | Lyra · „Hält Feenseide?“ |
 
-**Stimmung im Test.** Die Begrüßung, die Antwort auf die persönliche Frage und die Markierung am Porträt spiegeln das Verhältnis zum Spieler wider. Anfangs ist der Empfang freundlich. Nach dem ersten örtlichen Dumpingtag oder einer eigenen Materialwarnung reagieren die Händler zurückhaltend. Ab drei örtlichen Dumpingtagen wird der Ton in der ganzen Stadt abweisend. Ein Händler, der bereits für mindestens einen seiner Rohstoffe einen Aufschlag verlangt, kann schon früher abweisend reagieren.
+**Stimmung im Test.** Die Begrüßung, die Antwort auf die persönliche Frage und die Markierung am Porträt spiegeln das Verhältnis zum Spieler wider. Anfangs ist der Empfang freundlich. Bei einem oder zwei verlorenen Ansehenspunkten oder einer eigenen Materialwarnung reagieren die Händler zurückhaltend. Ab drei fehlenden Punkten wird der Ton in der ganzen Stadt abweisend. Ein Händler, der bereits für mindestens einen seiner Rohstoffe einen Aufschlag verlangt, kann schon früher abweisend reagieren.
 
 Die Unruhe in der Stadt und das Ansehen bei den Händlern sind getrennte Hinweise. Die Stadtansicht deutet Unruhe an. Auch ein freundlich gesinnter Händler kann von Misstrauen gegenüber einer ungewöhnlichen Auslage berichten.
 
@@ -43,7 +44,9 @@ Bei Preis `P`, örtlichem Produktwert `V` und lokalen Vergleichskosten `K` laute
 
 Der Nutzer hat für gemischte Zutaten **lokale Vergleichskosten** gewählt. Der Händler beurteilt, was vergleichbare Materialien in seiner eigenen Welt kosten würden. Tatsächlich bezahlte Euro- und Fantasykosten werden weiterhin getrennt geführt; diese Bewertung tauscht kein Geld und ändert keine Produktionsabbuchung.
 
-Im Test bleibt ein lokales Material unverändert. Ein importiertes Material wird für diese Prüfung durch ein Material derselben Gruppe (Holz, Nägel, Stoff) aus der Verkaufswelt mit dem nächstliegenden Materialqualitätsbeitrag ersetzt. Bei Gleichstand entscheidet die feste Katalogreihenfolge. Der aktuelle Katalog enthält in jeder Welt passende Beiträge 10, 20 und 30.
+Ein lokales Material bleibt unverändert. Für reguläre Importware zählt der örtliche Rohstoff derselben Gruppe mit dem nächstliegenden Qualitätsbeitrag (10, 20 oder 30). Bei Gleichstand entscheidet die feste Katalogreihenfolge.
+
+Für exotische Materialien gilt der feste örtliche Marktpreis des entsprechenden Gegenstücks. Ebenholz entspricht Drachenholz, Titanbeschläge entsprechen Mithrilbeschlägen, Kaschmir entspricht Phönixseide und Bernstein entspricht Sternenkristall. Ein Stuhl aus Ebenholz und Bernstein hat damit in der Fantasywelt Vergleichskosten von **30 S + 22 S = 52 S**. Auch bei solchen [Einzelstücken](herstellungs-kosten-verkaufsregeln.md) prüft der Laden beide Dumpingkriterien. Nur tatsächlich verbaute reguläre Materialien der Verkaufswelt können einen Lieferantenaufschlag erhalten.
 
 Für Eichenholz plus magische Nägel ergeben sich bei den Anfangspreisen:
 
@@ -66,9 +69,19 @@ Bestätigt ist: Händler erhöhen zuerst die Preise der Rohstoffe, die für die 
 
 Der Tagesbericht nennt Kritik der Händler und die Rohstoffe mit neu erhöhtem Aufschlag. Beim betroffenen Händler weist ein kurzer Satz auf die Reaktion hin; der sichtbare Materialpreis und die tatsächliche Abbuchung enthalten denselben Aufschlag. Es gibt keine neue frei verfügbare Anzeige des verborgenen Produktwerts.
 
-Das interne Händleransehen wird für den Test je Welt mit 100 begonnen und an einem Öffnungstag mit mindestens einem Dumpingangebot um 1 bis mindestens 0 gesenkt. Es wird nicht als Zahl angezeigt und verändert weder Chaos noch Nachfrage zusätzlich. Die Rohstoffreaktion richtet sich nach den betroffenen Materialwarnungen. Korrekte Preise stoppen weitere Verstöße; eine automatische Erholung oder Rücknahme bestehender Aufschläge ist in diesem Schritt nicht festgelegt.
+## Erholung und Auftragsfristen
+
+Das verborgene Ansehen startet je Welt bei 100 und kann bis auf 0 sinken. Ein Öffnungstag mit mindestens einem Dumpingangebot kostet einen Punkt und setzt die Folge fairer Tage zurück. Das Ansehen beeinflusst weder Chaos noch Nachfrage direkt.
+
+- Ein fairer Öffnungstag zählt, wenn am Tagesende im eigenen Laden mindestens ein Angebot steht und alle Preise beide Dumpingprüfungen bestehen. Die Auswertung erfasst auch Waren, die an diesem Tag verkauft werden. Ein tatsächlicher Verkauf ist für die Erholung entbehrlich.
+- Nach **drei fairen Öffnungstagen** steigt das örtliche Ansehen um einen Punkt bis höchstens 100. Gleichzeitig entfällt bei jedem betroffenen Rohstoff eine Warnstufe. Danach beginnt die Zählung neu. Bei voller Erholung lassen sich keine fairen Tage auf Vorrat sammeln.
+- Leere Auslagen, andere Ortsbesuche und Tage in der anderen Welt pausieren die Zählung. Läuft ein angenommener Wochenmarktauftrag ohne Lieferung ab, verliert der Spieler in der Auftragswelt fünf Ansehenspunkte und die begonnene Folge fairer Tage. Das Versäumnis erzeugt keine Materialwarnung.
+
+Nach zwei Dumpingtagen mit örtlichem Eichenholz beträgt dessen Aufschlag 10 %. Drei faire Öffnungstage lassen eine Warnung übrig. Ab der nächsten Weltwahl gilt wieder der reguläre Wochenpreis. Nach drei weiteren fairen Öffnungstagen verschwindet auch die Warnung.
 
 ## Speicherung und Migration
+
+Format 8 speichert je Welt die begonnenen fairen Tage in `fair_days` (0 bis 2). Spielstände bis Format 7 starten bei 0 und behalten vorhandenes Ansehen und Materialwarnungen. Ein abgeschlossener Erholungsschritt setzt `dumping.recovered` im Tagesbericht. Ein fehlgeschlagener Speicherversuch lässt sich ohne doppelte Erholung wiederholen.
 
 Speicherformat 4 ergänzt je Welt `reputation` und `dumping_materials` (Material-ID → 1 bis 6 erfasste Angebotstage, gedeckelt). Der letzte Tagesbericht erhält `dumping` mit den erkannten Angeboten, Gründen und neu erhöhten Materialien. Numerische Prüfgründe bleiben intern.
 
@@ -101,7 +114,7 @@ Die Reputation wird als eigene Größe geführt. Wie sie mit Chaos zusammenwirkt
 
 ## Noch auszuarbeiten
 
-F-36 in [Offene Fragen](offene-fragen.md) sammelt die verbleibenden Regeln: endgültige Balance und Gruppierung des Ansehens, Erholung, Rücknahme von Aufschlägen und spätere Eskalationsstufen. Die Dumpingdefinition und lokale Kostenbewertung sind geklärt; Rohstoffaufschläge sind die erste umgesetzte Reaktion.
+F-36 in [Offene Fragen](offene-fragen.md) umfasst die endgültige Balance, die Gruppierung des Ansehens und spätere Eskalationsstufen. Höhe und Dauer der Erholung bleiben Testwerte.
 
 Ausführliche Gespräche und weitere indirekte Hinweise gehören weiterhin zu F-14. Über die Rohstoffaufschläge hinaus sind keine Handelsverbote oder sonstigen Sanktionen festgelegt.
 

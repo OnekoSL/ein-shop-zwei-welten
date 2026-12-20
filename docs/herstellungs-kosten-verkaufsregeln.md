@@ -1,9 +1,12 @@
 # Herstellung und Verkauf mit Kostenrechnung
 
-**Stand:** 19. Dezember 2026  
-**Status:** Die bestätigten Regeln sind in Version 0.3.0 umgesetzt. Konkrete Nachfrage-, Qualitäts- und Wertformeln sowie Preisperioden stehen in den [Handelsregeln 0.3.0](handelsprototyp-0.3.md). Dieses Dokument erläutert die grundlegende Abrechnung und ihre Beispiele. E-048 zur eigenen Euro-Kostenbasis ist durch E-049 ersetzt.
+**Stand 20. Dezember 2026 · Version 0.10.0**
 
-Der Spieler kauft Materialien und baut daraus einen Prototyp. Dieser kommt zunächst ins gemeinsame Lager und wird anschließend in die Auslage gestellt. Er ermöglicht den Verkauf zusätzlicher, rechnerisch produzierter Waren. Vor diesen Verkäufen müssen die Materialkosten in allen benötigten Währungen bezahlt werden können. Reicht das verbliebene Produktionsbudget für kein weiteres Exemplar, wird der Prototyp bei positiver Nachfrage selbst wie ein Einzelstück verkauft. Bei null Nachfrage bleibt er stehen.
+Seit 0.10.0 entscheidet die Materialwahl beim Bau, ob ein Möbel als Prototyp oder als Einzelstück verkauft wird. Die [Handelsregeln 0.3.0](handelsprototyp-0.3.md) beschreiben Nachfrage, Qualität, Produktwert und Preisperioden der regulären Waren. E-048 zur eigenen Euro-Kostenbasis ist durch E-049 ersetzt.
+
+Aus regulären Rohstoffen baut der Spieler einen Prototyp. Dieser kommt zunächst ins gemeinsame Lager und wird anschließend in die Auslage gestellt. Er ermöglicht den Verkauf zusätzlicher, rechnerisch produzierter Waren. Vor diesen Verkäufen müssen die Materialkosten in allen benötigten Währungen bezahlt werden können. Reicht das verbliebene Produktionsbudget für kein weiteres Exemplar, wird der Prototyp bei positiver Nachfrage selbst verkauft. Bei null Nachfrage bleibt er stehen.
+
+Mit **mindestens einem exotischen Rohstoff** entsteht bei jedem der vier Rezepte ein Einzelstück. Sein Verkauf ist auch bei vollen Kassen auf das bereits gebaute Möbel beschränkt.
 
 ## Materialkauf und Bau des Prototyps
 
@@ -203,14 +206,35 @@ Für dieselben Stückkosten, denselben Preis, Nachfrage sechs und Limit fünf:
 | 10 € und 10 S | Einer | Nach beiden Kostenabzügen und 40 S Einnahmen: 0 € und 40 S; Prototyp bleibt in dieser Runde |
 | 9 € und 90 S | Keine | Prototyp für 40 S verkaufen, ohne Kostenabzug: 9 € und 130 S; Angebot endet |
 
-## Einzelstücke und offene Regeln
+## Exotische Rohstoffe und Einzelstücke
 
-Exotische Einzelstücke aus einmaligen Wochenmarkt-Materialien bleiben von vornherein auf einen tatsächlichen Verkauf begrenzt (E-043 und E-044). Ihr voller Preis wird ohne erneuten Materialkostenabzug gutgeschrieben. Für sie wird keine zusätzliche Serienware produziert. Der Prototypverkauf bei fehlender Finanzierung verwendet denselben Zahlungsweg.
+An jedem siebten Tag der jeweiligen Welt bieten die Markthändler drei der vier heimischen Exoten an. Ein Posten kostet den festen örtlichen Marktpreis. Wochenpreisschwankungen und Händleraufschläge betreffen die regulären Rohstoffe. Für Marktware gibt es keinen Rohstoffrückkauf. Die folgenden Beträge und Qualitätsbeiträge sind Testwerte.
 
-Die ursprünglichen Vorschläge mit lokalen Kostenpauschalen, alleiniger Begrenzung von Verlustangeboten und sofortiger Verrechnung des Erlöses gelten nicht mehr. Die neue Kosten- und Finanzierungsregel gilt bei jeder Preiswahl, auch wenn ein Verkauf wirtschaftlich profitabel wäre.
+| Gruppe | Unsere Welt | Preis | Fantasywelt | Preis | Qualitätsbeitrag |
+| --- | --- | ---: | --- | ---: | ---: |
+| Holz | Ebenholz | 30 € | Drachenholz | 30 S | 40 |
+| Nägel und Beschläge | Titanbeschläge | 24 € | Mithrilbeschläge | 24 S | 35 |
+| Stoff | Kaschmir | 24 € | Phönixseide | 24 S | 35 |
+| Nägel und Beschläge | Bernstein | 22 € | Sternenkristall | 22 S | 35 |
 
-Nachfrage, Qualität, Mengenbasis, Rundung, Werte, Materialpreisquellen, drei Auslagenplätze und Analyse sind für den ersten Handelsablauf festgelegt und automatisiert geprüft. Die Abrechnung erfolgt nach dem neutralen Ereignis im vorbereiteten nächsten Spielstand; erst erfolgreiches Speichern übernimmt Verkäufe und Tagesfortschritt.
+Bernstein und Sternenkristall dienen als Zierbeschläge. Sie belegen jeweils den Platz für Nägel im Rezept. Kaschmir und Phönixseide passen zum Polsterstuhl. Die Werkstatt zeigt die Kombination bereits vor dem Bau. Ebenholz erscheint fast schwarz, Drachenholz rot mit goldener Maserung. Die Stoffe tragen helle Stickereien auf Rosé oder feurigem Orange. Die facettierten Beschläge schimmern blaugrau, grün, bernsteinfarben oder blau. Kleine Lichtreflexe am Möbel und die goldgerahmte Plakette „Einzelstück“ in der Auslage kennzeichnen die besondere Verkaufsregel.
 
-Offen bleiben die endgültige Balance, einmalige Wochenmarkt-Materialien und das Zusammenspiel mit zukünftigen Ereigniswirkungen. [Chaos und Gewöhnung](chaoswert.md) sowie [Reputation](reputation-und-gespraeche.md) ergänzen die ursprüngliche Verkaufsrechnung. Die Regelgrundlage für den ersten Handelsablauf in der [Roadmap](roadmap.md) ist damit abgeschlossen.
+### Nachfrage und Verkauf im eigenen Laden
+
+Zum örtlichen Produktwert einschließlich möglicher Importzuschläge kommen **einmal je Möbel 12 € oder 12 S** hinzu. Mehrere exotische Zutaten erhöhen diesen Bonus nicht weiter. Das höchste örtliche Käuferbudget der Kategorie begrenzt den Wert.
+
+| Kategorie | Unsere Welt | Fantasywelt |
+| --- | ---: | ---: |
+| Stühle | 160 € | 120 S |
+| Tische | 200 € | 160 S |
+| Truhen | 240 € | 200 S |
+
+Sammler bewerten jedes Einzelstück separat mit den üblichen Käuferbudgets und Konkurrenzangeboten. Ein günstiges Einzelstück zieht daher keine zusätzlichen Käufer für die Serienware an. Der Spieler kann auch einen Preis oberhalb des höchsten Budgets verlangen. Dann bleibt das Möbel mangels Nachfrage ausgestellt.
+
+Bei positiver Nachfrage nach dem Tagesereignis verkauft der Laden das gebaute Exemplar **genau einmal** (E-043 und E-044). Der Platz wird frei. Es gibt keine Nachproduktion und keinen weiteren Materialabzug. Der volle Preis geht nach der Abrechnung aller Plätze in die örtliche Kasse ein. Der Erlös steht an diesem Tag für die Finanzierung weiterer Angebote noch nicht zur Verfügung.
+
+**Rechenbeispiel.** Ein Küchenstuhl aus Ebenholz und Titanbeschlägen kostet 54 € an Material. Auf Tischlerstufe 1 ergibt der Mittelwert von 40 und 35 gerundet Qualität 38. In der Fantasywelt beträgt der Wert 57 S für die Qualität, dazu 20 S für das Holz, 15 S für die Beschläge und 12 S für das Einzelstück. Das ergibt **104 S**. Wird der Stuhl zu diesem Preis verkauft, erhält die Silberkasse 104 S. Die Eurokasse bleibt beim Verkauf unverändert.
+
+Erst der erfolgreich gespeicherte Tagesabschluss übernimmt Verkauf und Tagesfortschritt. Die automatisierten Prüfungen in `tools/qa_exotics.gd` decken beide Welten, volle und leere Kassen sowie das Wiederholen nach Schreibfehlern ab. [Chaos und Gewöhnung](chaoswert.md) und [Reputation](reputation-und-gespraeche.md) gelten auch für Einzelstücke in der Ladenauslage.
 
 Grundlagen: [Handwerk und Herstellung](handwerk-und-herstellung.md), [Handel und Währungen](handel-und-waehrungen.md), E-047 und E-049 bis E-062 in [Entscheidungen](entscheidungen.md). Zugehörige Fragen: F-04, F-05, F-24 bis F-27, F-30 und F-37 in [Offene Fragen](offene-fragen.md).

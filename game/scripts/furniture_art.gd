@@ -10,7 +10,9 @@ const WOOD := {
 	"beech": ["ffdbc0", "e28969", "a84635", "552227"],
 	"spruce": ["fffad1", "f7d999", "c48851", "68402b"],
 	"ironwood": ["d8a57e", "815160", "492939", "2c1628"],
-	"moonwood": ["e3ffff", "90b7de", "5965a6", "25264e"]
+	"moonwood": ["e3ffff", "90b7de", "5965a6", "25264e"],
+	"ebony": ["d8b8b2", "44374b", "241b2f", "160f1d"],
+	"dragonwood": ["ffd467", "cf452a", "801a32", "3e1424"]
 }
 const FABRIC := {
 	"linen": ["fffbdd", "f6d69d", "b16a4e"],
@@ -18,11 +20,14 @@ const FABRIC := {
 	"velvet": ["ffbb86", "c6394f", "651631"],
 	"wool": ["fff4b1", "e99645", "923d31"],
 	"spider_silk": ["fff0ff", "b095dc", "543989"],
-	"fairy_silk": ["ffffea", "76e8ee", "3973c2"]
+	"fairy_silk": ["ffffea", "76e8ee", "3973c2"],
+	"cashmere": ["fffbe3", "ef9bb0", "913b64"],
+	"phoenix_silk": ["fffdb0", "ff8027", "bb1643"]
 }
 const METAL := {
 	"real_iron_nails": "8b8180", "steel_nails": "7ca0bd", "stainless_nails": "e3f0f3",
-	"fantasy_iron_nails": "d48347", "magic_nails": "44e8db", "rune_nails": "cb8bff"
+	"fantasy_iron_nails": "d48347", "magic_nails": "44e8db", "rune_nails": "cb8bff",
+	"titanium": "aab4cf", "mithril": "38db9b", "amber": "ff8b0d", "star_crystal": "2f9cff"
 }
 const GOLD := Color("efad46")
 const GLINT := Color("fff7bd")
@@ -44,6 +49,8 @@ var _fold: Color
 var _silk: Color
 var _metal: Color
 var _enchanted: bool
+var _faceted: bool
+var _embroidered: bool
 var _origin: Vector2
 var _plane := Transform2D.IDENTITY
 
@@ -75,7 +82,9 @@ func _draw() -> void:
 	_fabric = Color(FABRIC[fabric][1])
 	_fold = Color(FABRIC[fabric][2])
 	_metal = Color(METAL[nail])
-	_enchanted = nail in ["rune_nails", "magic_nails"]
+	_enchanted = nail in ["rune_nails", "magic_nails", "mithril", "star_crystal"]
+	_faceted = GameCatalog.is_exotic(nail)
+	_embroidered = GameCatalog.is_exotic(fabric)
 	var bounds := Vector2(208, 244)
 	_origin = Vector2(14, 213)
 	if recipe == "side_table":
@@ -91,6 +100,20 @@ func _draw() -> void:
 		"kitchen_chair", "padded_chair": _chair(recipe == "padded_chair")
 		"side_table": _table()
 		"wooden_chest": _chest()
+	if TradeRules.is_unique(prototype):
+		_plane = Transform2D.IDENTITY
+		_glint(Vector2(24, 55), 12)
+		_glint(Vector2(38, 38), 5)
+		_glint(Vector2(bounds.x - 19, 62), 8)
+
+
+func _glint(center: Vector2, radius: float) -> void:
+	_oval(center, radius, radius, Color(GOLD, 0.19))
+	var points := PackedVector2Array()
+	for i in 8:
+		var ray := Vector2.from_angle(PI * i / 4.0) * Vector2(0.82, 1.28)
+		points.append(center + ray * radius * (1.0 if i % 2 == 0 else 0.25))
+	_shape(points, Color.WHITE, 0, GOLD)
 
 
 func _at(x: float, z: float, height: float) -> Vector2:
@@ -177,6 +200,17 @@ func _shadow(width: float, depth: float) -> void:
 
 
 func _pin(p: Vector2, radius := 3.0) -> void:
+	if _faceted:
+		var v := Vector2.UP * radius * 1.6
+		var h := Vector2.RIGHT * radius * 1.35
+		_shape([p + v, p + h, p - v, p - h], GOLD, 1.2)
+		v *= 0.77
+		h *= 0.77
+		_shape([p + v, p + h, p - v, p - h], _metal.lightened(0.4), 0, _metal.darkened(0.54))
+		_shape([p + v, p - h, p], Color.WHITE, 0, _metal)
+		if _enchanted:
+			_oval(p, radius * 2.4, radius * 2.4, Color(_metal, 0.24))
+		return
 	_oval(p + Vector2(0, 1.2), radius + 0.6, radius + 0.4, _ink)
 	_oval(p, radius, radius, _metal.lightened(0.55), 0.9, _metal.darkened(0.4))
 	_oval(p - Vector2(0.3, 0.35) * radius, radius * 0.4, radius * 0.3, Color.WHITE)
@@ -296,6 +330,13 @@ func _chair(padded: bool) -> void:
 		_top(0, 0, 103)
 		_panel(Rect2(0, 0, 120, 81), 9, _silk, 2.2, _fold)
 		_panel(Rect2(3, 4, 114, 73), 10, _fabric.lightened(0.3), 1.2, _fabric)
+		if _embroidered:
+			for y in [16, 62]:
+				for x in range(20, 109, 16):
+					var p := Vector2(x, y)
+					_line([p + Vector2(-7, 0), p + Vector2(0, 7), p + Vector2(7, 0),
+						p + Vector2(0, -7), p + Vector2(-7, 0)], GLINT, 1.7)
+					_oval(p, 2, 2, _fold)
 		for x in [25, 60, 95]:
 			_oval(Vector2(x, 39), 7, 7, _fold, 0, _silk)
 			_oval(Vector2(x, 39), 4, 4, _silk, 1, _fabric)

@@ -2,6 +2,12 @@ class_name TradeRules
 extends RefCounted
 ## Pure calculations. Settlement works on a copy, never on the live session.
 
+static func is_unique(prototype: Dictionary) -> bool:
+	for id in prototype.get("material_ids", []):
+		if GameCatalog.is_exotic(id):
+			return true
+	return false
+
 static func quality(material_ids: Array, skill: int) -> int:
 	var sum := 0
 	for id in material_ids:
@@ -9,6 +15,8 @@ static func quality(material_ids: Array, skill: int) -> int:
 	return roundi(float(sum) / material_ids.size()) + 2 * (skill - 1)
 
 static func limit(prototype: Dictionary) -> int:
+	if is_unique(prototype):
+		return 1
 	return maxi(1, floori(GameCatalog.RECIPES[prototype.recipe_id].basis / maxf(1.0, prototype.quality)))
 
 static func value(prototype: Dictionary, world: String) -> int:
@@ -18,10 +26,16 @@ static func value(prototype: Dictionary, world: String) -> int:
 		if item.world != world:
 			var tier: int = int(item.quality) / 10
 			amount += tier * 500 if world == "fantasy" else (tier - 1) * 1000
+	if is_unique(prototype):
+		# One premium per piece, capped at the local collector's budget.
+		var category: String = GameCatalog.RECIPES[prototype.recipe_id].category
+		return mini(roundi(amount) + 1200, GameCatalog.MARKET[category][world][2])
 	return roundi(amount)
 
 static func costs(prototype: Dictionary, state: GameState) -> Dictionary:
 	var result := {"eur_cent": 0, "fantasy_pfennig": 0}
+	if is_unique(prototype):
+		return result # The only copy was built and paid for before display.
 	for id in prototype.material_ids:
 		var item := GameCatalog.material(id)
 		result[GameCatalog.currency(item.world)] += state.data.worlds[item.world].prices[id]
@@ -40,8 +54,9 @@ static func settle(state: GameState, world: String, demand_override: Dictionary 
 		if slot == null:
 			continue
 		var prototype: Dictionary = state.data.prototypes[slot.prototype_id]
+		var unique := is_unique(prototype)
 		var unit_cost := costs(prototype, state)
-		var affordable: int = GameState.MAX_VALUE
+		var affordable: int = 0 if unique else GameState.MAX_VALUE
 		for key in budget:
 			if unit_cost[key] > 0:
 				affordable = mini(affordable, int(budget[key]) / int(unit_cost[key]))
@@ -59,6 +74,8 @@ static func settle(state: GameState, world: String, demand_override: Dictionary 
 		rows.append({"slot": index + 1, "prototype_id": slot.prototype_id, "recipe_id": prototype.recipe_id,
 			"demand": interested, "limit": maximum, "affordable": affordable, "sold": count,
 			"prototype_sold": sold_prototype, "costs": paid, "revenue": revenue, "price_minor": slot.price_minor})
+		if unique:
+			rows.back()["unique"] = true
 		if sold_prototype:
 			next.data.prototypes.erase(slot.prototype_id)
 			next.data.worlds[world].display[index] = null

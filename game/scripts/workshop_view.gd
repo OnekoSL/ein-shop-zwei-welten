@@ -47,6 +47,8 @@ func _ready() -> void:
 		var button := Button.new()
 		button.name = "WorkshopSlot_%d" % index
 		button.accessibility_name = ("Platz %d · %s %s" % [index + 1, _names[index], _prices[index]]).strip_edges()
+		if TradeRules.is_unique(art.prototype):
+			button.accessibility_name += " · Einzelstück"
 		button.tooltip_text = button.accessibility_name + " · Bearbeiten"
 		button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		for style in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
@@ -96,7 +98,25 @@ func _draw() -> void:
 		_rug(center, magic, active)
 		if empty:
 			_add_mark(center, active)
+		elif TradeRules.is_unique(_art[index].prototype):
+			_unique_banner(Vector2(center.x, size.y * 0.23))
 		_tag(index, active, empty)
+
+
+func _unique_banner(center: Vector2) -> void:
+	var h := clampf(size.y * 0.074, 25, 34)
+	var w := h * 5.2
+	var ribbon := StyleBoxFlat.new()
+	ribbon.bg_color = Color("61304a")
+	ribbon.set_corner_radius_all(roundi(h * 0.5))
+	ribbon.set_border_width_all(2)
+	ribbon.border_color = GOLD
+	ribbon.shadow_size = 4
+	ribbon.shadow_color = Color(0.21, 0.05, 0.03, 0.7)
+	draw_style_box(ribbon, Rect2(center - Vector2(w, h) * 0.5, Vector2(w, h)))
+	for side in [-1, 1]:
+		_star(center + Vector2(side * (w - h) * 0.5, 0), Vector2(0.17, 0.28) * h, GOLD)
+	_text("Einzelstück", center, w - h * 1.6, int(h * 0.60), IVORY)
 
 
 func _portal() -> void:

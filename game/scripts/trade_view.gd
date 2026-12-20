@@ -21,18 +21,35 @@ func _ready() -> void:
 	if navigation == null:
 		navigation = self
 	var subtitle := "Unsere Welt · Handwerk & Alltag" if world_id == "real" else "Fantasywelt · Magie & Möglichkeiten"
-	if location_id == "shop":
+	if location_id in ["shop", "weekly"]:
 		subtitle = UiHelpers.WORLD_NAMES[world_id]
-	UiHelpers.label(navigation, subtitle + "\nTag %d" % state.data.worlds[world_id].day, 18, true)
-	if location_id == "shop":
+	var local: Dictionary = state.data.worlds[world_id]
+	var date := "Tag %d" % local.day
+	UiHelpers.label(navigation, subtitle + ("  ·  " if location_id in ["shop", "weekly"] else "\n") + date, 18, true)
+	if location_id in ["shop", "weekly"]:
+		var sections := ["Herstellen", "Lager", "Auslage", "Markt"] if location_id == "shop" else ["Marktgasse", "Mein Stand"]
+		if location_id == "weekly" or not local.order.is_empty():
+			sections.append("Auftrag")
+		if not memory.get("tab") in sections:
+			memory.tab = sections.front()
 		var tabs := VBoxContainer.new()
 		tabs.add_theme_constant_override("separation", 6)
 		navigation.add_child(tabs)
-		for tab in ["Herstellen", "Lager", "Auslage", "Markt"]:
-			var button := UiHelpers.button(tabs, tab, "Tab_" + tab, _change_tab.bind(tab), memory.get("tab", "Herstellen") != tab)
+		for tab in sections:
+			var caption: String = "Konkurrenz" if tab == "Markt" else tab
+			if tab == "Auftrag" and not local.order.is_empty():
+				caption += " · bis Tag %d" % local.order.due
+			var button := UiHelpers.button(tabs, caption, "Tab_" + tab, _change_tab.bind(tab), memory.tab != tab)
 			button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			button.add_theme_font_size_override("font_size", 20)
 			button.custom_minimum_size.y = 48
+			if sections.size() == 5:
+				button.custom_minimum_size.y = 38
+				for key in ["normal", "hover", "pressed"]:
+					var frame := button.get_theme_stylebox(key).duplicate() as StyleBoxFlat
+					frame.content_margin_top = 8
+					frame.content_margin_bottom = 8
+					button.add_theme_stylebox_override(key, frame)
 	if not notice.is_empty():
 		var line := _row(self)
 		if memory.erase("just_crafted"):
@@ -53,6 +70,10 @@ func _ready() -> void:
 	add_child(_scroll)
 	_body = UiHelpers.column(_scroll, 12)
 	_body.name = "TradeBody"
+	_populate()
+	restore_view.call_deferred()
+
+func _populate() -> void:
 	match location_id:
 		"library": _library()
 		"shop":
@@ -61,8 +82,8 @@ func _ready() -> void:
 				"Lager": _warehouse()
 				"Auslage": _display()
 				"Markt": _market()
+				"Auftrag": _order()
 		_: _merchant()
-	restore_view.call_deferred()
 
 func _change_tab(tab: String) -> void:
 	memory.tab = tab
@@ -104,7 +125,7 @@ func restore_view() -> void:
 			focus_initial()
 
 func focus_initial() -> void:
-	if location_id == "shop":
+	if location_id in ["shop", "weekly"]:
 		navigation.find_child("Tab_" + str(memory.get("tab", "Herstellen")), true, false).grab_focus.call_deferred()
 	else:
 		UiHelpers.focus_first(self)
@@ -326,7 +347,7 @@ func _crafting() -> void:
 		UiHelpers.label(card, GameCatalog.GROUP_NAMES[group] + " · ein Posten", 18, true)
 		var choices: Array = []
 		var names: Array = []
-		for material_row in GameCatalog.MATERIAL_ROWS:
+		for material_row in GameCatalog.ALL_MATERIAL_ROWS:
 			var id: String = material_row[0]
 			if material_row[4] == group and state.data.inventory.materials.get(id, 0) > 0:
 				choices.append(id)
@@ -337,12 +358,15 @@ func _crafting() -> void:
 	preview.name = "CraftPreview"
 	preview.custom_minimum_size = Vector2(180, 190)
 	line.add_child(preview)
+	var special := UiHelpers.label(panel, "Einzelstück · Ein Verkauf, keine Nachproduktion. Die Materialien sind bereits bezahlt.", 18)
+	special.add_theme_color_override("font_color", Color("8c4a12"))
 	var update := func(_index: int) -> void:
 		var chosen: Array = []
 		for selector in selectors:
 			if not selector.disabled:
 				chosen.append(selector.get_selected_metadata())
 		preview.prototype = {"recipe_id": recipe_id, "material_ids": chosen}
+		special.visible = TradeRules.is_unique(preview.prototype)
 		preview.modulate.a = 1.0 if possible else 0.48
 	for selector in selectors:
 		selector.item_selected.connect(update)
@@ -361,8 +385,11 @@ func _prototype_details(parent: Node, id: String) -> void:
 	for material_id in prototype.material_ids:
 		materials.append(GameCatalog.name_for(material_id))
 	UiHelpers.label(parent, id + " · " + " + ".join(materials), 18, true)
-	var costs := TradeRules.costs(prototype, state)
-	UiHelpers.label(parent, "Je zusätzlichem Verkauf: %s + %s · Tageslimit: %d" % [UiHelpers.money(costs.eur_cent), UiHelpers.money(costs.fantasy_pfennig, true), TradeRules.limit(prototype)], 18)
+	if TradeRules.is_unique(prototype):
+		UiHelpers.label(parent, "Einzelstück · Einmaliger Verkauf zum vollen Preis. Kein weiterer Materialabzug.", 18)
+	else:
+		var costs := TradeRules.costs(prototype, state)
+		UiHelpers.label(parent, "Je zusätzlichem Verkauf: %s + %s · Tageslimit: %d" % [UiHelpers.money(costs.eur_cent), UiHelpers.money(costs.fantasy_pfennig, true), TradeRules.limit(prototype)], 18)
 	if prototype.analyzed:
 		UiHelpers.label(parent, "Analyse · Wert: %s / %s" % [UiHelpers.money(TradeRules.value(prototype, "real")), UiHelpers.goldmark(TradeRules.value(prototype, "fantasy"))], 20)
 	else:
@@ -374,12 +401,12 @@ func _prototype_details(parent: Node, id: String) -> void:
 func _warehouse() -> void:
 	var materials := _card("Gemeinsamer Materialbestand")
 	var lines: Array[String] = []
-	for row in GameCatalog.MATERIAL_ROWS:
+	for row in GameCatalog.ALL_MATERIAL_ROWS:
 		if state.data.inventory.materials.has(row[0]):
 			lines.append("%s × %d · %s" % [row[1], state.data.inventory.materials[row[0]], UiHelpers.WORLD_NAMES[row[2]]])
 	UiHelpers.label(materials, "Noch keine Materialien eingelagert." if lines.is_empty() else "\n".join(lines), 20)
 	if not lines.is_empty():
-		UiHelpers.label(materials, "Unverarbeitete Rohstoffe kannst du beim ursprünglichen Händler verkaufen.", 18, true)
+		UiHelpers.label(materials, "Reguläre Rohstoffe kannst du beim ursprünglichen Händler verkaufen. Marktwaren sind vom Rückkauf ausgenommen.", 18, true)
 	for recipe_id in GameCatalog.RECIPES:
 		var ids: Array = state.data.inventory.prototype_ids.filter(func(id: String) -> bool: return state.data.prototypes[id].recipe_id == recipe_id)
 		if ids.is_empty():
@@ -422,7 +449,7 @@ func _display() -> void:
 					if GameCatalog.material(material_id).group == "wood":
 						wood = GameCatalog.name_for(material_id) + " · "
 						break
-				labels.append(GameCatalog.name_for(item.recipe_id) + " · " + wood + id)
+				labels.append(("Einzelstück · " if TradeRules.is_unique(item) else "") + GameCatalog.name_for(item.recipe_id) + " · " + wood + id)
 			var selector := _select(card, "SlotChoice_%d" % index, choices, labels)
 			var row := _row(card)
 			var price := _price_input(row, "SlotPrice_%d" % index)
@@ -455,3 +482,54 @@ func _market() -> void:
 		for rival in MarketRules.competitors(world_id, category):
 			UiHelpers.label(card, "%s · %s · %s" % [rival.name, GameCatalog.name_for(rival.recipe_id), UiHelpers.money(rival.price, world_id == "fantasy")], 20)
 	UiHelpers.label(_body, "Diese Geschäfte halten ihr Sortiment und ihre Preise im ersten Handelstest fest.", 18, true)
+
+func _order() -> void:
+	var order: Dictionary = state.data.worlds[world_id].order
+	if order.is_empty():
+		return
+	var card := _card("Bestellung bis einschließlich Tag %d" % order.due)
+	var fantasy := world_id == "fantasy"
+	var line := _row(card)
+	var art := FurnitureArt.new()
+	art.custom_minimum_size = Vector2(150, 155)
+	art.prototype = {"recipe_id": order.recipe_id, "material_ids": [order.material_id]}
+	line.add_child(art)
+	var info := UiHelpers.column(line, 8)
+	info.alignment = BoxContainer.ALIGNMENT_CENTER
+	UiHelpers.label(info, MarketCalendar.order_text(order) + " · Nägel oder Beschläge frei wählbar", 21)
+	UiHelpers.label(info, "Gesamtpreis %s · Vorschuss %s" % [UiHelpers.money(order.total, fantasy), UiHelpers.money(order.advance, fantasy)], 18, true)
+	UiHelpers.label(info, "Bei Lieferung bekommst du noch " + UiHelpers.money(order.total - order.advance, fantasy) + ".", 19)
+	if WeeklyMarket.can_deliver(state, world_id):
+		var matches: Array = []
+		var labels: Array = []
+		for id in state.data.inventory.prototype_ids:
+			var item: Dictionary = state.data.prototypes[id]
+			if WeeklyMarket.matches(item, order):
+				matches.append(id)
+				labels.append(_piece_name(id))
+		if matches.is_empty():
+			UiHelpers.label(card, "Im Lager fehlt das bestellte Stück. Baue es im eigenen Laden oder nimm es aus der Auslage zurück.", 19)
+			if location_id == "shop":
+				if not state.data.inventory.materials.has(order.material_id):
+					UiHelpers.label(card, "Dir fehlt " + GameCatalog.name_for(order.material_id) + " für den Auftrag.", 18)
+				else:
+					UiHelpers.small_button(card, "Rezept und Holz auswählen", "CraftForOrder", func() -> void:
+						memory.CraftRecipe = order.recipe_id
+						memory.Material_wood = order.material_id
+						_change_tab("Herstellen"))
+		else:
+			var selector := _select(card, "DeliveryChoice", matches, labels)
+			UiHelpers.button(card, "Aus dem Lager liefern", "DeliverOrder", func() -> void:
+				command_requested.emit("deliver_order", [selector.get_selected_metadata()]))
+	else:
+		UiHelpers.label(card, "Ab morgen kannst du im eigenen Laden oder am nächsten Markt liefern, solange die Frist läuft.", 19)
+	UiHelpers.label(card, "Verpasst du die Frist, leidet dein Ansehen bei den örtlichen Händlern.", 18, true)
+
+
+func _piece_name(id: String) -> String:
+	var piece: Dictionary = state.data.prototypes[id]
+	var parts: Array[String] = [GameCatalog.name_for(piece.recipe_id)]
+	for material_id in piece.material_ids:
+		parts.append(GameCatalog.name_for(material_id))
+	parts.append(id)
+	return " · ".join(parts)

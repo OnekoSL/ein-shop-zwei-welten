@@ -2,7 +2,7 @@ class_name GameState
 extends RefCounted
 ## Serializable domain data. UI nodes and the unfinished day never enter a save.
 
-const FORMAT_VERSION := 7
+const FORMAT_VERSION := 8
 const WORLDS := ["real", "fantasy"]
 const LOCATIONS := ["shop", "smith", "sawmill", "tailor", "library"]
 const MAX_VALUE := 1_000_000_000_000
@@ -28,6 +28,9 @@ func _init() -> void:
 		},
 		"last_summary": {}
 	}
+	for world in data.worlds.values():
+		world.order = {}
+		world.fair_days = 0
 
 
 func copy() -> GameState:
@@ -81,6 +84,8 @@ static func validate(value: Variant, source_version: int = FORMAT_VERSION) -> St
 		return "Der Spielstand enthält kein gültiges Zustandsobjekt."
 	if source_version < 1 or source_version > FORMAT_VERSION or not is_integer(value.get("format_version"), 1) or value.format_version != source_version:
 		return "Diese Spielstandversion wird nicht unterstützt (lesbar: 1 bis %d)." % FORMAT_VERSION
+	if value.has("weekly"):
+		return "Ein laufender Marktbesuch darf nicht gespeichert werden."
 	var legacy := source_version == 1
 	var pre_chaos := source_version <= 2
 	if not legacy and not pre_chaos and (not is_integer(value.get("event_seed")) or value.event_seed > 4294967295):
@@ -96,7 +101,7 @@ static func validate(value: Variant, source_version: int = FORMAT_VERSION) -> St
 	for material in value.inventory.materials:
 		if not _id(material) or not is_integer(value.inventory.materials[material], 1):
 			return "Der Materialbestand ist ungültig."
-		if GameCatalog.material(material).is_empty():
+		if GameCatalog.material(material).is_empty() or (source_version < 8 and GameCatalog.is_exotic(material)):
 			return "Unbekanntes Material im Spielstand: " + material
 	if not _id_list(value.get("recipes")):
 		return "Die bekannten Rezepte sind ungültig."
@@ -119,6 +124,8 @@ static func validate(value: Variant, source_version: int = FORMAT_VERSION) -> St
 			return "Rezept oder Materialien eines Exemplars sind ungültig."
 		if not GameCatalog.materials_match(prototype.recipe_id, prototype.material_ids):
 			return "Rezept und Materialien eines Exemplars sind nicht kompatibel."
+		if source_version < 8 and TradeRules.is_unique(prototype):
+			return "Dieses Spielstandformat kennt noch keine Einzelstücke."
 		var quality: Variant = prototype.get("quality")
 		if not (quality is int or quality is float) or not is_finite(float(quality)) or quality < 0 or quality > MAX_VALUE:
 			return "Die gespeicherte Qualität eines Exemplars ist ungültig."
@@ -153,7 +160,7 @@ static func validate(value: Variant, source_version: int = FORMAT_VERSION) -> St
 			if not chaos_error.is_empty():
 				return chaos_error
 		if source_version >= 4:
-			var reputation_error := ReputationRules.validate_world(world, world_id)
+			var reputation_error := ReputationRules.validate_world(world, world_id, source_version >= 8)
 			if not reputation_error.is_empty():
 				return reputation_error
 		for slot in world.display:
@@ -173,16 +180,27 @@ static func validate(value: Variant, source_version: int = FORMAT_VERSION) -> St
 		var inheritance_error := InheritanceRules.validate(value)
 		if not inheritance_error.is_empty():
 			return inheritance_error
+	if source_version >= 8:
+		for world_id in WORLDS:
+			var world: Dictionary = value.worlds[world_id]
+			if not WeeklyMarket.valid_order(world.get("order"), world_id, world.day, not value.inheritance.is_empty()):
+				return "Ein gespeicherter Wochenmarktauftrag ist ungültig."
+			if not world.order.is_empty() and not world.order.recipe_id in value.recipes:
+				return "Das Rezept für den gespeicherten Auftrag fehlt."
 	var summary: Dictionary = value.last_summary
 	if not summary.is_empty():
-		if not summary.get("world_id") in WORLDS or not summary.get("location_id") in LOCATIONS or not is_integer(summary.get("day"), 1):
+		var weekly: bool = source_version >= 8 and summary.get("location_id") == "weekly"
+		if not summary.get("world_id") in WORLDS or (not weekly and not summary.get("location_id") in LOCATIONS) or not is_integer(summary.get("day"), 1):
 			return "Der letzte Tagesabschluss ist ungültig."
 		if summary.day != value.worlds[summary.world_id].day - 1:
 			return "Tageszähler und letzter Tagesabschluss stimmen nicht überein."
 		if summary.has("transactions"):
-			var report_error := _validate_report(summary)
+			var report_error := _validate_report(summary, source_version)
 			if not report_error.is_empty():
 				return report_error
+		if weekly or summary.has("weekly"):
+			if source_version < 8 or not summary.has("transactions") or not WeeklyMarket.valid_report(summary, value):
+				return "Der Bericht zum Wochenmarkt ist ungültig."
 		if not legacy and not pre_chaos and (summary.has("chaos") or summary.has("event_id")):
 			var trace: Variant = summary.get("chaos")
 			if not summary.get("event_id") in ChaosRules.EVENTS or not trace is Dictionary:
@@ -218,7 +236,7 @@ static func validate(value: Variant, source_version: int = FORMAT_VERSION) -> St
 			if not dumping_error.is_empty():
 				return dumping_error
 	if source_version >= 7:
-		return LedgerRules.validate(value)
+		return LedgerRules.validate(value, source_version)
 	return ""
 
 
@@ -233,7 +251,7 @@ static func _validate_chaos(world: Dictionary, world_id: String, source_version:
 			return "Die Warenart der Gewöhnung ist ungültig."
 		var prototype := ChaosRules.prototype_from_key(key)
 		var progress: Variant = world.familiarity[key]
-		if prototype.is_empty() or not progress is Dictionary:
+		if prototype.is_empty() or not progress is Dictionary or (source_version < 8 and TradeRules.is_unique(prototype)):
 			return "Die gespeicherte Gewöhnung ist ungültig."
 		if not is_integer(progress.get("reduction")) or not is_integer(progress.get("streak")):
 			return "Die Gewöhnungszähler sind ungültig."
@@ -248,7 +266,7 @@ static func _money_valid(value: Variant) -> bool:
 	return value is Dictionary and is_integer(value.get("eur_cent")) and is_integer(value.get("fantasy_pfennig"))
 
 
-static func _validate_report(report: Dictionary) -> String:
+static func _validate_report(report: Dictionary, source_version: int) -> String:
 	for key in ["start_money", "end_money", "costs", "income"]:
 		if not _money_valid(report.get(key)):
 			return "Ungültige Geldbeträge im Handelsbericht."
@@ -257,11 +275,14 @@ static func _validate_report(report: Dictionary) -> String:
 	for entry in report.transactions:
 		if not entry is Dictionary or not entry.get("label") is String or not entry.get("currency") in ["eur_cent", "fantasy_pfennig"] or not is_integer(entry.get("amount")):
 			return "Eine Buchung im Handelsbericht ist ungültig."
-		# Older transactions were all expenses. Only raw material sales are credits.
 		if entry.has("kind"):
-			if entry.kind != "material_sale" or entry.amount <= 0 or entry.currency != GameCatalog.currency(report.world_id) \
-				or not report.location_id in ["sawmill", "smith", "tailor"]:
-				return "Ein Rohstoffverkauf im Handelsbericht ist ungültig."
+			if entry.amount <= 0 or entry.currency != GameCatalog.currency(report.world_id):
+				return "Der Buchungsbetrag passt nicht zu diesem Ort."
+			if entry.kind == "material_sale":
+				if not report.location_id in ["sawmill", "smith", "tailor"]:
+					return "Ein Rohstoffverkauf im Handelsbericht ist ungültig."
+			elif source_version < 8 or not entry.kind in WeeklyMarket.TRANSACTION_NAMES or not report.has("weekly"):
+				return "Eine Marktbuchung im Handelsbericht ist ungültig."
 	for entry in report.sales:
 		if not entry is Dictionary:
 			return "Ein Verkauf im Handelsbericht ist ungültig."
@@ -270,6 +291,9 @@ static func _validate_report(report: Dictionary) -> String:
 				return "Eine Verkaufszahl im Handelsbericht ist ungültig."
 		if not GameCatalog.RECIPES.has(entry.get("recipe_id")) or not entry.get("prototype_sold") is bool or not _money_valid(entry.get("costs")):
 			return "Ein Verkauf im Handelsbericht ist unvollständig."
+		if entry.has("unique") and (source_version < 8 or not entry.unique is bool or not entry.unique or entry.sold != 0 \
+			or entry.costs.eur_cent != 0 or entry.costs.fantasy_pfennig != 0 or entry.revenue != (entry.price_minor if entry.prototype_sold else 0)):
+			return "Das Einzelstück wurde nicht als einmaliger Verkauf abgerechnet."
 	return ""
 
 
@@ -337,6 +361,11 @@ static func decode(value: Variant) -> Dictionary:
 	if source_version < 7:
 		migrated.format_version = FORMAT_VERSION
 		migrated["ledger"] = {"migrated": true, "entries": []}
+	if source_version < 8:
+		migrated.format_version = FORMAT_VERSION
+		for world in migrated.worlds.values():
+			world["order"] = {}
+			world["fair_days"] = 0
 	error = validate(migrated)
 	if not error.is_empty():
 		return {"state": null, "error": error}

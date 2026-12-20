@@ -124,6 +124,13 @@ func _panel(parent: Control, accent: Color) -> VBoxContainer:
 func _account(parent: Control, account: Dictionary, fantasy: bool) -> void:
 	var accent := PURPLE if fantasy else GREEN
 	var card := _panel(parent, accent)
+	# Display the same rows on both sides, including zeros, to align currencies.
+	var show_stall: bool = _book.eur_cent.stall > 0 or _book.fantasy_pfennig.stall > 0
+	var show_orders: bool = _book.eur_cent.orders > 0 or _book.fantasy_pfennig.orders > 0
+	var show_rent: bool = _book.eur_cent.rent > 0 or _book.fantasy_pfennig.rent > 0
+	var compact := show_stall or show_orders or show_rent
+	if compact:
+		card.add_theme_constant_override("separation", 2)
 	var header := _row(card)
 	var currency := UiHelpers.label(header, "SILBERGROSCHEN" if fantasy else "EURO", 16)
 	currency.autowrap_mode = TextServer.AUTOWRAP_OFF
@@ -140,16 +147,22 @@ func _account(parent: Control, account: Dictionary, fantasy: bool) -> void:
 	chart.entries = _book.entries
 	chart.accent = accent
 	chart.fantasy = fantasy
-	chart.custom_minimum_size.y = 112
+	chart.custom_minimum_size.y = 90 if compact else 112
 	chart.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	card.add_child(chart)
 	_line(card, "Einnahmen", account.income, fantasy, true)
 	_line(card, "Ladenverkäufe", account.sales, fantasy)
 	_line(card, "Rohstoffverkäufe", account.resale, fantasy)
+	if show_stall:
+		_line(card, "Standverkäufe", account.stall, fantasy)
+	if show_orders:
+		_line(card, "Aufträge", account.orders, fantasy)
 	_line(card, "Ausgaben", account.expenses, fantasy, true)
 	_line(card, "Materialeinkäufe", account.purchases, fantasy)
 	_line(card, "Herstellung", account.production, fantasy)
 	_line(card, "Rezepte", account.recipes, fantasy)
+	if show_rent:
+		_line(card, "Standmiete", account.rent, fantasy)
 
 
 func _line(card: Control, title: String, amount: int, fantasy: bool, subtotal: bool = false) -> void:
@@ -227,15 +240,18 @@ func _select_entry(index: int) -> void:
 	_cell(grid, "Buchung", true)
 	_cell(grid, "Euro", false, GREEN)
 	_cell(grid, "Silbergroschen", false, PURPLE)
-	for pair in [["sales", "Ladenverkäufe"], ["resale", "Rohstoffverkäufe"], ["purchases", "Materialeinkäufe"],
-		["production", "Herstellung"], ["recipes", "Rezepte"], ["profit", "Tagesergebnis"]]:
+	for pair in [["sales", "Ladenverkäufe"], ["resale", "Rohstoffverkäufe"], ["stall", "Standverkäufe"],
+		["orders", "Aufträge"], ["purchases", "Materialeinkäufe"], ["production", "Herstellung"],
+		["recipes", "Rezepte"], ["rent", "Standmiete"], ["profit", "Tagesergebnis"]]:
 		var key: String = pair[0]
+		if key in ["stall", "orders", "rent"] and entry.size() == LedgerRules.WIDTH:
+			continue
 		var total := key == "profit"
 		_cell(grid, pair[1], true, TEXT if total else MUTED)
 		for fantasy in [false, true]:
 			var account: Dictionary = result.fantasy_pfennig if fantasy else result.eur_cent
 			var value: int = account[key]
-			if key in ["purchases", "production", "recipes"]:
+			if key in ["purchases", "production", "recipes", "rent"]:
 				value = -value
 			var amount := UiHelpers.money_change(value, fantasy) if value != 0 or total else "–"
 			_cell(grid, amount, false, RED if value < 0 else (TEXT if total else MUTED))

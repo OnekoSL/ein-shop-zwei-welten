@@ -1,131 +1,205 @@
-Ein Shop, zwei Welten — Prototyp 0.9.0
+Ein Shop, zwei Welten — Prototyp 0.10.0
 
-Den gesamten ZIP-Inhalt entpacken und EinShopZweiWelten.exe starten.
-Die EXE, die PCK-Datei und alle weiteren Exportdateien zusammen lassen.
-Ein Godot-Editor ist zum Spielen nicht erforderlich.
+Entpacke die komplette ZIP-Datei und starte EinShopZweiWelten.exe.
+Lass die EXE, die PCK-Datei und die Begleitdateien im selben Ordner.
+Zum Spielen brauchst du keinen Godot-Editor.
+
+Deine ersten Verkäufe
+---------------------
+Wähle „Neues Spiel“, entscheide dich für eine Schwierigkeit und lies
+Omas Brief. Im gemeinsamen Lager stehen ein Kiefern- und ein Fichtenstuhl.
+Holz und Nägel für zwei weitere Stühle liegen bereit. Beide Kassen sind leer.
+
+1. Wähle unsere Welt, auf der Karte deinen Laden und dann „Betreten“.
+2. Öffne die Auslage und klicke auf einen freien Teppich. Wähle den
+   Kiefernstuhl, gib 20 Euro ein und drücke „Ausstellen“.
+3. Beende die Runde und bestätige den Besuch der Gläubiger.
+4. Biete in der Fantasywelt den Fichtenstuhl für 15 Silbergroschen an.
+5. Baue am zweiten Tag jeder Welt aus dem örtlichen Holz und den
+   örtlichen Eisennägeln einen neuen Stuhl. Stelle ihn zum selben Preis aus.
+
+Jetzt sollten 44 Euro und 22 Silbergroschen in deinen Kassen liegen.
+Beide neuen Stühle bleiben für weitere Verkäufe in der Auslage.
 
 Omas Erbe
-  Leicht      20.000 Euro und   120 Goldmark
-  Normal      80.000 Euro und   600 Goldmark
-  Schwer     180.000 Euro und 2.600 Goldmark
-  Eine Goldmark entspricht 100 Silbergroschen. Die Waehrungen bleiben getrennt.
-  Leicht und Normal sind mit heimischen Rohstoffen zu schaffen. Auf Schwer
-  braucht man fuer beide Laeden den Handel zwischen den Welten.
+---------
+               Unsere Welt       Fantasywelt
+Leicht         20.000 Euro       120 Goldmark
+Normal         80.000 Euro       600 Goldmark
+Schwer        180.000 Euro     2.600 Goldmark
 
-Lies Omas Brief. Im Lager stehen ein Kiefern- und ein Fichtenstuhl sowie
-Holz und Naegel fuer zwei weitere Stuehle. Die Kassen sind leer. Oeffne im
-eigenen Laden die Auslage und biete einen der geerbten Stuehle an.
+Eine Goldmark entspricht 100 Silbergroschen. Die Kassen bleiben getrennt.
+Auf Leicht und Normal reichen heimische Rohstoffe. Um auf Schwer beide
+Läden zu retten, brauchst du den Handel zwischen den Welten.
 
-Am ersten Abend jeder Welt stellen die Glaeubiger ihre Forderung. Sie kommen
-am jeweiligen Tag 366 vor dem Handel wieder. Bis dahin muss das Geld in
-der passenden Kasse liegen. Vorzeitiges Bezahlen ist ausgeschlossen.
-Bei Nichtzahlung gehen Laden und Auslage verloren. Das Lager bleibt erhalten.
-Nach der ersten Abrechnung gibt es dort keine weiteren Handelstage.
+Die Gläubiger erscheinen am ersten Abend jeder Welt. An Tag 366 kommen
+sie vor Ladenöffnung zur Abrechnung. Bis dahin brauchst du die ganze
+Summe in der jeweiligen Kasse. Vorzeitig bezahlen kannst du nicht.
+Fehlt Geld, verlierst du diesen Laden und seine Auslage. Das gemeinsame
+Lager bleibt erhalten. In einer abgerechneten Welt endet der Handel.
 
-Hast du die erste Schuld bezahlt, kannst du fuer immer dort bleiben und
-den anderen Laden aufgeben. Dieser Teilerfolg beendet nach Bestaetigung die
-Partie. Du kannst auch weiterspielen und spaeter ueber die Weltwahl in die
-gerettete Welt zurueckkehren, solange die zweite Abrechnung noch aussteht.
-Beide bezahlt ergibt das gute Ende, genau eine bezahlt den Teilerfolg.
-Wer beide Laeden verliert, verliert die Partie.
+Nach der ersten Zahlung kannst du für immer in der geretteten Welt
+bleiben und den anderen Laden aufgeben. Dieser Teilerfolg beendet nach
+Bestätigung die Partie. Du kannst auch weiterspielen und bis zur zweiten
+Abrechnung über die Weltwahl zur Entscheidung zurückkehren.
+Zwei gerettete Läden ergeben das gute Ende, einer den Teilerfolg.
+Wer beide Läden verliert, verliert die Partie.
+
+Dein Tag in den beiden Welten
+----------------------------
+Jeder Tag erlaubt einen Besuch. Nur die besuchte Welt zählt weiter.
+Wähle auf der Stadtkarte ein Gebäude und drücke „Betreten“.
+Bei bestückter Auslage bringt dich „Direkt zum Laden“ sofort dorthin.
+
+Sägewerk, Schmied und Schneider verkaufen je drei reguläre Rohstoffe.
+Die Preise ändern sich ab Tag 8 wöchentlich. Der ursprüngliche Händler
+kauft unverbaute reguläre Rohstoffe für die Hälfte des festen Basispreises
+zurück. Wähle die Menge und prüfe den Erlös vor dem Klick auf „Verkaufen“.
+Zwei Posten Kiefernholz bringen zum Beispiel 5 Euro. Das Geld ist sofort
+verfügbar. Wochenpreise und Aufschläge ändern den Rückkaufpreis nicht.
+
+In der Bibliothek kannst du pro Besuch einmal kostenlos lernen und
+zusätzlich Rezepte kaufen. In der Fantasybibliothek kannst du zwischen
+Tischlern und Analyse wählen. Die Analyse zeigt dir an untersuchten
+Möbeln den Wert in beiden Welten.
+
+Der Kalender und der Wochenmarkt
+--------------------------------
+Oben neben „Geschäftsbuch“ zeigt „Kalender“ Markttage, Lieferfristen
+und offene Restzahlungen für beide Welten. Nach jeweils sieben örtlichen
+Tagen ist Markt. An Tag 7, 14, 21 und so weiter wählst du auf der
+Stadtkarte links „Wochenmarkt“ und dann „Betreten“. Dein eigener Laden
+bleibt an diesem Tag geschlossen. Einkauf und Stand passen in einen Besuch.
+
+Marktgasse
+  Drei von sechs Händlern bieten seltene Rohstoffe an. Ein Klick auf
+  „Kaufen“ legt einen Posten ins gemeinsame Lager. Der Vorrat ist knapp.
+  Du brauchst zum Einkaufen keinen eigenen Stand. Exotische Rohstoffe
+  werden nicht zurückgekauft. Schon eine dieser Zutaten macht das
+  hergestellte Möbel zum Einzelstück.
+
+Mein Stand
+  Miete für 50 Euro oder 40 Silbergroschen drei Plätze für diesen Tag.
+  Wähle fertige Möbel aus dem Lager, gib einen Preis ein und drücke
+  „Anbieten“. Achte auf die Vorlieben der Kundschaft. Für passende
+  Möbel zahlt sie bis zu 20 Prozent mehr. Jedes ausgestellte Möbel
+  kannst du genau einmal verkaufen. Was übrig bleibt, kommt am Abend
+  ins Lager zurück. Die Miete fällt auch für einen leeren Stand an.
+
+Auftrag
+  Nach der Standmiete kann ein Kunde einen Küchenstuhl bestellen.
+  Kennst du das passende Rezept, wünschen sich manche Kunden auch
+  eine Holztruhe oder einen Beistelltisch.
+  Entscheide dich vor dem Tagesabschluss für eine der drei Antworten.
+  „Annehmen“ bringt insgesamt 75 Euro oder 60 Silbergroschen. Du hast
+  bis einschließlich zum nächsten Markttag Zeit.
+  „Verhandeln“ bringt 90 Euro oder 72 Silbergroschen. Dafür bleiben nur
+  drei weitere Tage dieser Welt. „Auftrag ablehnen“ lässt den Stand offen.
+
+  Bei Zusage erhältst du sofort ein Viertel als Vorschuss. Achte auf
+  die Holzart. Die Nägel wählst du selbst. Wird Ebenholz oder Drachenholz
+  verlangt, kannst du es am selben Markttag in der Marktgasse kaufen.
+
+  Ab dem nächsten örtlichen Tag erscheint im eigenen Laden bei offener
+  Bestellung das Register „Auftrag“. Baue das Möbel oder wähle ein
+  passendes Lagerstück und drücke „Aus dem Lager liefern“. Du erhältst
+  die Restzahlung. Am nächsten Markt kannst du einen noch gültigen
+  Auftrag auch ohne neue Standmiete abgeben. Ein offener Auftrag hat
+  Vorrang vor einem neuen. Bei Verzug behältst du den Vorschuss, aber
+  dein Ansehen bei den örtlichen Händlern sinkt. Am letzten Markt vor
+  der Abrechnung gibt es keinen neuen Auftrag.
+
+Werkstatt und Auslage
+---------------------
+Im eigenen Laden findest du „Herstellen“, „Lager“, „Auslage“ und
+„Konkurrenz“. Bei einer offenen Bestellung kommt „Auftrag“ hinzu.
+Unter „Konkurrenz“ siehst du die anderen Möbelangebote der Stadt.
+
+Wähle ein Rezept und passende Materialien. Die Vorschau zeigt dir,
+wie Holz, Nägel und Stoff das Möbel verändern. In der Auslage kannst
+du einen Teppich oder ein Möbel anklicken und den Platz bearbeiten.
+Rücknahme und Platzwechsel erfolgen über das Lager.
+
+Gib Preise in Euro oder Silbergroschen mit Komma oder Punkt und bis
+zu zwei Nachkommastellen ein. Bei bestehenden Angeboten gilt der neue
+Preis erst nach „Preis setzen“. Bis dahin zeigt der Hinweis am Angebot
+den gültigen Stückpreis.
+
+Der Laden verkauft nur beim eigenen Ladenbesuch. Alle drei Plätze teilen
+sich das Geld für die Herstellung. Verkaufserlöse fließen erst nach der
+Berechnung aller Plätze. Bei normalen Verkäufen bleibt der Prototyp in
+der Auslage. Fehlt bei Nachfrage das Geld für ein weiteres Stück, wird
+der Prototyp selbst verkauft. Ein Einzelstück wird bei einem Verkauf
+immer aus der Auslage entfernt. Du erhältst den vollen Preis, denn
+die Materialien hast du bereits bezahlt.
+
+Ansehen und Unruhe
+------------------
+Sehr niedrige Preise verärgern die örtlichen Händler. Das gilt bei
+mindestens 20 Prozent unter dem Produktwert oder bei einem Preis unter
+den Kosten vergleichbarer örtlicher Materialien. Wiederholte Verstöße
+verteuern benötigte örtliche Rohstoffe ab dem nächsten aktiven Tag.
+Je drei Öffnungstage mit bestückter Auslage und fairen Preisen helfen,
+Vertrauen zurückzugewinnen und die Aufschläge schrittweise abzubauen.
+
+Ungewöhnliche Waren in der Auslage können Unruhe auslösen, auch an
+Einkaufs- und Markttagen. Die Welten reagieren unterschiedlich auf
+die Materialien. Länger ausgestellte Waren werden vertrauter.
+Etwas Aufmerksamkeit lockt Interessenten an. Zu viel Unruhe kann
+Kunden abschrecken oder den Verkauf zum Erliegen bringen.
+„Über die Lage sprechen“ und persönliche Fragen an die Materialhändler
+kosten weder Geld noch einen weiteren Besuch.
+
+Bei zu großer Unruhe endet die gesamte Partie. Der letzte Tag wird
+abgerechnet und gespeichert. „Zum Spielende“ führt zum Game Over.
+
+Tagesabschluss und Geschäftsbuch
+--------------------------------
+„Runde beenden“ zeigt an ruhigen Tagen sofort den Bericht. Über
+„Einzelheiten anzeigen“ siehst du Nachfrage, Stückpreise, Finanzierung,
+Kosten und Erlöse. Besondere Ereignisse bestätigst du mit „Weiter zum
+Tagesabschluss“. Danach führt „Nächste Runde“ zur Weltwahl.
+
+Das Geschäftsbuch zeigt Einnahmen, Ausgaben und Gewinn pro Währung.
+Die Filter beziehen sich auf die besuchte Welt. Herstellungskosten
+können aus beiden Kassen stammen. Standverkäufe, Aufträge und Miete
+sind getrennt ausgewiesen. Unter „Buchungen“ findest du einzelne Tage.
+Schuldenzahlungen stehen getrennt vom Betriebsergebnis.
 
 Bedienung
-  Maus: Schaltflaechen anklicken.
-  Tab / Umschalt+Tab: Schaltflaeche wechseln.
-  Enter / Leertaste: Gewaehlte Schaltflaeche ausloesen.
-  Escape schliesst zuerst Brief oder Geschaeftsbuch. Im Spiel fuehrt die
-  Taste zum Hauptmenue. Ein begonnener Tag wird erst nach Rueckfrage verworfen.
-  Beenden oder Fensterschliessen: Anwendung schliessen; ggf. mit Rueckfrage.
+---------
+Mit der Maus klickst du Schaltflächen an. Tab und Umschalt+Tab wechseln
+den Fokus. Enter oder Leertaste bestätigen die Auswahl. Lange Ansichten
+liest du mit dem Mausrad oder den Pfeiltasten im fokussierten Bereich.
+Escape schließt zuerst Kalender, Omas Brief oder Geschäftsbuch. Im Spiel
+führt die Taste zum Hauptmenü. Vor dem Verwerfen eines begonnenen Tages
+fragt das Spiel nach, auch beim Schließen des Fensters.
+Das Fenster lässt sich vergrößern. Die Mindestgröße ist 960 × 540.
 
-Welt waehlen, ein Gebaeude auswaehlen, Betreten, Runde beenden.
-Bei bestueckter Auslage fuehrt Direkt zum Laden sofort dorthin. Beide
-Wege kosten denselben Tagesbesuch. Nur die besuchte Welt altert.
-Ruhige Tage enden direkt mit dem Tagesbericht. Einzelheiten anzeigen
-oeffnet die Abrechnung. Besondere Ereignisse erst bestaetigen.
-Auf der Stadtkarte stehen Welt, Tag, Ortsauswahl und Betreten links;
-rechts sind die fuenf Gebaeude auswaehlbar.
-Beide Welten haben fuenf Orte. Saegewerk, Schmied und Schneider verkaufen
-je drei Materialien ins gemeinsame Lager. Preise aendern sich ab Tag 8 woechentlich.
-Unverbaute Rohstoffe kauft der urspruengliche Haendler zurueck. Waehle die
-Menge und pruefe den Erloes vor dem Klick auf Verkaufen. Du erhaeltst
-50 % des festen Basispreises in der Einkaufswaehrung. Wochenpreise und
-Haendleraufschlaege aendern diesen Betrag nicht. Zwei Posten Kiefernholz
-bringen beispielsweise 5 Euro. Das Geld ist im selben Besuch verfuegbar.
-In der Bibliothek einmal kostenlos lernen und zusaetzlich Rezepte kaufen.
-Analyse wird in der Fantasybibliothek statt Tischlern gelernt.
+Speichern und Fortsetzen
+------------------------
+Das Spiel speichert eine Partie automatisch beim Start, nach Omas Brief,
+am Tagesende, bei der Abrechnung und beim freiwilligen Teilerfolg.
+„Fortsetzen“ öffnet den ungelesenen Brief oder die Weltwahl.
+„Spielende ansehen“ öffnet ein gespeichertes Ende. „Neues Spiel“
+ersetzt die bisherige Partie erst nach Bestätigung.
 
-Im eigenen Laden: Herstellen, Lager, Auslage und Markt.
-In der Auslage einen Teppich oder ein Moebel anklicken, um den Platz
-zu bearbeiten. In der Vorschau veraendern Holz, Naegel und Stoff das
-Aussehen des Moebels. Du kannst waehrend der Animation weiterspielen.
-Ueberschrift und Navigation stehen links, Waren und Formulare rechts.
-Runde beenden und Zum Hauptmenue bleiben unten in der linken Spalte erreichbar.
-Ein Rezept und vorhandene Materialien waehlen, einen Prototyp herstellen,
-dann auf einem der drei Auslagenplaetze ausstellen und einen Preis eingeben.
-Preise in Euro bzw. Silber, mit Komma oder Punkt und bis zu zwei Nachkommastellen.
-Die Waehrung bleibt direkt neben jedem Preisfeld sichtbar.
-Bei einem bestehenden Angebot gilt der neue Preis erst nach Preis setzen.
-Bis dahin zeigt ein Hinweis den gueltigen Stueckpreis.
-Ruecknahme und Platzwechsel erfolgen ueber das Lager.
-Analyse zeigt an untersuchten Exemplaren die Werte beider Welten.
-Lange Ansichten mit Mausrad oder fokussiertem Scrollbereich und Pfeiltasten lesen.
+Die Datei liegt unter
+%APPDATA%\Godot\app_userdata\Ein Shop, zwei Welten\savegame.json
 
-Nur beim eigenen Ladenbesuch wird verkauft. Alle Plaetze teilen das Geld vor
-der Abrechnung; saemtliche Einnahmen werden erst danach gutgeschrieben.
-Normale Verkaeufe behalten den Prototyp. Bei Nachfrage ohne Geld fuer ein
-weiteres Stueck wird der Prototyp selbst verkauft. Der Tagesabschluss zeigt
-den abgerechneten Stueckpreis, Nachfrage, Limit, Finanzierung, Kosten und
-Erloes. Die Tagesbilanz zeigt Anfangsbestand, Aenderung und Endbestand
-getrennt nach Waehrung. Sie enthaelt auch Einkaeufe und Rohstoffverkaeufe.
+Die Datei savegame.json.bak enthält die vorherige gültige Sicherung.
+Bei einem beschädigten Stand kannst du sie im Hauptmenü wiederherstellen.
+Bei Speicherfehlern kannst du den Abschluss erneut versuchen oder den
+ungespeicherten Tag verwerfen. Verwerfen nimmt auch Einkäufe, Bauten,
+Lernen, Analyse, Auslagenwechsel, Standmiete und Auftragsentscheidungen
+dieses Tages zurück.
 
-Ungewoehnliche Waren in der Auslage koennen Unruhe ausloesen, auch ohne Verkauf.
-Die beiden Welten reagieren unterschiedlich auf die verwendeten Materialien.
-Laenger ausgestellte Waren werden vertrauter. Bereits entstandenes Misstrauen
-klingt bei ruhigeren Angeboten langsam ab. Massvolle Aufmerksamkeit lockt
-zusaetzliche Interessenten an. Ereignisse koennen Kunden abschrecken oder einen Verkaufstag
-zum Erliegen bringen. Die Zahlen hinter diesen Reaktionen bleiben verborgen.
-Die Auslage bleibt auch an Einkaufstagen sichtbar; die andere Welt pausiert.
-Bei den Materialhaendlern erklaert Ueber die Lage sprechen die aktuelle Stimmung.
-Jeder der sechs Haendler beantwortet ausserdem eine eigene Frage.
-Beide Gespraeche sind kostenlos und brauchen keinen weiteren Besuch.
-
-Omas Brief und Geschaeftsbuch
-  In einer Erbschaftspartie kannst du Omas Brief jederzeit nachlesen.
-  Das Geschaeftsbuch zeigt Einnahmen, Ausgaben und Gewinn getrennt nach
-  Waehrung. Die Filter gelten fuer die besuchte Welt. Produktionskosten
-  koennen aus beiden Kassen stammen. Buchungen zeigt einzelne Tage.
-  Zahlungen an die Glaeubiger erscheinen getrennt vom Betriebsergebnis.
-
-Dumpingpreise veraergern die oertlichen Haendler: mindestens 20 Prozent unter
-Produktwert oder unter den Kosten vergleichbarer lokaler Materialien.
-Wiederholte Billigangebote an eigenen Ladenbesuchen verteuern die dafuer
-benoetigten lokalen Rohstoffe. Tagesbericht und Haendler weisen darauf hin.
-Aufschlaege gelten ab dem naechsten aktiven Tag der betreffenden Welt.
-
-Bei zu grosser Unruhe endet die gesamte Partie. Zuerst wird der letzte Tag
-abgerechnet und gespeichert. Im Bericht fuehrt Zum Spielende zum Game Over.
-Die betroffene Welt wird genannt; interne Chaoszahlen bleiben verborgen.
-Zum Hauptmenue oder Neues Spiel stehen zur Wahl. Ein neues Spiel ersetzt den
-bisherigen Stand erst nach Bestaetigung. Spielende ansehen oeffnet im Hauptmenue
-das gespeicherte Ende. Das gilt auch fuer bereits verlorene aeltere Spielstaende.
-
-Speichern
-  Eine Partie. Automatische Speicherung beim Start, nach Omas Brief, am
-  Tagesende, bei der Abrechnung und beim freiwilligen Teilerfolg.
-  Fortsetzen oeffnet den ungelesenen Brief oder die Weltwahl.
-  Spielende ansehen oeffnet direkt das gespeicherte Ende.
-  Neues Spiel ersetzt den bisherigen Stand nach Bestaetigung.
-  Speicherort: %APPDATA%\Godot\app_userdata\Ein Shop, zwei Welten\savegame.json
-  Die Datei .bak enthaelt die vorherige gueltige Sicherung.
-  Bei beschaedigtem Stand kann diese im Hauptmenue wiederhergestellt werden.
-  Bei Speicherfehlern erneut versuchen oder den ungespeicherten Tag verwerfen.
-  Verwerfen nimmt auch Einkaeufe, Lernen, Bauten, Analyse und Auslagenwechsel zurueck.
-  Spielstaende aus 0.2.0 bis 0.7.1 bleiben als freies Spiel ohne Schulden
-  erhalten. Version 0.8.0 behaelt auch Erbe, Fristen und Abrechnungen.
-  Der naechste Speichervorgang stellt auf Format 7 um. Das Geschaeftsbuch
-  beginnt bei alten Partien mit dem naechsten abgeschlossenen Tag.
-
-Das Fenster ist frei vergroesserbar; Mindestgroesse 960 x 540.
+Spielstände aus 0.2.0 bis 0.7.1 bleiben im freien Spiel ohne Schulden.
+Ab 0.8.0 bleiben auch Erbe, Fristen und Abrechnungen erhalten.
+Bei Partien vor 0.9.0 beginnt das Geschäftsbuch mit dem nächsten
+abgeschlossenen Tag. Vorhandene Buchungen aus 0.9.0 bleiben erhalten.
+Der nächste erfolgreiche Speichervorgang stellt auf Format 8 um.
+Die Sicherung enthält dann noch die vorherige Version deiner Partie.
 
 Godot 4.7.2 Standard, Windows x86_64, Compatibility-Renderer.
 Die Godot-Lizenz und Hinweise auf enthaltene Drittkomponenten liegen bei.
