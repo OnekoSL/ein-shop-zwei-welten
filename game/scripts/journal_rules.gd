@@ -11,10 +11,15 @@ const TITLES := {
 	"oskar": "Ein Stuhl summt", "yuna": "Ein Tropfen Wasser",
 	"oskar_return": "Oskars Schlagwerk", "yuna_return": "Yunas Laterne",
 	"swallow": "Die Messingschwalbe", "clockwork": "Oskars kleine Feder",
-	"starlight": "Das Irrlicht", "lantern": "Ein Licht für den Heimweg"
+	"starlight": "Das Irrlicht", "lantern": "Ein Licht für den Heimweg",
+	"first_visitor": "Der erste Besucher"
 }
 const PARTS := {"real": "clockwork", "fantasy": "starlight"}
 const SUPPLIES := {"real": ["amber", "stainless_nails"], "fantasy": ["star_crystal", "fairy_silk"]}
+const FIRST_VISITOR := {
+	"remember": "Dreimal hast du von unten gegen die Theke geklopft. Dreimal hat Lumi von oben geantwortet. Am nächsten Morgen wusstest du nichts mehr davon. Doch jeden Abend, kaum war die Ladentür zu, klopften deine Finger von allein.",
+	"door": "Die kleine Tür unter der Theke hast du mit meinem Schlüssel ins Holz geritzt. „Damit Lumi immer reinkann“, hast du gesagt. Ich wollte dir so oft davon erzählen. Dann hätte ich dir aber meine Worte gegeben, wo du doch eines Tages Lumis eigene hören solltest."
+}
 const NOTES := {
 	"clockwork": "Oskar hat die Feder in meiner alten Uhr versteckt. Dreh sie nur so weit, bis die Schwalbe den Kopf hebt. Hörst du das leise Klicken? Jetzt fehlt dem Schlagwerk kein Zahn mehr.",
 	"starlight": "Yuna hat mir beigebracht, wie man ein Irrlicht in Feenseide bettet. Lass ihm zwischen den Fäden ein Fenster zum Sternenkristall. Es schläft lieber, wenn es den Himmel sieht.",
@@ -164,7 +169,7 @@ static func _sold_furniture(report: Dictionary) -> bool:
 	if report.income[GameCatalog.currency(report.world_id)] > 0:
 		return true
 	for transaction in report.transactions:
-		if transaction.get("kind") in ["stall_sale", "order_delivery", "regular_delivery"]:
+		if transaction.get("kind") in ["stall_sale", "order_delivery", "regular_delivery", "custom_delivery"]:
 			return true
 	return false
 
@@ -185,6 +190,8 @@ static func close_day(state: GameState, report: Dictionary) -> Array[String]:
 		found.append("sale")
 	if report.location_id == "weekly":
 		found.append("market")
+	if report.get("spirit", {}).get("choice") in SpiritGuests.SECRET:
+		found.append("first_visitor")
 	var trace: Dictionary = book.stories[world]
 	if report.location_id == "shop" and not trace.is_empty():
 		if trace.day == report.day:
@@ -202,7 +209,13 @@ static func close_day(state: GameState, report: Dictionary) -> Array[String]:
 	return titles
 
 
-static func _text(book: Dictionary, world: String, id: String) -> String:
+static func _text(state: GameState, world: String, id: String) -> String:
+	var book: Dictionary = state.data.journal
+	if id == "first_visitor":
+		for turn in state.data.spirits.lumi.log:
+			if turn.choice in FIRST_VISITOR:
+				return "Mein Schatz,\n\ndu warst mein erster Gast im neuen Laden. Das Schild hing noch schief, als Lumi dir schon den Weg über die Schwelle leuchtete.\n\n" + FIRST_VISITOR[turn.choice]
+		return ""
 	if id == "local":
 		return LOCAL[world]
 	if id in NOTES:
@@ -227,8 +240,9 @@ static func pages(state: GameState) -> Array[Dictionary]:
 	for id in ids:
 		var row: Array = state.data.ledger.entries[book.pages[id]]
 		var world: String = row[LedgerRules.WORLD]
-		result.append({"id": id, "title": TITLES[id], "text": _text(book, world, id),
-			"world_id": world, "day": row[LedgerRules.DAY], "person_id": PEOPLE[world] if id.begins_with(PEOPLE[world]) else ""})
+		var person: String = PEOPLE[world] if id.begins_with(PEOPLE[world]) else ""
+		result.append({"id": id, "title": TITLES[id], "text": _text(state, world, id),
+			"world_id": world, "day": row[LedgerRules.DAY], "person_id": "lumi" if id == "first_visitor" else person})
 	var last := epilogue(state)
 	if not last.is_empty():
 		result.append({"id": "epilogue", "title": "Die letzte Seite" if not state.ending().is_empty() else "Nach der ersten Abrechnung",
@@ -283,7 +297,9 @@ static func epilogue(state: GameState) -> String:
 				if ending.is_empty():
 					lines.append(place + " steht die Abrechnung noch aus.")
 		lines.append_array(_remembered(state, world))
-	if not ending.is_empty() and state.data.journal.pages.has("lantern"):
+	if not ending.is_empty() and state.data.journal.pages.has("first_visitor"):
+		lines.append("Im Licht der Messingschwalbe findest du die kleine Tür unter der Theke wieder. Deine Finger klopfen dreimal gegen das Holz. Drüben antwortet Lumi.")
+	elif not ending.is_empty() and state.data.journal.pages.has("lantern"):
 		lines.append("Die Messingschwalbe läutet. Du nimmst die Laterne vom Haken. Ihr Licht fällt über Omas Handschrift und wärmt deine Finger.")
 	elif not ending.is_empty() and state.data.journal.pages.has("swallow"):
 		lines.append("Zwischen den letzten beiden Seiten findest du eine kleine Messingschwalbe. In ihren Flügel hat Oma deinen Namen geritzt.")
@@ -350,6 +366,9 @@ static func validate(data: Dictionary) -> String:
 			return "Dieses Bauteil passt nicht zu Omas Laterne."
 		if id == "lantern" and maxi(book.pages.get("clockwork", entries.size()), book.pages.get("starlight", entries.size())) >= visit:
 			return "Omas Laterne fehlen noch Teile."
+		if id == "first_visitor" and (data.get("format_version", 0) < 13 or world != "fantasy" \
+				or not GameState.is_integer(book.pages.get("lantern")) or book.pages.lantern >= visit):
+			return "Lumis Erinnerung setzt die reparierte Messingschwalbe voraus."
 	if book.pages.has("local") and book.pages.get("craft", entries.size()) > book.pages.local:
 		return "Der erste eigene Bau fehlt im Werkstattbuch."
 	for world in GameState.WORLDS:

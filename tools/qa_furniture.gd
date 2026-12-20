@@ -142,7 +142,8 @@ func _workshop(world: String, width: int) -> void:
 	surface.size = Vector2i(view.size)
 	var image := await _frame()
 	check(image.get_size() == Vector2i(view.size) and image.save_png(output.path_join(label + ".png")) == OK, "Save full workshop / " + label)
-	check(ResourceLoader.exists(WorkshopView.SCENE) and view.size.y >= 300 and view.size.y < 600, "Background and responsive height / " + label)
+	check(WorkshopView.ROOMS.size() == Seasons.NAMES.size() and WorkshopView.ROOMS.all(func(path: String) -> bool: return ResourceLoader.exists(path)) \
+			and view.size.y >= 300 and view.size.y < 600, "Background and responsive height / " + label)
 	var previous := Rect2()
 	for index in 3:
 		var slot: Variant = state.data.worlds[world].display[index]

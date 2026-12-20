@@ -6,7 +6,11 @@
   <meta name="theme-color" content="#153a34">
   <title>Ein Shop, zwei Welten · Oneko’s Work</title>
   <link rel="icon" href="__BUNDLE__.icon.png">
+  <link rel="apple-touch-icon" href="__BUNDLE__.192.png">
+  <link rel="manifest" href="__BUNDLE__.webmanifest">
   <link rel="stylesheet" href="__BUNDLE__.css">
+  <script defer src="__BUNDLE__.app.js"></script>
+  <script defer src="__BUNDLE__.weekly.js"></script>
   <script defer src="__BUNDLE__.shell.js"></script>
 </head>
 <body>
@@ -16,15 +20,19 @@
       <span>Zur Spieleübersicht</span>
     </a>
     <div class="brand"><strong>Oneko’s Work</strong><small>Web-Beta · __VERSION__</small></div>
+    <button class="control" id="app-open" type="button" aria-haspopup="dialog">
+      <span class="light" aria-hidden="true"></span>App<span class="long"> &amp; Offline</span>
+    </button>
     <button class="control" id="fullscreen" type="button" aria-label="Vollbild" hidden>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>
       <span>Vollbild</span>
     </button>
   </header>
   <p id="warning" role="alert" hidden></p>
-  <p id="rotate">Dreh dein Tablet ins Querformat, um die Spielfläche zu vergrößern.</p>
+  <p id="rotate">Dreh dein Gerät ins Querformat. Mit der Lupe kannst du einen Bereich vergrößern.</p>
   <main>
     <canvas id="canvas" width="1280" height="720" tabindex="0" aria-label="Ein Shop, zwei Welten"></canvas>
+    <button id="zoom-pick" type="button" hidden>Tippe auf den Bereich, den du vergrößern möchtest.</button>
     <section id="loader">
       <div class="book">
         <div class="towns" aria-hidden="true">
@@ -36,6 +44,7 @@
           <h1>Ein Shop, zwei Welten</h1>
           <p id="state" role="status">Spielstart wird vorbereitet …</p>
           <progress aria-label="Spielfortschritt beim Laden" max="100"></progress>
+          <p id="tip">Tipp · Beide Läden teilen sich das Lager. Die Kassen bleiben getrennt.</p>
           <noscript>Zum Spielen brauchst du JavaScript.</noscript>
           <div class="actions">
             <button type="button" class="control" id="retry" hidden>Erneut versuchen</button>
@@ -47,21 +56,50 @@
   </main>
   <footer>
     <span id="storage" role="status">Spielstände bleiben in diesem Browser.</span>
-    <button class="control" id="weekly" type="button" aria-haspopup="dialog" hidden>Wochenaufgabe</button>
+    <button class="control touch" id="escape" type="button" disabled>Zurück</button>
+    <button class="control touch" id="zoom" type="button" aria-pressed="false" disabled>Lupe</button>
+    <button class="control" id="weekly" type="button" aria-haspopup="dialog" hidden>Woche<span class="long">naufgabe</span></button>
     <a href="lizenzen.html" target="_blank" rel="noopener">Lizenzen</a>
   </footer>
+  <dialog id="app-info" aria-labelledby="app-title">
+    <small>Web-Beta · __VERSION__</small>
+    <h2 id="app-title">Dein Shop als App</h2>
+    <p id="offline" role="status">Nach dem Start wird das Spiel für die Offline-Nutzung vorbereitet.</p>
+    <p id="install-help">Wähle im Browsermenü „App installieren“ oder im Teilen-Menü „Zum Home-Bildschirm“.</p>
+    <button type="button" id="install" class="control primary" hidden>App installieren</button>
+    <p>Öffne offline die App oder direkt <a href="./">diese Spielseite</a>. Die Spieleübersicht und der Windows-Download benötigen eine Verbindung.</p>
+    <p>Der Browser kann lokale Daten entfernen. Sichere wichtige Partien im Hauptmenü mit „Exportieren“.</p>
+    <div class="actions">
+      <button class="control" type="button" id="app-close" autofocus>Schließen</button>
+      <a href="lizenzen.html" target="_blank" rel="noopener">Lizenzen</a>
+    </div>
+  </dialog>
   <dialog id="week" aria-labelledby="week-title">
     <small id="week-date"></small>
     <h2 id="week-title">Wochenaufgabe</h2>
     <p id="week-goal"></p>
-    <p>Alle beginnen auf „Normal“ mit demselben Startwert. Nach sieben Tagen pro Welt vergleichst du beide Kassen getrennt. Danach kannst du die Partie weiterspielen.</p>
+    <p>Alle beginnen auf „Normal“ mit demselben Startwert. Schließe je sieben Tage ab und kehre für den Vergleich ins Hauptmenü zurück. Danach kannst du weiterspielen.</p>
     <p id="week-key"></p>
-    <p>Lokale Vorschau ohne Konto oder Rangliste. Das Spiel prüft die Aufgabe nicht und übermittelt keine Ergebnisse.</p>
     <p id="week-help">Zum Starten im Hauptmenü einen Platz auswählen.</p>
     <div class="actions">
       <button class="control" type="button" id="week-close" autofocus>Schließen</button>
-      <button class="control" type="button" id="week-new" hidden></button>
+      <button class="control primary" type="button" id="week-new" hidden></button>
     </div>
+    <details id="best">
+      <summary>Lokale Bestenliste</summary>
+      <p>Die Prüfung nutzt das Geschäftsbuch. Bei Möbelverkäufen zählen Auslage und Marktstand. Einträge bleiben freiwillig und nur in diesem Browser.</p>
+      <p id="week-progress"></p>
+      <button class="control primary" type="button" id="record" hidden>Ziel erfüllt · Ergebnis merken</button>
+      <p id="rank-status" role="status"></p>
+      <div id="ranking" hidden>
+        <label>Reihenfolge <select id="sort"><option value="real">Unsere Welt</option><option value="fantasy">Fantasywelt</option></select></label>
+        <table>
+          <thead><tr><th>Rang</th><th>Speicherplatz</th><th>Euro</th><th>Silbergroschen</th></tr></thead>
+          <tbody id="results"></tbody>
+        </table>
+        <button class="control" id="clear" type="button">Liste löschen</button>
+      </div>
+    </details>
   </dialog>
   <script id="config" type="application/json">__CONFIG__</script>
 </body>

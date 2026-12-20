@@ -22,7 +22,7 @@ const TRANSACTION_NAMES := {
 	"material_sale": "Rohstoffverkauf", "weekly_purchase": "Markteinkauf",
 	"stall_rent": "Standmiete", "stall_sale": "Standverkauf",
 	"order_advance": "Vorschuss", "order_delivery": "Restzahlung",
-	"regular_delivery": "Stammkundschaft", "rival_supply": "Aushilfe", "chance_purchase": "Restposten"
+	"regular_delivery": "Stammkundschaft", "custom_delivery": "Maßanfertigung", "rival_supply": "Aushilfe", "chance_purchase": "Restposten"
 }
 
 
@@ -35,7 +35,7 @@ static func rent(world: String) -> int:
 
 
 static func is_credit(kind: String) -> bool:
-	return kind in ["material_sale", "stall_sale", "order_advance", "order_delivery", "regular_delivery", "rival_supply"]
+	return kind in ["material_sale", "stall_sale", "order_advance", "order_delivery", "regular_delivery", "custom_delivery", "rival_supply"]
 
 
 static func visit() -> Dictionary:

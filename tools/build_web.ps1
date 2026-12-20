@@ -100,14 +100,17 @@ try {
         # The web canvas uses an 856 px wide shop pane at the design size.
         # Keep a generous margin for full screen. Portrait atlases retain
         # their original dimensions so their cells remain pixel aligned.
-        if ($image.Name -match '^(fest-|wochenmarkt-|stadt-|werkstatt\.)') {
+        if ($image.Name -match '^(fest-|wochenmarkt-|stadt-|werkstatt[.-])') {
             $data = $data -replace '(?m)^process/size_limit=\d+', 'process/size_limit=1200'
+        } elseif ($image.Name -match '^guest-.*\.png$') {
+            $data = $data -replace '(?m)^process/size_limit=\d+', 'process/size_limit=720'
         }
         Set-Content -LiteralPath $path -Value $data -Encoding utf8NoBOM -NoNewline
     }
     Write-Host "$($images.Count) PNG-Importe in Webkopie angepasst."
     New-ShopThumbnails -GameDir $gameCopy -Export $export
     Invoke-WebGodot -Step 'import' -Arguments @('--editor','--import')
+    Invoke-WebGodot -Step 'icons' -Arguments @('--script', (Join-Path $root 'web\export_icons.gd'), '--', $export)
     Invoke-WebGodot -Step 'export' -Arguments @('--export-release', 'Web', (Join-Path $export 'index.html'))
     if (!(Select-String -LiteralPath (Join-Path $export 'index.html') -SimpleMatch 'GODOT_THREADS_ENABLED = false')) {
         throw 'Der Webexport ist nicht ohne Threads konfiguriert.'

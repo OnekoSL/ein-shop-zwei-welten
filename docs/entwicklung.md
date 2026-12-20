@@ -1,6 +1,6 @@
 # Entwicklung und Testbuilds für Windows und Web
 
-**Stand 20. Dezember 2026 · Version 0.14.0**
+**Stand 20. Dezember 2026 · Version 0.15.0**
 
 Godot 4.7.2 Standard (`4.7.2.stable.official.ed1daf0bf`), GDScript und Compatibility-Renderer. Windows x86_64 und die [Web-Beta](web-beta.md) verwenden dieselben Spielregeln und dasselbe Speicherformat.
 
@@ -8,7 +8,7 @@ Die beiden Welten haben eigene Kassen, Auslagen und Tageszähler. Lager, Rezepte
 
 ## Spielen
 
-Die portable ZIP unter `build/windows/EinShopZweiWelten-0.14.0-windows-x64.zip` vollständig entpacken und `EinShopZweiWelten.exe` starten. EXE, PCK und Begleitdateien zusammenlassen. Neben der ZIP liegt die SHA-256-Datei.
+Die portable ZIP unter `build/windows/EinShopZweiWelten-0.15.0-windows-x64.zip` vollständig entpacken und `EinShopZweiWelten.exe` starten. EXE, PCK und Begleitdateien zusammenlassen. Neben der ZIP liegt die SHA-256-Datei.
 
 Im Hauptmenü einen der drei Speicherplätze wählen. Die Karten zeigen die Schwierigkeit und beide Welttage in der Reihenfolge **Unsere Welt / Fantasywelt**. Fortsetzen, Neustart, Sicherung, Import und Export beziehen sich jeweils auf den aktiven Platz. Frühere Spielstände liegen auf Platz 1.
 
@@ -22,7 +22,7 @@ Im Hauptmenü einen der drei Speicherplätze wählen. Die Karten zeigen die Schw
 
 **Erste Verkäufe zum Ausprobieren.** Beide Kassen sind leer. Am ersten Tag unserer Welt den Kiefernstuhl im eigenen Laden für 20 € ausstellen. Am ersten Tag der Fantasywelt den Fichtenstuhl für 15 S anbieten. Beide Male wird das geerbte Exemplar selbst verkauft. Am zweiten Tag jeder Welt aus dem örtlichen Holz und den örtlichen Eisennägeln einen neuen Stuhl herstellen und zum selben Preis ausstellen. Jetzt bleiben beide Stühle in der Auslage. Die Kassen enthalten 44 € und 22 S.
 
-**Waren und Wissen.** Bei Sägewerk, Schmied und Schneider die Menge wählen und den Kauf abschließen. Beim [Rohstoffverkauf](handel-und-waehrungen.md#rohstoffe-verkaufen) zahlt der ursprüngliche Händler für unverbaute reguläre Rohstoffe 50 % des festen Basispreises. In der Bibliothek einmal pro Besuch lernen und zusätzlich Rezepte kaufen. Analyse lässt sich in der Fantasybibliothek lernen.
+**Waren und Wissen.** Bei Sägewerk, Schmied und Schneider die Menge wählen und den Kauf abschließen. Beim [Rohstoffverkauf](handel-und-waehrungen.md#rohstoffe-verkaufen) zahlt der ursprüngliche Händler für unverbaute reguläre Rohstoffe 50 % des festen Basispreises. In der Bibliothek einmal pro Besuch lernen und zusätzlich Rezepte kaufen. Analyse und Kommunikation lassen sich in der Fantasybibliothek lernen.
 
 **Acht Möbelrezepte.** Zum bekannten Küchenstuhl kommen sieben kaufbare Baupläne. Holztruhe und Beistelltisch benötigen wie der Küchenstuhl je einen Posten Holz und Nägel. Beim Polsterstuhl kommt ein Stoff hinzu. Für die vier neuen Rezepte gelten folgende Voraussetzungen.
 
@@ -71,6 +71,12 @@ Am dritten und siebten Tag jeder örtlichen Woche kann im eigenen Laden oder am 
 Bei **Holz frei wählbar** genügt jedes passende Möbelstück. Wer den Holzwunsch erfüllt, erhält mehr Geld und gewinnt mehr Vertrauen. **Ablehnen** ist ebenfalls möglich. Je Welt kann neben der Marktbestellung eine persönliche Bitte offen sein. Im Kalender die Frist prüfen und bis einschließlich des siebten Folgetags unter **Stammgäste → Aus dem Lager liefern** das passende Möbel abgeben. Die Bezahlung erfolgt vollständig bei Übergabe. Auf dem Markt braucht man dafür einen gemieteten Stand.
 
 Weltwahl und Stadtkarte zeigen, welche Möbel durch ein örtliches Ereignis heute mehr oder weniger gefragt sind. Im Laden bekommt das erste passende Angebot mit Nachfrage einen Interessenten mehr oder weniger. Eine Hochzeit kann zum Beispiel die Nachfrage nach Stühlen erhöhen. Der Tagesbericht nennt die Auswirkung. Waren ohne Nachfrage bleiben unverkauft.
+
+### Magische Gäste und Maßanfertigungen
+
+In der Fantasybibliothek **Kommunikation lernen** wählen. An den Fantasytagen 2, 5, 9 und 12 kommen Fenja, Borin, Aelira und Lumi. Danach wiederholt sich der Plan alle 14 Tage. Im eigenen Laden zeigt **Gäste** auch zwischen den Terminen die offenen Aufträge und nächsten Besuche. Nach einem ersten Gespräch kannst du bei bekanntem Rezept die Frist und den Preis festlegen. Am Fälligkeitstag kann noch geliefert werden. Im Kalender und in der Weltwahl sind die Termine sichtbar. Nach der Reparatur der Laterne erfährst du von Lumi mehr über Omas ersten Gast.
+
+Die Spielregeln stehen bei den [Gästen](gaeste-der-anderen-welt.md) und den [Maßanfertigungen](massanfertigungen.md). Die vier Varianten der Werkstatt richten sich nach dem örtlichen Kalender. Die zusätzlichen Effekte und die Lupe an den ausgestellten Möbeln verwenden keine Zufallszahlen der Spielsimulation.
 
 ### Konkurrenz und Gewöhnung
 
@@ -154,10 +160,10 @@ Das [Web-Buildskript](../tools/build_web.ps1) benötigt zusätzlich Node.js ohne
 
 ```powershell
 pwsh -NoProfile -File .\tools\build_web.ps1
-node .\tools\serve_web.mjs 0.14.0 8080
+node .\tools\serve_web.mjs 0.15.0 8080
 ```
 
-Unter `build/web/` entstehen der Versionsordner, `EinShopZweiWelten-0.14.0-web.zip` und die SHA-256-Datei. Das Paket enthält die Spielseite, komprimierte Dateien, Lizenzen und zwei Sprachkarten für die Website. Der Windows-Download benötigt die separate Windows-ZIP derselben Version. Beide Builds liefern die Schriftlizenz [JOURNAL_FONT.txt](../legal/JOURNAL_FONT.txt) mit. Das Webskript veröffentlicht nichts.
+Unter `build/web/` entstehen der Versionsordner, `EinShopZweiWelten-0.15.0-web.zip` und die SHA-256-Datei. Das Paket enthält die Spielseite, komprimierte Dateien, Lizenzen und zwei Sprachkarten für die Website. Der Windows-Download benötigt die separate Windows-ZIP derselben Version. Beide Builds liefern die Schriftlizenz [JOURNAL_FONT.txt](../legal/JOURNAL_FONT.txt) mit. Das Webskript veröffentlicht nichts.
 
 Für die Offline-Vorschau die ZIP entpacken und im entpackten Verzeichnis `node vorschau.mjs` starten. Die [deutsche Spieleübersicht](http://127.0.0.1:8080/de.html#spiele) öffnet das Spiel erst auf Klick. Die Vorschau läuft auf einem lokalen Webserver. Für spätere Besuche dieselbe Adresse und denselben Port verwenden, damit der Browser seine Spielstände wiederfindet.
 
@@ -191,7 +197,7 @@ Fehlende, beschädigte und inkompatible Spielstände werden unterschieden. Ohne 
 
 **Spielstand importieren** prüft die ausgewählte JSON-Datei mit demselben Leser wie **Fortsetzen**. Die Vorschau zeigt Zielplatz, Spielmodus bzw. Schwierigkeit und beide Welttage. Erst **Importieren** schreibt die neue Hauptdatei. Ein gültiger bisheriger Hauptstand wird zur Sicherung und ersetzt die ältere Sicherung. Bei Abbruch oder ungültigen Daten bleibt die bisherige Partie erhalten. Eine übertragene Datei lässt sich in beiden Fassungen auf einem beliebigen Platz einlesen.
 
-### Umstieg auf Format 12
+### Umstieg auf Format 13
 
 `GameState.decode` prüft zuerst das ursprüngliche Format. Die Umstellung erfolgt im Speicher. Erst der nächste erfolgreiche Speichervorgang ersetzt die Datei und sichert das Original. Tageszähler, Materialbestand, Fähigkeiten, Auslagen, Qualitäten, gespeicherte Berichte und bereits eingetretene Spielenden bleiben erhalten. Abrechnung und gespeicherter Spielmodus gelten unverändert weiter.
 
@@ -204,6 +210,9 @@ Fehlende, beschädigte und inkompatible Spielstände werden unterschieden. Ohne 
 | 0.11.0, Format 9 | Der Spielstand enthält die Bekanntschaften, persönliche Bitten und die aufgezeichneten Möbelangebote. |
 | 0.12.0, Format 10 | Gespeicherte Beziehungen zur Konkurrenz, frühere Angebote, saisonale Ereignisse und vorhandene Analysen bleiben erhalten. |
 | 0.13.0, Format 11 | Werkstattbuch, Oskars und Yunas Geschichten, erfasste Analysewerte und alle früheren Buchungen bleiben erhalten. |
+| 0.14.0, Format 12 | Die Wettbewerbe, Pokale, Begegnungen und jeder Schritt der Laternenreparatur bleiben erhalten. |
+
+Alle älteren Formate starten ohne Sprachkenntnisse, persönliche Gespräche mit den vier neuen Gästen oder Maßanfertigungen. Eine fertige Laterne kann die neue Erinnerung an Lumi auslösen, sobald Kommunikation erlernt ist.
 
 Bei allen Formaten vor 12 ergänzt das Spiel pro Welt eine leere Festchronik, leere Entwürfe und leere Erinnerungen an die neuen Entscheidungen. Bestehende Beziehungen zu den Tischlereien gelten weiter. Es werden keine Preise für frühere Feste vergeben. Wer die Seite **Die Messingschwalbe** bereits gefunden hat, kann beim nächsten passenden Ladenbesuch an der Laterne arbeiten. Die Umstellung auf drei Speicherplätze erfordert kein Umbenennen alter Dateien.
 
@@ -244,11 +253,11 @@ Vor Format 9 beginnen beide Welten ohne frühere Bekanntschaften. Alte Buchungen
 
 **ReputationRules** erkennt Dumping bei einem Ladenbesuch, wenn ein Angebot mindestens 20 % unter dem örtlichen Produktwert oder unter den lokalen Vergleichskosten liegt. Die Vergleichsrechnung nutzt reguläre Wochenpreise und für Exoten den Basispreis des örtlichen Gegenstücks. Aufschläge betreffen nur benötigte reguläre Rohstoffe der Welt. Nach drei fairen Ladenöffnungen mit belegter Auslage steigt das Ansehen um bis zu einen Punkt und jede Materialwarnung sinkt um eine Stufe. Andere Besuche und leere Auslagen pausieren die Zählung. Dumping und verpasste Lieferfristen für Marktaufträge setzen sie auf null. Die Preise werden bei `choose_world` neu veröffentlicht. Weitere Einzelheiten stehen unter [Reputation und Gespräche](reputation-und-gespraeche.md).
 
-### Speicherformat 12
+### Speicherformat 13
 
 | Feld | Inhalt |
 | --- | --- |
-| `format_version` | Ganzzahl 12. Jeder Speicherplatz enthält eine vollständige Partie. Die Platznummer gehört zur Dateiauswahl. |
+| `format_version` | Ganzzahl 13. Jeder Speicherplatz enthält eine vollständige Partie. Die Platznummer gehört zur Dateiauswahl. |
 | `journal.pages` | Jede freigeschaltete Seiten-ID verweist auf den nullbasierten Index eines abgeschlossenen Besuchs in `ledger.entries`. Mehrere Seiten können auf denselben Besuch verweisen. Die Schlussseite ergibt sich aus der Abrechnung und den Erinnerungen. |
 | `journal.stories` | Pro Welt leer oder mit örtlichem `day`, Antwort `choice` aus `show`, `evade` oder `withdraw` und `followup` für den späteren Ladenbesuch. Die 0 steht für ein ausstehendes Wiedersehen. |
 | `inheritance` | Im freien Spiel leer. Sonst `difficulty` mit `easy`, `normal`, `hard` oder `impossible`, `amounts` in Cent bzw. Pfennig, `letter_read` und je Welt ein Eintrag in `results` mit `open`, `paid`, `lost` oder `abandoned`. |
@@ -259,7 +268,9 @@ Vor Format 9 beginnen beide Welten ohne frühere Bekanntschaften. Alte Buchungen
 | `inventory` | `materials` ordnet jeder Material-ID eine positive Anzahl zu. `prototype_ids` enthält eindeutige Exemplar-IDs. |
 | `prototypes` | Je Exemplar-ID die Felder `recipe_id`, `material_ids`, gespeicherte `quality`, `created_order` und `analyzed` |
 | `next_prototype_id` | Fortlaufender Zähler für eindeutige IDs und die feste Erstellreihenfolge |
-| `skills`, `recipes` | Gemeinsame Fähigkeitswerte und eindeutige bekannte Rezept-IDs |
+| `skills`, `recipes` | Gemeinsame Fähigkeitswerte, darunter `communication` mit 0 oder 1, und eindeutige bekannte Rezept-IDs |
+| `spirits` | Je Gast Bindung sowie besuchte Gesprächstage und Antworten. Die zusätzliche Buchseite `first_visitor` ist mit Lumis Gespräch und dem abgeschlossenen Ladenbesuch verknüpft. |
+| `worlds.fantasy.custom` | Je Auftrag Start, Frist, Preis in Pfennig und bei Übergabe auch Tag, Variante und Qualität. `custom_delivery` zählt als Auftragseinnahme im Geschäftsbuch. |
 | `worlds` | Genau `real` und `fantasy`. Jede Welt enthält `day` ab 1, `display`, `price_week`, aktuelle `prices`, `chaos` (0 bis 100), `recovery_days` (0 bis 2), `familiarity`, `reputation`, `dumping_materials`, `fair_days`, `order`, `regulars`, `rivals`, `chance` und `festival`. |
 | `familiarity` | Rezept plus sortierte Material-IDs bestimmen die Warenart mit dauerhafter `reduction` und unvollständiger `streak` (0 bis 2). |
 | `reputation`, `dumping_materials`, `fair_days` | Örtliches Händleransehen (0 bis 100), erfasste Dumpingtage je Material (1 bis 6) und bisherige faire Öffnungstage (0 bis 2) |
@@ -268,6 +279,7 @@ Vor Format 9 beginnen beide Welten ohne frühere Bekanntschaften. Alte Buchungen
 | `chance` | `study` enthält den laufenden Entwurf, `models` je Werkstatt das jüngste fertige Modell. Die Entwürfe enthalten `start`, `recipe_id` und `choice`. In `memories` stehen je Person Tag, Anlass und Antwort der letzten Begegnung. |
 | `festival` | `entries` verwendet den örtlichen Festtag als Schlüssel. Jeder Eintrag enthält den Index `visit` im Geschäftsbuch, Rezept, Material-IDs, Qualität, Platzierung und gegebenenfalls den gewonnenen Bauplan. `display` verweist auf den aufgestellten Pokal oder ist leer. |
 | `last_summary.chance` | Nur bei einer Antwort. Anlass, Person, Wahl, Kosten und Reaktion müssen zu Datum und gespeicherter Erinnerung passen. Ein Restpostenkauf hat genau eine Buchung mit `kind = chance_purchase`. |
+| `last_summary.spirit`, `last_summary.custom` | Gespräche mit den neuen Gästen und heutige Auftragsereignisse. Lieferungen erscheinen auch in den Buchungen. |
 | `last_summary.rival` | Bei einer Antwort werden Person, Material, Menge, Betrag, Entscheidung und Reaktion gesichert. Eine Lieferung hat genau eine Buchung mit `kind = rival_supply`. |
 | `regulars` | Vertrauen und Kapitel je Person in `trust` und `chapters`, die persönliche Bestellung in `order` und der nach dem Tagesabschluss geleerte Gesprächsstatus `last`. |
 | `display` | Drei feste Einträge je Welt. Leere Plätze enthalten `null`, belegte `prototype_id` und `price_minor` in örtlicher Währung. |
@@ -307,7 +319,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Wochenmarktprüfung fehlgeschlagen' }
 Für die vollständige Godot-Prüfung nach dem Import die folgende Schleife verwenden. Geschäftsbuch, Möbel, exotische Materialien und Oberfläche laufen mit dem Renderer. Die übrigen Tests benötigen kein Fenster.
 
 ```powershell
-foreach ($name in 'state','slots','trade','reputation','chaos','game_over','inheritance','merchants','weekly','exotics','regulars','reactions','town','seasons','rivals','chance','festivals','values','journal','balance','ledger','furniture','ui') {
+foreach ($name in 'state','slots','trade','reputation','chaos','game_over','inheritance','merchants','weekly','exotics','regulars','reactions','town','seasons','rivals','chance','festivals','values','journal','spirits','custom_orders','balance','ledger','furniture','ui') {
     $scriptFile = (Resolve-Path ".\tools\qa_$name.gd").Path
     $mode = if ($name -in 'ledger','furniture','ui','exotics') { '--disable-vsync' } else { '--headless' }
     & $engine $mode --path .\game --script $scriptFile -- (Join-Path $out $name)
@@ -324,6 +336,8 @@ if ($LASTEXITCODE -ne 0) { throw 'Balanceprüfung mit Oskar und Yuna fehlgeschla
 if ($LASTEXITCODE -ne 0) { throw 'Balanceprüfung auf Unmöglich fehlgeschlagen' }
 & $engine --headless --path .\game --script $test -- (Join-Path $out 'fair-campaigns') --festivals
 if ($LASTEXITCODE -ne 0) { throw 'Balanceprüfung mit allen Stadtfesten fehlgeschlagen' }
+& $engine --headless --path .\game --script $test -- (Join-Path $out 'custom') --custom
+if ($LASTEXITCODE -ne 0) { throw 'Balanceprüfung mit Maßanfertigungen fehlgeschlagen' }
 ```
 
 `report.json` liegt je nach Test im jeweiligen Ausgabeordner oder dessen Laufunterordner. Der Zustandstest blockiert absichtlich einen Verzeichnispfad. Die Godot-Meldung `Could not create directory` für genau diesen Fall ist erwartet. Exitcode, Prüfbericht und Protokoll kontrollieren. Die Oberflächenprüfung verwendet Maus- und Tastaturereignisse im Viewport. Die PNGs zusätzlich bei Mindestgröße 960 × 540, Startgröße 1280 × 720 und maximiertem Fenster auf abgeschnittene Texte, erreichbare Aktionen und Fokus prüfen.
@@ -335,6 +349,18 @@ $test = (Resolve-Path .\tools\qa_ui.gd).Path
 & $engine --disable-vsync --path .\game --script $test -- (Join-Path $out 'book-only') --book-only
 if ($LASTEXITCODE -ne 0) { throw 'Oberflächenprüfung des Werkstattbuchs fehlgeschlagen' }
 ```
+
+### Gezielte Prüfungen für 0.15.0
+
+[qa_custom_orders.gd](../tools/qa_custom_orders.gd) erprobt Preisgrenzen, Abgaben, Fristen, gespeicherte Aufträge und abgewiesene Änderungen. [qa_spirits.gd](../tools/qa_spirits.gd) prüft den Besuchsplan, Antworten und Bindungen. Für beide Varianten des Wiedersehens mit Lumi zusätzlich eine Kopie des Laternenstands aus der Werkstattbuchprüfung verwenden. Der [Ablauf](gaeste-der-anderen-welt.md) beschreibt den zweiten Parameter.
+
+```powershell
+$test = (Resolve-Path .\tools\qa_ui.gd).Path
+& $engine --disable-vsync --path .\game --script $test -- (Join-Path $out 'spirit-ui') --spirits-only
+if ($LASTEXITCODE -ne 0) { throw 'Oberflächenprüfung der neuen Gäste fehlgeschlagen' }
+```
+
+Der Durchlauf prüft die Sprachlektion, eine Lieferung an Fenja, die vier Werkstätten, das Wiedersehen mit Lumi und die neue Buchseite. Die [Balancereihe](gewinnobergrenze.md) mit `--custom` ergänzt eine vollständige Partie pro Schwierigkeit mit allen vier Lieferungen.
 
 ### Gezielte Prüfungen für 0.14.0
 
@@ -380,6 +406,16 @@ Der optionale Spielparameter `--save-dir=...` überschreibt ausschließlich das 
 9. Auf Platz 1 bis zum ersten Fest an Tag 28 unserer Welt spielen. Vorher ein eigenes Möbel im Lager lassen. Unter **Stadtfest** einmal einreichen und das Juryergebnis prüfen. Nach dem Abschluss neu laden. Unter **Andenken** müssen Ergebnis und gegebenenfalls Pokal weiterhin verfügbar sein.
 
 Die Browserprüfungen sind in [Web-Beta](web-beta.md) beschrieben.
+
+## Änderung und Prüfung 0.15.0
+
+Am 20. Dezember 2026 bestanden **17.135 Einzelprüfungen** in 25 regulären Godot-Prüfreihen und sechs zusätzlichen Balancereihen. Davon entfielen 10.127 auf Bedienung und Darstellung, 159 auf die neuen Gäste und 32 auf Maßanfertigungen. Der Speichertest erzeugte die erwartete Fehlermeldung im absichtlich blockierten Testverzeichnis.
+
+Die sieben [Balancereihen](gewinnobergrenze.md) mit 2.464 Prüfungen umfassten **128 vollständige Kampagnen** und 93.440 reguläre Tage. Alle vier Partien mit sämtlichen Maßanfertigungen endeten mit zwei bezahlten Schuldscheinen. Die bisherigen Kontrollpartien ergaben wieder einen Teilerfolg auf Schwer und drei Fehlschläge auf Unmöglich.
+
+Die ZIP-Prüfsummen stimmten. Das Windows-Paket enthielt alle sieben Dateien mit der erwarteten Programmversion. Der Leser übernahm 137 Stände aus den Formaten 5 bis 13 mit unveränderten Kassen. Die entpackte EXE startete mit diesen Kopien sowie mit leerem Verzeichnis. Die Dateien blieben beim Start bytegleich. Acht weitere Exporte aus dem Browser, darunter Lumis Buchseite und ein Offline-Spielstand, ließen sich anschließend unter Windows öffnen.
+
+Das Webarchiv enthielt alle 59 Dateien des Exports bytegleich. Der Start über das entpackte Archiv und die Auslieferung von HTML, Startskript, PCK und WebAssembly unkomprimiert, mit Brotli und mit gzip wurden überprüft. Die [Browserprüfung](web-beta.md#lokale-prüfung-von-0150) beschreibt Geräteumfang und offene Punkte.
 
 ## Änderung und Prüfung 0.14.0
 

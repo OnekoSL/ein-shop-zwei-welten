@@ -11,6 +11,7 @@ var _choosing_level := false
 var _retry_save: Callable
 var _web: JavaScriptObject
 var _week_callback: JavaScriptObject
+var _escape_callback: JavaScriptObject
 var _transfer: SaveTransfer
 
 func _ready() -> void:
@@ -19,6 +20,7 @@ func _ready() -> void:
 		if _web != null:
 			_web.setPersistent(OS.is_userfs_persistent())
 			_week_callback = JavaScriptBridge.create_callback(_request_week)
+			_escape_callback = JavaScriptBridge.create_callback(_web_escape)
 	else:
 		get_window().min_size = Vector2i(960, 540)
 	get_tree().auto_accept_quit = false
@@ -51,12 +53,65 @@ func _web_save() -> void:
 func _update_web_menu() -> void:
 	if _web != null:
 		var active := not _in_game and not _choosing_level and not (is_instance_valid(_dialog) and _dialog.is_inside_tree())
-		_web.setMenu(saves.slot if active else 0, _week_callback)
+		_web.setMenu(saves.slot if active else 0, _week_callback, _escape_callback)
+
+func _web_escape(_args: Array) -> void:
+	# The phone toolbar follows the same focus and modal rules as Escape.
+	for pressed in [true, false]:
+		var event := InputEventKey.new()
+		event.keycode = KEY_ESCAPE
+		event.pressed = pressed
+		get_viewport().push_input(event, true)
+
+func _web_week(state: GameState) -> void:
+	# Only the selected, committed save can enter the local weekly comparison.
+	if state == null or state.data.inheritance.get("difficulty") != "normal" \
+			or state.data.event_seed != _web.currentWeek() or state.data.ledger.migrated:
+		_web.weekStatus("")
+		return
+	var data := state.data
+	var result := {"seed": data.event_seed, "slot": saves.slot, "real": data.money.eur_cent,
+		"fantasy": data.money.fantasy_pfennig, "days": [data.worlds.real.day - 1, data.worlds.fantasy.day - 1]}
+	if result.days == [7, 7] and data.ledger.entries.size() == 14:
+		result.stats = []
+		for world in GameState.WORLDS:
+			var stats := {"market": false, "recipe": false, "purchase": false, "sales": 0,
+				"chairs": 0, "imports": 0, "saleDays": 0, "models": {}}
+			for row in data.ledger.entries:
+				if row[LedgerRules.WORLD] != world:
+					continue
+				var place: String = row[LedgerRules.PLACE]
+				if place == "weekly" and row[LedgerRules.DAY] == 7:
+					stats.market = true
+				if row[LedgerRules.RECIPES] > 0:
+					stats.recipe = true
+				if place in ["sawmill", "smith"] and row[LedgerRules.PURCHASES] > 0:
+					stats.purchase = true
+				if not LedgerRules.has_offers(row):
+					continue
+				var previous: int = stats.sales
+				for offer in row.back():
+					var units := int(offer[LedgerRules.UNITS])
+					if units <= 0:
+						continue
+					var piece := ChaosRules.prototype_from_key(offer[LedgerRules.VARIANT])
+					stats.sales += units
+					stats.models[piece.recipe_id] = true
+					if piece.recipe_id == "kitchen_chair":
+						stats.chairs += units
+					for material in piece.material_ids:
+						if GameCatalog.material(material).world != world:
+							stats.imports += units
+							break
+				if stats.sales > previous:
+					stats.saleDays += 1
+			result.stats.append(stats)
+	_web.weekStatus(JSON.stringify(result))
 
 func _request_week(args: Array) -> void:
 	if _in_game or _choosing_level or args.size() != 2 or args[1] != saves.slot:
 		return
-	if not GameState.is_integer(args[0], 1) or args[0] > 999953:
+	if not GameState.is_integer(args[0], 1) or args[0] != _web.currentWeek():
 		return
 	var candidate := InheritanceRules.start("normal")
 	candidate.data.event_seed = int(args[0])
@@ -115,6 +170,8 @@ func _show_main_menu(focus_slot: bool = false) -> void:
 	var menu := MAIN_MENU.instantiate()
 	var current := saves.load_game()
 	var backup := saves.load_backup()
+	if _web != null:
+		_web_week(current.state)
 	menu.slot = saves.slot
 	menu.slot_summaries = saves.slot_summaries(current)
 	menu.focus_slot = focus_slot
@@ -253,7 +310,8 @@ func _trade_action(action: String, arguments: Array) -> void:
 	if action in ["buy_material", "sell_material", "buy_recipe", "learn", "craft", "exhibit", "withdraw", "set_price", "analyze",
 			"buy_weekly", "rent_stall", "stall_exhibit", "stall_withdraw", "stall_price", "answer_order", "deliver_order",
 			"answer_regular", "deliver_regular", "answer_rival", "talk_rival", "answer_story",
-			"answer_chance", "festival_entry", "festival_trophy", "lantern_step"]:
+			"answer_chance", "festival_entry", "festival_trophy", "lantern_step",
+			"offer_custom", "deliver_custom", "answer_spirit"]:
 		if action == "answer_story" and arguments[0] == "withdraw":
 			var story := JournalRules.encounter(session.state, session.world_id)
 			if story.get("status") == "question":

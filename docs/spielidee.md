@@ -1,6 +1,6 @@
 # Spielidee
 
-**Stand 0.14.0.** Neue Partien beginnen mit Omas Erbe. Die Tischlerei, vier Schwierigkeitsstufen, zwei lokale Schuldenfristen und alle vier Endtypen sind spielbar.
+**Stand 0.15.0.** Neue Partien beginnen mit Omas Erbe. Die Tischlerei, vier Schwierigkeitsstufen, zwei lokale Schuldenfristen und alle vier Endtypen sind spielbar.
 
 ## Grundgedanke
 
@@ -26,7 +26,9 @@ Erbe, Warenbestand, Brief und Gläubiger bilden den bestätigten Einstieg (E-026
 
 Der Spieler sucht sich zu Beginn einen Shop und zwei oder drei magische Fähigkeiten aus. Bisher genannt sind Kommunikation, Heilung, Alchemie, Reparatur, Verzauberungen und Analyse. Kommunikation erweitert die Rassen und Kulturen, mit denen der Charakter reden kann.
 
-Diese Ergänzungen sind Vorschläge in der [Ideensammlung](ideensammlung.md), I-009 bis I-016. Wie die Shopauswahl in das bestätigte Erbe der Oma eingebunden wird, welche Anzahl von Fähigkeiten gilt und wie sie im Einzelnen funktionieren, bleibt offen; siehe F-22 bis F-24.
+**Umsetzung in 0.15.0.** In der Fantasybibliothek sind Analyse und [Kommunikation](gaeste-der-anderen-welt.md) lernbar. Die zweite Fähigkeit ermöglicht Gespräche mit einer Fuchsmenschin, einem Zwerg, einer Elfe und einem Irrlicht.
+
+Die weiteren Ergänzungen sind Vorschläge in der [Ideensammlung](ideensammlung.md), I-009 bis I-016. Wie die Shopauswahl in das bestätigte Erbe der Oma eingebunden wird, welche Anzahl von Fähigkeiten gilt und wie sie im Einzelnen funktionieren, bleibt offen; siehe F-22 bis F-24.
 
 **PDF Ergänzung:** Ein oder zwei irdische Berufe, etwa Arzt, Tischler, Apotheker oder Bäcker, ergänzen die Startauswahl (I-036). Das PDF nennt eine magische Fähigkeit als Alternative zu den zwei oder drei aus dem Gespräch (I-040). Die Anzahl bleibt bei F-23 offen. Eine Bibliothek ermöglicht Weiterbildung als weiteren Entwicklungsweg (I-037).
 

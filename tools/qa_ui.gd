@@ -132,6 +132,12 @@ func _run() -> void:
 	root.add_child(app)
 	session = app.get("session")
 	await _settle()
+	if "--spirits-only" in OS.get_cmdline_user_args():
+		await _spirits_flow()
+		await _journal_flow()
+		_save_report()
+		quit(0 if failures.is_empty() else 1)
+		return
 	if "--festival-only" in OS.get_cmdline_user_args():
 		await _festival_flow()
 		await _journal_flow()
@@ -397,6 +403,7 @@ func _run() -> void:
 	await _guest_flow()
 	await _seasons_flow()
 	await _festival_flow()
+	await _spirits_flow()
 	await _journal_flow()
 	await _chaos_events()
 	await _merchant_conversations()
@@ -928,6 +935,85 @@ func _trade_flow() -> void:
 			await _press("ContinueButton")
 	await _press("BackButton")
 
+func _spirits_flow() -> void:
+	await _resize(Vector2i(1280, 720))
+	var fixture := InheritanceRules.start("normal")
+	fixture.data.inheritance.letter_read = true
+	fixture.data.event_seed = 106
+	fixture.data.recipes.append("padded_chair")
+	fixture.data.inventory.materials = {"moonwood": 1, "rune_nails": 1, "velvet": 1}
+	_check(saves.save_game(fixture).is_empty(), "Prepare language lesson")
+	app.call("_show_main_menu")
+	await _settle()
+	await _press("ContinueButton")
+	await _enter("fantasy", "library")
+	_layout("language")
+	await _capture("communication")
+	await _press("LearnCommunication")
+	_check(_button("LearnCarpentry").disabled and _button("LearnAnalysis").disabled and session.state.data.skills.communication == 1, "Communication consumes one lesson")
+	await _finish_day()
+	await _press("CalendarButton")
+	_check(_texts().contains("Fenja") and _texts().contains("Lumi"), "Calendar lists language guests")
+	await _press("CloseReading")
+	await _enter("fantasy", "shop")
+	await _press("SpiritVisitor")
+	_check(_button("Tab_Guests").has_focus(), "Figure opens keyboard-accessible guest tab")
+	_layout("fenja")
+	await _capture("fenja")
+	await _press("SpiritChoice_share")
+	await _set_text("CustomPrice_fenja", "117,50")
+	_layout("offer")
+	await _capture("offer")
+	await _press("CustomOffer_fenja")
+	_check(CustomOrders.next_due(session.state) == 5, "Three days from today's visit")
+	await _press("CustomCraft_fenja")
+	_check((_button("CraftRecipe") as OptionButton).get_selected_metadata() == "padded_chair" and (_button("Material_fabric") as OptionButton).get_selected_metadata() == "velvet", "Commission opens requested recipe and fabric")
+	await _press("CraftButton")
+	await _press("Tab_Guests")
+	await _resize(Vector2i(960, 540))
+	_layout("small custom delivery")
+	await _capture("delivery")
+	await _press("CustomDeliver_fenja")
+	_check(session.state.data.money.fantasy_pfennig == 11750 and CustomOrders.next_due(session.state) == 0, "Paid as agreed")
+	await _show_daily_report(true)
+	_check(app.find_child("SpiritOutcome", true, false) != null and app.find_child("CustomOutcome", true, false) != null, "Guest and delivery both recorded")
+	await _capture("custom-report")
+	await _press("NextRoundButton")
+	await _press("BackButton")
+	await _press("ContinueButton")
+	_check(session.state.data.money.fantasy_pfennig == 11750 and not session.state.data.worlds.fantasy.custom.fenja.delivery.is_empty(), "Custom delivery persists")
+	await _press("BackButton")
+	await _resize(Vector2i(1280, 720))
+	for id in SpiritGuests.IDS:
+		var day: int = {"fenja": 2, "borin": 103, "aelira": 261, "lumi": 306}[id]
+		var scene := fixture.copy()
+		var local: Dictionary = scene.data.worlds.fantasy
+		local.day = day
+		scene.data.skills.communication = 0 if id == "fenja" else 1
+		scene.data.inventory.prototype_ids.erase("p000002")
+		local.display[0] = {"prototype_id": "p000002", "price_minor": 1500}
+		_check(saves.save_game(scene).is_empty(), "Prepare " + id)
+		app.call("_show_main_menu")
+		await _settle()
+		await _press("ContinueButton")
+		await _press("QuickShop_fantasy")
+		var air := app.find_child("WorkshopAir", true, false) as WorkshopAir
+		_check(air != null and air.weather == {"aelira": "rain", "lumi": "snow"}.get(id, ""), "Local weather " + id)
+		_check((_button("SpiritVisitor") as ShopVisitor).spirit_id == id, "Season visitor " + id)
+		await create_timer(0.9).timeout
+		_layout("visit " + id)
+		await _capture("shop-" + id)
+		await _press("GreetSpirit")
+		if id == "fenja":
+			_check(not _button("SpiritChoice_ask") and _texts().contains("Fantasybibliothek"), "Language fragments before lesson")
+		else:
+			_check(_button("SpiritChoice_ask") != null, "Conversation available for " + id)
+		_layout("story " + id)
+		await _capture("talk-" + id)
+		await _finish_day()
+		await _press("BackButton")
+
+
 func _festival_flow() -> void:
 	await _resize(Vector2i(1280, 720))
 	var fixture := InheritanceRules.start("impossible")
@@ -1024,6 +1110,25 @@ func _lantern_flow() -> void:
 	await _press("JournalButton")
 	_check(_texts().contains("Ein Licht für den Heimweg"), "New memory at end of quest")
 	await _capture("lantern-page")
+	await _press("CloseReading")
+	await _enter("fantasy", "library")
+	await _press("LearnCommunication")
+	await _finish_day()
+	while SpiritGuests.visitor(session.state.data.worlds.fantasy.day) != "lumi":
+		await _enter("fantasy", "library")
+		await _finish_day()
+	await _enter("fantasy", "shop")
+	await _press("Tab_Auslage")
+	_check(app.find_child("WorkshopAir", true, false).memory, "Lumi's return lights the shop")
+	await _capture("first-light")
+	await _press("GreetSpirit")
+	_layout("Lumi memory")
+	await _capture("first-visitor")
+	await _press("SpiritChoice_remember")
+	await _finish_day()
+	await _press("JournalButton")
+	_check(_texts().contains("Der erste Besucher"), "Childhood memory in journal")
+	await _capture("childhood")
 	await _press("CloseReading")
 
 

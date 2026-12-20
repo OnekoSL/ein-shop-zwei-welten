@@ -184,6 +184,17 @@ const commissions = constant("regular_customers", "BASE_PRICES").fantasy
 const premium = constant("regular_customers", "WOOD_BONUS").fantasy
 const regulars = 3 * commissions.reduce((total, price) => total + price + premium, 0)
 assert.deepEqual([draws, windfall, regulars], [26, 520000, 50400])
+// Vier einmalige Maßanfertigungen. Gewähre trotz der drei Importwünsche
+// alle vier vollen Zahlungen. Kommunikation erfordert einen eigenen Tag
+// in der Fantasybibliothek, separat vom Sägewerk und vom Wochenmarkt.
+const customBudgets = constant("custom_orders", "BUDGETS")
+const deadlines = Object.values(constant("custom_orders", "TERMS"))
+const guests = constant("spirit_guests", "IDS")
+assert.deepEqual(Object.keys(customBudgets), guests)
+assert(Math.max(...deadlines) === 100 && Math.min(...deadlines) > 0)
+const custom = Object.values(customBudgets).reduce((sum, limit) => sum + limit, 0)
+assert.equal(custom, 52000)
+assert(custom < daily)
 // Grant a special lot on every possible event date. The daily production
 // price never uses the special rate. A lot can only save the price of one
 // physical ingredient, even if a bookshelf needs two. No subsidized ironwood.
@@ -220,14 +231,16 @@ assert.deepEqual([maxDiscount, helpCount, highest, bonus, helpProfit, help], [5,
 assert(woodId === "ironwood" && wood[3] === "sawmill" && !exotic.some(row => row[0] === woodId))
 assert(!fs.readFileSync("game/scripts/inheritance_rules.gd", "utf8").includes('"' + woodId + '"'))
 assert(marketDays < days && help < daily)
-const bound = (visits, helped) => (days - visits - Number(helped)) * daily + visits * market
-  + gift + windfall + regulars + lotSaving + (helped ? help : 0)
-const maxima = [false, true].map(helped => Math.max(...Array.from({length: marketDays + 1},
-  (_, visits) => bound(visits, helped))))
+const bound = (visits, helped, bespoke = false) =>
+  (days - visits - Number(helped) - Number(bespoke)) * daily + visits * market
+  + gift + windfall + regulars + lotSaving + (helped ? help : 0) + (bespoke ? custom : 0)
+const maximum = (helped, bespoke) => Math.max(...Array.from({length: marketDays + 1},
+  (_, visits) => bound(visits, helped, bespoke)))
+const maxima = [false, true].flatMap(bespoke => [false, true].map(helped => maximum(helped, bespoke)))
 const total = Math.max(...maxima)
 assert.deepEqual([variants, prices], [1251, 19296000])
 assert.deepEqual([topChair, topTwoSales, topTable, threshold], [27450, 22020, 21710, 20050])
-assert.deepEqual([daily, gift, ...maxima], [69210, 1440, 25835440, 25794440])
+assert.deepEqual([daily, gift, ...maxima], [69210, 1440, 25835440, 25794440, 25818230, 25777230])
 const levels = constant("inheritance_rules", "LEVELS")
 const hard = levels.hard.fantasy
 const impossible = levels.impossible.fantasy
@@ -239,5 +252,6 @@ console.log({variants, prices, topChair, topTwoSales, topTable, threshold, daily
   uniqueSets, uniqueCeiling, stallSlot, order, rent, market, marketDays, windfall, regulars,
   maxDiscount, premiumWeight, helpCount, helpProfit, help, lotCount, lotSaving, minimumImpossible,
   withoutSawmillDayGM: (maxima[0] + help) / 10000, withAidGM: maxima[1] / 10000,
+  custom, withCustomGM: maxima[2] / 10000, withBothGM: maxima[3] / 10000,
   everyMarketGM: bound(marketDays, false) / 10000, minimumImports,
   totalPfennig: total, totalGM: total / 10000, shortfallGM: (hard - total) / 10000})

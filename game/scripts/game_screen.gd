@@ -264,6 +264,8 @@ func _world_selection() -> void:
 			var regular: Dictionary = state.data.worlds[id].regulars.order
 			if not regular.is_empty():
 				UiHelpers.label(card, "Stammgast   ·   %s bis Tag %d" % [GameCatalog.name_for(regular.recipe_id), regular.due], 18)
+			if id == "fantasy" and CustomOrders.next_due(state) > 0:
+				UiHelpers.label(card, "Maßanfertigung   ·   bis Tag %d" % CustomOrders.next_due(state), 18)
 			_rival_notice(card, id)
 		var actions := HBoxContainer.new()
 		actions.add_theme_constant_override("separation", 12)
@@ -332,6 +334,14 @@ func _city_map() -> void:
 	var chance := ChanceRules.encounter(state, world_id)
 	if not chance.is_empty():
 		UiHelpers.label(columns.body, chance.title + "   ·   Im Laden unter „Konkurrenz“", 18).name = "ChanceHint"
+	var guest := SpiritGuests.visit(state, world_id)
+	if not guest.is_empty():
+		var callout: String = "Im eigenen Laden wartet " + guest.name + " auf dich."
+		if guest.status == "fragment":
+			callout += " In der Bibliothek kannst du die Sprache lernen."
+		elif guest.status == "memory":
+			callout = "Die Messingschwalbe leuchtet. Lumi wartet im Laden."
+		UiHelpers.label(columns.body, callout, 18).name = "SpiritHint"
 	_selection_label = UiHelpers.label(columns.sidebar, "Wähle einen Ort für deinen heutigen Besuch.", 20, true)
 	var map := CityMap.new()
 	map.name = "CityMap"
@@ -609,6 +619,10 @@ func _summary() -> void:
 	var festival: Dictionary = state.data.worlds[last.world_id].festival.entries.get(str(last.day), {})
 	if not festival.is_empty():
 		UiHelpers.label(body, FestivalRules.podium(festival), 22).name = "FestivalOutcome"
+	if last.has("spirit"):
+		UiHelpers.label(body, "%s   ·   „%s“" % [last.spirit.name, last.spirit.story], 19, true).name = "SpiritOutcome"
+	if last.has("custom"):
+		UiHelpers.label(body, CustomOrders.summary(last.custom), 19).name = "CustomOutcome"
 	if last.has("chance"):
 		UiHelpers.label(body, last.chance.title + "   ·   " + last.chance.name, 20).name = "ChanceOutcome"
 		UiHelpers.label(body, "„%s“" % last.chance.story, 18, true)

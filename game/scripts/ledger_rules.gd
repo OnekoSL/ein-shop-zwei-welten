@@ -22,7 +22,7 @@ static func entry(report: Dictionary, prototypes: Variant = null, before: GameSt
 			"material_sale", "rival_supply": row[RESALE] += transaction.amount
 			"stall_rent": row[RENT] += transaction.amount
 			"stall_sale": row[STALL] += transaction.amount
-			"order_advance", "order_delivery", "regular_delivery":
+			"order_advance", "order_delivery", "regular_delivery", "custom_delivery":
 				if row.size() == WIDTH:
 					row.append_array([0, 0, 0])
 				row[ORDERS] += transaction.amount

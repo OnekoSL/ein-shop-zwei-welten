@@ -3,13 +3,20 @@
 **Stand 20. Dezember 2026**
 
 **Bestätigt:** Godot als Engine, zunächst ein PC-Spiel (E-046); erster Build mit Godot 4.7.2 Standard, GDScript und Windows x86_64 (E-069).  
-**Stand 0.14.0.** Die Meilensteine 1 bis 6 sind spielbar. Es gibt acht Möbelrezepte, Wettbewerbe auf den Handwerksfesten und vier Schwierigkeitsgrade. Neben der Windows-Fassung liegt eine lokale Web-Beta vor. Für Meilenstein 7 stehen Spielerrückmeldungen und die Abnahme auf dem vorgesehenen Webserver aus. Der [Prüfstand](entwicklung.md) beschreibt die bisherigen Tests.
+**Stand 0.15.0.** Die Meilensteine 1 bis 6 sind spielbar. In der Fantasybibliothek kannst du jetzt Kommunikation lernen. Es gibt acht Möbelrezepte, Wettbewerbe auf den Handwerksfesten und vier Schwierigkeitsgrade. Neben der Windows-Fassung liegt eine lokale Web-Beta vor. Für Meilenstein 7 stehen Spielerrückmeldungen und die Abnahme auf dem vorgesehenen Webserver aus. Der [Prüfstand](entwicklung.md) beschreibt die bisherigen Tests.
 
 Das erste Ziel ist eine spielbare Fassung, in der der Spieler in beiden Welten Materialien beschafft, Produkte herstellt, Angebote vorbereitet und die wirtschaftlichen sowie gesellschaftlichen Folgen erlebt. Dafür wird zunächst eine Tischlerei umgesetzt. Das bereits ausgearbeitete Beispiel „Stuhl = Holz + Nägel“ erlaubt es, Materialwahl, Qualität, Preis, Tagesabsatz und Chaos gemeinsam zu prüfen. Der Einstieg und die Spielenden wurden vorgezogen. Wochenmarkt und Einzelstücke sind seit 0.10.0 spielbar.
 
 Die bestätigten Regeln aus [Entscheidungen](entscheidungen.md) gelten als Grundlage. Offene Regeln werden vor dem jeweils abhängigen Arbeitsschritt konkretisiert. Vorläufige Formeln und Testwerte bleiben als solche gekennzeichnet und werden erst nach Bestätigung als verbindliche Festlegungen übernommen.
 
-## Neu in 0.14.0
+## Neu in 0.15.0
+
+- [Kommunikation](gaeste-der-anderen-welt.md) ergänzt die Magie Analyse. Fenja, Borin, Aelira und Lumi haben jeweils zwei persönliche Gespräche mit unterschiedlichen Folgen. Nach der Reparatur der Laterne führt Lumi die Geschichte aus dem [Werkstattbuch](werkstattbuch.md) fort.
+- [Maßanfertigungen](massanfertigungen.md) verbinden die persönlichen Gespräche mit freier Preiswahl, Terminen und der Qualität eines selbst gebauten Stücks. Die [Balanceprüfung](gewinnobergrenze.md) schließt alle vier Stufen ein.
+- Die beiden Läden zeigen vier saisonale Innenräume, Wetter am Fenster, Lichteffekte und Besucher bei der Begutachtung der Ware.
+- Die [Web-Beta](web-beta.md) ist offline nutzbar und unterstützt größere Touchgeräte. Neue Wochenziele und eine freiwillige lokale Wertung ermöglichen mehrere Versuche. Eine öffentliche Rangliste ist weiterhin offen.
+
+## Seit 0.14.0
 
 - Bücherregal, Schreibtisch, Himmelbett und Schaukelstuhl sind in beiden Bibliotheken erhältlich. Bei den [Handwerksfesten](handwerksfeste.md) an Welttag 28, 119, 210 und 301 kann ein selbst gebautes Möbel einen Pokal und einen noch unbekannten Bauplan gewinnen (E-127 und E-128).
 - Nach den Geschichten von Oskar und Yuna lässt sich die Messingschwalbe bauen. Oskar braucht Bernstein und Edelstahlnägel für das Schlagwerk, Yuna Sternenkristall und Feenseide für das Irrlicht. Die fertige Laterne leuchtet in beiden Läden (E-129).

@@ -12,12 +12,22 @@
   const retry = byID('retry');
   const fullscreen = byID('fullscreen');
   const back = byID('back');
-  const weekly = byID('weekly');
-  const week = byID('week');
-  const startWeek = byID('week-new');
-  let activeSlot = 0;
-  let onWeek;
-  let weekSeed;
+  const tips = [
+    'Beide Läden teilen sich das Lager. Die Kassen bleiben getrennt.',
+    'Eine Preisänderung gilt erst, wenn du „Preis setzen“ wählst.',
+    'Jede Welt zählt ihre eigenen Tage. Schau vor dem Wechsel in den Kalender.',
+    'An jedem siebten Tag öffnet der Wochenmarkt in der jeweiligen Welt.',
+    'Im Geschäftsbuch kannst du die Einnahmen beider Läden nachlesen.',
+    'Ein Export im Hauptmenü sichert die ausgewählte Partie als Datei.',
+    'Eine neue Wochenaufgabe beginnt immer montags. Wähle dafür am besten einen freien Platz.',
+  ];
+  let tip = Math.floor(Math.random() * tips.length);
+  function nextTip() {
+    byID('tip').textContent = 'Tipp · ' + tips[tip];
+    tip = (tip + 1) % tips.length;
+  }
+  nextTip();
+  const tipTimer = setInterval(nextTip, 5500);
   let unfinished = false;
   let persistent = true;
   let saving = false;
@@ -57,6 +67,10 @@
 
   function goBack() {
     if (leaving) return;
+    if (!navigator.onLine) {
+      byID('app-info').showModal();
+      return;
+    }
     if (unfinished && !confirm('Der begonnene Tag ist noch nicht gespeichert. Tag verwerfen und zur Spieleübersicht zurückkehren?')) {
       canvas.focus();
       return;
@@ -112,47 +126,14 @@
     try { input.click(); } catch { done('', 'Die Dateiauswahl ist nicht verfügbar.'); }
   }
 
-  // ISO weeks start on Monday. Thursday identifies the ISO year even on
-  // December 31 or January 1. UTC gives every participant the same boundary.
-  function weeklyPlan(date) {
-    const thursday = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
-    thursday.setUTCDate(thursday.getUTCDate() + 4 - (thursday.getUTCDay() || 7));
-    const year = thursday.getUTCFullYear();
-    const number = 1 + Math.floor((thursday - Date.UTC(year, 0, 1)) / 604800000);
-    const goals = [
-      'Stuhlwoche · Verkaufe in beiden Welten ausschließlich Küchenstühle.',
-      'Heimisches Holz · Verwende in beiden Läden nur Rohstoffe aus der jeweiligen Welt.',
-      'Marktbesuch · Besuche am siebten Tag in jeder Welt den Wochenmarkt.',
-      'Meisterstück · Fertige in jeder Welt mindestens ein Möbelstück selbst an.',
-    ];
-    const seed = year * 100 + number;
-    return {year, number, seed, goal: goals[seed % goals.length]};
-  }
-  function setMenu(slot, callback) {
-    activeSlot = slot;
-    onWeek = callback;
-    weekly.hidden = false;
-  }
-  weekly.addEventListener('click', () => {
-    const plan = weeklyPlan(new Date());
-    weekSeed = plan.seed;
-    byID('week-date').textContent = 'KW ' + plan.number + ' · ' + plan.year + ' · Wechsel montags um 0 Uhr UTC';
-    byID('week-goal').textContent = plan.goal;
-    byID('week-key').textContent = 'Startwert ' + plan.seed + ' · ' + document.querySelector('.brand small').textContent;
-    byID('week-help').hidden = Boolean(activeSlot);
-    startWeek.hidden = !activeSlot;
-    startWeek.textContent = 'Auf Platz ' + activeSlot + ' beginnen …';
-    week.showModal();
-  });
-  byID('week-close').addEventListener('click', () => week.close());
-  week.addEventListener('close', () => canvas.focus());
-  startWeek.addEventListener('click', () => {
-    week.close();
-    if (activeSlot) onWeek(weekSeed, activeSlot);
-  });
   window.ShopWeb = Object.freeze({
     setUnfinished(value) { unfinished = Boolean(value); },
-    setPersistent, saved, back: goBack, pickSave, setMenu,
+    setMenu(slot, week, escape) {
+      ShopWeek.setMenu(slot, week);
+      ShopApp.menu(slot, escape);
+    },
+    currentWeek: ShopWeek.currentWeek, weekStatus: ShopWeek.weekStatus,
+    setPersistent, saved, back: goBack, pickSave,
   });
 
   const inFullscreen = () => document.fullscreenElement || document.webkitFullscreenElement;
@@ -182,6 +163,7 @@
 
   function stop(message) {
     clearTimeout(loadTimer);
+    clearInterval(tipTimer);
     loader.hidden = false;
     state.textContent = message;
     progress.hidden = true;
@@ -241,8 +223,10 @@
     });
     await engine.startGame();
     clearTimeout(loadTimer);
+    clearInterval(tipTimer);
     loader.hidden = true;
     canvas.focus();
+    ShopApp.start(config.executable);
     // Stay inside the Web Locks callback for the entire lifetime of this page.
     await new Promise(() => {});
   }

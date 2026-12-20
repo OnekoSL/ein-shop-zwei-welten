@@ -195,6 +195,12 @@ func end_round() -> bool:
 	var regular := RegularCustomers.close_day(_pending, world_id)
 	if not regular.is_empty():
 		report.regular = regular
+	var spirit := SpiritGuests.close_day(_pending, world_id)
+	if not spirit.is_empty():
+		report.spirit = spirit
+	var custom := CustomOrders.close_day(_pending, world_id)
+	if not custom.is_empty():
+		report.custom = custom
 	var reaction := CustomerReactions.for_report(state, report)
 	if not reaction.is_empty():
 		report.reaction = reaction
@@ -318,9 +324,15 @@ func learn(skill: String) -> bool:
 		if world_id != "fantasy" or state.data.skills.analysis > 0:
 			return _reject("Analyse ist hier nicht mehr erlernbar.")
 		state.data.skills.analysis = 1
+	elif skill == "communication":
+		if world_id != "fantasy" or state.data.skills.communication > 0:
+			return _reject("Kommunikation ist hier nicht mehr erlernbar.")
+		state.data.skills.communication = 1
 	else:
 		return _reject("Diese Fähigkeit ist nicht verfügbar.")
 	learned_today = true
+	if skill == "communication":
+		return _accept("Kommunikation erlernt. Im Fantasyladen verstehst du jetzt die Gäste.")
 	return _accept("Analyse erlernt. Du kannst eigene Exemplare in beiden Läden untersuchen." if skill == "analysis" else "Tischlern verbessert. Neue Exemplare verwenden deine neue Stufe.")
 
 
@@ -578,6 +590,28 @@ func answer_chance(choice: String) -> bool:
 		_transactions.append({"kind": "chance_purchase", "label": encounter.label,
 			"currency": GameCatalog.currency(world_id), "amount": encounter.cost})
 	return _accept(encounter.get("title", "Entscheidung") + " · Antwort gegeben.")
+
+
+func answer_spirit(choice: String) -> bool:
+	if not _at("shop") or not SpiritGuests.answer(state, world_id, choice):
+		return _reject("Dieses Gespräch ist gerade nicht möglich.")
+	return _accept("Dein Gast wird sich an deine Antwort erinnern.")
+
+
+func offer_custom(guest_id: String, price: int, days: int) -> bool:
+	if not _at("shop") or world_id != "fantasy" or not CustomOrders.propose(state, guest_id, price, days):
+		return _reject("Dein Angebot passt noch nicht. Prüfe Gast, Preis und Frist.")
+	return _accept("Auftrag vereinbart. Liefere das Stück im Fantasyladen unter „Gäste“.")
+
+
+func deliver_custom(guest_id: String, prototype_id: String) -> bool:
+	if not _at("shop") or world_id != "fantasy":
+		return _reject("Maßanfertigungen gibst du im Fantasyladen ab.")
+	var payment := CustomOrders.deliver(state, guest_id, prototype_id)
+	if payment.is_empty():
+		return _reject("Die Lieferung passt nicht zum Auftrag.")
+	_transactions.append(payment)
+	return _accept("Maßanfertigung geliefert · " + UiHelpers.money(payment.amount, true))
 
 
 func answer_story(choice: String) -> bool:

@@ -9,7 +9,7 @@ const project = join(here, '..');
 const standalone = existsSync(join(here, 'build.json'));
 function projectBuild() {
   const version = process.argv[2] ?? readFileSync(join(project, 'game/project.godot'), 'utf8').match(/^config\/version="([\d.]+)"/m)[1];
-  if (!/^\d+\.\d+\.\d+$/.test(version)) throw Error('Version im Format 0.14.0 angeben.');
+  if (!/^\d+\.\d+\.\d+$/.test(version)) throw Error('Version im Format 0.15.0 angeben.');
   return join(project, 'build/web/EinShopZweiWelten-' + version);
 }
 const port = Number(process.argv[standalone ? 2 : 3] ?? 8080);
@@ -23,6 +23,7 @@ const types = {
   '.html': 'text/html; charset=utf-8', '.txt': 'text/plain; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.wasm': 'application/wasm', '.pck': 'application/octet-stream',
+  '.webmanifest': 'application/manifest+json; charset=utf-8',
   '.jpg': 'image/jpeg', '.png': 'image/png', '.zip': 'application/zip',
 };
 createServer((req, res) => {

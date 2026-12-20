@@ -6,13 +6,15 @@ Ein Handelsspiel für Windows und als Web-Beta für Desktop, Notebook und Tablet
 
 **Stand 20. Dezember 2026**
 
-**Version 0.14.0 · [Das Fest der Handwerker](docs/handwerksfeste.md)** mit acht Stadtfesten, vier neuen Möbeln, Omas Laterne und der Stufe „Unmöglich“. Die [Web-Beta](docs/web-beta.md) ist lokal spielbar.
+**Version 0.15.0 · [Die Sprache der anderen Welt](docs/gaeste-der-anderen-welt.md)** mit vier neuen Gästen, Maßanfertigungen und Lumis Erinnerung an deinen ersten Besuch. Die [Web-Beta](docs/web-beta.md) lässt sich nach der ersten Einrichtung auch offline spielen.
 
 **Titel:** „Ein Shop, zwei Welten“ beschreibt die Grundidee. Ein Spieltitel ist noch offen.
 
 ## Einblicke ins Spiel
 
 Du erbst zwei Läden, zwei Küchenstühle und Omas Schulden. Du hast in jeder Welt 365 Tage Zeit, um deinen Laden zu retten. Wähle ein Sortiment, lege Verkaufspreise fest und probiere aus, welche Waren du durch die Tür im Lager mitnehmen kannst.
+
+[![Lumi besucht den Laden in der Winterzeit](docs/bilder/35-winterlicht.png)](docs/bilder/35-winterlicht.png)
 
 [![Frühlingsmesse in unserer Welt](docs/bilder/31-festjury.png)](docs/bilder/31-festjury.png)
 
@@ -51,16 +53,32 @@ Du erbst zwei Läden, zwei Küchenstühle und Omas Schulden. Du hast in jeder We
 
 ## Prototyp starten
 
-- **Windows** · Nach dem [Build](docs/entwicklung.md#windows-build-erstellen) die portable ZIP unter `build/windows/EinShopZweiWelten-0.14.0-windows-x64.zip` vollständig entpacken und `EinShopZweiWelten.exe` starten.
+- **Windows** · Nach dem [Build](docs/entwicklung.md#windows-build-erstellen) die portable ZIP unter `build/windows/EinShopZweiWelten-0.15.0-windows-x64.zip` vollständig entpacken und `EinShopZweiWelten.exe` starten.
 - **Browser** · Die [Web-Beta](docs/web-beta.md) mit `pwsh -File tools/build_web.ps1` erstellen. Mit `node tools/serve_web.mjs` den lokalen Server starten und die [Spielseite](http://127.0.0.1:8080/spiele/ein-shop-zwei-welten/) im Browser öffnen.
 - **Drei Speicherplätze** · Die bisherige Partie liegt auf Platz 1. Wähle einen freien Platz, um eine zweite Partie zu starten. Jeder Platz hat eine eigene Sicherung.
 - **Spielstand übertragen** · Im Hauptmenü **Exportieren** wählen. Über **Spielstand importieren** dieselbe JSON-Datei in der anderen Fassung öffnen. Ein neues Spiel und ein Import ersetzen nach Bestätigung die Partie auf dem gewählten Platz. Es gibt keine automatische Synchronisierung.
 
-Die Formate 1 bis 11 bleiben lesbar. Die ersten fünf bleiben im freien Spiel. Ab Format 6 bleiben auch die Erbschaftsdaten erhalten, ab Format 7 das Geschäftsbuch. Frühere Umsätze werden nicht nachträglich geschätzt. Offene Marktaufträge aus 0.10.0 bleiben erhalten. Auch die Bekanntschaften, persönlichen Aufträge und Preisverläufe aus 0.11.0 bleiben erhalten. Die Konkurrenz und die Gewöhnung aus 0.12.0 bleiben bestehen. Das Werkstattbuch aus 0.13.0 bleibt erhalten. Erst das nächste erfolgreiche Speichern schreibt Format 12.
+Die Formate 1 bis 12 bleiben lesbar. Die ersten fünf bleiben im freien Spiel. Ab Format 6 bleiben auch die Erbschaftsdaten erhalten, ab Format 7 das Geschäftsbuch. Frühere Umsätze werden nicht nachträglich geschätzt. Offene Marktaufträge aus 0.10.0 bleiben erhalten. Auch die Bekanntschaften, persönlichen Aufträge und Preisverläufe aus 0.11.0 bleiben erhalten. Die Konkurrenz und die Gewöhnung aus 0.12.0 bleiben bestehen. Das Werkstattbuch aus 0.13.0 bleibt erhalten. Pokale, Baupläne und die Laterne aus 0.14.0 bleiben erhalten. Erst das nächste erfolgreiche Speichern schreibt Format 13.
 
 Der Prototyp enthält zwei Stadtkarten, sechs Materialhändler, Bibliotheken, Herstellung, drei Auslagenplätze je Laden, berechnete Verkäufe und automatische Spielstände. Die [Handelsregeln](docs/handelsprototyp-0.3.md), [Chaosregeln](docs/chaoswert.md) und [Händlerreaktionen](docs/reputation-und-gespraeche.md) erklären die Zusammenhänge. Bei Weltchaos 100 in einer der Welten folgt auf den letzten gespeicherten Tagesbericht das Game Over.
 
-### Neu in 0.14.0
+### Neu in 0.15.0
+
+- **Kommunikation** · In der Bibliothek der Fantasywelt kannst du die neue Magie lernen. Der Unterricht kostet einen Besuch. Am selben Tag kannst du zusätzlich Baupläne kaufen.
+- **[Vier neue Gäste](docs/gaeste-der-anderen-welt.md)** · Fenja, Borin, Aelira und Lumi besuchen deinen Fantasyladen am zweiten und fünften Tag jeder örtlichen Woche. Du erreichst sie über **Gäste** oder direkt über die Figur in der Auslage.
+- **[Maßanfertigungen](docs/massanfertigungen.md)** · Vereinbare einen Preis und einen Termin in 3, 7 oder 14 Tagen. Ein Stück mit dem gewünschten Material, aber zu niedriger Qualität bringt nur den halben Preis. Verpasst du den Termin, verfällt der Auftrag.
+- **Vier Jahreszeiten in der Werkstatt** · Die Dekoration wechselt mit dem örtlichen Kalender. Durchs Fenster siehst du Regen oder Schnee. Besucher nehmen ausgestellte Stücke unter die Lupe.
+- **Der erste Besucher** · Sobald die Messingschwalbe wieder leuchtet und du Lumi verstehst, wartet eine neue Erinnerung im Fantasyladen.
+
+| Fenja hört dir zu | Aelira im Herbst |
+| --- | --- |
+| [![Ein Gespräch mit Fenja](docs/bilder/36-fenja.png)](docs/bilder/36-fenja.png) | [![Aelira betrachtet einen Küchenstuhl](docs/bilder/37-herbstbesuch.png)](docs/bilder/37-herbstbesuch.png) |
+
+Die [Web-Beta](docs/web-beta.md) enthält neue Wochenziele, eine freiwillige lokale Bestenliste, eine Lupe für Touchgeräte und wechselnde Ladetipps. Zum Offline-Spielen bei der ersten Einrichtung auf **Offline bereit** warten. Alle Spielstände bleiben lokal.
+
+Die [Balanceprüfung](docs/gewinnobergrenze.md) umfasst 128 vollständige Partien. Jede Stufe wurde auch mit den vier neuen Aufträgen durchgespielt. Leicht und Normal bleiben mit örtlichen Waren lösbar. Für das gute Ende auf Schwer und Unmöglich brauchst du beide Welten.
+
+### Seit 0.14.0
 
 - **[Acht Stadtfeste](docs/handwerksfeste.md)** · Der Kalender kündigt den nächsten Festtag zwei Wochen vorher an. Jede Stadt feiert an ihren Tagen 28, 119, 210 und 301.
 - **Handwerkswettbewerbe** · Zeig der Jury ein eigenes Möbel aus dem Lager. Du kannst einen Pokal und einen Bauplan gewinnen, auch ohne einen Stand zu mieten.
@@ -72,7 +90,7 @@ Der Prototyp enthält zwei Stadtkarten, sechs Materialhändler, Bibliotheken, He
 | --- | --- |
 | [![Wettbewerb im Winter](docs/bilder/32-sternenlichtfest.png)](docs/bilder/32-sternenlichtfest.png) | [![Die Messingschwalbe leuchtet](docs/bilder/33-messingschwalbe.png)](docs/bilder/33-messingschwalbe.png) |
 
-**Unmöglich** verlangt 291.000 € und 3.260 GM. Die [Balanceprüfung](docs/gewinnobergrenze.md) umfasst 124 vollständige Partien. Leicht und Normal bleiben mit heimischen Rohstoffen gewinnbar. Schwer und Unmöglich erfordern Handel zwischen den Welten. Die [Web-Beta](docs/web-beta.md) bietet außerdem eine freiwillige Wochenaufgabe mit gleichem Startwert für alle.
+**Unmöglich** verlangt 291.000 € und 3.260 GM. Die [Balanceprüfung](docs/gewinnobergrenze.md) umfasste in 0.14.0 124 vollständige Partien. Leicht und Normal bleiben mit heimischen Rohstoffen gewinnbar. Schwer und Unmöglich erfordern Handel zwischen den Welten. Die [Web-Beta](docs/web-beta.md) bietet außerdem eine freiwillige Wochenaufgabe mit gleichem Startwert für alle.
 
 ### Seit 0.13.0
 

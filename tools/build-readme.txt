@@ -1,4 +1,4 @@
-Ein Shop, zwei Welten — Prototyp 0.14.0
+Ein Shop, zwei Welten — Prototyp 0.15.0
 
 Entpacke die komplette ZIP-Datei und starte EinShopZweiWelten.exe.
 Lass die EXE, die PCK-Datei und die Begleitdateien im selben Ordner.
@@ -41,6 +41,26 @@ auf die letzte Seite. Auch ohne Begegnungen kannst du beide Läden retten.
 Sobald du beide Gäste wiedergesehen hast, öffne im Laden „Andenken“.
 Oskar und Yuna helfen dir bei der Reparatur von Omas Laterne. Die
 Teile brauchen besondere Beschläge von beiden Wochenmärkten.
+
+Die Sprache der anderen Welt
+----------------------------
+Am zweiten und fünften Tag jeder Fantasywoche kommen neue Gäste. Klicke
+in der Auslage auf die Figur oder öffne „Gäste“. Solange du nur Laute
+verstehst, besuche die Bibliothek der Fantasywelt. Dort kannst du einmal
+kostenlos Kommunikation lernen. Wie beim Tischlern verbrauchst du einen
+Besuch und darfst zusätzlich Rezepte kaufen.
+
+Fenja, Borin, Aelira und Lumi haben je einen besonderen Möbelwunsch.
+Lerne das passende Rezept, nenne deinen Preis in Silbergroschen und
+vereinbare eine Frist von 3, 7 oder 14 örtlichen Tagen. Ein kurzer
+Termin erlaubt einen höheren Preis. Der Kalender zeigt die Frist.
+Auch zwischen den Besuchen kannst du unter „Gäste“ ein passendes
+Lagerstück abgeben. Bei zu niedriger Qualität halbiert sich die Zahlung.
+Wer einen Termin versäumt, verliert den Auftrag. Beides schadet der
+Beziehung und dem Ansehen.
+
+Besuche Lumi nach der Reparatur der Messingschwalbe im Fantasyladen.
+Es wartet eine neue Erinnerung im Werkstattbuch.
 
 Omas Erbe
 ---------
@@ -313,7 +333,9 @@ Die Konkurrenz beginnt in älteren Partien mit neutralem Verhältnis.
 Bei Partien vor 0.13.0 beginnt das Buch mit neuen Erlebnissen.
 Aus 0.13.0 bleiben Erinnerungen und bisherige Antworten erhalten.
 Frühere Werte untersuchter Waren werden nicht nachträglich geschätzt.
-Der nächste erfolgreiche Speichervorgang stellt auf Format 12 um.
+Pokale und Laterne aus 0.14.0 bleiben erhalten. Die neuen Gespräche
+kannst du auch in einer laufenden Partie beginnen.
+Der nächste erfolgreiche Speichervorgang stellt auf Format 13 um.
 Die Sicherung enthält dann noch die vorherige Version deiner Partie.
 
 Godot 4.7.2 Standard, Windows x86_64, Compatibility-Renderer.

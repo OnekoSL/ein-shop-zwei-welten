@@ -40,10 +40,13 @@ func _ready() -> void:
 			sections.insert(1, "Stadtfest")
 		if location_id == "shop" and (state.data.journal.pages.has("swallow") or not local.festival.entries.is_empty()):
 			sections.append("Andenken")
+		var spirit := SpiritGuests.visit(state, world_id)
+		if location_id == "shop" and world_id == "fantasy":
+			sections.insert(sections.find("Stammgäste") + 1, "Gäste")
 		if not memory.get("tab") in sections:
 			memory.tab = sections.front()
 		var tabs := VBoxContainer.new()
-		tabs.add_theme_constant_override("separation", 6)
+		tabs.add_theme_constant_override("separation", 3 if sections.size() >= 7 else 6)
 		navigation.add_child(tabs)
 		for tab in sections:
 			var caption: String = "Konkurrenz" if tab == "Markt" else tab
@@ -66,16 +69,24 @@ func _ready() -> void:
 					caption += " · " + story.name
 			if tab == "Stammgäste" and not guest.is_empty():
 				caption += " · " + (("Tag %d" % guest.due) if guest.status == "active" else guest.name)
-			var button := UiHelpers.button(tabs, caption, "Tab_" + tab, _change_tab.bind(tab), memory.tab != tab)
+			if tab == "Gäste":
+				var due := CustomOrders.next_due(state)
+				if due == local.day:
+					caption += " · heute fällig"
+				elif not spirit.is_empty():
+					caption += " · " + spirit.name
+				elif due > 0:
+					caption += " · bis Tag %d" % due
+			var button := UiHelpers.button(tabs, caption, _tab_name(tab), _change_tab.bind(tab), memory.tab != tab)
 			button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			button.add_theme_font_size_override("font_size", 20)
+			button.add_theme_font_size_override("font_size", 18 if sections.size() > 7 else 20)
 			button.custom_minimum_size.y = 48
 			if sections.size() >= 4:
-				button.custom_minimum_size.y = 36
+				button.custom_minimum_size.y = 31 if sections.size() >= 7 else 36
 				for key in ["normal", "hover", "pressed"]:
 					var frame := button.get_theme_stylebox(key).duplicate() as StyleBoxFlat
-					frame.content_margin_top = 6
-					frame.content_margin_bottom = 6
+					frame.content_margin_top = 3 if sections.size() >= 7 else 6
+					frame.content_margin_bottom = frame.content_margin_top
 					button.add_theme_stylebox_override(key, frame)
 	if not notice.is_empty():
 		var line := _row(self)
@@ -119,7 +130,12 @@ func _populate() -> void:
 				"Markt": _market()
 				"Auftrag": _order()
 				"Stammgäste": CustomerView.show_guests(self)
+				"Gäste": SpiritView.show_guests(self)
 		_: _merchant()
+
+static func _tab_name(tab: String) -> String:
+	return "Tab_Guests" if tab == "Gäste" else "Tab_" + tab
+
 
 func _change_tab(tab: String) -> void:
 	memory.tab = tab
@@ -129,7 +145,7 @@ func _change_tab(tab: String) -> void:
 func remember_view() -> void:
 	if memory.erase("reset_scroll"):
 		memory.scroll = 0
-		memory.focus = "Tab_" + memory.tab
+		memory.focus = _tab_name(memory.tab)
 		return
 	if is_instance_valid(_scroll):
 		memory.scroll = _scroll.scroll_vertical
@@ -158,7 +174,7 @@ func restore_view() -> void:
 	elif target != null and target.is_visible_in_tree() and not (target is BaseButton and target.disabled):
 		target.grab_focus()
 	else:
-		var tab := navigation.find_child("Tab_" + str(memory.get("tab", "Herstellen")), true, false) as Button
+		var tab := navigation.find_child(_tab_name(memory.get("tab", "Herstellen")), true, false) as Button
 		if tab != null:
 			tab.grab_focus()
 		else:
@@ -166,7 +182,7 @@ func restore_view() -> void:
 
 func focus_initial() -> void:
 	if location_id in ["shop", "weekly"]:
-		navigation.find_child("Tab_" + str(memory.get("tab", "Herstellen")), true, false).grab_focus.call_deferred()
+		navigation.find_child(_tab_name(memory.get("tab", "Herstellen")), true, false).grab_focus.call_deferred()
 	else:
 		UiHelpers.focus_first(self)
 
@@ -354,8 +370,16 @@ func _library() -> void:
 	if world_id == "fantasy":
 		var analysis := UiHelpers.button(row, "Analyse erlernen", "LearnAnalysis", func() -> void: command_requested.emit("learn", ["analysis"]), true)
 		analysis.disabled = learned_today or state.data.skills.analysis > 0
+		var known_language: bool = state.data.skills.communication > 0
+		var speech_row := _row(learning)
+		var communication := UiHelpers.button(speech_row, "Kommunikation erlernt" if known_language else "Kommunikation lernen", "LearnCommunication",
+			func() -> void: command_requested.emit("learn", ["communication"]), true)
+		communication.disabled = learned_today or known_language
+		var hint := UiHelpers.label(speech_row, "Verstehe die Gäste aus der anderen Welt und vereinbare Maßanfertigungen.", 17, true)
+		hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	else:
-		UiHelpers.label(learning, "Die Magie Analyse wird in der Fantasybibliothek gelehrt.", 18, true)
+		UiHelpers.label(learning, "Analyse und Kommunikation werden in der Fantasybibliothek gelehrt.", 18, true)
 	for id in GameCatalog.RECIPES:
 		if id == "kitchen_chair":
 			continue
@@ -500,6 +524,7 @@ func _display() -> void:
 	studio.world_id = world_id
 	_body.add_child(studio)
 	CustomerView.invite(self, studio)
+	ShopVisitor.invite_spirit(self, studio)
 	FestivalView.decorate(studio, state, world_id)
 	studio.slot_selected.connect(_edit_slot)
 	UiHelpers.label(_body, "Platz 1 erhält zuerst Produktionsgeld. Einnahmen werden erst nach allen Plätzen gutgeschrieben.", 18, true)

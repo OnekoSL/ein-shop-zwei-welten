@@ -96,6 +96,14 @@ func _world(parent: Control, id: String) -> void:
 	grid.add_theme_constant_override("h_separation", 6)
 	grid.add_theme_constant_override("v_separation", 6)
 	column.add_child(grid)
+	var custom_dates := {}
+	if fantasy:
+		for guest_id in world.custom:
+			var item: Dictionary = world.custom[guest_id]
+			if item.delivery.is_empty() and item.due >= today:
+				var names: Array = custom_dates.get(item.due, [])
+				names.append(SpiritGuests.profile(guest_id).name)
+				custom_dates[item.due] = names
 	var beginning := today - posmod(today - 1, 7)
 	for day in range(beginning, beginning + 14):
 		var panel := PanelContainer.new()
@@ -106,7 +114,10 @@ func _world(parent: Control, id: String) -> void:
 		var past := day < today
 		var closed := not contract.is_empty() and day >= InheritanceRules.DUE_DAY
 		var due: bool = (not world.order.is_empty() and world.order.due == day) or (not personal.is_empty() and personal.due == day)
+		due = due or custom_dates.has(day)
 		var tag := "Heute" if day == today else ""
+		if fantasy and not SpiritGuests.visitor(day).is_empty():
+			tag = SpiritGuests.profile(SpiritGuests.visitor(day)).name
 		if WeeklyMarket.is_open(day):
 			tag = "Markt"
 		if FestivalRules.scheduled(day) >= 0:
@@ -133,11 +144,13 @@ func _world(parent: Control, id: String) -> void:
 		var piece := order_text(personal) if personal.personal else GameCatalog.name_for(personal.recipe_id)
 		UiHelpers.label(column, "%s   ·   %s bis Tag %d" % [personal.name, piece, personal.due], 18)
 		UiHelpers.label(column, "Über „Stammgäste“ im Laden oder am Stand abgeben.", 16, true)
+	for date in custom_dates:
+		UiHelpers.label(column, "Maßanfertigung   ·   %s bis Tag %d" % [", ".join(custom_dates[date]), date], 18)
 	var order: Dictionary = world.order
 	if not order.is_empty():
 		UiHelpers.label(column, order_text(order) + "   ·   Restzahlung " + UiHelpers.money(order.total - order.advance, fantasy), 19)
 		UiHelpers.label(column, "Unter „Auftrag“ abgeben. Verzug schadet deinem Ansehen.", 17, true)
-	elif personal.is_empty():
+	elif personal.is_empty() and custom_dates.is_empty():
 		UiHelpers.label(column, "Kein offener Auftrag. Auf dem Wochenmarkt kannst du einen Stand mit drei Plätzen mieten.", 18, true)
 	if not contract.is_empty():
 		UiHelpers.label(column, "Tag 366   ·   " + UiHelpers.debt(contract.amounts, id) + " fällig", 18, true)

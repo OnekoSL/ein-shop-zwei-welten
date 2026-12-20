@@ -2,7 +2,7 @@ class_name GameState
 extends RefCounted
 ## Serializable domain data. UI nodes and the unfinished day never enter a save.
 
-const FORMAT_VERSION := 12
+const FORMAT_VERSION := 13
 const WORLDS := ["real", "fantasy"]
 const LOCATIONS := ["shop", "smith", "sawmill", "tailor", "library"]
 const MAX_VALUE := 1_000_000_000_000
@@ -20,7 +20,8 @@ func _init() -> void:
 		"money": {"eur_cent": 10000, "fantasy_pfennig": 10000},
 		"inventory": {"materials": {}, "prototype_ids": []},
 		"prototypes": {},
-		"skills": {"carpentry": 1, "analysis": 0},
+		"skills": {"carpentry": 1, "analysis": 0, "communication": 0},
+		"spirits": SpiritGuests.initial(),
 		"next_prototype_id": 1,
 		"recipes": ["kitchen_chair"],
 		"worlds": {
@@ -29,6 +30,7 @@ func _init() -> void:
 		},
 		"last_summary": {}
 	}
+	data.worlds.fantasy.custom = CustomOrders.initial()
 	for world in data.worlds.values():
 		world.order = {}
 		world.fair_days = 0
@@ -117,6 +119,8 @@ static func validate(value: Variant, source_version: int = FORMAT_VERSION) -> St
 		return "Die Tischlerfähigkeit ist ungültig."
 	if not legacy and (not is_integer(value.skills.get("analysis")) or not is_integer(value.get("next_prototype_id"), 1)):
 		return "Analysefähigkeit oder Exemplar-Zähler fehlt."
+	if source_version >= 13 and (not is_integer(value.skills.get("communication")) or value.skills.communication > 1):
+		return "Die Angabe zu Kommunikation ist ungültig."
 	for skill in value.skills:
 		if not _id(skill) or not is_integer(value.skills[skill]):
 			return "Der Fähigkeitsstand ist ungültig."
@@ -211,6 +215,10 @@ static func validate(value: Variant, source_version: int = FORMAT_VERSION) -> St
 		var journal_error := JournalRules.validate(value)
 		if not journal_error.is_empty():
 			return journal_error
+	if source_version >= 13:
+		var visitor_error := SpiritGuests.validate(value)
+		if not visitor_error.is_empty():
+			return visitor_error
 	var summary: Dictionary = value.last_summary
 	if not summary.is_empty():
 		var weekly: bool = source_version >= 8 and summary.get("location_id") == "weekly"
@@ -224,6 +232,8 @@ static func validate(value: Variant, source_version: int = FORMAT_VERSION) -> St
 			var report_error := _validate_report(summary, source_version)
 			if not report_error.is_empty():
 				return report_error
+		if source_version >= 13 and not SpiritGuests.valid_report(summary, value):
+			return "Der Besuch passt nicht zum Tagesbericht."
 		if source_version >= 10 and not RivalRules.valid_report(summary, value.event_seed):
 			return "Die Angaben zur Aushilfe stimmen nicht mit der Abrechnung überein."
 		if source_version >= 12 and (not ChanceRules.valid_report(summary, value.event_seed) \
@@ -266,6 +276,10 @@ static func validate(value: Variant, source_version: int = FORMAT_VERSION) -> St
 			var dumping_error := ReputationRules.validate_report(summary.dumping, summary.world_id)
 			if not dumping_error.is_empty():
 				return dumping_error
+	if source_version >= 13:
+		var custom_error := CustomOrders.validate(value)
+		if not custom_error.is_empty():
+			return custom_error
 	if source_version >= 7:
 		return LedgerRules.validate(value, source_version)
 	return ""
@@ -341,6 +355,9 @@ static func _validate_report(report: Dictionary, source_version: int) -> String:
 			if entry.kind == "material_sale":
 				if not report.location_id in ["sawmill", "smith", "tailor"]:
 					return "Ein Rohstoffverkauf im Handelsbericht ist ungültig."
+			elif entry.kind == "custom_delivery":
+				if source_version < 13 or report.world_id != "fantasy" or report.location_id != "shop":
+					return "Die Maßanfertigung gehört in den Fantasyladen."
 			elif entry.kind == "regular_delivery":
 				if source_version < 9 or not report.location_id in ["shop", "weekly"]:
 					return "Die persönliche Lieferung ist ungültig."
@@ -451,6 +468,11 @@ static func decode(value: Variant) -> Dictionary:
 		for world in migrated.worlds.values():
 			world.festival = FestivalRules.initial()
 			world.chance = ChanceRules.initial()
+	if source_version < 13:
+		migrated.format_version = FORMAT_VERSION
+		migrated.skills["communication"] = 0
+		migrated["spirits"] = SpiritGuests.initial()
+		migrated.worlds.fantasy["custom"] = CustomOrders.initial()
 	error = validate(migrated)
 	if not error.is_empty():
 		return {"state": null, "error": error}

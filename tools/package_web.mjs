@@ -10,10 +10,17 @@ const [source, target, version] = process.argv.slice(2);
 const shell = join(root, 'web');
 const webroot = resolve(target, 'spiele', 'ein-shop-zwei-welten');
 const read = file => readFileSync(join(shell, file), 'utf8');
-const files = ['.js', '.wasm', '.pck', '.audio.worklet.js', '.audio.position.worklet.js', '.icon.png', '.alltag.jpg', '.magie.jpg'];
+const files = ['.js', '.wasm', '.pck', '.audio.worklet.js', '.audio.position.worklet.js', '.icon.png', '.192.png', '.512.png', '.alltag.jpg', '.magie.jpg'];
+const licenses = [
+  ['GODOT_LICENSE.txt', 'Godot Engine'],
+  ['GODOT_COPYRIGHT.txt', 'Bibliotheken der Godot Engine'],
+  ['JOURNAL_FONT.txt', 'Handschrift im Werkstattbuch'],
+];
 const hash = createHash('sha256');
 for (const suffix of files) hash.update(readFileSync(join(source, 'index' + suffix)));
-for (const file of ['shell.html', 'shell.css', 'shell.js', 'card.css']) hash.update(read(file));
+for (const file of ['shell.html', 'shell.css', 'shell.js', 'app.js', 'weekly.js', 'card.css', 'service-worker.js', 'manifest.webmanifest']) hash.update(read(file));
+for (const [file] of licenses) hash.update(readFileSync(join(root, 'legal', file)));
+hash.update(readFileSync(fileURLToPath(import.meta.url)));
 const bundle = 'spiel-' + version + '-' + hash.digest('hex').slice(0, 12);
 const windows = 'EinShopZweiWelten-' + version + '-windows-x64.zip';
 const config = {executable: bundle, fileSizes: {}};
@@ -29,35 +36,37 @@ for (const suffix of files) {
   put(bundle + suffix, contents);
 }
 put(bundle + '.shell.js', read('shell.js'));
+put(bundle + '.app.js', read('app.js'));
+put(bundle + '.weekly.js', read('weekly.js'));
+put(bundle + '.webmanifest', render(read('manifest.webmanifest')));
 put(bundle + '.css', read('shell.css'));
 put('index.html', render(read('shell.html')));
+put(bundle + '.offline.html', render(read('shell.html')));
 put(bundle + '.card.css', read('card.css'));
 const cards = join(target, 'karten');
 mkdirSync(cards, {recursive: true});
 writeFileSync(join(cards, 'head.html'), '<link rel="stylesheet" href="/spiele/ein-shop-zwei-welten/' + bundle + '.card.css">\n');
 for (const lang of ['de', 'en']) writeFileSync(join(cards, lang + '.html'), render(read('card-' + lang + '.html')));
 const links = [];
-for (const [file, description] of [
-  ['GODOT_LICENSE.txt', 'Godot Engine'],
-  ['GODOT_COPYRIGHT.txt', 'Bibliotheken der Godot Engine'],
-  ['JOURNAL_FONT.txt', 'Handschrift im Werkstattbuch'],
-]) {
+for (const [file, description] of licenses) {
   const license = join(root, 'legal', file);
   put(file, readFileSync(license));
   links.push('<p><a href="' + file + '">' + description + '</a></p>');
 }
 put('lizenzen.html', '<!doctype html><html lang="de"><meta charset="utf-8"><title>Lizenzen</title><h1>Ein Shop, zwei Welten · Lizenzen</h1>' + links.join('') + '</html>');
+const offline = readdirSync(webroot).filter(name => name !== 'index.html' && !name.endsWith('.card.css')).sort();
+put('service-worker.js', render(read('service-worker.js')).replace('__ASSETS__', JSON.stringify(offline)));
 const sizes = {raw: 0, gzip: 0, brotli: 0};
 for (const name of readdirSync(webroot)) {
   const bytes = readFileSync(join(webroot, name));
-  const compress = /\.(?:js|pck|wasm|html|css)$/.test(name);
+  const compress = /\.(?:js|pck|wasm|html|css|webmanifest)$/.test(name);
   const gz = compress ? gzipSync(bytes, {level: 6}) : bytes;
   const br = compress ? brotliCompressSync(bytes, {params: {[constants.BROTLI_PARAM_QUALITY]: 5}}) : bytes;
   if (compress) {
     put(name + '.gz', gz);
     put(name + '.br', br);
   }
-  if (!name.endsWith('.txt') && name !== 'lizenzen.html' && !name.endsWith('.card.css')) {
+  if (!name.endsWith('.txt') && name !== 'lizenzen.html' && !name.endsWith('.card.css') && !name.endsWith('.offline.html')) {
     sizes.raw += bytes.length;
     sizes.gzip += gz.length;
     sizes.brotli += br.length;
@@ -72,6 +81,8 @@ writeFileSync(join(target, 'VORSCHAU.txt'), [
   '2. Im entpackten Ordner ein Terminal öffnen und node vorschau.mjs ausführen.',
   '3. Im Browser http://127.0.0.1:8080/de.html#spiele öffnen und „Im Browser spielen“ wählen.',
   '4. Mit Strg+C im Terminal beenden. Spielstände bleiben im selben Browserprofil unter derselben Adresse.',
+  'Für den Offline-Start im Spiel unter „App“ auf die Bereitschaft warten und die direkte Spieladresse merken.',
+  'Diese Adresse lautet http://127.0.0.1:8080/spiele/ein-shop-zwei-welten/ bei Verwendung des Standardports.',
   '',
   'Falls Port 8080 belegt ist, mit node vorschau.mjs 8081 einen anderen wählen.',
   'Für den optionalen Windows-Download die separate Datei ' + windows + ' neben vorschau.mjs legen.',

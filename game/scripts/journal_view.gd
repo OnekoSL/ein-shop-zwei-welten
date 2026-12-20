@@ -206,7 +206,9 @@ func _note(body: Control, note: Dictionary, index: int) -> void:
 	var story := HBoxContainer.new()
 	story.add_theme_constant_override("separation", 22)
 	body.add_child(story)
-	if not note.person_id.is_empty():
+	if note.person_id == "lumi":
+		SpiritView.portrait(story, "lumi", Vector2(130, 170))
+	elif not note.person_id.is_empty():
 		var photo := TextureRect.new()
 		photo.texture = CustomerView.portrait(note.world_id, 0 if note.person_id == "oskar" else 2, "happy" if note.id.ends_with("_return") else "neutral")
 		photo.texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
@@ -217,10 +219,17 @@ func _note(body: Control, note: Dictionary, index: int) -> void:
 	var text := _hand(story, note.text, 25 if note.id != "epilogue" else 23)
 	text.name = "JournalText"
 	text.size_flags_horizontal = SIZE_EXPAND_FILL
-	if note.person_id.is_empty() and note.id != "epilogue":
+	if (note.person_id.is_empty() or note.person_id == "lumi") and note.id != "epilogue":
 		_hand(body, "Deine Oma", 28).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		if note.id == "swallow" and not state.data.journal.pages.has("lantern"):
 			UiHelpers.label(body, "Im Laden kannst du unter „Andenken“ mit Oskar und Yuna die Laterne reparieren.", 17, true)
+		if note.id == "lantern" and not state.data.journal.pages.has("first_visitor") and state.ending().is_empty():
+			var day := SpiritGuests.next_day(state.data.worlds.fantasy.day, "lumi")
+			if state.data.inheritance.is_empty() or day < InheritanceRules.DUE_DAY:
+				var hint := "Die Messingschwalbe leuchtet ungewöhnlich hell. Lumi kommt an Tag %d in den Fantasyladen." % day
+				if state.data.skills.communication == 0:
+					hint += " Lerne in der Fantasybibliothek Kommunikation, um Lumi zu verstehen."
+				UiHelpers.label(body, hint, 17, true)
 		var picture := TextureRect.new()
 		picture.texture = CityMap.texture_for(note.world_id, note.day)
 		picture.texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS

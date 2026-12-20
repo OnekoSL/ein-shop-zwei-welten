@@ -1,6 +1,6 @@
 # Ein Shop, zwei Welten im Browser
 
-Die Web-Beta 0.14.0 bietet die deutschsprachige Kampagne der Windows-Fassung mit vier Schwierigkeitsgraden, drei Speicherplätzen und einer freiwilligen Wochenaufgabe. Sie ist für Computer und Tablets im Querformat ausgelegt. Auch angemeldete Besucher spielen lokal. Spielstände und Ergebnisse bleiben auf dem Gerät. Es gibt keine Onlinewertung.
+Die Web-Beta 0.15.0 bietet die deutschsprachige Kampagne der Windows-Fassung mit vier Schwierigkeitsgraden und drei Speicherplätzen. Sie lässt sich als Web-App installieren und nach der ersten Einrichtung offline spielen. Es gibt acht wechselnde Wochenaufgaben und eine freiwillige Bestenliste für dieses Gerät. Spielstände und Ergebnisse bleiben im Browserprofil. Das Spiel benötigt kein Konto.
 
 Die Website-Einbindung liegt als Vorschau vor. Das Buildskript veröffentlicht nichts auf onekoswork.com.
 
@@ -14,6 +14,16 @@ Die Website-Einbindung liegt als Vorschau vor. Das Buildskript veröffentlicht n
 
 Die Datei `VORSCHAU.txt` im Archiv beschreibt den Start. Für die optionale Windows-Schaltfläche das separate Windows-ZIP derselben Version neben `vorschau.mjs` ablegen. Die Vorschau bindet nur an `127.0.0.1` auf dem eigenen Rechner. Zum Test auf einem separaten Tablet ist eine geeignete HTTPS-Vorschauseite erforderlich.
 
+## App installieren und offline spielen
+
+1. Bei bestehender Verbindung die Spielseite öffnen. Die erste Einrichtung beginnt nach dem Spielstart. Über **App & Offline** beziehungsweise **App** auf dem Smartphone lässt sich der Fortschritt prüfen.
+2. Auf **Offline bereit** und den grünen Punkt warten. Wenn der Browser die Installation anbietet, **App installieren** wählen. Ansonsten im Browsermenü nach der Installationsfunktion oder im Teilen-Menü nach **Zum Home-Bildschirm** suchen.
+3. Die installierte App oder ein Lesezeichen für die direkte Spieladresse öffnen. Die Spieleübersicht und der separate Windows-Download benötigen weiterhin eine Verbindung. Offline lässt sich die Partie auch direkt im selben Browserprofil spielen.
+
+Für den lokalen Test ist die [direkte Spieladresse](http://127.0.0.1:8080/spiele/ein-shop-zwei-welten/) entscheidend. Beim ersten Start muss der Vorschau-Server laufen. Nach der Bereitschaft kann er für einen Offline-Test ausgeschaltet werden. Vor einem Update den Server wieder starten.
+
+Das Spiel bewahrt seine Dateien und die Spielstände getrennt auf. Eine installierte App kann je nach Gerät eine eigene Ablage bekommen. Vor einem Wechsel wichtige Spielstände exportieren. Der Browser kann den Offline-Speicher bei Platzmangel bereinigen. Ist die Offline-Einrichtung blockiert, kann die Webfassung mit Verbindung weiterlaufen.
+
 ## Lokal erstellen
 
 Unter Windows werden PowerShell 7, Godot 4.7.2 Standard und Node.js benötigt. Der lokale Test lief mit Node.js 25.7.0. Build und Testserver benötigen keine npm-Pakete. Für die automatisierten Browsertests kommt Playwright hinzu. Alle Befehle beginnen im Projektverzeichnis.
@@ -22,7 +32,7 @@ Wenn Engine oder Vorlagenarchiv fehlen, bereitet `pwsh -File tools/setup_godot.p
 
 ```powershell
 pwsh -File tools/build_web.ps1
-node tools/serve_web.mjs 0.14.0 8080
+node tools/serve_web.mjs 0.15.0 8080
 ```
 
 Der Server lauscht nur auf dem lokalen Rechner. Mit Strg+C lässt er sich beenden. Ohne Versionsargument liest er die Version aus `game/project.godot`. Nach einem erneuten Build den Testserver neu starten.
@@ -37,20 +47,26 @@ Für den Test des Windows-Downloads muss auch das [Windows-Paket](entwicklung.md
 
 1. Das Skript prüft die Engineversion und die SHA-512-Prüfsumme des Vorlagenarchivs. Es entnimmt daraus `web_nothreads_debug.zip` und `web_nothreads_release.zip`.
 2. Es kopiert die Spielquellen in einen temporären Unterordner von `build/web/`. Nur dort ersetzt [das Web-Preset](../web/export_presets.cfg) die Windows-Konfiguration. Der Webexport nutzt den Compatibility-Renderer, keine Threads und alle Ressourcen. Mehrere Bilder werden erst zur Laufzeit anhand ihrer Dateinamen geladen.
-3. Die PNG-Importe der Kopie werden auf verlustbehaftete Kompression mit Qualität 0,85 umgestellt. Die Importgröße der Städte, der Werkstatt, der Märkte und der Festillustrationen wird im Browser-Build auf maximal 1.200 Pixel je Kante begrenzt. Porträtbögen behalten ihre volle Auflösung. Zwei kleine JPEG-Vorschauen entstehen aus den Stadtbildern. Bilder und Importe im Quellprojekt bleiben unberührt.
+3. Die PNG-Importe der Kopie werden auf verlustbehaftete Kompression mit Qualität 0,85 umgestellt. Die Importgröße der Städte, der Werkstatt, der Märkte und der Festillustrationen wird im Browser-Build auf maximal 1.200 Pixel je Kante begrenzt. Einzelne Gästeporträts werden auf 720 Pixel begrenzt. Porträtbögen behalten ihre volle Auflösung. Zwei kleine JPEG-Vorschauen entstehen aus den Stadtbildern. [Das Symbolskript](../web/export_icons.gd) rendert das vorhandene Ladensymbol mit 192 und 512 Pixeln. Bilder und Importe im Quellprojekt bleiben unberührt.
 4. Nach Import und Export verpackt [das Node-Skript](../tools/package_web.mjs) das Spiel mit [HTML](../web/shell.html), [CSS](../web/shell.css) und [JavaScript](../web/shell.js). Es erzeugt gzip-Dateien auf Stufe 6 und Brotli-Dateien auf Stufe 5. Die Lizenzen der Godot Engine und der verwendeten Bibliotheken sowie die vorhandene Schriftlizenz liegen auf der Spielseite unter „Lizenzen“.
 
-Für 0.14.0 entstehen `build/web/EinShopZweiWelten-0.14.0/`, das Archiv `build/web/EinShopZweiWelten-0.14.0-web.zip` und dessen SHA-256-Datei. Der Versionsordner enthält `build.json` mit Dateipräfix, Zielname des Windows-Downloads und Größen in Byte. Die Größen beziehen sich auf das Spiel einschließlich Hülle und Vorschauen. Sie schließen Website-Karten, lokalen Testserver, Lizenzseiten, HTTP-Kopfzeilen und das separate Windows-Archiv aus. Der tatsächliche Transfer hängt von Browser und Server ab. Die Protokolle stehen unter `build/web/logs/`.
+Für 0.15.0 entstehen `build/web/EinShopZweiWelten-0.15.0/`, das Archiv `build/web/EinShopZweiWelten-0.15.0-web.zip` und dessen SHA-256-Datei. Der Versionsordner enthält `build.json` mit Dateipräfix, Zielname des Windows-Downloads und Größen in Byte. Die Größen beziehen sich auf das Spiel einschließlich Hülle, App-Symbolen und Vorschauen. Sie schließen Website-Karten, zweiten HTML-Einstieg für den Offline-Betrieb, lokalen Testserver, Lizenzseiten, HTTP-Kopfzeilen und das separate Windows-Archiv aus. Der tatsächliche Transfer hängt von Browser und Server ab. Die Protokolle stehen unter `build/web/logs/`.
 
-Für das lokale Paket 0.14.0 ergeben sich 53.509.459 Byte unkomprimiert, 23.923.206 Byte mit gzip und 22.032.929 Byte mit Brotli. Das Brotli-Paket ist gegenüber 0.13.0 mit 23.630.257 Byte um knapp 6,8 % kleiner. Beim Webexport werden nur die Kopien der großen Szenenbilder verkleinert. Die Originalbilder und die Windows-Fassung behalten ihre Auflösung.
+Der lokale Export vom 20. Dezember 2026 enthält 54.629.251 Byte Spieldaten. Bei gzip sind es 25.026.843 Byte, bei Brotli 23.142.987 Byte. Die Zahlen beziehen sich auf die in `build.json` zusammengefassten Dateien. Beim Einrichten der Offline-Funktion können weitere Übertragungen anfallen.
+
+Der [Service Worker](../web/service-worker.js) verwendet eine vollständige Kopie der zugehörigen Version. Er speichert auch das [App-Manifest](../web/manifest.webmanifest), die Symbole und die Lizenzseiten. Die Spielstände in IndexedDB gehören nicht zu diesem Zwischenspeicher.
 
 Mit `-GameDir` kann das Buildskript eine andere vollständige Kopie des Spielverzeichnisses exportieren. Dabei bleibt die Webhülle aus diesem Projekt aktiv. Ältere GDScript-Versionen ohne die Web-Schnittstelle bieten weder Dateiübertragung noch eine Warnung für laufende Tage.
 
 ## Bedienung und Speicherstand
 
-Die Spielseite zeigt schon vor dem Start der Engine die Ladeanzeige. Sobald die Tabsperre erteilt ist, fordert der Browser die beiden großen Dateien parallel zum Startskript an. Die Anzeige unterscheidet Vorbereitung, Download und Öffnen der Werkstätten. Bei einem Fehler gibt es einen erneuten Versuch und einen Link zum Windows-Download.
+Die Spielseite zeigt schon vor dem Start der Engine die Ladeanzeige. Sobald die Tabsperre erteilt ist, fordert der Browser die beiden großen Dateien parallel zum Startskript an. Die Anzeige unterscheidet Vorbereitung, Download und Öffnen der Werkstätten. Während längerer Wartezeiten wechseln die Spieltipps. Bei einem Fehler gibt es einen erneuten Versuch und einen Link zum Windows-Download.
 
-Auf dem Tablet zuerst ins Querformat drehen und, sofern angeboten, **Vollbild** wählen. Das Spielfeld bleibt im Format 16:9. Die Seite vergrößert die äußeren Schaltflächen für Touchbedienung und berücksichtigt Displayaussparungen. Ein Hinweis im Hochformat lässt das Spiel zugänglich. Die Webfassung aktiviert auf Touchgeräten Godots experimentelle Bildschirmtastatur. Kleine Telefone sind kein geprüftes Ziel.
+Auf Tablets und größeren Smartphones zuerst ins Querformat drehen und, sofern angeboten, **Vollbild** wählen. Das Spielfeld bleibt im Format 16:9. Auf niedrigen Touchdisplays wandern die Bedienelemente an den rechten Rand, damit die ganze Höhe für das Spiel bleibt. Ein Hinweis im Hochformat lässt das Spiel zugänglich. Die Webfassung aktiviert auf Touchgeräten Godots experimentelle Bildschirmtastatur.
+
+- **Lupe** antippen und anschließend den gewünschten Ausschnitt wählen. Bei 1,75-facher Vergrößerung bleiben Schaltflächen bedienbar. **Gesamt** zeigt wieder das vollständige Bild.
+- **Zurück** beendet zuerst die Vergrößerung. Im Spiel entspricht die Taste Escape, etwa um ein Buch zu schließen oder zum Hauptmenü zurückzukehren.
+- **Übersicht** führt zurück zur Website. Ein angefangener Tag erfordert eine Bestätigung. Bei fehlender Verbindung öffnet sich die Offline-Information.
 
 ### Drei Speicherplätze
 
@@ -62,7 +78,7 @@ Im Hauptmenü zuerst den Platz wählen. Die hervorgehobene Karte zeigt Schwierig
 | 2 | `savegame-2.json` | `savegame-2.json.bak` |
 | 3 | `savegame-3.json` | `savegame-3.json.bak` |
 
-Der bisherige Spielstand und seine Sicherung liegen ohne Umbenennen auf Platz 1. Ältere Formate werden beim Laden im Speicher in Format 12 überführt. Die Datei ändert sich erst beim Speichern. **Sicherung laden** erfordert Bestätigung. Bei zwei gültigen Ständen werden die Rollen getauscht. Ist die Hauptdatei beschädigt, bleibt die gültige Sicherung erhalten. `last-slot.txt` merkt sich den zuletzt gespeicherten Platz. Im Zweifel startet die Auswahl auf Platz 1.
+Der bisherige Spielstand und seine Sicherung liegen ohne Umbenennen auf Platz 1. Ältere Formate werden beim Laden im Speicher in Format 13 überführt. Die Datei ändert sich erst beim Speichern. **Sicherung laden** erfordert Bestätigung. Bei zwei gültigen Ständen werden die Rollen getauscht. Ist die Hauptdatei beschädigt, bleibt die gültige Sicherung erhalten. `last-slot.txt` merkt sich den zuletzt gespeicherten Platz. Im Zweifel startet die Auswahl auf Platz 1.
 
 Der Browser legt den Stand mit der normalen Godot-Speicherung in IndexedDB ab. Das [Startskript](../web/shell.js) übergibt `--save-dir=user://ein-shop-zwei-welten` unterhalb der normalen Godot-Ablage. Derselbe Browser, dasselbe Profil sowie gleiches Protokoll, gleicher Host und gleicher Port sind für das Wiederfinden wichtig. Bereits ein Wechsel von `127.0.0.1` zu `localhost` kann zu einer anderen Ablage führen.
 
@@ -74,15 +90,23 @@ Die Web Locks API lässt pro Browserprofil und Website nur einen aktiven Spielta
 
 ### Freiwillige Wochenaufgabe
 
-Über **Wochenaufgabe** am unteren Rand lässt sich das aktuelle Ziel jederzeit lesen. Im Hauptmenü einen freien Platz wählen, die Wochenaufgabe öffnen und den Start bestätigen. Bei einem belegten Platz erscheint eine Warnung. Die Aufgabe erzeugt eine normale Kampagne mit Omas Brief und einem gemeinsamen Startwert. Nach je sieben Tagen lassen sich die beiden Kassen getrennt vergleichen. Die Partie bleibt anschließend spielbar und kann wie jede andere als JSON übertragen werden.
+Über **Wochenaufgabe** am unteren Rand oder **Woche** in der Seitenleiste lässt sich das aktuelle Ziel jederzeit lesen. Im Hauptmenü einen freien Platz wählen, die Wochenaufgabe öffnen und den Start bestätigen. Bei einem belegten Platz erscheint eine Warnung. Die Aufgabe erzeugt eine normale Kampagne mit Omas Brief und einem gemeinsamen Startwert. Nach je sieben Tagen lassen sich die beiden Kassen getrennt vergleichen. Die Partie bleibt anschließend spielbar und kann wie jede andere als JSON übertragen werden.
 
-Der Wochenwechsel erfolgt montags um 0 Uhr UTC nach der Uhr des Geräts. Der Startwert `event_seed` ergibt sich aus ISO-Wochenjahr × 100 plus Kalenderwoche. Vergleiche sind für dieselbe Spielversion und denselben Startwert sinnvoll. Entscheidungen bleiben frei. Das Spiel prüft die Einhaltung der Aufgabe nicht. Es gibt keinen Serverabgleich, keinen automatischen Neustart und keine Einträge in einer Rangliste.
+Der Wochenwechsel erfolgt montags um 0 Uhr UTC nach der Uhr des Geräts. Der Startwert `event_seed` ergibt sich aus ISO-Wochenjahr × 100 plus Kalenderwoche. Über den Jahreswechsel läuft die [Abfolge der acht Ziele](../web/weekly.js) weiter. Je Welt zählt zum Beispiel ein Marktbesuch am siebten Tag, ein Rezeptkauf oder der Verkauf von Möbeln mit fremden Rohstoffen. Die genaue Bedingung steht im Wochenfenster.
+
+### Lokale Bestenliste
+
+Am Beginn von Tag 8 in **beiden** Welten ins Hauptmenü zurückkehren. Dort den Platz der Wochenpartie wählen und **Wochenaufgabe → Lokale Bestenliste** öffnen. Die Prüfung berücksichtigt eine Partie auf Normal mit dem aktuellen Startwert und einem vollständigen Geschäftsbuch über 14 Tagesabschlüsse. Bei Möbelverkäufen zählen die verkauften Stücke in der Auslage und am Marktstand. Auftragszahlungen zählen für diese Ziele nicht als Verkauf.
+
+Bei erreichtem Ziel kann man **Ergebnis merken** wählen. Erst dann speichert die Seite Platznummer und beide Kassenstände mit Spielversion und Wochenkennung in `localStorage`. Es gibt getrennte Rangfolgen für Euro und Silbergroschen. Die besten zehn Einträge je Währung bleiben erhalten. Identische Beträge auf demselben Platz werden nur einmal aufgenommen. **Liste löschen** entfernt die lokale Wertung nach Bestätigung und lässt alle Spielstände unangetastet.
+
+Die Liste zeigt nur die aktuelle Woche und Spielversion. Der erste neue Eintrag ersetzt die Liste der vorigen Woche oder Ausgabe. Ohne Eintrag bleiben die Spieldaten ebenfalls nutzbar. Es gibt keine Übermittlung der Ergebnisse und keine Prüfung durch einen Server. Die Uhr und importierte Dateien können den lokalen Vergleich beeinflussen.
 
 ## Einbindung bei Oneko’s Work
 
 Das Paket bietet nur die Einbindung für das Spiel. Bestehende Navigation, Sprachauswahl, Kontofunktionen und Hinweise der Website bleiben beim Betreiber.
 
-1. Den Inhalt von `spiele/ein-shop-zwei-welten/` unter dem gleichnamigen stabilen Webpfad bereitstellen. Zusätzlich die passende Datei `EinShopZweiWelten-0.14.0-windows-x64.zip` aus `build/windows/` in denselben Webordner legen. Die Website kann die Windows-Datei auch über eine entsprechende Serverregel ausliefern. `vorschau.mjs`, `VORSCHAU.txt` und `build.json` werden nur lokal benötigt.
+1. Den Inhalt von `spiele/ein-shop-zwei-welten/` unter dem gleichnamigen stabilen Webpfad bereitstellen. Zusätzlich die passende Datei `EinShopZweiWelten-0.15.0-windows-x64.zip` aus `build/windows/` in denselben Webordner legen. Die Website kann die Windows-Datei auch über eine entsprechende Serverregel ausliefern. `vorschau.mjs`, `VORSCHAU.txt` und `build.json` werden nur lokal benötigt.
 2. Die einzelne Stylesheet-Verknüpfung aus `karten/head.html` in den Kopf der beiden Sprachseiten aufnehmen. Das Fragment `karten/de.html` im Spielebereich der deutschen Seite und `karten/en.html` im entsprechenden englischen Bereich einfügen. Diese Fragmente ersetzen keine vorhandene HTML-Seite. Die Vorschau im lokalen Testserver ist nur ein Rahmen um die Fragmente.
 3. Die Karten laden höchstens Stylesheet und Vorschauen. Erst die Spielseite startet den großen Download. Die englische Karte nennt die deutsche Spielsprache und übergibt `?lang=en`. Die Rückwege führen zu `/de.html#spiele` bzw. `/en.html#games`. Vor dem Veröffentlichen beide Sprungziele auf der Website prüfen.
 4. Die Spieleseite braucht HTTPS, WebGL 2, WebAssembly, Fetch und Web Locks. Die lokale Vorschau läuft über die Loopback-Adresse. Ein Öffnen der HTML-Datei per Doppelklick genügt nicht. Die Fassung ohne Threads setzt keine zusätzlichen COOP- oder COEP-Header für SharedArrayBuffer voraus.
@@ -90,6 +114,7 @@ Das Paket bietet nur die Einbindung für das Spiel. Bestehende Navigation, Sprac
 | Dateien | Content-Type |
 | --- | --- |
 | `.wasm` | `application/wasm` |
+| `.webmanifest` | `application/manifest+json` |
 | `.pck` | `application/octet-stream` |
 | `.js`, einschließlich Audio-Worklets | `text/javascript` |
 | `.html` und `.css` | `text/html` und `text/css` |
@@ -97,33 +122,43 @@ Das Paket bietet nur die Einbindung für das Spiel. Bestehende Navigation, Sprac
 
 Der Webserver wählt passend zu `Accept-Encoding` die zusätzliche Datei `.br` oder `.gz` und setzt `Content-Encoding` auf `br` bzw. `gzip` sowie `Vary: Accept-Encoding`. Der MIME-Typ bleibt der der Originaldatei. Ohne passende Kompression liefert der Server die Originaldatei aus. Komprimierte Dateien nicht nochmals komprimieren.
 
-Die Namen der Spieldateien enthalten Versionsnummer und Inhaltskennung. Zuerst die neuen Dateien und das Windows-Paket bereitstellen, dann die Spielseite und beide Karten samt CSS-Verweis ersetzen. Die versionsgebundenen Dateien dürfen lange im Cache liegen. Für `index.html` und die wechselnden Website-Fragmente eine erneute Prüfung oder `no-store` vorsehen. Alte Dateisätze während des Wechsels verfügbar lassen.
+Die Namen der Spieldateien enthalten Versionsnummer und Inhaltskennung. Zuerst die neuen Dateien und das Windows-Paket bereitstellen, dann die Spielseite und beide Karten samt CSS-Verweis ersetzen. Die versionsgebundenen Dateien dürfen lange im Cache liegen. Für `index.html`, `service-worker.js` und die wechselnden Website-Fragmente eine erneute Prüfung oder `no-store` vorsehen. Der Service Worker muss direkt im Spielordner liegen, damit sein Geltungsbereich auf das Spiel beschränkt bleibt.
 
-## Lokale Prüfung von 0.14.0
+Die Offline-Kopie wird beim nächsten Online-Aufruf aktualisiert. Der Browser aktiviert die neue Version, sobald ihr vollständiger Dateisatz vorhanden und alle alten Spielfenster geschlossen sind. Alte Dateisätze während des Wechsels verfügbar lassen. Ein unterbrochener Download darf die bisherige Offline-Kopie nicht ersetzen.
 
-Am 20. Dezember 2026 bestanden die fertigen Spieldateien den lokalen Browsertest unter Windows mit Chrome 159, Edge 159, Firefox 162 und WebKit 27.2 in getrennten Browserprofilen. Firefox und WebKit stammen aus Playwright. Die Touchprüfung simuliert ein Tablet im Desktopbrowser. Die Prüfung auf echten Tablets und mit Safari auf Apple-Geräten steht aus.
+## Lokale Prüfung von 0.15.0
+
+Am 20. Dezember 2026 wurde das exportierte Paket unter Windows mit Chrome 159, Edge 159, Firefox 162 und WebKit 27.2 geprüft. Chrome und Edge bestanden zusätzlich den Offline-Neustart, die automatische Auswertung einer Wochenpartie und den Test der Lupe bei simulierten Touch-Eingaben. In Chrome ließ sich ein Spielstand mit fertiger Laterne auf Platz 2 importieren. Nach der Antwort an Lumi und dem Tagesabschluss enthielt der Export die neue Buchseite. Die Windows-Version lud diese Datei mit unveränderten Kassen.
+
+Eine tatsächliche Systeminstallation und die Prüfung auf Mobilgeräten bleiben offen. Bei einem außergewöhnlich langen Profilpfad unter Windows scheiterte die Offline-Einrichtung in einem Testprofil. Die Seite wies darauf hin. Mit einem kürzeren Pfad gelang der Start auch bei abgeschaltetem lokalem Server.
+
+Die lokalen Prüfungen laufen in getrennten Browserprofilen. Firefox und WebKit stammen aus Playwright. Die Touchprüfung simuliert ein Tablet und ein großes Smartphone im Desktopbrowser. Die Prüfung auf echten Geräten und mit Safari auf Apple-Geräten steht aus.
+
+Ein separater Test mit Chrome 159 unter Windows prüfte die installierbare Entwicklungsversion. Chrome meldete keine Installierbarkeitsfehler. Mit gestopptem Testserver und abgeschaltetem Netzwerk startete das Spiel erneut. Nach dem Wechsel zur nächsten Paketkennung ersetzte der Browser die bisherige Offline-Kopie und ließ einen unabhängigen Testcache erhalten. Die Installation auf dem Betriebssystem selbst wurde dabei nicht durchgeführt. Bei einem sehr langen Profilpfad war die Offline-Ablage blockiert. Ein kürzerer Testpfad funktionierte.
 
 | Test | Erwartetes Ergebnis |
 | --- | --- |
 | Neues Spiel, Omas Brief, Tab schließen und wieder öffnen | Alle Felder des gespeicherten Spielstands stimmen überein. |
 | Zweiter Tab, beschädigte und übergroße Datei, abgebrochener Import | Der zweite Tab lädt keine Spielpakete. Die bestehende Partie bleibt unverändert. |
 | Speicherplätze | Auf Platz 1 bleibt die erste Partie, auf Platz 2 beginnt „Unmöglich“, auf Platz 3 die Wochenaufgabe. Nach Import, Wiederherstellung und Neustart stimmen alle drei Stände mit den vorherigen Exporten überein. |
-| Altes Format und Übertragung | Format 11 wird mit erhaltenen Kassen und Buchungen eingelesen. Nach dem Wechsel von Windows zum Browser und zurück stimmt der vollständige Stand aus Format 12 überein. |
+| Altes Format und Übertragung | Format 12 wird mit erhaltenen Kassen und Buchungen eingelesen. Nach dem Wechsel von Windows zum Browser und zurück stimmt der vollständige Stand aus Format 13 überein. |
 | Zwei Welten | Nach 27 Besuchen folgt der Wochenmarkt in der Fantasywelt an Tag 14. Alle vier Browser liefern beim Abschluss dieselbe JSON-Datei wie die native Spiellogik. |
 | Abrechnung | Beide Reihenfolgen an Tag 366 liefern jeweils alle Felder der Windows-Referenz und das gute Ende. |
 | Abbruch und Speicherung | Die Rückkehr zur Spieleübersicht lässt sich während eines Besuchs abbrechen oder bestätigen. Ist IndexedDB gesperrt, erscheinen ein Hinweis und die Möglichkeit zum Dateiexport. |
-| Tablet | In 768 × 1024 erscheint ein Drehhinweis. In 1024 × 768 verschwindet er. Platzwahl, Schwierigkeit und Export reagieren auf Touch. |
+| Tablet und Smartphone | In 768 × 1024 erscheint ein Drehhinweis. In 1024 × 768 verschwindet er. In 844 × 390 reagieren Lupe, Spielstart, Zurück und Export auf Touch. |
+| Offline | Die App hat ein Manifest mit Symbolen beider Größen. Nach Schließen des Spieltabs und Sperren des Netzwerks lässt sich die Partie öffnen und unverändert exportieren. |
+| Wochenaufgabe | Beim ISO-Jahreswechsel gilt der richtige Startwert. Ein vorbereiteter Spielstand mit 14 Buchungen erfüllt die Stuhlwoche. Aufnahme und Löschen der Wertung lassen alle Spielstände unverändert. |
 
-Das entpackte ZIP einer Entwicklungsversion wurde über `node vorschau.mjs` geprüft. Beide Sprachkarten waren erreichbar. In Chrome lud die deutsche Karte keine Spieldaten. Nach dem Start forderte der Browser WebAssembly und Spielpaket jeweils einmal an. Mit simulierter Uhr zeigte die Wochenaufgabe am 1. Januar 2027 noch den Startwert 202653 und am 4. Januar den Wert 202701.
+Für die manuelle Abnahme auch das entpackte ZIP über `node vorschau.mjs` starten. Beide Sprachkarten müssen ohne große Spieldateien laden. Erst der Start des Spiels löst die Anfragen nach WebAssembly und Spielpaket aus.
 
-Die ausgelieferten Daten von WebAssembly, Spielpaket und beiden Startskripten stimmten unkomprimiert sowie nach dem Entpacken von gzip und Brotli mit den Originaldateien überein. Die aktuellen Größen je Übertragungsart stehen in `build.json`. Das Archiv enthält alle drei Varianten und ist deshalb größer.
+Die Daten von WebAssembly, Spielpaket und allen Startskripten unkomprimiert sowie nach dem Entpacken von gzip und Brotli mit den Originaldateien vergleichen. Die aktuellen Größen je Übertragungsart stehen in `build.json`. Das Archiv enthält alle drei Varianten und ist deshalb größer.
 
 ### Browsertest wiederholen
 
 Zuerst den Web-Build erstellen und das [Spielprojekt importieren](entwicklung.md). Das [Werkstattbuchskript](../tools/qa_journal.gd) spielt die Begegnungen durch und erzeugt die Vergleichsstände. Der [Browsertest](../tools/qa_web.cjs) startet selbst einen lokalen Server und nutzt einen eigenen Browserkontext. Die Beispiele installieren nur die Testwerkzeuge in einem getrennten Ordner. Chrome und Edge müssen als lokale Browser verfügbar sein.
 
 ```powershell
-$qa = Join-Path (Get-Location) 'build/qa/web-0140'
+$qa = Join-Path (Get-Location) 'build/qa/web-0150'
 $godot = (Resolve-Path '.tools/godot-4.7.2/*console.exe').Path
 $script = (Resolve-Path 'tools/qa_journal.gd').Path
 & $godot --headless --path game --script $script -- "$qa/fixtures"
@@ -139,15 +174,16 @@ foreach ($browser in 'chrome','msedge','firefox','webkit') {
 }
 ```
 
-Als viertes Argument akzeptiert das Skript einen älteren Spielstand, etwa aus 0.13.0. Ohne diese Datei erzeugt es eine Kopie der Referenzpartie mit Format 11. Für einen abweichenden Browserpfad lässt sich vor dem jeweiligen Einzelaufruf `SHOP_QA_BROWSER` setzen, für den Testport `SHOP_QA_PORT`. Die Prüfung umfasst alle Plätze, die Wochenaufgabe, die Wiederherstellung und in Chrome und Edge auch simulierte Touchbedienung. Die eigenständige Prüfung `tools/qa_slots.gd` verwendet denselben Aufruf wie `qa_journal.gd` mit einem eigenen Ausgabeordner.
+Als viertes Argument akzeptiert das Skript einen älteren Spielstand, etwa aus 0.14.0. Ohne diese Datei erzeugt es eine Kopie der Referenzpartie mit Format 12. Für einen abweichenden Browserpfad lässt sich vor dem jeweiligen Einzelaufruf `SHOP_QA_BROWSER` setzen, für den Testport `SHOP_QA_PORT`. Die Prüfung umfasst alle Plätze, die Wochenaufgabe, die Wiederherstellung und in Chrome und Edge auch Offline-Neustart, Wertung und simulierte Touchbedienung. Die eigenständige Prüfung `tools/qa_slots.gd` verwendet denselben Aufruf wie `qa_journal.gd` mit einem eigenen Ausgabeordner.
 
 ## Abnahme auf einer Vorschauseite
 
 - Chrome, Edge und Firefox testen, Safari separat prüfen. Übersicht und Spiel jeweils bei 960 × 540 und 1280 × 720 sowie im Vollbild öffnen. Fokus, Texteingabe, Tab, Escape und Scrollen prüfen.
 - Auf einem Tablet ohne externe Tastatur die Ausrichtung wechseln, Preise ändern, längere Listen bewegen und JSON übertragen. Die Wochenaufgabe in einem freien Platz beginnen und danach die übrigen Plätze prüfen.
+- Die App installieren und nach „Offline bereit“ alle Fenster schließen. Ohne Verbindung über das App-Symbol öffnen, einen Tag abschließen und neu starten. Beim nächsten Update die alte Fassung bis zum Ende des Downloads weiterspielen und anschließend alle Spielfenster schließen.
 - Auf der Kartenseite dürfen keine `.wasm`- oder `.pck`-Anfragen erscheinen. Auf der Spielseite Ladeanzeige, Verbindungsabbruch und erneuten Start sowie die MIME-Typen und alle drei Übertragungsarten prüfen.
 - Neue Partie, erster Verkauf, Weltwechsel, Tag 7 am Markt, Abschluss und erneuter Start im selben Browserprofil. Den letzten abgeschlossenen Tag samt Kassen und Lager vergleichen. Rückweg mit offenem Tag einmal abbrechen, einmal bestätigen.
 - Zweiten Tab öffnen. Nur der erste darf spielen. Danach den ersten schließen und im zweiten erneut versuchen. Gesperrten Speicher sowie Privatfenster separat erproben.
-- Spielstand aus 0.13.0 übernehmen, beschädigte und übergroße Datei ablehnen, Auswahl und Import abbrechen. Browserexport unter Windows öffnen und in Gegenrichtung testen. Beide Reihenfolgen der Abrechnung und die Ergebnisse bei identischen Entscheidungen vergleichen.
+- Spielstand aus 0.14.0 übernehmen, beschädigte und übergroße Datei ablehnen, Auswahl und Import abbrechen. Browserexport unter Windows öffnen und in Gegenrichtung testen. Beide Reihenfolgen der Abrechnung und die Ergebnisse bei identischen Entscheidungen vergleichen.
 
 Der lokale Build und die Karten allein ersetzen diese Prüfungen auf dem vorgesehenen Webserver nicht.

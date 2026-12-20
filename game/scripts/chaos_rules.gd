@@ -144,7 +144,8 @@ static func roll_for(state: GameState, world: String) -> int:
 static func prepare_day(state: GameState, world: String) -> Dictionary:
 	var next := state.copy()
 	var target: Dictionary = next.data.worlds[world]
-	var offered := offer_risk(state, world)
+	# Unusual custom pieces attract attention only on the day of delivery.
+	var offered := mini(MAX_CHAOS, offer_risk(state, world) + CustomOrders.risk(state, world))
 	var before: int = target.chaos
 	var recovery_before: int = target.recovery_days
 	var evolved := evolution(before, offered, recovery_before)

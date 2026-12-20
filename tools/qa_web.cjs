@@ -15,11 +15,10 @@ fs.mkdirSync(out, {recursive: true});
 const file = name => path.join(out, browserName + '-' + name);
 const legacyFile = legacyPath || file('legacy.json');
 if(!legacyPath) {
-  const prior = {...structuredClone(desktop),format_version:11};
-  for (const world of Object.values(prior.worlds)) {
-    delete world.festival;
-    delete world.chance;
-  }
+  const prior = {...structuredClone(desktop),format_version:12};
+  delete prior.skills.communication;
+  delete prior.spirits;
+  delete prior.worlds.fantasy.custom;
   fs.writeFileSync(legacyFile,JSON.stringify(prior));
 }
 const version = fs.readFileSync('game/project.godot', 'utf8').match(/^config\/version="([\d.]+)"/m)[1];
@@ -38,7 +37,74 @@ async function openGame(context) {
   });
   await page.goto(url);
   await page.locator('#loader').waitFor({state:'hidden',timeout:45000});
+  await page.locator('#weekly').waitFor({timeout:20000});
   await page.waitForTimeout(1700);
+}
+async function offline(context,started) {
+  const manifestURL = await page.locator('link[rel=manifest]').getAttribute('href');
+  const response = await context.request.get(new URL(manifestURL,url).href);
+  assert.match(response.headers()['content-type'],/application\/manifest\+json/);
+  const manifest = await response.json();
+  assert.equal(manifest.display,'standalone');
+  assert.equal(manifest.scope,'./');
+  assert.deepEqual(manifest.icons.map(icon=>icon.sizes),['192x192','512x512']);
+  await page.locator('#app-open[data-offline=ready]').waitFor({timeout:45000});
+  await page.locator('#app-open').click();
+  await shot('offline-ready');
+  await page.locator('#app-close').click();
+  await page.close();
+  await context.setOffline(true);
+  try {
+    await openGame(context);
+    assert.deepEqual(await download('offline'),started);
+    await click(224,401);
+    await shot('offline-worlds');
+    await press('Escape');
+    assert.deepEqual(await download('offline-return'),started);
+  } finally { await context.setOffline(false); }
+  console.log('Install manifest and offline reopening checked');
+}
+// A short dated test fixture exercises both the game's ledger evaluation
+// and the opt-in table. It lives in the disposable browser profile only.
+async function scores(week) {
+  const goal = structuredClone(week);
+  goal.inheritance.letter_read = true;
+  goal.money = {eur_cent:4000,fantasy_pfennig:5000};
+  const zero = {eur_cent:0,fantasy_pfennig:0};
+  for (const world of ['real','fantasy']) {
+    goal.worlds[world].day = 8;
+    const price = world === 'real' ? 4000 : 5000;
+    const variant = world === 'real' ? 'pine,real_iron_nails' : 'fantasy_iron_nails,spruce';
+    goal.ledger.entries.push([world,1,'shop',price,0,0,0,0,0,[['kitchen_chair:'+variant,price,1]]]);
+    for(let day=2;day<=7;day++) goal.ledger.entries.push([world,day,'library',0,0,0,0,0,0]);
+  }
+  goal.last_summary = {world_id:'fantasy',location_id:'library',day:7,start_money:goal.money,
+    end_money:goal.money,sales:[],transactions:[],costs:zero,income:zero};
+  const path = file('score-sample.json');
+  fs.writeFileSync(path,JSON.stringify(goal));
+  await upload(path);
+  await page.locator('#weekly').click();
+  assert.match(await page.locator('#week-progress').innerText(),/Ziel erreicht/);
+  assert.equal(await page.locator('#results tr').count(),0);
+  await page.locator('#record').click();
+  assert.equal(await page.locator('#results tr').count(),1);
+  await page.locator('#sort').selectOption('fantasy');
+  assert.match(await page.locator('#results').innerText(),/50,00/);
+  await shot('scores');
+  await page.locator('#week-close').click();
+  await page.locator('#weekly').click();
+  assert.ok(await page.locator('#record').isHidden());
+  page.once('dialog',d=>d.accept());
+  await page.locator('#clear').click();
+  assert.equal(await page.locator('#results tr').count(),0);
+  await page.locator('#week-close').click();
+  assert.deepEqual(await download('after-clear'),goal);
+  await click(132,670);
+  await press('Tab');
+  await press('Enter');
+  await page.waitForTimeout(1700);
+  assert.deepEqual(await download('before-score'),week);
+  console.log('Weekly ledger evaluation, opt-in and separate deletion checked');
 }
 async function press(key) { await page.keyboard.press(key); await page.waitForTimeout(370); }
 async function click(x,y,touch=false) {
@@ -64,7 +130,7 @@ async function upload(fixture,confirm=true) {
     await page.waitForTimeout(1900);
   }
 }
-async function slots(context,original) {
+async function slots(context,original,extra) {
   await click(920,580);
   await click(214,475);
   await click(1060,533);
@@ -73,7 +139,17 @@ async function slots(context,original) {
   const impossible = await download('impossible');
   assert.equal(impossible.inheritance.difficulty,'impossible');
   await click(1120,580);
+  if(extra) {
+    // Let file timestamps keep advancing. A frozen Date suppresses IDBFS
+    // updates when two consecutive writes have the same timestamp.
+    await page.clock.setSystemTime(new Date('2027-01-01T05:00:00Z'));
+    await page.locator('#weekly').click();
+    assert.match(await page.locator('#week-key').innerText(),/202653/);
+    await page.locator('#week-close').click();
+    await page.clock.setSystemTime(new Date('2027-01-11T00:00:00Z'));
+  }
   await page.locator('#weekly').click();
+  if(extra) assert.match(await page.locator('#week-goal').innerText(),/Stuhlwoche/);
   await shot('week');
   const seed = Number((await page.locator('#week-key').innerText()).match(/Startwert (\d+)/)[1]);
   assert.match(await page.locator('#week-new').innerText(),/Platz 3/);
@@ -86,6 +162,7 @@ async function slots(context,original) {
   const week = await download('week');
   assert.equal(week.inheritance.difficulty,'normal');
   assert.equal(week.event_seed,seed);
+  if(extra) await scores(week);
   await upload(nativeFile);
   await click(132,670);
   await press('Tab');
@@ -113,14 +190,23 @@ async function tablet() {
   await shot('tablet-landscape');
   await page.locator('#weekly').tap();
   await page.locator('#week-close').tap();
+  await page.setViewportSize({width:844,height:390});
+  await page.waitForTimeout(400);
+  await shot('phone');
   await click(920,580,true);
+  await page.locator('#zoom').tap();
   await click(214,475,true);
+  assert.equal(await page.locator('#zoom').innerText(),'Gesamt');
+  await shot('phone-zoom');
+  await click(214,475,true);
+  await page.locator('#zoom').tap();
   await click(1060,533,true);
-  await shot('tablet-letter');
-  await press('Escape');
+  await shot('phone-letter');
+  await page.locator('#escape').tap();
+  await page.waitForTimeout(500);
   assert.equal((await download('tablet',true)).inheritance.difficulty,'impossible');
   await touch.close();
-  console.log('Touch selection and export at tablet size checked');
+  console.log('Tablet and phone, magnified touch selection, Back and export checked');
 }
 async function test(){
   const launcher = { firefox, webkit }[browserName] || chromium;
@@ -133,6 +219,9 @@ async function test(){
   browser = await launcher.launch({headless:true,...opts});
   console.log(browserName, browser.version());
   const context = await browser.newContext({viewport:{width:1280,height:806},acceptDownloads:true});
+  // Edge can close its last browser window when the only tab is closed.
+  // Keep a blank tab across the cold reloads. It has no game or site lock.
+  await context.newPage();
   await openGame(context);
   await shot('menu');
   if (launcher === chromium && await page.locator('#fullscreen').isVisible()) {
@@ -167,7 +256,8 @@ async function test(){
   await openGame(context);
   assert.deepEqual(await download('reopened'),started);
   console.log('Reload preserved game');
-  await slots(context,started);
+  if (launcher === chromium) await offline(context,started);
+  await slots(context,started,launcher === chromium);
   await upload({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from('{')});
   assert.deepEqual(await download('after-invalid'), started);
   await upload({name:'too-big.json',mimeType:'application/json',buffer:Buffer.alloc(8388609)});
@@ -177,7 +267,7 @@ async function test(){
   await upload(legacyFile);
   const old = JSON.parse(fs.readFileSync(legacyFile,'utf8').replace(/^\uFEFF/,''));
   const upgraded = await download('migrated');
-  assert.equal(upgraded.format_version,12);
+  assert.equal(upgraded.format_version,13);
   assert.deepEqual(upgraded.money,old.money);
   assert.deepEqual(upgraded.ledger,old.ledger);
   console.log('Invalid, cancelled and legacy imports checked');

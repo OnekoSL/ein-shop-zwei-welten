@@ -19,12 +19,17 @@ header, footer {
   padding: 8px clamp(12px, 2vw, 36px);
   background: #153a34;
 }
-.brand { display: flex; align-items: center; gap: 14px }
+.brand { display: flex; align-items: center; gap: 14px; margin-inline: auto }
 .brand strong { font: bold 22px Georgia, serif }
 small { font: 650 12px/1.4 system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: #f2ce90 }
 footer { color: #d3ddd3; font-size: 13px; padding-block: 4px }
 #storage { margin-right: auto }
-#weekly { padding-block: 3px; border-color: #709889; font-size: 13px }
+#weekly { padding-block: 3px; border-color: #709889; font-size: 13px; gap: 0 }
+#app-open { gap: 0; white-space: nowrap }
+#app-open .long { margin-left: .25em }
+.light { background: #e6c27c; width: 9px; height: 9px; border-radius: 100%; margin-right: 7px }
+[data-offline=ready] .light { background: #a4e8bd }
+[data-offline=unavailable] .light { background: #e69983 }
 #rotate { display: none; text-align: center; padding-inline: 16px; color: #f2ce90 }
 a, button { touch-action: manipulation }
 a { color: inherit; text-underline-offset: .2em }
@@ -42,6 +47,9 @@ a { color: inherit; text-underline-offset: .2em }
   cursor: pointer;
 }
 .control:hover { background: #2a534c }
+.control:disabled { opacity: .48; cursor: default }
+.control[aria-pressed=true] { color: #173a32; background: #f2ce90 }
+.control.touch { display: none }
 .control svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round }
 a:focus-visible, button:focus-visible { outline: 3px solid #f1c276; outline-offset: 2px }
 #warning { background: #f8deaa; color: #542f10; margin: 0; padding: 7px 18px; text-align: center; font-size: 14px }
@@ -53,6 +61,7 @@ main {
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
   position: relative;
+  overflow: hidden;
 }
 canvas {
   display: block;
@@ -65,6 +74,21 @@ canvas {
   -webkit-touch-callout: none;
   -webkit-user-select: none;
   user-select: none;
+}
+#zoom-pick {
+  position: absolute;
+  inset: 0;
+  cursor: zoom-in;
+  width: 100%;
+  background: #143b3440;
+  border: 0;
+  color: white;
+  font: 650 16px/1.5 system-ui;
+  text-shadow: 0 1px 5px #000;
+  display: flex;
+  justify-content: center;
+  padding: 14px;
+  background-image: linear-gradient(#0b241fee, transparent 30%);
 }
 #loader {
   position: absolute;
@@ -90,11 +114,12 @@ canvas {
 .copy small { color: #805a24 }
 h1 { margin: 6px 0 12px; font: bold clamp(26px, 5vw, 41px)/1.15 Georgia, serif }
 #state { margin: 0 0 12px }
+#tip { border-left: 3px solid #bf904c; padding-left: 12px; color: #644619; font-size: 15px; min-height: 3em }
 progress { display: block; width: 100%; height: 12px; accent-color: #235e4c }
 .actions { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin-top: 20px; font-size: 14px }
 #retry { background: #24574a; color: white; border: 0; padding: 11px 16px }
 #retry:hover { background: #173a32 }
-#week {
+dialog {
   max-width: min(94vw, 540px);
   max-height: 90dvh;
   padding: clamp(18px, 4vw, 32px);
@@ -103,15 +128,25 @@ progress { display: block; width: 100%; height: 12px; accent-color: #235e4c }
   background: #faf4e5;
   color: #193f37;
 }
-#week::backdrop { background: #061915c9 }
-#week small { color: #805a24 }
-#week h2 { font: bold 32px/1.2 Georgia, serif; margin: 4px 0 16px }
+dialog::backdrop { background: #061915c9 }
+dialog small { color: #805a24 }
+dialog h2 { font: bold 32px/1.2 Georgia, serif; margin: 4px 0 16px }
+dialog .control:hover { background: #eae3ce }
+dialog .primary { background: #24574a; color: #fff }
+dialog .primary:hover { background: #153a34 }
+dialog :focus-visible { outline: 3px solid #9c691a; outline-offset: 2px }
+#offline { background: #e4ecdf; border-radius: 8px; padding: 14px }
 #week-goal { font-weight: 650 }
 #week-key { padding-block: 10px; border-block: 1px solid #d5c9ad }
-#week-new { background: #24574a; color: #fff }
-#week-close:hover { background: #eae3ce }
-#week button:focus-visible { outline-color: #9c691a }
-@media (max-width: 760px) { .brand { display: none } }
+details { margin-top: 20px; border-top: 1px solid #d5c9ad }
+summary { font-weight: 650; cursor: pointer; padding: 14px 0 4px }
+#ranking select { background: #fff; font: inherit; color: inherit; border: 1px solid #80968c; border-radius: 6px; padding: 8px }
+#ranking { overflow-x: auto }
+#ranking table { border-collapse: collapse; width: 100%; margin-block: 12px; font-size: clamp(12px, 3vw, 15px); text-align: right; font-variant-numeric: tabular-nums }
+#ranking th, #ranking td { padding: 6px 3px; border-bottom: 1px solid #d5c9ad }
+#ranking tr :first-child { text-align: left }
+@media (max-width: 900px) { .brand strong { display: none } }
+@media (max-width: 700px) { .brand { display: none } }
 @media (max-height: 620px) {
   header { padding-block: 4px }
   .control { padding: 4px 8px }
@@ -120,10 +155,11 @@ progress { display: block; width: 100%; height: 12px; accent-color: #235e4c }
 }
 @media (max-height: 430px) { .towns { display: none } }
 @media (any-pointer: coarse) {
-  .control, footer a, .actions a { min-height: 46px; padding-inline: 14px; display: inline-flex; align-items: center }
+  .control, .control.touch, footer a, .actions a { min-height: 46px; padding-inline: 14px; display: inline-flex; align-items: center }
   header, footer { padding-block: 3px; gap: 8px }
   .brand { gap: 8px }
   #weekly { font-size: 14px }
+  summary { min-height: 46px }
 }
 @media (any-pointer: coarse) and (orientation: portrait) {
   #rotate { display: block }
@@ -131,4 +167,38 @@ progress { display: block; width: 100%; height: 12px; accent-color: #235e4c }
 @media (max-width: 650px) {
   footer { flex-wrap: wrap; justify-content: center; gap: 4px 16px }
   #storage { text-align: center; width: 100%; font-size: 12px }
+  header .control { padding-inline: 9px; font-size: 13px }
+  .long, footer a { display: none }
+}
+@media (any-pointer: coarse) and (max-width: 899px) and (orientation: portrait) {
+  footer { flex-wrap: wrap; justify-content: center }
+  #storage { width: 100%; text-align: center }
+}
+/* A side rail leaves the full height of a landscape phone to the game. */
+@media (any-pointer: coarse) and (orientation: landscape) and (max-height: 550px) {
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 110px;
+    grid-template-rows: auto repeat(6, minmax(0, 1fr));
+  }
+  header, footer { display: contents }
+  .brand, #storage, footer a, .long, #back span, #fullscreen svg { display: none }
+  #back::after { content: 'Übersicht' }
+  #back svg { width: 14px }
+  #warning { grid-row: 1; grid-column: 1 / -1; padding: 2px 6px; font-size: 12px }
+  main { grid-row: 2 / -1; grid-column: 1 }
+  header .control, footer .control {
+    grid-column: 2; justify-content: center; gap: 3px; font-size: 13px;
+    margin: 3px; padding: 0 4px; min-height: 0;
+  }
+  #escape { grid-row: 2 }
+  #zoom { grid-row: 3 }
+  #weekly { grid-row: 4 }
+  #app-open { grid-row: 5 }
+  #fullscreen { grid-row: 6 }
+  #back { grid-row: 7 }
+  .towns { display: none }
+  .copy { padding: 14px }
+  #tip { min-height: 0; margin: 12px 0 }
+  .actions { margin-top: 12px }
 }

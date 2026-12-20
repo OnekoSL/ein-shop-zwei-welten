@@ -1,7 +1,7 @@
 extends SceneTree
 ## Play full campaigns from the inheritance through both payments.
 ## Use only public game actions, never seeded balances.
-## Pass -- <output directory> [--sensitivity | --legacy | --legacy-sensitivity | --rivals | --stories | --impossible | --festivals].
+## Pass -- <output directory> [--sensitivity | --legacy | --legacy-sensitivity | --rivals | --stories | --impossible | --festivals | --custom].
 ## Legacy varies the hard-mode strategy only, never the active game rules.
 
 const REAL := "real"
@@ -35,6 +35,7 @@ var story_controls := {}
 var control := ""
 var festivals := false
 var exhibits := {}
+var custom := false
 
 
 class InMemorySave extends SaveService:
@@ -47,7 +48,7 @@ class InMemorySave extends SaveService:
 		var sample: bool = last.has("weekly") and last.day in [35, 36, 42, 364]
 		if save_story and last.get("day") in [STORY_DAY, STORY_DAY + 1]:
 			sample = true
-		if sample or (state.data.worlds.real.day == 366 and state.data.worlds.fantasy.day == 366):
+		if sample or last.has("custom") or (state.data.worlds.real.day == 366 and state.data.worlds.fantasy.day == 366):
 			var error := super.save_game(state, preserve_backup)
 			if not error.is_empty():
 				printerr("JSON round trip: ", GameState.decode(JSON.parse_string(JSON.stringify(state.data))).error)
@@ -58,8 +59,8 @@ class InMemorySave extends SaveService:
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
 	if args.is_empty() or args[0].is_empty() or args[0].begins_with("--") or args.size() > 2 \
-			or (args.size() == 2 and not args[1] in ["--sensitivity", "--legacy", "--legacy-sensitivity", "--rivals", "--stories", "--impossible", "--festivals"]):
-		printerr("Usage: -- <isolated output directory> [--sensitivity | --legacy | --legacy-sensitivity | --rivals | --stories | --impossible | --festivals]")
+			or (args.size() == 2 and not args[1] in ["--sensitivity", "--legacy", "--legacy-sensitivity", "--rivals", "--stories", "--impossible", "--festivals", "--custom"]):
+		printerr("Usage: -- <isolated output directory> [--sensitivity | --legacy | --legacy-sensitivity | --rivals | --stories | --impossible | --festivals | --custom]")
 		quit(1)
 		return
 	directory = args[0].path_join("run-%d-%d" % [OS.get_process_id(), Time.get_ticks_usec()])
@@ -82,7 +83,12 @@ func _run(sensitivity: bool) -> void:
 	elif stories:
 		version = "0.13.0"
 	festivals = "--festivals" in OS.get_cmdline_user_args()
-	if festivals:
+	custom = "--custom" in OS.get_cmdline_user_args()
+	if custom:
+		version = "0.15.0"
+		for level in ["easy", "normal", "hard", "impossible"]:
+			_campaign(level, false)
+	elif festivals:
 		version = "0.14.0"
 		for level in ["easy", "normal", "hard", "impossible"]:
 			if level == "impossible":
@@ -185,6 +191,8 @@ func _campaign(level: String, market: bool, domestic_control: bool = false, init
 	if festivals:
 		exhibits.clear()
 		strategy += "-festivals"
+	if custom:
+		strategy += "-custom"
 	if percent > 0:
 		strategy += "-%d-%d" % [percent, initial]
 	next_stall = {}
@@ -205,6 +213,9 @@ func _campaign(level: String, market: bool, domestic_control: bool = false, init
 	if festivals:
 		run.prizes = 0
 		run.choices = {}
+	if custom:
+		run.custom_count = 0
+		run.custom_revenue = 0
 	runs.append(run)
 	var saves := InMemorySave.new(directory.path_join(strategy))
 	saves.save_story = not story_choices.is_empty()
@@ -251,6 +262,10 @@ func _campaign(level: String, market: bool, domestic_control: bool = false, init
 		return
 	if festivals and not _check(run.prizes == 8 and run.choices.size() == ChanceRules.CHOICES.size() \
 			and exhibits.is_empty(), "Eight local winners and all five encounter types"):
+		return
+	if custom and not _check(run.custom_count == 4 and run.custom_revenue == 45000 \
+			and session.state.data.worlds.fantasy.custom.size() == 4 and CustomOrders.next_due(session.state) == 0,
+			"Four separate private commissions paid exactly once"):
 		return
 	var visits := 96 if market else 0
 	var commissions := 94 if market else 0
@@ -318,7 +333,55 @@ func _festival_day(world: String, day: int) -> bool:
 	return _finish()
 
 
+func _custom_day(day: int) -> bool:
+	# All four visitors agree to different delivery windows. Hand over the
+	# individual items on the last day promised to Lumi, then reload.
+	if not _enter(FANTASY, "shop"):
+		return false
+	var plan := {30: ["fenja", 9600, 14], 33: ["borin", 12800, 14], 37: ["aelira", 12600, 7], 40: ["lumi", 10000, 3]}
+	if plan.has(day):
+		var offer: Array = plan[day]
+		if not session.answer_spirit("share") or not session.offer_custom(offer[0], offer[1], offer[2]):
+			return false
+	else:
+		var commissions := {
+			"fenja": [PADDED, ["beech", "stainless_nails", "velvet"]],
+			"borin": [CHEST, ["beech", "stainless_nails"]],
+			"aelira": [SHELF, ["oak", "stainless_nails"]],
+			"lumi": [TABLE, ["beech", "rune_nails"]]
+		}
+		if CustomOrders.next_due(session.state) != day:
+			return false
+		for id in commissions:
+			var item: Array = commissions[id]
+			if not session.craft(item[0], item[1]) or not session.deliver_custom(id, session.state.data.inventory.prototype_ids.back()):
+				return false
+			if SpiritGuests.bond(session.state, id) != 2:
+				return false
+		if CustomOrders.risk(session.state, FANTASY) != 3:
+			return false
+	return _finish() and _reload(GameSession.Phase.WORLD_SELECTION)
+
+
 func _play_day(world: String, day: int, first: int, market: bool) -> bool:
+	if custom:
+		if run.level != "impossible":
+			if world == REAL:
+				if day == 22:
+					return _buy(REAL, "sawmill", {"beech": 3, "oak": 2})
+				if day == 23:
+					return _buy(REAL, "smith", {"stainless_nails": 3})
+				if day == 24:
+					return _buy(REAL, "tailor", {"velvet": 1})
+			elif day in [22, 23] and run.level == "easy":
+				return _library(FANTASY)
+			elif day == 24:
+				var books := [PADDED, CHEST, SHELF, TABLE].filter(func(recipe): return not recipe in session.state.data.recipes)
+				return _library(FANTASY, books, "communication")
+			elif day == 25:
+				return _buy(FANTASY, "smith", {"rune_nails": 1})
+		if world == FANTASY and day in [30, 33, 37, 40, 43]:
+			return _custom_day(day)
 	if festivals:
 		if run.level == "easy" and day >= 21 and day < 25:
 			return _library(world)
@@ -594,8 +657,11 @@ func _finish() -> bool:
 			"order_advance": run.orders += 1
 			"order_delivery": run.delivered += 1
 			"regular_delivery": run.personal += 1
+			"custom_delivery":
+				run.custom_count += 1
+				run.custom_revenue += entry.amount
 			"weekly_purchase": run.exotic_purchases += 1
-		var credit: bool = entry.get("kind", "") in ["stall_sale", "order_advance", "order_delivery", "regular_delivery", "rival_supply"]
+		var credit: bool = entry.get("kind", "") in ["stall_sale", "order_advance", "order_delivery", "regular_delivery", "custom_delivery", "rival_supply"]
 		expected[entry.currency] += entry.amount if credit else -entry.amount
 	for currency in CURRENCIES:
 		expected[currency] += report.income[currency] - report.costs[currency]
@@ -733,16 +799,17 @@ func _imports(historical: bool) -> bool:
 
 func _shelves() -> bool:
 	# Stage the expensive chest first to finance the shared recipes and skills.
-	if not _buy(REAL, "sawmill", {"pine": 6, "oak": 1, "beech": 2}) \
-			or not _buy(REAL, "smith", {"real_iron_nails": 2, "steel_nails": 2, "stainless_nails": 2}) \
-			or not _buy(REAL, "tailor", {"linen": 2}):
+	var extra := 1 if custom else 0
+	if not _buy(REAL, "sawmill", {"pine": 6, "oak": 1 + extra * 2, "beech": 2 + extra * 3}) \
+			or not _buy(REAL, "smith", {"real_iron_nails": 2, "steel_nails": 2, "stainless_nails": 2 + extra * 3}) \
+			or not _buy(REAL, "tailor", {"linen": 2, "velvet": 1} if custom else {"linen": 2}):
 		return false
 	for day in 3:
 		if not _enter(REAL, "shop") or not _finish():
 			return false
 	if not _library(FANTASY, [CHEST], "") or not _enter(FANTASY, "shop") or not session.withdraw(0) \
 			or not _put(CHEST, ["beech", "stainless_nails"], 0, 13500) or not _finish() \
-			or not _buy(FANTASY, "smith", {"rune_nails": 1}) or not _library(FANTASY, [], "analysis") \
+			or not _buy(FANTASY, "smith", {"rune_nails": 1 + extra}) or not _library(FANTASY, [], "communication" if custom else "analysis") \
 			or not _library(FANTASY, [SHELF, PADDED, TABLE]):
 		return false
 	for day in 4:
