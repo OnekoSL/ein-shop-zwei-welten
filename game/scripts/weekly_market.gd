@@ -22,7 +22,7 @@ const TRANSACTION_NAMES := {
 	"material_sale": "Rohstoffverkauf", "weekly_purchase": "Markteinkauf",
 	"stall_rent": "Standmiete", "stall_sale": "Standverkauf",
 	"order_advance": "Vorschuss", "order_delivery": "Restzahlung",
-	"regular_delivery": "Stammkundschaft"
+	"regular_delivery": "Stammkundschaft", "rival_supply": "Aushilfe"
 }
 
 
@@ -35,7 +35,7 @@ static func rent(world: String) -> int:
 
 
 static func is_credit(kind: String) -> bool:
-	return kind in ["material_sale", "stall_sale", "order_advance", "order_delivery", "regular_delivery"]
+	return kind in ["material_sale", "stall_sale", "order_advance", "order_delivery", "regular_delivery", "rival_supply"]
 
 
 static func visit() -> Dictionary:
@@ -97,7 +97,7 @@ static func limit(state: GameState, world: String, prototype_id: String) -> int:
 		return 0
 	var piece: Dictionary = state.data.prototypes[prototype_id]
 	var preferred := prefers(state, world, piece)
-	var worth := TradeRules.value(piece, world)
+	var worth := TradeRules.value(piece, world, state)
 	return mini(REAL_LIMIT if world == "real" else FANTASY_LIMIT, worth * 6 / 5 if preferred else worth)
 
 
@@ -234,7 +234,7 @@ static func _valid_bookings(report: Dictionary, data: Dictionary, expected: Dict
 		elif kind == "stall_sale":
 			if sales.is_empty() or sales.pop_front() != transaction.amount:
 				return false
-		elif kind != "regular_delivery" and (kind == "weekly_purchase") != visit_market:
+		elif not kind in ["regular_delivery", "rival_supply"] and (kind == "weekly_purchase") != visit_market:
 			return false
 		balance[transaction.currency] += transaction.amount if is_credit(kind) else -transaction.amount
 		if balance[transaction.currency] < 0 or balance[transaction.currency] > GameState.MAX_VALUE:
@@ -247,7 +247,7 @@ static func _valid_bookings(report: Dictionary, data: Dictionary, expected: Dict
 	return sales.is_empty() and expected.values().count(0) == expected.size()
 
 
-static func settle(state: GameState, world: String, transactions: Array, delivered: Dictionary) -> Dictionary:
+static func settle(state: GameState, world: String, transactions: Array, delivered: Dictionary, before: GameState = null) -> Dictionary:
 	var local: Dictionary = state.data.worlds[world]
 	var expired: bool = not local.order.is_empty() and local.day >= local.order.due
 	if expired:
@@ -260,13 +260,15 @@ static func settle(state: GameState, world: String, transactions: Array, deliver
 	var report := {"rented": market.rented, "customer": customer(state, world), "choice": market.choice,
 		"expired": expired, "delivered": delivered.duplicate(), "results": []}
 	var currency := GameCatalog.currency(world)
+	# Today's exposure affects tomorrow's value, never this morning's quote.
+	var prices := before if before != null else state
 	for index in 3:
 		var slot: Variant = market.slots[index]
 		if slot == null:
 			continue
 		var id: String = slot.prototype_id
 		var recipe: String = state.data.prototypes[id].recipe_id
-		var sold: bool = slot.price_minor <= limit(state, world, id) and state.data.money[currency] + slot.price_minor <= GameState.MAX_VALUE
+		var sold: bool = slot.price_minor <= limit(prices, world, id) and state.data.money[currency] + slot.price_minor <= GameState.MAX_VALUE
 		report.results.append({"slot": index + 1, "prototype_id": id, "recipe_id": recipe, "price_minor": slot.price_minor, "sold": sold})
 		if sold:
 			state.data.money[currency] += slot.price_minor

@@ -1,7 +1,8 @@
 extends SceneTree
 ## Play full campaigns from the inheritance through both payments.
 ## Use only public game actions, never seeded balances.
-## Pass -- <output directory> [--sensitivity] after the Godot script path.
+## Pass -- <output directory> [--sensitivity | --legacy | --legacy-sensitivity | --rivals].
+## Legacy varies the hard-mode strategy only, never the active game rules.
 
 const REAL := "real"
 const FANTASY := "fantasy"
@@ -23,6 +24,9 @@ var failed: Array[String] = []
 var next_stall: Dictionary
 var fittings: Dictionary
 var returned: Array[String] = []
+var legacy := false
+var neighbors := ""
+var deliveries := {}
 
 
 class InMemorySave extends SaveService:
@@ -42,8 +46,8 @@ class InMemorySave extends SaveService:
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
 	if args.is_empty() or args[0].is_empty() or args[0].begins_with("--") or args.size() > 2 \
-			or (args.size() == 2 and args[1] != "--sensitivity"):
-		printerr("Usage: -- <isolated output directory> [--sensitivity]")
+			or (args.size() == 2 and not args[1] in ["--sensitivity", "--legacy", "--legacy-sensitivity", "--rivals"]):
+		printerr("Usage: -- <isolated output directory> [--sensitivity | --legacy | --legacy-sensitivity | --rivals]")
 		quit(1)
 		return
 	directory = args[0].path_join("run-%d-%d" % [OS.get_process_id(), Time.get_ticks_usec()])
@@ -51,13 +55,19 @@ func _initialize() -> void:
 		printerr("Cannot create " + directory)
 		quit(1)
 		return
-	_run.call_deferred(args.size() == 2)
+	legacy = args.size() == 2 and args[1].begins_with("--legacy")
+	_run.call_deferred(args.size() == 2 and args[1].ends_with("sensitivity"))
 
 
 func _run(sensitivity: bool) -> void:
 	var summaries: Array[Dictionary] = []
+	var compare := "--rivals" in OS.get_cmdline_user_args()
 	for level in ["easy", "normal", "hard"]:
-		if sensitivity:
+		if compare:
+			for action in ["fair", "premium", "decline", "talk"]:
+				neighbors = action
+				_campaign(level, true, false, 1010, 0, true)
+		elif sensitivity:
 			for percent in [100, 110]:
 				for guests in [false, true]:
 					summaries.append(_sample(level, percent, guests))
@@ -65,7 +75,7 @@ func _run(sensitivity: bool) -> void:
 			_campaign(level, false)
 			_campaign(level, true)
 			_campaign(level, true, false, 1010, 0, true)
-	if not sensitivity:
+	if not sensitivity and not compare:
 		# Counterexample check, not the proof. Only local ingredients on hard.
 		_campaign("hard", true, true)
 	var file := FileAccess.open(directory.path_join("report.json"), FileAccess.WRITE)
@@ -73,7 +83,8 @@ func _run(sensitivity: bool) -> void:
 		printerr("Cannot write balance report")
 		quit(1)
 		return
-	file.store_string(JSON.stringify({"passed": passed, "failed": failed, "campaigns": runs, "sensitivity": summaries}, "\t"))
+	file.store_string(JSON.stringify({"passed": passed, "failed": failed, "campaigns": runs, "sensitivity": summaries,
+		"strategy_version": "0.11.0" if legacy else "0.12.0"}, "\t"))
 	file.close()
 	print("BALANCE QA: %d passed, %d failed; %s" % [passed.size(), failed.size(), directory])
 	quit(0 if failed.is_empty() else 1)
@@ -114,18 +125,24 @@ func _check(ok: bool, label: String) -> bool:
 func _campaign(level: String, market: bool, domestic_control: bool = false, initial: int = 1010, percent: int = 0, guests: bool = false) -> void:
 	seed(initial) # Same initial RNG state for each pair, no edits to the game state.
 	var strategy := level + ("-weekly" if market else "-shops") + ("-local" if domestic_control else "")
+	var historical := legacy and level == "hard" and not domestic_control
+	if historical:
+		strategy += "-legacy"
 	if guests:
 		strategy += "-regulars"
+	if not neighbors.is_empty():
+		strategy += "-" + neighbors
 	if percent > 0:
 		strategy += "-%d-%d" % [percent, initial]
 	next_stall = {}
+	deliveries = {REAL: 0, FANTASY: 0}
 	fittings = {}
 	returned.clear()
 	run = {"level": level, "turns": 0, "shop_days": {"real": 0, "fantasy": 0}, "first_funded_day": 0,
 		"seed": initial, "price_percent": percent, "unsold": 0,
 		"guests": guests, "personal": 0, "news": 0, "extra_buyers": 0, "fewer_buyers": 0,
 		"strategy": strategy, "market_days": 0, "stall_sales": 0, "orders": 0, "delivered": 0,
-		"order_recipes": {},
+		"order_recipes": {}, "talks": 0, "requests_answered": 0, "promotions": 0,
 		"stall_slots": 3 if domestic_control else (1 if market else 0),
 		"exotic_purchases": 0, "rents": 0,
 		"import_days": 0, "imports_allowed": level == "hard" and not domestic_control,
@@ -145,7 +162,7 @@ func _campaign(level: String, market: bool, domestic_control: bool = false, init
 		return
 	if (level == "normal" or domestic_control) and not _check(_local_furniture(domestic_control), "Three local products"):
 		return
-	if run.imports_allowed and not _check(_imports(), "Three cross-world offers per shop"):
+	if run.imports_allowed and not _check(_imports(historical), "Three offers per shop using cross-world trade"):
 		return
 	var first: int = session.state.data.worlds.real.day
 	if not _check(first == session.state.data.worlds.fantasy.day, "Both shops set up by day %d" % (first - 1)):
@@ -162,6 +179,10 @@ func _campaign(level: String, market: bool, domestic_control: bool = false, init
 		return
 	if not _check(run.news == 52 and run.personal == (18 if guests else 0), "All event days and intended guest deliveries recorded"):
 		return
+	if not neighbors.is_empty():
+		var count_ok: bool = run.requests_answered == 4 if neighbors in ["fair", "premium"] else (run.talks == 192 if neighbors == "talk" else run.requests_answered > 4)
+		if not _check(count_ok and run.promotions > 0, "Played through " + neighbors + " and encountered discounts"):
+			return
 	if not _check((run.import_days > 0) == run.imports_allowed, "Foreign production costs only in the two import campaigns"):
 		return
 	var visits := 96 if market else 0
@@ -184,8 +205,10 @@ func _campaign(level: String, market: bool, domestic_control: bool = false, init
 			return
 		_settle(true)
 		return
-	# Sensitivity measures outcomes. A loss is a valid result, not a QA error.
-	if not _check((percent > 0 or run.first_funded_day > 0) and session.state.data.inheritance.results == {"real": "open", "fantasy": "open"}, "Debts open and reference funding verified"):
+	# Only the comparison runs may lose. The new reference plan must pay both.
+	var funded: bool = run.first_funded_day > 0 and run.before_payment.eur_cent >= run.amounts.real \
+			and run.before_payment.fantasy_pfennig >= run.amounts.fantasy
+	if not _check((historical or funded) and session.state.data.inheritance.results == {"real": "open", "fantasy": "open"}, "Debts open and reference funding verified"):
 		return
 	_settle(level != "easy")
 
@@ -202,7 +225,11 @@ func _play_day(world: String, day: int, first: int, market: bool) -> bool:
 		if run.guests:
 			extra += 9
 		if day == FIRST_MARKET - 2:
-			return _buy(world, "sawmill", {"pine": 47 + extra, "oak": 24} if world == REAL else {"spruce": 71 + extra})
+			var wood := {"pine": 47 + extra, "oak": 24} if world == REAL else {"spruce": 71 + extra}
+			if neighbors in ["fair", "premium"]:
+				var id: String = RivalRules.MATERIAL[world]
+				wood[id] = wood.get(id, 0) + RivalRules.QUANTITY * 2
+			return _buy(world, "sawmill", wood)
 		if day == FIRST_MARKET - 1:
 			return _buy(world, "smith", {_materials(world)[1]: 47 + extra})
 		if day >= FIRST_MARKET:
@@ -289,6 +316,21 @@ func _enter(world: String, place: String) -> bool:
 
 
 func _finish() -> bool:
+	var world := session.world_id
+	if not RivalRules.promotion(session.state, world).is_empty():
+		run.promotions += 1
+	if neighbors == "talk" and session.location_id == "weekly":
+		if not (session.talk_rival(0) and session.talk_rival(1)):
+			return false
+		run.talks += 2
+	if neighbors in ["fair", "premium", "decline"] and session.location_id in ["shop", "weekly"] and session.state.data.worlds[world].day >= FIRST_MARKET:
+		var request := RivalRules.decision(session.state, world)
+		if not request.is_empty() and (neighbors == "decline" or deliveries[world] < 2):
+			if not session.answer_rival(neighbors):
+				return false
+			if neighbors != "decline":
+				deliveries[world] += 1
+			run.requests_answered += 1
 	if not (session.end_round() and session.finish_event() and session.next_round()):
 		return false
 	var report: Dictionary = session.state.data.last_summary
@@ -326,7 +368,7 @@ func _finish() -> bool:
 			"order_delivery": run.delivered += 1
 			"regular_delivery": run.personal += 1
 			"weekly_purchase": run.exotic_purchases += 1
-		var credit: bool = entry.get("kind", "") in ["stall_sale", "order_advance", "order_delivery", "regular_delivery"]
+		var credit: bool = entry.get("kind", "") in ["stall_sale", "order_advance", "order_delivery", "regular_delivery", "rival_supply"]
 		expected[entry.currency] += entry.amount if credit else -entry.amount
 	for currency in CURRENCIES:
 		expected[currency] += report.income[currency] - report.costs[currency]
@@ -420,10 +462,12 @@ func _local_furniture(domestic_control: bool) -> bool:
 	return true
 
 
-func _imports() -> bool:
-	if not _buy(REAL, "sawmill", {"pine": 2, "oak": 2, "beech": 1}):
+func _imports(historical: bool) -> bool:
+	var wood := {"pine": 2, "oak": 2, "beech": 1} if historical else {"pine": 3, "oak": 1, "beech": 2}
+	var nails := {"real_iron_nails": 2, "steel_nails": 1 if historical else 2, "stainless_nails": 1}
+	if not _buy(REAL, "sawmill", wood):
 		return false
-	if not _buy(REAL, "smith", {"real_iron_nails": 2, "steel_nails": 1, "stainless_nails": 1}):
+	if not _buy(REAL, "smith", nails):
 		return false
 	if not _buy(REAL, "tailor", {"linen": 2}):
 		return false
@@ -433,26 +477,31 @@ func _imports() -> bool:
 	# Build each prototype at its intended skill. Later training affects only new goods.
 	if not _library(FANTASY, [CHEST], "") or not _enter(FANTASY, "shop") or not session.withdraw(0):
 		return false
-	if not _put(CHEST, ["beech", "stainless_nails"], 0, 13999) or not _finish():
+	if not _put(CHEST, ["beech", "stainless_nails"], 0, 13999 if historical else 13500) or not _finish():
 		return false
-	if not _buy(FANTASY, "smith", {"rune_nails": 2}) or not _buy(FANTASY, "sawmill", {"spruce": 1}):
+	if not _buy(FANTASY, "smith", {"rune_nails": 2 if historical else 1}):
+		return false
+	# Buying no spruce frees one day to learn analysis before the first market.
+	if not (_buy(FANTASY, "sawmill", {"spruce": 1}) if historical else _library(FANTASY, [], "analysis")):
 		return false
 	if not _library(FANTASY, [PADDED, TABLE]):
 		return false
 	for index in 4:
 		if not _library(FANTASY):
 			return false
-	if not _enter(REAL, "shop") or not session.withdraw(0) or not _put(CHEST, ["pine", "rune_nails"], 0, 14666) or not _finish():
+	if not _enter(REAL, "shop") or not session.withdraw(0) or not _put(CHEST, ["pine", "rune_nails"], 0, 14666 if historical else 14300) or not _finish():
 		return false
 	if not _library(REAL) or not _library(REAL) or not _enter(REAL, "shop"):
 		return false
-	if not _put(TABLE, ["oak", "rune_nails"], 1, 20000) or not _finish() or not _library(REAL):
+	var table := ["oak", "rune_nails"] if historical else ["beech", "steel_nails"]
+	if not _put(TABLE, table, 1, 20000 if historical else 16500) or not _finish() or not _library(REAL):
 		return false
 	if not _enter(FANTASY, "shop") or not _put(PADDED, ["pine", "real_iron_nails", "linen"], 1, 12000) or not _finish():
 		return false
-	if not _enter(REAL, "shop") or not _put(PADDED, ["spruce", "real_iron_nails", "linen"], 2, 11829) or not _finish():
+	var padded := ["spruce" if historical else "pine", "real_iron_nails", "linen"]
+	if not _enter(REAL, "shop") or not _put(PADDED, padded, 2, 11829 if historical else 11800) or not _finish():
 		return false
-	return _library(FANTASY) and _enter(FANTASY, "shop") and _put(TABLE, ["oak", "steel_nails"], 2, 16000) and _finish()
+	return _library(FANTASY) and _enter(FANTASY, "shop") and _put(TABLE, ["oak", "steel_nails"], 2, 16000 if historical else 15800) and _finish()
 
 
 func _reload(phase: int) -> bool:

@@ -1,7 +1,8 @@
 # Handel und Währungen
 
-**Stand:** 19. Dezember 2026 (0.8.0)  
-**Status:** Gemeinsames Lager, eigene Währungen, Auslagenwechsel aus dem Lager, Vorfinanzierung in ursprünglichen Einkaufswährungen und Prototypverkauf bei fehlender Finanzierung bestätigt (E-049 bis E-052). Version 0.7.1 ergänzt den Rohstoffverkauf mit 50 % Abschlag (E-093). Nachfrage- und Wertformeln des ersten Tests sind in [Handelsregeln 0.3.0](handelsprototyp-0.3.md) festgelegt.
+**Stand 20. Dezember 2026 · Version 0.12.0**
+
+Beide Geschäfte teilen ein Lager. Ausgaben und Einnahmen bleiben nach Währung getrennt. Seit 0.12.0 kann der örtliche Wert eines importierten Möbels sinken, sobald es der Kundschaft vertraut wird. Den eigenen Verkaufspreis bestimmt weiterhin der Spieler.
 
 Das [Küchenstuhlbeispiel](herstellungs-kosten-verkaufsregeln.md) bestätigt Materialkosten von 10 Euro und 10 Silber je zusätzlichem Produkt, vollständigen Kostenabzug vor den Einnahmen und eine durch beide Geldbestände begrenzte Verkaufszahl (E-049). Diese Regel ersetzt die frühere eigene Euro-Kostenbasis aus E-048.
 
@@ -33,7 +34,7 @@ Rücknahme und Wechsel erfolgen immer über das Lager: Auslage → gemeinsames L
 
 Das Lager ist magisch und hat praktisch unbegrenzt Platz. Es kann mehrere gebaute Exemplare enthalten, etwa drei Stühle mit unterschiedlichen Materialien. Normale Tagesverkäufe verbrauchen das ausgewählte Ausstellungsstück nicht. Materialbeschaffung für neue Exemplare bleibt von dieser Verkaufsberechnung getrennt.
 
-Damit sind Einkauf ins Lager und Bestückung beider Geschäfte geklärt. Wer das Lager betreten darf und wie Waren für einen eigenen Marktstand bereitgestellt werden, bleibt bei F-25 und F-28 offen.
+Am gemieteten [Wochenmarktstand](wochenmarkt.md) lassen sich bis zu drei Lagerstücke ausstellen. Was am Abend übrig bleibt, kommt ins Lager zurück.
 
 ## Währungen und Untereinheiten
 
@@ -46,7 +47,7 @@ Aus den Untereinheiten ergibt sich: **1 Goldmark = 10.000 Pfennig.**
 
 ## Orientierung zwischen den Währungen
 
-Ein Pfennig entspricht einem Cent als Orientierung. Daraus ergibt sich folgender Größenvergleich:
+Die Untereinheiten beider Welten lassen sich der Größe nach vergleichen.
 
 | Fantasywährung | Vergleich in Euro und Cent |
 | --- | --- |
@@ -54,7 +55,7 @@ Ein Pfennig entspricht einem Cent als Orientierung. Daraus ergibt sich folgender
 | 1 Silbergroschen | 1 Euro |
 | 1 Goldmark | 100 Euro |
 
-**Ein direkter Währungstausch ist nicht möglich.** Der Größenvergleich dient ausschließlich der Orientierung und legt keine Warenpreise fest.
+**Ein direkter Währungstausch ist nicht möglich.** Jede Welt bewertet ein Möbel nach ihren eigenen Regeln. Beim Abbau eines Importaufschlags begrenzt der Zahlenabstand der ursprünglichen Werte die Senkung. Aus dem Vergleich entsteht kein Wechselkurs.
 
 ## Indirekter Geldtransfer durch Warenhandel
 
@@ -71,7 +72,7 @@ Direkter Geldtausch und jeder zusätzliche Mechanismus zur Übertragung zwischen
 
 ## Warenpreise in beiden Welten
 
-Jedes Produkt hat einen Wert in der Fantasywelt und einen Wert in unserer Welt. Dieser Wert entsteht aus Qualität und Chaoseinfluss (E-041). Er ergibt sich nicht durch Umrechnung anhand des Größenvergleichs zwischen Pfennig und Cent. Der eigene Verkaufspreis wird unabhängig davon vom Spieler gesetzt.
+Jedes Produkt hat einen Wert in der Fantasywelt und einen Wert in unserer Welt. Qualität, örtlicher Rezeptwert und Materialherkunft bestimmen den Anfangswert. Ein [Einzelstück](herstellungs-kosten-verkaufsregeln.md) erhält außerdem einmalig 12 € oder 12 Silbergroschen. Hier begrenzt das höchste örtliche Käuferbudget der Möbelkategorie den Wert.
 
 Beim Einkauf sieht der Spieler die Preise der besuchten Läden und kennt die Materialkosten. Bei einem bestehenden Angebot zeigt die Auslage weiterhin den gültigen Verkaufspreis, bis der Spieler die Änderung mit „Preis setzen“ bestätigt. Ohne Analyse sieht er den Produktwert nicht. Mit Analyse erhält er den Wert in Goldmark und Euro. Die Chaoswerte bleiben geheim.
 
@@ -79,7 +80,7 @@ Beim Einkauf sieht der Spieler die Preise der besuchten Läden und kennt die Mat
 
 **Verkaufsbedingung, E-056:** Ladenverkäufe finden nur beim Besuch des eigenen Ladens in der aktiven Welt statt. Während eines anderen Ortsbesuchs und in der inaktiven Welt gibt es keine Ladenverkaufsabrechnung, keinen damit verbundenen Materialkostenabzug und keinen Prototypverkauf wegen fehlender Finanzierung. Der eigene Wochenmarktstand wird separat geregelt.
 
-Der [Entwurf für Nachfrage und Konkurrenz](nachfrage-und-konkurrenz.md) ergänzt die preisabhängige Nachfrage um Kundengruppen mit unterschiedlicher Kaufkraft, gemeinsame Kaufinteressen und Angebote anderer Geschäfte. Anpassungen und neue Waren der Konkurrenz sowie Marktfolgen von Chaos sind als Richtung aufgenommen (I-086 bis I-089); der erste Test mit drei Kundengruppen, festen Konkurrenten und deterministischer Nachfrage ist für 0.3.0 bestätigt. Die Konkurrenz bleibt im Test unverändert. [Chaosereignisse](chaoswert.md) beeinflussen die Nachfrage vor der Verkaufsabrechnung. Die Ausarbeitung gehört zu F-26 und F-38.
+Die [Nachfrage](nachfrage-und-konkurrenz.md) hängt vom gesetzten Preis, dem heutigen Produktwert und den Angeboten der [Konkurrenz](konkurrenz.md) ab. Die drei Kundengruppen unterscheiden sich in Kaufkraft und Vorlieben. Danach können [Chaosereignisse](chaoswert.md) und Stadtgeschehen die Nachfrage ändern.
 
 Die preisabhängige Nachfrage wird zunächst ohne Tageslimit geschätzt. Im Küchenstuhlbeispiel könnten zum Preis von 40 Silber sechs Stühle verkauft werden. Das Tageslimit von fünf und die vorab finanzierbare Anzahl begrenzen die tatsächlichen zusätzlichen Verkäufe (E-049).
 
@@ -105,11 +106,30 @@ Bei null Nachfrage bleibt der Prototyp auch ohne Produktionsgeld stehen; dieser 
 
 ### Preisdifferenz als Hinweis auf Gewöhnung
 
-Die Preisdifferenz derselben Ware zwischen beiden Welten ist ein wichtiger Indikator für die Gewöhnung an sie. **Mit zunehmender Gewöhnung wird der Preisunterschied kleiner** (E-023). Der Spieler kann die Entwicklung anhand der Preise beobachten und daraus eigene Schlüsse ziehen.
+Bis einschließlich 0.11.0 stand der Wert eines Möbels für jede Welt beim Bau fest. Auch wenn die Kundschaft das Stück längst kannte, blieb der gesamte Importaufschlag bestehen. Seit 0.12.0 zeigt die Analyse den aktuellen Wert und bei einer Änderung auch den Anfangswert. Bei auffälligen Importen kann sich der Abstand zwischen den Welten verringern (E-023).
 
-Für den Vergleich steht die bereits festgelegte Orientierung zwischen Pfennig und Cent zur Verfügung. Die Warenpreise bleiben eigenständig je Welt; ein direkter Währungstausch bleibt ausgeschlossen. Welche Preise sich verändern und wie die Preisdifferenz genau verglichen wird, ist noch offen.
+Die folgenden Küchenstühle entstehen mit Tischlerstufe 1. Die Tage zählen jeweils in der Welt, in der die Kundschaft sich an das Angebot gewöhnt. Die erste Senkung gilt am Morgen nach dem dritten aufeinanderfolgenden Angebotstag.
 
-Damit ist ein indirekter Hinweis für F-17 geklärt. Wie Gewöhnung entsteht und das Chaosrisiko beeinflusst, bleibt bei F-31 offen; konkrete Preisformeln bei F-26. Ein fester Preisabstand für einen geeigneten Verkaufszeitpunkt ist noch nicht festgelegt.
+| Materialien | Unsere Welt, anfangs → nach drei Tagen → dauerhaft | Fantasywelt, anfangs → nach drei Tagen → dauerhaft |
+| --- | --- | --- |
+| Kiefer und Runennägel | 60,00 € → 59,83 € → 58,00 € nach 36 Tagen | 35 S bleiben erhalten |
+| Kiefer und Stahlnägel | 30,00 € bleiben erhalten | 37,50 S → 37,31 S → 36,00 S nach 24 Tagen |
+| Kiefer und Eisennägel aus unserer Welt | 20,00 € bleiben erhalten | 25 S bleiben erhalten |
+
+Der dritte Stuhl erhält zwar in der Fantasywelt je 5 S für Holz und Nägel aus unserer Welt. Die Kombination ist aber von Anfang an unauffällig. Es gibt keine Gewöhnung, die den Aufschlag verändern könnte. Auch heimische Möbel, der Qualitätsanteil und der Bonus für Einzelstücke behalten ihren Wert.
+
+#### Berechnung in 0.12.0
+
+1. Wie in den [Handelsregeln](handelsprototyp-0.3.md) zählt für jeden importierten Rohstoff seine Materialstufe. Bei einer Qualität von 10, 20, 30 oder 40 betragen die Aufschläge in der Fantasywelt 5, 10, 15 oder 20 S und in unserer Welt 0, 10, 20 oder 30 €. Qualität 35 zählt zur dritten Stufe.
+2. Beide Welten berechnen ihren Anfangswert getrennt. Nur auf der Seite mit dem höheren Zahlenwert in Cent bzw. Pfennig kann die Gewöhnung den Wert senken. Ein anfangs günstigeres oder gleich teures Angebot bleibt unverändert. Es gibt keine Aufwertung auf der anderen Seite.
+3. Die maximale Senkung ist der kleinste von drei Beträgen. Es gelten **10 % der örtlichen Importaufschläge**, der Abstand der ursprünglichen Zahlenwerte und der Abstand zum örtlichen Wert desselben Möbels ohne Importaufschläge. Bei Einzelstücken gilt die Budgetgrenze für beide örtlichen Werte. Der Einzelstückbonus ist kein Importaufschlag.
+4. Die bisherige [Gewöhnung](chaoswert.md) bestimmt den erreichten Anteil der maximalen Senkung. Der Anteil entspricht den bereits abgebauten Risikopunkten geteilt durch den ursprünglichen Beitrag dieser Warenart in der Zielwelt. Bei einem ursprünglichen Beitrag von null entfällt die Senkung. Das Spiel berechnet den gesamten Abzug jedes Mal vom Anfangswert aus und rundet ihn kaufmännisch auf Cent bzw. Pfennig.
+
+Bei Mischwaren zählt die gesamte Materialkombination. Hat die Ware in beiden Welten einen Risikobeitrag, kann sich die Kundschaft auf beiden Seiten an sie gewöhnen. Der Preisabstand kann dabei weder wachsen noch die Richtung wechseln. Auf einer Seite kann der Wert also trotz sinkendem Risiko unverändert bleiben. Einen sicheren Verkaufszeitpunkt verrät der Preisabstand allein nicht.
+
+Die Berechnung verändert weder die Qualität noch den eingetragenen Verkaufspreis. Sie wirkt auf die Kaufentscheidung im Laden, die Zahlungsbereitschaft am Wochenmarktstand und den Wertvergleich für Dumping. Unveränderte Forderungen können deshalb mit der Zeit zu weniger Verkäufen führen. Das [Truhenbeispiel](nachfrage-und-konkurrenz.md) zeigt eine solche Schwelle.
+
+Der [Regeltest](../tools/qa_values.gd) vergleicht für alle 8.800 Kombinationen aus Rezept, Materialien und Tischlerstufe die Anfangswerte mit der früheren Formel und simuliert volle Gewöhnung in beiden Welten. Im Katalog von 0.12.0 sinkt bei 5.500 Kombinationen der Wert in unserer Welt, bei 1.285 der Wert in der Fantasywelt. Für 2.015 Kombinationen bleiben beide Werte unverändert.
 
 ### Folgen des Warenangebots
 
@@ -117,7 +137,7 @@ Das Angebot von Risikowaren erhöht Chaos in der betroffenen Welt, wenn Waren zu
 
 ### Soziale Folgen der Preiswahl
 
-Wiederholte Dumpingpreise verschlechtern das Ansehen bei Händlern (E-022). Seit E-086 bis E-088 gilt: mindestens 20 % unter örtlichem Produktwert oder unter lokalen Vergleichskosten der Herstellung. Für importierte Materialien werden vergleichbare lokale Materialien bewertet; es entsteht kein Wechselkurs und die tatsächlichen Produktionskosten bleiben in ihren ursprünglichen Währungen. Händler erhöhen zuerst die Preise der benötigten lokalen Rohstoffe. Diese Reaktion ist in 0.5.0 mit Testwerten umgesetzt. Erholung und spätere Eskalation bleiben bei F-36 offen. Siehe [Reputation und Gespräche](reputation-und-gespraeche.md).
+Ein Ladenpreis gilt als Dumping, wenn er mindestens 20 % unter dem heutigen örtlichen Produktwert oder unter den lokalen Vergleichskosten liegt (E-086 bis E-088). Für importierte Zutaten zählen beim Kostenvergleich ähnliche örtliche Materialien. Die tatsächlichen Produktionskosten bleiben in ihren ursprünglichen Währungen. Wiederholte Dumpingangebote können die benötigten lokalen Rohstoffe verteuern. Nach jeweils drei fairen Öffnungstagen mit Angeboten erholt sich das [Händleransehen](reputation-und-gespraeche.md) schrittweise.
 
 ## Geerbter Warenbestand und Schulden
 

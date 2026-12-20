@@ -45,7 +45,7 @@ static func for_report(before: GameState, report: Dictionary) -> Dictionary:
 				continue
 			speaker = VOICES[world][(day + int(row.slot)) % VOICES[world].size()]
 			var source_event := "quiet" if row.slot == town_slot else event
-			remark = _shop(world, piece, row, source_event, ordinary.get(row.prototype_id, row.demand), day)
+			remark = _shop(before, world, piece, row, source_event, ordinary.get(row.prototype_id, row.demand), day)
 		if remark.is_empty() or remark.rank <= rank:
 			continue
 		rank = remark.rank
@@ -64,7 +64,17 @@ static func _foreign_material(piece: Dictionary, world: String) -> String:
 	return name
 
 
-static func _shop(world: String, piece: Dictionary, row: Dictionary, event: String, ordinary: int, day: int) -> Dictionary:
+static func _familiar_remark(before: GameState, world: String, piece: Dictionary, material: String) -> String:
+	# An imported ingredient alone need not make a piece unusual.
+	if ChaosRules.base_risk(piece, world) == 0:
+		return "%s? Das passt gut zu diesem Stück." % material
+	var key := ChaosRules.variant_key(piece)
+	if before.data.worlds[world].familiarity.get(key, {}).get("reduction", 0) > 0:
+		return "%s! Die Machart kenne ich inzwischen." % material
+	return ""
+
+
+static func _shop(before: GameState, world: String, piece: Dictionary, row: Dictionary, event: String, ordinary: int, day: int) -> Dictionary:
 	var material := _foreign_material(piece, world)
 	var variant: int = (day + int(row.slot)) % 3
 	if event == "inspection":
@@ -72,7 +82,7 @@ static func _shop(world: String, piece: Dictionary, row: Dictionary, event: Stri
 	if row.demand == 0:
 		if ordinary > 0:
 			return {"rank": 6, "line": "Gestern hätte ich noch zugegriffen. Aber was man heute so hört …"}
-		if not MarketRules.can_attract(piece, world, row.price_minor):
+		if not MarketRules.can_attract(piece, world, row.price_minor, before):
 			return {"rank": 5, "line": [
 				"Für den Preis bleibt das gute Stück hier.",
 				"So viel wollte ich heute wirklich nicht ausgeben.",
@@ -92,6 +102,9 @@ static func _shop(world: String, piece: Dictionary, row: Dictionary, event: Stri
 	if row.get("unique", false):
 		return {"rank": 4, "line": "%s an einem Einzelstück? Das kommt mit!" % material if not material.is_empty() else "Ein Einzelstück! Gut, dass ich heute vorbeigekommen bin."}
 	if not material.is_empty() and (row.demand <= sold or variant == 0):
+		var familiar := _familiar_remark(before, world, piece, material)
+		if not familiar.is_empty():
+			return {"rank": 4, "line": familiar}
 		return {"rank": 4, "line": [
 			"%s? So etwas bekommt man bei uns selten zu sehen.",
 			"%s! Wo habt ihr das aufgetrieben?",
@@ -106,7 +119,7 @@ static func _shop(world: String, piece: Dictionary, row: Dictionary, event: Stri
 			"Schon alles vergeben? Beim nächsten Mal komme ich früher."
 		][variant]}
 	var category: String = GameCatalog.RECIPES[piece.recipe_id].category
-	if row.price_minor < MarketRules.competitors(world, category)[0].price:
+	if row.price_minor < MarketRules.competitors(world, category, before)[0].price:
 		return {"rank": 3, "line": "Günstiger als bei Alltagsmöbel! Da musste ich einfach zugreifen."}
 	return {"rank": 2, "line": [
 		"Genau so eins hat uns zu Hause noch gefehlt.",
@@ -134,5 +147,6 @@ static func _stall(before: GameState, world: String, piece: Dictionary, row: Dic
 			return {"rank": 4, "line": "Endlich ein guter Platz für meine Gäste! Den Stuhl nehme ich."}
 		return {"rank": 4, "line": "Da passen all meine Stoffballen hinein. Die Truhe nehme ich!" if piece.recipe_id == "wooden_chest" else "Der Tisch ist genau richtig für meine Waren. Abgemacht!"}
 	if not material.is_empty():
-		return {"rank": 3, "line": "%s sehe ich hier selten. Ich nehme das Stück!" % material}
+		var familiar := _familiar_remark(before, world, piece, material)
+		return {"rank": 3, "line": familiar if not familiar.is_empty() else "%s sehe ich hier selten. Ich nehme das Stück!" % material}
 	return {"rank": 2, "line": "Eigentlich suchte ich etwas anderes. Bei dem Preis greife ich zu."}

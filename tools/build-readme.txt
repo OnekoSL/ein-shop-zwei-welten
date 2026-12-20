@@ -1,4 +1,4 @@
-Ein Shop, zwei Welten — Prototyp 0.11.0
+Ein Shop, zwei Welten — Prototyp 0.12.0
 
 Entpacke die komplette ZIP-Datei und starte EinShopZweiWelten.exe.
 Lass die EXE, die PCK-Datei und die Begleitdateien im selben Ordner.
@@ -61,7 +61,10 @@ verfügbar. Wochenpreise und Aufschläge ändern den Rückkaufpreis nicht.
 In der Bibliothek kannst du pro Besuch einmal kostenlos lernen und
 zusätzlich Rezepte kaufen. In der Fantasybibliothek kannst du zwischen
 Tischlern und Analyse wählen. Die Analyse zeigt dir an untersuchten
-Möbeln den Wert in beiden Welten.
+Möbeln den aktuellen Wert in beiden Welten. Bei veränderten Werten
+siehst du auch den Anfangswert. Gewöhnen sich die Leute an fremde
+Materialien, kann der Importaufschlag um bis zu zehn Prozent sinken.
+Dein Verkaufspreis bleibt stehen, bis du ihn selbst anpasst.
 
 Der Kalender und der Wochenmarkt
 --------------------------------
@@ -114,7 +117,16 @@ Werkstatt und Auslage
 Im eigenen Laden findest du „Herstellen“, „Lager“, „Auslage“ und
 „Konkurrenz“ sowie „Stammgäste“. Bei einer offenen Marktbestellung
 kommt „Auftrag“ hinzu.
-Unter „Konkurrenz“ siehst du die anderen Möbelangebote der Stadt.
+Unter „Konkurrenz“ lernst du die beiden anderen Tischlereien kennen.
+Sie beobachten, wovon du viel verkaufst. Manchmal bieten sie diese
+Möbel für einen Tag günstiger an. Gute Beziehungen mildern die Rabatte.
+Du kannst auf dem Wochenmarkt kostenlos mit beiden sprechen.
+
+Manchmal bittet dich jemand um fünf Posten Eichenholz oder Eisenholz.
+Antworte im Laden oder auf dem Wochenmarkt unter „Konkurrenz“. Zum
+regulären Wochenpreis hilfst du eurem Verhältnis. Mit Aufpreis verdienst
+du mehr als zum Wochenpreis. Das belastet euer Verhältnis ebenso wie
+eine Absage. Lässt du die Bitte offen, ändert sich nichts.
 
 Wähle ein Rezept und passende Materialien. Die Vorschau zeigt dir,
 wie Holz, Nägel und Stoff das Möbel verändern. In der Auslage kannst
@@ -154,6 +166,13 @@ Weltwahl und Stadtkarte zeigen, welche Möbel heute besonders gefragt
 sind oder weniger Käufer finden. Im Laden bekommt das erste passende
 Angebot mit Nachfrage einen Interessenten mehr oder weniger. Im
 Tagesbericht siehst du die Wirkung des Stadtereignisses.
+
+Jede Welt hat ihren eigenen Frühling, Sommer, Herbst und Winter.
+Die Jahreszeiten beginnen an Tag 1, 92, 183 und 274. Die Stadtkarte
+und der Kalender zeigen dir, wo du im Jahr stehst. Bei Waldbrand oder
+Holzknappheit kostet Holz für einen Tag zehn Prozent mehr. Bei einem
+Schneesturm kosten alle örtlichen regulären Rohstoffe fünf Prozent mehr.
+Das gilt auch für die Nachproduktion. Der Rückkaufpreis bleibt gleich.
 
 Ansehen und Unruhe
 ------------------
@@ -233,7 +252,9 @@ Ab 0.8.0 bleiben auch Erbe, Fristen und Abrechnungen erhalten.
 Bei Partien vor 0.9.0 beginnt das Geschäftsbuch mit dem nächsten
 abgeschlossenen Tag. Buchungen aus 0.9.0 und 0.10.0 bleiben erhalten.
 Der Preisvergleich beginnt mit den ersten Angeboten ab 0.11.0.
-Der nächste erfolgreiche Speichervorgang stellt auf Format 9 um.
+Bekanntschaften und offene Bitten aus 0.11.0 bleiben erhalten.
+Die Konkurrenz beginnt in älteren Partien mit neutralem Verhältnis.
+Der nächste erfolgreiche Speichervorgang stellt auf Format 10 um.
 Die Sicherung enthält dann noch die vorherige Version deiner Partie.
 
 Godot 4.7.2 Standard, Windows x86_64, Compatibility-Renderer.

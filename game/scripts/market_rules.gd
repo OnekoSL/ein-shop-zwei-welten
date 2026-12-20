@@ -2,13 +2,18 @@ class_name MarketRules
 extends RefCounted
 ## Deterministic customer allocation. Display position never breaks demand ties.
 
-static func competitors(world: String, category: String) -> Array:
+const RIVALS_ENABLED := true
+
+static func competitors(world: String, category: String, state: GameState = null) -> Array:
 	var recipe_id: String = GameCatalog.MARKET[category].recipe
 	var base: int = GameCatalog.RECIPES[recipe_id][world + "_value"]
-	return [
+	var offers := [
 		{"name": "Alltagsmöbel", "recipe_id": recipe_id, "quality": 10, "value": 10 * base, "price": 10 * base},
 		{"name": "Feine Möbel", "recipe_id": recipe_id, "quality": 30, "value": 30 * base, "price": 40 * base}
 	]
+	if state != null and RIVALS_ENABLED:
+		RivalRules.adjust(state, world, category, offers)
+	return offers
 
 static func attractiveness(offer: Dictionary, group: int, budget: int) -> float:
 	if offer.price <= 0 or offer.price > budget:
@@ -20,14 +25,14 @@ static func attractiveness(offer: Dictionary, group: int, budget: int) -> float:
 	return score * score if group == 0 else score
 
 
-static func _offer(prototype: Dictionary, world: String, price: int) -> Dictionary:
+static func _offer(prototype: Dictionary, world: String, price: int, state: GameState) -> Dictionary:
 	return {"category": GameCatalog.RECIPES[prototype.recipe_id].category,
-		"quality": prototype.quality, "value": TradeRules.value(prototype, world), "price": price}
+		"quality": prototype.quality, "value": TradeRules.value(prototype, world, state), "price": price}
 
 
-static func can_attract(prototype: Dictionary, world: String, price: int) -> bool:
+static func can_attract(prototype: Dictionary, world: String, price: int, state: GameState = null) -> bool:
 	# A zero allocation alone does not mean the price ruled out every buyer.
-	var offer := _offer(prototype, world, price)
+	var offer := _offer(prototype, world, price, state)
 	var budgets: Array = GameCatalog.MARKET[offer.category][world]
 	for group in budgets.size():
 		if attractiveness(offer, group, budgets[group]) > 0.0:
@@ -64,25 +69,25 @@ static func demand(state: GameState, world: String) -> Dictionary:
 			continue
 		var prototype: Dictionary = state.data.prototypes[slot.prototype_id]
 		result[slot.prototype_id] = 0
-		var offer := _offer(prototype, world, slot.price_minor)
+		var offer := _offer(prototype, world, slot.price_minor, state)
 		offer.id = slot.prototype_id
 		offer.order = prototype.created_order
 		if TradeRules.is_unique(prototype):
 			# Collectors assess a single piece separately. A cheap one-off cannot
 			# attract extra buyers to the shop's repeatable furniture lines.
-			_assign_buyers(result, world, offer.category, [offer])
+			_assign_buyers(result, world, offer.category, [offer], state)
 		else:
 			offers.append(offer)
 	offers.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.order < b.order)
 	for category in GameCatalog.MARKET:
 		var own: Array = offers.filter(func(offer: Dictionary) -> bool: return offer.category == category)
 		if not own.is_empty():
-			_assign_buyers(result, world, category, own)
+			_assign_buyers(result, world, category, own, state)
 	return result
 
-static func _assign_buyers(result: Dictionary, world: String, category: String, own: Array) -> void:
+static func _assign_buyers(result: Dictionary, world: String, category: String, own: Array, state: GameState) -> void:
 	var market: Dictionary = GameCatalog.MARKET[category]
-	var rivals := competitors(world, category)
+	var rivals := competitors(world, category, state)
 	for group in range(3):
 		var weights: Array = []
 		var best := 0.0

@@ -3,13 +3,18 @@ extends Control
 
 signal location_selected(id: String)
 
-const REAL := preload("res://assets/stadt-alltag.png")
-const FANTASY := preload("res://assets/stadt-magie.png")
+const MAPS := {
+	"real": ["stadt-alltag-fruehling", "stadt-alltag", "stadt-alltag-herbst", "stadt-alltag-winter"],
+	"fantasy": ["stadt-magie", "stadt-magie-sommer", "stadt-magie-herbst", "stadt-magie-winter"]
+}
+const LIGHTS := [Color("ffe2ee"), Color("fff6ad"), Color("ffbb50"), Color.WHITE]
 # Doorsteps in the two paintings, in GameState.LOCATIONS order.
 const TOWN := [Vector2(0.21, 0.35), Vector2(0.50, 0.35), Vector2(0.80, 0.35), Vector2(0.28, 0.87), Vector2(0.73, 0.87)]
 const MAGIC := [Vector2(0.19, 0.35), Vector2(0.49, 0.35), Vector2(0.80, 0.35), Vector2(0.30, 0.88), Vector2(0.74, 0.88)]
 
 var fantasy := false
+var day := 1
+var _background: Texture2D
 var unrest := 0
 var selected := ""
 var _buttons: Array[Button] = []
@@ -18,11 +23,13 @@ var _elapsed := 0.0
 var _painting := Rect2()
 
 
-static func texture_for(world: String) -> Texture2D:
-	return FANTASY if world == "fantasy" else REAL
+static func texture_for(world: String, date: int = 1) -> Texture2D:
+	return load("res://assets/%s.png" % MAPS[world][Seasons.index(date)])
 
 
 func _ready() -> void:
+	_background = texture_for("fantasy" if fantasy else "real", day)
+	texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	custom_minimum_size = Vector2(0, 280)
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -104,18 +111,22 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	draw_texture_rect(FANTASY if fantasy else REAL, _painting, false)
+	draw_texture_rect(_background, _painting, false)
 	var storm := unrest > ChaosRules.ATTENTION_MAX
+	var season := Seasons.index(day)
+	var drift := -0.022 if storm or season == Seasons.SUMMER else 0.045
 	if storm:
 		draw_rect(_painting, Color(0.15, 0.06, 0.23, 0.39 if unrest > 70 else 0.23))
 	# Keep ambient movement independent of the simulation's random sequence.
 	for i in (38 if storm else 24):
 		var t := _elapsed * (1.0 + 0.1 * (i % 5))
 		var pos := _painting.position + _painting.size * Vector2(fposmod(i * 0.38197 + t * (0.045 if storm else 0.008), 1.0),
-			fposmod(i * 0.14217 - t * 0.022 + 0.016 * sin(t + i), 1.0))
-		var light := Color("ff9751") if storm else Color("fff6ad")
+			fposmod(i * 0.14217 + t * drift + 0.016 * sin(t + i), 1.0))
+		var light: Color = Color("ff9751") if storm else LIGHTS[season]
 		light.a = 0.52 + 0.38 * sin(t * 2 + i)
 		if storm:
 			draw_line(pos, pos + Vector2(6, -3), light, 2, true)
+		elif season in [Seasons.SPRING, Seasons.AUTUMN]:
+			draw_line(pos, pos + Vector2(4, 2 * sin(t + i)), light, 2.5, true)
 		else:
 			draw_circle(pos, 1.7, light, true, -1.0, true)

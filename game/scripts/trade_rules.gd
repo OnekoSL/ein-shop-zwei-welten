@@ -2,6 +2,9 @@ class_name TradeRules
 extends RefCounted
 ## Pure calculations. Settlement works on a copy, never on the live session.
 
+const FAMILIARITY_ENABLED := true
+const MAX_IMPORT_DECAY_PERCENT := 10
+
 static func is_unique(prototype: Dictionary) -> bool:
 	for id in prototype.get("material_ids", []):
 		if GameCatalog.is_exotic(id):
@@ -19,18 +22,43 @@ static func limit(prototype: Dictionary) -> int:
 		return 1
 	return maxi(1, floori(GameCatalog.RECIPES[prototype.recipe_id].basis / maxf(1.0, prototype.quality)))
 
-static func value(prototype: Dictionary, world: String) -> int:
-	var amount: float = prototype.quality * GameCatalog.RECIPES[prototype.recipe_id][world + "_value"]
+static func value(prototype: Dictionary, world: String, state: GameState = null) -> int:
+	var recipe: Dictionary = GameCatalog.RECIPES[prototype.recipe_id]
+	var amount: float = prototype.quality * recipe[world + "_value"]
+	var base := roundi(amount)
 	for id in prototype.material_ids:
 		var item := GameCatalog.material(id)
 		if item.world != world:
 			var tier: int = int(item.quality) / 10
 			amount += tier * 500 if world == "fantasy" else (tier - 1) * 1000
+	# Keep legacy fractional qualities and the original rounding order intact.
+	var initial := roundi(amount)
+	var premium := initial - base
 	if is_unique(prototype):
-		# One premium per piece, capped at the local collector's budget.
-		var category: String = GameCatalog.RECIPES[prototype.recipe_id].category
-		return mini(roundi(amount) + 1200, GameCatalog.MARKET[category][world][2])
-	return roundi(amount)
+		# A unique piece keeps its local collector bonus even when familiar.
+		var cap: int = GameCatalog.MARKET[recipe.category][world][2]
+		base = mini(base + 1200, cap)
+		initial = mini(initial + 1200, cap)
+	if state == null or not FAMILIARITY_ENABLED or initial == base:
+		return initial
+	var key := ChaosRules.variant_key(prototype)
+	var progress: int = state.data.worlds[world].familiarity.get(key, {}).get("reduction", 0)
+	if progress == 0:
+		return initial
+	var steps := ChaosRules.base_risk(prototype, world)
+	if steps == 0:
+		return initial
+	# Compare the two original price labels only to guard against a wider gap.
+	# No conversion, no increase on the cheaper side, no circular dependency.
+	var other := value(prototype, "fantasy" if world == "real" else "real")
+	var room := maxi(0, initial - maxi(base, other))
+	var decay := mini(room, roundi(premium * MAX_IMPORT_DECAY_PERCENT / 100.0))
+	return initial - roundi(decay * mini(progress, steps) / float(steps))
+
+static func value_trend(prototype: Dictionary, world: String, state: GameState) -> Dictionary:
+	var initial := value(prototype, world)
+	var current := value(prototype, world, state)
+	return {"initial": initial, "current": current, "change": current - initial}
 
 static func costs(prototype: Dictionary, state: GameState) -> Dictionary:
 	var result := {"eur_cent": 0, "fantasy_pfennig": 0}

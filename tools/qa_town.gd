@@ -84,6 +84,7 @@ func _test_session(world: String) -> void:
 	old.format_version = 8
 	for place in old.worlds.values():
 		place.erase("regulars")
+		place.erase("rivals")
 	var migrated := GameState.decode(JSON.parse_string(JSON.stringify(old)))
 	_check(migrated.state != null and migrated.state.data == fixture.data, "Format 8 preserves calendar, wallets, display and seed " + world)
 	var session := GameSession.new(SaveService.new(directory.path_join(world)))
@@ -94,7 +95,7 @@ func _test_session(world: String) -> void:
 	var before: int = MarketRules.demand(session.state, world)[chair]
 	_check(session.choose_world(world, true) and session.end_round() and session.finish_event(), "Direct shop route " + world)
 	var summary: Dictionary = session.state.data.last_summary
-	_check(summary.town == {"id": "feast", "slot": 1} and summary.sales[0].demand == before + 1 and summary.sales[0].prototype_sold, "No extra copy when unfunded " + world)
+	_check(summary.town == {"id": "feast", "slot": 1, "seasonal": true} and summary.sales[0].demand == before + 1 and summary.sales[0].prototype_sold, "No extra copy when unfunded " + world)
 	_check(session.continue_game().is_empty() and session.state.data.last_summary == summary, "Report round-trip " + world)
 	var broken := session.state.data.duplicate(true)
 	broken.last_summary.town.id = "repair"

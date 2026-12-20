@@ -2,7 +2,7 @@ class_name GameState
 extends RefCounted
 ## Serializable domain data. UI nodes and the unfinished day never enter a save.
 
-const FORMAT_VERSION := 9
+const FORMAT_VERSION := 10
 const WORLDS := ["real", "fantasy"]
 const LOCATIONS := ["shop", "smith", "sawmill", "tailor", "library"]
 const MAX_VALUE := 1_000_000_000_000
@@ -32,6 +32,7 @@ func _init() -> void:
 		world.order = {}
 		world.fair_days = 0
 		world.regulars = RegularCustomers.initial()
+		world.rivals = RivalRules.initial()
 
 
 func copy() -> GameState:
@@ -192,6 +193,10 @@ static func validate(value: Variant, source_version: int = FORMAT_VERSION) -> St
 				var invalid := RegularCustomers.validate(world, world_id, not value.inheritance.is_empty(), value.recipes)
 				if not invalid.is_empty():
 					return invalid
+			if source_version >= 10:
+				var rival_error := RivalRules.validate(world, world_id)
+				if not rival_error.is_empty():
+					return rival_error
 	var summary: Dictionary = value.last_summary
 	if not summary.is_empty():
 		var weekly: bool = source_version >= 8 and summary.get("location_id") == "weekly"
@@ -205,6 +210,8 @@ static func validate(value: Variant, source_version: int = FORMAT_VERSION) -> St
 			var report_error := _validate_report(summary, source_version)
 			if not report_error.is_empty():
 				return report_error
+		if source_version >= 10 and not RivalRules.valid_report(summary, value.event_seed):
+			return "Die Angaben zur Aushilfe stimmen nicht mit der Abrechnung überein."
 		if weekly or summary.has("weekly"):
 			if source_version < 8 or not summary.has("transactions") or not WeeklyMarket.valid_report(summary, value):
 				return "Der Bericht zum Wochenmarkt ist ungültig."
@@ -251,7 +258,8 @@ static func _valid_visitors(report: Dictionary, event_seed: int) -> bool:
 	if report.has("town"):
 		var town: Variant = report.town
 		if not town is Dictionary or not town.get("id") in TownEvents.NEWS or not is_integer(town.get("slot")) or town.slot > 3 \
-				or town.id != TownEvents.draw(event_seed, report.world_id, report.day) or (town.slot > 0 and report.location_id != "shop"):
+				or not town.get("seasonal", false) is bool or town.id != TownEvents.draw(event_seed, report.world_id, report.day, town.get("seasonal", false)) \
+				or (town.slot > 0 and report.location_id != "shop"):
 			return false
 	if report.has("reaction"):
 		var reaction: Variant = report.reaction
@@ -319,6 +327,9 @@ static func _validate_report(report: Dictionary, source_version: int) -> String:
 			elif entry.kind == "regular_delivery":
 				if source_version < 9 or not report.location_id in ["shop", "weekly"]:
 					return "Die persönliche Lieferung ist ungültig."
+			elif entry.kind == "rival_supply":
+				if source_version < 10 or not report.location_id in ["shop", "weekly"]:
+					return "Die Aushilfe ist ungültig."
 			elif source_version < 8 or not entry.kind in WeeklyMarket.TRANSACTION_NAMES or not report.has("weekly"):
 				return "Eine Marktbuchung im Handelsbericht ist ungültig."
 	for entry in report.sales:
@@ -408,6 +419,10 @@ static func decode(value: Variant) -> Dictionary:
 		migrated.format_version = FORMAT_VERSION
 		for world in migrated.worlds.values():
 			world["regulars"] = RegularCustomers.initial()
+	if source_version < 10:
+		migrated.format_version = FORMAT_VERSION
+		for world in migrated.worlds.values():
+			world["rivals"] = RivalRules.initial()
 	error = validate(migrated)
 	if not error.is_empty():
 		return {"state": null, "error": error}
@@ -431,6 +446,9 @@ static func _from_validated(value: Dictionary) -> GameState:
 		result.data.skills[key] = int(result.data.skills[key])
 	for world in result.data.worlds.values():
 		world.day = int(world.day)
+		# Relationship levels can also be negative, unlike ordinary money fields.
+		for i in world.rivals.relations.size():
+			world.rivals.relations[i] = int(world.rivals.relations[i])
 		world.price_week = int(world.price_week)
 		for material_id in world.prices:
 			world.prices[material_id] = int(world.prices[material_id])

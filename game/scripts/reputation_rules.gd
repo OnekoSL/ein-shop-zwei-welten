@@ -37,7 +37,7 @@ static func comparison_cost(prototype: Dictionary, state: GameState, world: Stri
 	return total
 
 static func assessment(prototype: Dictionary, price: int, state: GameState, world: String) -> Dictionary:
-	var worth := TradeRules.value(prototype, world)
+	var worth := TradeRules.value(prototype, world, state)
 	var cost := comparison_cost(prototype, state, world)
 	# Inclusive 20% discount, strict under-cost check; exact minor-unit arithmetic.
 	return {"product_value": worth, "comparison_cost": cost,

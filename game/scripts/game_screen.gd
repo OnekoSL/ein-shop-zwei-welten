@@ -149,14 +149,16 @@ func _world_card(row: Control, id: String, status: String) -> VBoxContainer:
 	var banner := TextureRect.new()
 	banner.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	banner.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	banner.texture = CityMap.texture_for(id)
+	var today: int = state.data.worlds[id].day
+	var closed: bool = not state.data.inheritance.is_empty() and today >= InheritanceRules.DUE_DAY
+	banner.texture = CityMap.texture_for(id, Seasons.YEAR if closed else today)
+	banner.texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	banner.custom_minimum_size.y = 125
 	banner.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	banner.clip_contents = true
 	card.add_child(banner)
-	var today: int = state.data.worlds[id].day
-	if state.data.inheritance.is_empty() or today < InheritanceRules.DUE_DAY:
+	if not closed:
 		var badge := PanelContainer.new()
 		var frame := StyleBoxFlat.new()
 		frame.bg_color = Color("ffdb88") if WeeklyMarket.is_open(today) else Color("fff5dcf5")
@@ -184,11 +186,29 @@ func _world_card(row: Control, id: String, status: String) -> VBoxContainer:
 	var name_label := UiHelpers.label(heading, UiHelpers.WORLD_NAMES[id], 25)
 	name_label.add_theme_color_override("font_color", Color("fff7e2"))
 	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var day_label := UiHelpers.label(heading, status, 21)
+	var day_label := UiHelpers.label(heading, status if closed else Seasons.name_for(today) + "  ·  " + status, 21)
 	day_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	day_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	day_label.add_theme_color_override("font_color", Color("ffdb88"))
 	return card
+
+
+func _rival_notice(parent: Control, id: String, on_map: bool = false) -> void:
+	var request := RivalRules.decision(state, id)
+	var text := ""
+	if not request.is_empty():
+		text = "%s braucht %d Posten %s" % [request.name, request.quantity, GameCatalog.name_for(request.material_id)]
+		if on_map:
+			var place := "Im Laden oder am Markt" if WeeklyMarket.is_open(state.data.worlds[id].day) else "Im Laden"
+			text += " · " + place + " unter „Konkurrenz“ antworten."
+	else:
+		var sale := RivalRules.promotion(state, id)
+		if not sale.is_empty():
+			text = "%s gibt heute %d %% Rabatt auf %s" % [sale.name, sale.percent, GameCatalog.CATEGORY_NAMES[sale.category]]
+	if not text.is_empty():
+		var line := UiHelpers.label(parent, text, 18)
+		line.name = "RivalNotice_" + id
+		line.add_theme_color_override("font_color", MarketCalendar.PURPLE if id == "fantasy" else MarketCalendar.GREEN)
 
 
 func _world_selection() -> void:
@@ -228,9 +248,13 @@ func _world_selection() -> void:
 				var headline := UiHelpers.label(card, TownEvents.headline(news, id), 18)
 				headline.name = "News_" + id
 				headline.tooltip_text = TownEvents.description(news, id)
+				if news in TownEvents.SURCHARGE:
+					var goods: String = GameCatalog.CATEGORY_NAMES[TownEvents.NEWS[news][0]]
+					headline.text = "%s · %s weniger gefragt · %s" % [TownEvents.title(news, id), goods, TownEvents.price_note(news)]
 			var regular: Dictionary = state.data.worlds[id].regulars.order
 			if not regular.is_empty():
 				UiHelpers.label(card, "Stammgast   ·   %s bis Tag %d" % [GameCatalog.name_for(regular.recipe_id), regular.due], 18)
+			_rival_notice(card, id)
 		var actions := HBoxContainer.new()
 		actions.add_theme_constant_override("separation", 12)
 		card.add_child(actions)
@@ -288,14 +312,16 @@ func _city_map() -> void:
 	%Heading.text = UiHelpers.WORLD_NAMES[world_id]
 	var columns := _reading_columns()
 	var today: int = state.data.worlds[world_id].day
-	UiHelpers.label(columns.sidebar, "Tag %d" % today, 22, true)
+	UiHelpers.label(columns.sidebar, "%s · Tag %d" % [Seasons.name_for(today), today], 22, true)
 	var news := TownEvents.today(state, world_id)
 	if not news.is_empty():
 		UiHelpers.label(columns.body, TownEvents.headline(news, world_id), 21)
 		UiHelpers.label(columns.body, TownEvents.description(news, world_id), 18, true)
+	_rival_notice(columns.body, world_id, true)
 	_selection_label = UiHelpers.label(columns.sidebar, "Wähle einen Ort für deinen heutigen Besuch.", 20, true)
 	var map := CityMap.new()
 	map.name = "CityMap"
+	map.day = today
 	map.fantasy = world_id == "fantasy"
 	map.unrest = state.data.worlds[world_id].chaos
 	map.location_selected.connect(_select_location)
@@ -575,6 +601,11 @@ func _summary() -> void:
 		var news: String = last.town.id
 		UiHelpers.label(body, TownEvents.title(news, last.world_id) + "   ·   " + TownEvents.description(news, last.world_id), 20)
 		UiHelpers.label(body, TownEvents.outcome(news, last.town.slot, last.location_id), 18, true)
+	if last.has("rival"):
+		var rival: Dictionary = last.rival
+		var message := "Bitte abgelehnt" if not rival.amount else "%d × %s für %s" % [rival.quantity, GameCatalog.name_for(rival.material_id), UiHelpers.money(rival.amount, last.world_id == "fantasy")]
+		UiHelpers.label(body, rival.name + "   ·   " + message, 20).name = "RivalOutcome"
+		UiHelpers.label(body, "„%s“" % rival.story, 18, true)
 	if last.has("event_id") and (last.event_id != "quiet" or not last.has("town")):
 		UiHelpers.label(body, "Ereignis: " + ChaosRules.EVENTS[last.event_id].title, 20)
 		if last.location_id == "shop" and last.event_id != "quiet":

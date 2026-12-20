@@ -132,6 +132,11 @@ func _run() -> void:
 	root.add_child(app)
 	session = app.get("session")
 	await _settle()
+	if "--seasons-only" in OS.get_cmdline_user_args():
+		await _seasons_flow()
+		_save_report()
+		quit(0 if failures.is_empty() else 1)
+		return
 	if "--guests-only" in OS.get_cmdline_user_args():
 		await _guest_flow()
 		_save_report()
@@ -379,6 +384,7 @@ func _run() -> void:
 		_check(session.state.data.worlds[world].day == 2 and session.state.data.ledger.entries.size() == (1 if world == "real" else 2), "Each quick visit consumes one day")
 	await _weekly_flow()
 	await _guest_flow()
+	await _seasons_flow()
 	await _chaos_events()
 	await _merchant_conversations()
 	await _dumping_flow()
@@ -908,6 +914,93 @@ func _trade_flow() -> void:
 			await _press("DialogAccept")
 			await _press("ContinueButton")
 	await _press("BackButton")
+
+func _seasons_flow() -> void:
+	await _resize(Vector2i(1280, 720))
+	for world in GameState.WORLDS:
+		var magic: bool = world == "fantasy"
+		for i in 4:
+			var fixture := InheritanceRules.start("normal")
+			fixture.data.inheritance.letter_read = true
+			var day: int = [7, 126, 223, 321][i]
+			var tag: String = world + "-" + str(i)
+			var local: Dictionary = fixture.data.worlds[world]
+			local.day = day
+			fixture.data.worlds[InheritanceRules.other(world)].day = 365 - day
+			fixture.data.money = {"eur_cent": 34000, "fantasy_pfennig": 28500}
+			fixture.data.inventory.materials[RivalRules.MATERIAL[world]] = 5
+			if i == 0:
+				if not magic:
+					fixture.data.inventory.prototype_ids.erase("p000001")
+					local.display[0] = {"prototype_id": "p000001", "price_minor": 2000}
+				for initial in 10000:
+					fixture.data.event_seed = initial
+					if not RivalRules.decision(fixture, world).is_empty() and TownEvents.today(fixture, world) == "feast":
+						break
+			else:
+				fixture.data.event_seed = 10
+			if i == 2:
+				var piece: Dictionary = fixture.data.prototypes.p000001
+				piece.material_ids = ["pine", "rune_nails"]
+				piece.quality = TradeRules.quality(piece.material_ids, 1)
+				piece.analyzed = true
+				fixture.data.skills.analysis = 1
+				fixture.data.worlds.real.familiarity[ChaosRules.variant_key(piece)] = {"streak": 0, "reduction": ChaosRules.base_risk(piece, "real")}
+			_check(saves.save_game(fixture).is_empty(), "Save " + tag)
+			app.call("_show_main_menu")
+			await _settle()
+			await _press("ContinueButton")
+			_check(_texts().contains(Seasons.name_for(day)), tag + " before entering")
+			_layout("worlds-" + tag)
+			if i == 3:
+				await _capture("seasons-" + tag)
+				await _press("CalendarButton")
+				_layout("calendar-" + tag)
+				_check(_texts().contains("274–365") and _texts().contains("1–91"), tag + " season strip")
+				await _capture("calendar-" + tag)
+				await _press("CloseReading")
+			await _press("FantasyWorldButton" if magic else "RealWorldButton")
+			var map := app.find_child("CityMap", true, false) as CityMap
+			_check(map.day == day and map._background == CityMap.texture_for(world, day), "Painting " + tag)
+			_layout("city-" + tag)
+			await _capture("city-" + tag)
+			if i == 0 and magic:
+				await _press("Map_weekly")
+			else:
+				await _press("Map_shop")
+			await _press("EnterButton")
+			if i == 0:
+				await _press("Tab_Markt")
+				_check(app.find_child("RivalStory", true, false) != null, "Decision " + tag)
+				_layout("request-" + world)
+				await _capture("request-" + world)
+				await _press("RivalChoice_fair")
+				_check(app.find_child("RivalReply", true, false) != null and not _button("RivalChoice_fair"), "Answer once " + tag)
+				_layout("reply-" + world)
+				if magic:
+					await _press("RivalTalk_0")
+					_check(_button("RivalTalk_0").disabled and not session.state.data.weekly.rented, "Free conversation " + tag)
+					await _capture("talk-" + world)
+				await _show_daily_report()
+				_check(app.find_child("RivalOutcome", true, false) != null and session.state.data.last_summary.rival.choice == "fair", "Rival report " + tag)
+				await _press("NextRoundButton")
+				if not magic:
+					_check(app.find_child("RivalNotice_real", true, false) != null, "Day 8 promotion announced")
+					await _press("QuickShop_real")
+					await _press("Tab_Markt")
+					_check(app.find_child("RivalPromotion", true, false) != null, "Reduced local offer")
+					_layout("sale-" + tag)
+					await _capture("rival-sale")
+					await _finish_day()
+			else:
+				if i == 2:
+					await _press("Tab_Lager")
+					_check(app.find_child("ValueTrend", true, false) != null and _texts().contains("58,00 €") and _texts().contains("60,00 €"), "Value comparison " + tag)
+					_layout("analysis-" + tag)
+					await _capture("analysis-" + world)
+				await _finish_day()
+			await _press("BackButton")
+
 
 func _guest_flow() -> void:
 	for world in GameState.WORLDS:

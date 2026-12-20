@@ -109,7 +109,7 @@ func choose_world(id: String, quick_shop: bool = false) -> bool:
 	world_id = id
 	var week: int = (int(state.data.worlds[id].day) - 1) / 7
 	state.data.worlds[id].price_week = week
-	state.data.worlds[id].prices = ReputationRules.prices(state, id, week)
+	state.data.worlds[id].prices = TownEvents.prices(TownEvents.today(state, id), ReputationRules.prices(state, id, week))
 	if quick_shop:
 		location_id = "shop"
 		phase = Phase.VISIT
@@ -169,7 +169,7 @@ func end_round() -> bool:
 	# Supplier responses affect future price publication, never today's financing.
 	var dumping := ReputationRules.apply_response(state, _pending, world_id, location_id)
 	var transactions := _transactions.duplicate(true)
-	var weekly := WeeklyMarket.settle(_pending, world_id, transactions, _delivered)
+	var weekly := WeeklyMarket.settle(_pending, world_id, transactions, _delivered, state)
 	# A sold last prototype interrupts exposure, but today's completed learning stays.
 	ChaosRules.reset_absent_streaks(_pending, world_id)
 	_pending.data.last_summary = {"world_id": world_id, "location_id": location_id, "day": state.data.worlds[world_id].day,
@@ -180,7 +180,13 @@ func end_round() -> bool:
 		_pending.data.last_summary.weekly = weekly
 	var report: Dictionary = _pending.data.last_summary
 	if not news.is_empty():
-		report.town = {"id": news, "slot": affected_slot}
+		report.town = {"id": news, "slot": affected_slot, "seasonal": TownEvents.SEASONS_ENABLED}
+	if news in TownEvents.SURCHARGE:
+		# The surcharge ends tonight, including for imports bought by the other shop.
+		_pending.data.worlds[world_id].prices = ReputationRules.prices(state, world_id, state.data.worlds[world_id].price_week)
+	var rival := RivalRules.close_day(_pending, world_id)
+	if not rival.is_empty():
+		report.rival = rival
 	var regular := RegularCustomers.close_day(_pending, world_id)
 	if not regular.is_empty():
 		report.regular = regular
@@ -526,3 +532,23 @@ func deliver_regular(id: String) -> bool:
 	var label: String = guest.name + " · " + GameCatalog.name_for(guest.recipe_id)
 	_transactions.append({"kind": "regular_delivery", "label": label, "currency": GameCatalog.currency(world_id), "amount": amount})
 	return _accept("%s hat dir %s bezahlt." % [guest.name, UiHelpers.money(amount, world_id == "fantasy")])
+
+
+func talk_rival(index: int) -> bool:
+	if not _at("weekly") or not RivalRules.talk(state, world_id, index):
+		return false
+	return _accept("Ihr habt euch auf dem Wochenmarkt unterhalten.")
+
+
+func answer_rival(choice: String) -> bool:
+	if not (_at("shop") or _at("weekly")):
+		return false
+	var request := RivalRules.decision(state, world_id)
+	if not RivalRules.answer(state, world_id, choice):
+		return _reject("Diese Aushilfe ist nicht möglich. Prüfe deinen Vorrat und die Anfrage.")
+	if choice == "decline":
+		return _accept("Du hast die Bitte abgelehnt.")
+	var amount: int = request.amount if choice == "fair" else request.premium
+	var label := "%s · %d × %s" % [request.name, request.quantity, GameCatalog.name_for(request.material_id)]
+	_transactions.append({"kind": "rival_supply", "label": label, "currency": GameCatalog.currency(world_id), "amount": amount})
+	return _accept("Holz übergeben. Du erhältst " + UiHelpers.money(amount, world_id == "fantasy") + ".")

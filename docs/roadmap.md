@@ -3,13 +3,20 @@
 **Stand 20. Dezember 2026**
 
 **Bestätigt:** Godot als Engine, zunächst ein PC-Spiel (E-046); erster Build mit Godot 4.7.2 Standard, GDScript und Windows x86_64 (E-069).  
-**Stand 0.11.0.** Die Meilensteine 1 bis 3, 5 und 6 sind spielbar. Aus Meilenstein 4 sind die ersten Entscheidungen, Händlerreaktionen und eine langsame Erholung des Ansehens umgesetzt. Offen bleiben die Preisangleichung durch Gewöhnung, weitere Ereignisse und die endgültige Balance. Der [Prüfstand](entwicklung.md) beschreibt die bisherigen Tests.
+**Stand 0.12.0.** Die Meilensteine 1 bis 6 sind spielbar. Meilenstein 4 umfasst jetzt die Preisangleichung durch Gewöhnung, die Konkurrenz und Entscheidungen bei Lieferengpässen. Für Meilenstein 7 fehlen vor allem Rückmeldungen von Spielern. Der [Prüfstand](entwicklung.md) beschreibt die bisherigen Tests.
 
 Das erste Ziel ist eine spielbare Fassung, in der der Spieler in beiden Welten Materialien beschafft, Produkte herstellt, Angebote vorbereitet und die wirtschaftlichen sowie gesellschaftlichen Folgen erlebt. Dafür wird zunächst eine Tischlerei umgesetzt. Das bereits ausgearbeitete Beispiel „Stuhl = Holz + Nägel“ erlaubt es, Materialwahl, Qualität, Preis, Tagesabsatz und Chaos gemeinsam zu prüfen. Der Einstieg und die Spielenden wurden vorgezogen. Wochenmarkt und Einzelstücke sind seit 0.10.0 spielbar.
 
 Die bestätigten Regeln aus [Entscheidungen](entscheidungen.md) gelten als Grundlage. Offene Regeln werden vor dem jeweils abhängigen Arbeitsschritt konkretisiert. Vorläufige Formeln und Testwerte bleiben als solche gekennzeichnet und werden erst nach Bestätigung als verbindliche Festlegungen übernommen.
 
-## Neu in 0.11.0
+## Neu in 0.12.0
+
+- [Vier konkurrierende Tischlereien](konkurrenz.md) reagieren auf erfolgreiche Produkte. Auf dem Markt kann man ins Gespräch kommen. Bei einer Bitte um Holz stehen Wochenpreis, Aufpreis und Absage zur Wahl.
+- Die Analyse zeigt Veränderungen des [Importaufschlags](handel-und-waehrungen.md). Gewinn und Nachfrage können sich verändern, auch wenn der Spieler denselben Verkaufspreis beibehält.
+- [Acht Stadtbilder](bildgestaltung-jahreszeiten.md) und örtliche Ereignisse folgen den beiden unabhängigen Jahreszeitenkalendern.
+- Speicherformat 10 übernimmt die Formate 1 bis 9. Die [Balanceprüfung](gewinnobergrenze.md) vergleicht auch die bisherige Handelsweise mit dem neuen Plan und prüft Entscheidungen zur Konkurrenz.
+
+## Seit 0.11.0
 
 - Oskar, Mina, Tarek, Nela, Kuno und Yuna besuchen den Laden und den gemieteten Stand. [Persönliche Bitten](spielablauf.md#freiwilliger-besuch-von-stammgästen) mit Holzwünschen und je drei Kapiteln erzählen ihre Geschichten. Im Laden kann man die Figuren anklicken.
 - Zufällige Stadtereignisse wirken unabhängig vom Chaos auf die Nachfrage. Kundenstimmen erklären einzelne Verkaufsergebnisse. Das Geschäftsbuch zeigt Stückpreise, Absatz und den verbleibenden Tagesbedarf.
@@ -150,7 +157,7 @@ Der [Rohstoffverkauf](handel-und-waehrungen.md) mit 50 % Abschlag ist bestätigt
 
 **Fertig, wenn:** Ein sicheres und ein auffälliges Angebot in der Zielwelt unterschiedliche Folgen auslösen. Eine Risikoware kann bei null Verkäufen Chaos verursachen. Wiederholtes Dumping verändert Reputation nach der festgelegten Regel. Gewöhnung verkleinert die vergleichbare Preisdifferenz. Der Spieler erlebt Folgen über Ereignisse und Gespräche; die Zahlenwerte des Chaos bleiben geheim.
 
-**Verbleibende Klärung:** F-14, F-17, F-27, F-31 und F-36 für Gespräche, Preisangleichung, Ereignisentscheidungen und Reputation. F-16 ist für den Chaos-Test aus 0.6.0 beantwortet, einschließlich langsamer Erholung bei niedrigerem Angebot. Eine automatische Kopplung von Reputation und Chaos bleibt offen.
+**Verbleibende Klärung:** F-14, F-17, F-27, F-31 und F-36 für die Verständlichkeit der Reaktionen, weitere Ereignisentscheidungen und Reputation. Die Preisangleichung aus E-023 ist seit 0.12.0 spielbar. F-16 ist für den Chaos-Test aus 0.6.0 beantwortet, einschließlich langsamer Erholung bei niedrigerem Angebot. Eine automatische Kopplung von Reputation und Chaos bleibt offen.
 
 ### Meilenstein 5 Wochenmarkt und Einzelstücke ergänzen
 
@@ -223,14 +230,14 @@ Menüs lassen sich mit Control-Nodes und Containern aufbauen. Das Speichersystem
 | Punkt | Stand |
 | --- | --- |
 | Engine und Plattformfamilie | Godot 4.7.2 Standard, Windows x86_64, GDScript, Compatibility |
-| Roadmap | Stand 0.11.0 |
+| Roadmap | Stand 0.12.0 |
 | Erster Umfang und technische Aufteilung | 18 reguläre und acht exotische Materialien, vier Rezepte, Bibliothek und Handel in beiden Welten |
 | Meilenstein 0 | Regelgrundlage für den ersten Handelsablauf festgelegt; endgültige Balance bleibt offen |
 | Meilenstein 1 Umsetzung | Grundprojekt und Windows-Testbuild 0.1.0 umgesetzt und abgenommen; Prüfstand in der Entwicklungsanleitung |
 | Meilenstein 2 Regelgrundlage | Weltwahl und gemeinsamer Fähigkeits- und Rezeptstand bestätigt; Aufgaben und Abnahme konkretisiert |
 | Meilenstein 2 Umsetzung | Tagesablauf, zwei Welten und Spielstände in 0.2.0 umgesetzt und abgenommen; Prüfstand in der Entwicklungsanleitung |
 | Meilenstein 3 Umsetzung | Handelsablauf seit 0.3.0, Rohstoffverkauf und erweiterter Tagesbericht seit 0.7.1. In 0.9.0 folgen der direkte Ladenbesuch, das Geschäftsbuch und der kompakte Tagesbericht. |
-| Meilenstein 4 Umsetzung | Die Versionen 0.4.0 bis 0.6.0 führen Chaos, Gewöhnung, Ereignisse, Dumping und erste Gespräche ein. Version 0.9.0 ergänzt sechs Händlerpersönlichkeiten, Gesprächsverzweigungen und sichtbare Unruhe. Mit 0.10.0 folgen Erholung des Ansehens und Entscheidungen bei Aufträgen. Seit 0.11.0 folgen Stadtgeschehen, Stammgäste und Kundenreaktionen. Die Preisangleichung bleibt offen. |
+| Meilenstein 4 Umsetzung | Die Versionen 0.4.0 bis 0.6.0 führen Chaos, Gewöhnung, Ereignisse, Dumping und erste Gespräche ein. Version 0.9.0 ergänzt sechs Händlerpersönlichkeiten, Gesprächsverzweigungen und sichtbare Unruhe. Mit 0.10.0 folgen Erholung des Ansehens und Entscheidungen bei Aufträgen. Seit 0.11.0 folgen Stadtgeschehen, Stammgäste und Kundenreaktionen. Seit 0.12.0 gibt es eine Preisangleichung durch Gewöhnung, Jahreszeiten, Rabattaktionen und Bitten um Holz. |
 | Meilenstein 5 Umsetzung | Wochenmarkt, Einzelstücke, eigener Stand und Aufträge sind seit 0.10.0 spielbar. |
 | Meilenstein 6 Umsetzung | Chaosende seit 0.7.0. Erbe, Schwierigkeitswahl, lokale Abrechnungen, freiwilliger Teilerfolg und Schuldenenden seit 0.8.0. Seit 0.9.0 lässt sich der Brief nachlesen. Das Geschäftsbuch weist Zahlungen an die Gläubiger aus. |
 | Meilenstein 7 Umsetzung | Automatische Partien mit unterschiedlichen Handelsweisen sind geprüft. Rückmeldungen von Spielern zur Balance bleiben vorgesehen. |

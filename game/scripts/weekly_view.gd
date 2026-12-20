@@ -16,11 +16,12 @@ func _populate() -> void:
 	var rent := WeeklyMarket.rent(world_id)
 	var hint := "Standmiete " + _amount(rent) if not market.rented else "Stand gemietet · %d von 3 belegt" % (3 - market.slots.count(null))
 	UiHelpers.label(navigation, hint, 18)
-	UiHelpers.label(navigation, "Heute bleibt dein Laden geschlossen.", 17, true)
+	UiHelpers.label(navigation, "Dein Laden bleibt heute zu.", 17, true)
 	match memory.tab:
 		"Marktgasse": _offers()
 		"Mein Stand": _stall()
 		"Auftrag": _commission()
+		"Markt": _market()
 		"Stammgäste": CustomerView.show_guests(self)
 
 
@@ -126,7 +127,7 @@ func _stall_slot(index: int, slot: Variant) -> void:
 	UiHelpers.label(info, _piece_name(slot.prototype_id), 18)
 	UiHelpers.label(info, "Aktueller Preis " + _amount(slot.price_minor), 20)
 	if piece.analyzed:
-		UiHelpers.label(info, "Analyse · Wert " + _amount(TradeRules.value(piece, world_id)), 17, true)
+		_analysis(info, piece)
 	var row := _row(card)
 	var edit := _price_input(row, key, _price_text(slot.price_minor))
 	UiHelpers.button(row, "Preis setzen", "StallSet_%d" % index, func() -> void:

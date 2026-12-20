@@ -30,6 +30,8 @@ func _ready() -> void:
 		var sections := ["Herstellen", "Lager", "Auslage", "Markt"] if location_id == "shop" else ["Marktgasse", "Mein Stand"]
 		if location_id == "weekly" or not local.order.is_empty():
 			sections.append("Auftrag")
+		if location_id == "weekly":
+			sections.append("Markt")
 		var guest := RegularCustomers.visit(state, world_id, location_id)
 		if location_id == "shop" or state.data.weekly.rented:
 			sections.append("Stammgäste")
@@ -40,6 +42,12 @@ func _ready() -> void:
 		navigation.add_child(tabs)
 		for tab in sections:
 			var caption: String = "Konkurrenz" if tab == "Markt" else tab
+			if tab == "Markt":
+				var request := RivalRules.decision(state, world_id)
+				if not request.is_empty() and request.choice.is_empty():
+					caption += " · Bitte"
+				elif not RivalRules.promotion(state, world_id).is_empty():
+					caption += " · Rabatt"
 			if tab == "Auftrag" and not local.order.is_empty():
 				caption += " · bis Tag %d" % local.order.due
 			if tab == "Stammgäste" and not guest.is_empty():
@@ -77,7 +85,10 @@ func _ready() -> void:
 	_body.name = "TradeBody"
 	var news := TownEvents.today(state, world_id)
 	if location_id == "shop" and not news.is_empty():
-		var line := UiHelpers.label(_body, TownEvents.headline(news, world_id), 20)
+		var headline := TownEvents.headline(news, world_id)
+		if news in TownEvents.SURCHARGE:
+			headline += "   ·   " + TownEvents.price_note(news)
+		var line := UiHelpers.label(_body, headline, 20)
 		line.tooltip_text = TownEvents.description(news, world_id)
 	_populate()
 	restore_view.call_deferred()
@@ -232,6 +243,9 @@ func _select(parent: Node, key: String, choices: Array, labels: Array) -> Option
 	return selector
 
 func _merchant() -> void:
+	var news := TownEvents.today(state, world_id)
+	if news in TownEvents.SURCHARGE and (news == "snow" or location_id == "sawmill"):
+		UiHelpers.label(_body, TownEvents.title(news, world_id) + " · " + TownEvents.price_note(news), 19)
 	var conversation := _card(MerchantDialogue.name_for(world_id, location_id))
 	var scene := _row(conversation)
 	var portrait := MerchantPortrait.new()
@@ -401,12 +415,22 @@ func _prototype_details(parent: Node, id: String) -> void:
 		var costs := TradeRules.costs(prototype, state)
 		UiHelpers.label(parent, "Je zusätzlichem Verkauf: %s + %s · Tageslimit: %d" % [UiHelpers.money(costs.eur_cent), UiHelpers.money(costs.fantasy_pfennig, true), TradeRules.limit(prototype)], 18)
 	if prototype.analyzed:
-		UiHelpers.label(parent, "Analyse · Wert: %s / %s" % [UiHelpers.money(TradeRules.value(prototype, "real")), UiHelpers.goldmark(TradeRules.value(prototype, "fantasy"))], 20)
+		_analysis(parent, prototype)
 	else:
 		var analyze_button := UiHelpers.button(parent, "Exemplar analysieren", "Analyze_" + id, func() -> void: command_requested.emit("analyze", [id]), true)
 		analyze_button.disabled = state.data.skills.analysis < 1
 		if analyze_button.disabled:
 			analyze_button.tooltip_text = "Analyse in der Fantasybibliothek erlernen."
+
+func _analysis(parent: Node, piece: Dictionary) -> void:
+	var real := TradeRules.value_trend(piece, "real", state)
+	var magic := TradeRules.value_trend(piece, "fantasy", state)
+	UiHelpers.label(parent, "Analyse · Wert: %s / %s" % [UiHelpers.money(real.current), UiHelpers.goldmark(magic.current)], 20)
+	if real.change or magic.change:
+		var trend := "Anfangswert %s / %s · Der Importaufschlag sinkt mit der Gewöhnung." % [UiHelpers.money(real.initial), UiHelpers.goldmark(magic.initial)]
+		UiHelpers.label(parent, trend, 17, true).name = "ValueTrend"
+	else:
+		UiHelpers.label(parent, "Der Wert entspricht dem Anfangswert.", 17, true)
 
 func _warehouse() -> void:
 	var materials := _card("Gemeinsamer Materialbestand")
@@ -487,12 +511,7 @@ func _edit_slot(index: int) -> void:
 	_scroll.ensure_control_visible(card)
 
 func _market() -> void:
-	UiHelpers.label(_body, "Drei Kundengruppen vergleichen deine Waren mit diesen Angeboten. Stühle und Polsterstühle teilen denselben Bedarf.", 20, true)
-	for category in GameCatalog.MARKET:
-		var card := _card(GameCatalog.CATEGORY_NAMES[category])
-		for rival in MarketRules.competitors(world_id, category):
-			UiHelpers.label(card, "%s · %s · %s" % [rival.name, GameCatalog.name_for(rival.recipe_id), UiHelpers.money(rival.price, world_id == "fantasy")], 20)
-	UiHelpers.label(_body, "Diese Geschäfte halten ihr Sortiment und ihre Preise im ersten Handelstest fest.", 18, true)
+	RivalView.show_rivals(self)
 
 func _order() -> void:
 	var order: Dictionary = state.data.worlds[world_id].order

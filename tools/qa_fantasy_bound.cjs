@@ -20,6 +20,32 @@ const risks = constant("chaos_rules", "MATERIAL_RISK")
 const threshold = 20050 // Pfennig je Platz
 const minCost = row => Math.round(row[5] * Math.min(100, ...cycles[row[3]]) / 100)
 
+// Beide Anbieter sind einzeln rabattierbar. Ein kleineres Gewicht des
+// Spielers allein wäre kein Beweis, denn die größten Reste werden gerundet.
+// Die Premiumgrenzen unten benötigen 2,25 <= C < 2,5 und zwei Gewichte
+// (Nichtkauf und Feine Möbel) von mindestens 1 und 1,25.
+const maxDiscount = constant("rival_rules", "MAX_DISCOUNT")
+assert(maxDiscount >= constant("rival_rules", "BASE_DISCOUNT") + 2)
+let premiumWeight = 0
+for (const market of Object.values(markets)) {
+  const [low, mid, high] = market.fantasy
+  const base = recipes[market.recipe].fantasy_value
+  for (const rival of [0, 1]) {
+    for (let discount = 0; discount <= maxDiscount; discount++) {
+      const reduced = price => Math.round(price * (100 - discount) / 100)
+      const basic = rival === 0 ? reduced(10 * base) : 10 * base
+      const fine = rival === 1 ? reduced(40 * base) : 40 * base
+      assert(basic > 0 && basic <= low && fine > mid && fine <= high)
+      const premiumBasic = Math.max(0, 10 * base / basic - 1)
+      const premiumFine = 90 * base / fine - 1
+      const other = 1 + premiumBasic + premiumFine
+      assert(2 * 10 * base / basic - 1 >= 1)
+      assert(premiumFine >= 1.25 && other >= 2.25 && other < 2.5)
+      premiumWeight = Math.max(premiumWeight, other)
+    }
+  }
+}
+
 function* localSets(groups, stock = materials) {
   if (!groups.length) {
     yield []
@@ -142,6 +168,13 @@ const marketDays = Math.floor(days / 7)
 // Finanzierung ist der Erlös durch das höchste Kundenbudget begrenzt.
 const period = constant("town_events", "PERIOD")
 const first = constant("town_events", "FIRST")
+const last = constant("town_events", "LAST")
+const news = constant("town_events", "NEWS")
+const pools = constant("town_events", "BY_SEASON")
+const surcharge = constant("town_events", "SURCHARGE")
+assert(first > 0 && first <= last && last <= period)
+assert(pools.length === 4 && pools.flat().every(id => [-1, 1].includes(news[id][1])))
+assert(Object.values(surcharge).every(percent => percent >= 0))
 const draws = Math.floor(days / period) + Number(days % period >= first)
 const topBudget = Math.max(...Object.values(markets).flatMap(m => m.fantasy))
 const windfall = draws * topBudget
@@ -149,14 +182,41 @@ const commissions = constant("regular_customers", "BASE_PRICES").fantasy
 const premium = constant("regular_customers", "WOOD_BONUS").fantasy
 const regulars = 3 * commissions.reduce((total, price) => total + price + premium, 0)
 assert.deepEqual([draws, windfall, regulars], [26, 520000, 50400])
-const bound = visits => (days - visits) * daily + visits * market + gift + windfall + regulars
-const total = Math.max(...Array.from({length: marketDays + 1}, (_, visits) => bound(visits)))
+// Hilfe für die örtliche Konkurrenz. Erlaube bei jedem Gesuch den höchsten
+// regulären Wochenpreis plus Bonus nach Einkauf in der günstigsten Woche.
+const helpPeriod = constant("rival_rules", "PERIOD")
+const firstHelp = constant("rival_rules", "FIRST_HELP")
+const helpCount = Math.floor(days / helpPeriod) + Number(days % helpPeriod >= firstHelp)
+const woodId = constant("rival_rules", "MATERIAL").fantasy
+const wood = materials.find(row => row[0] === woodId && row[2] === "fantasy")
+const amount = constant("rival_rules", "QUANTITY")
+const highest = amount * Math.round(wood[5] * Math.max(100, ...cycles[wood[3]]) / 100)
+const bonus = Math.min(constant("rival_rules", "MAX_BONUS"),
+  Math.round(highest * constant("rival_rules", "HELP_BONUS_PERCENT") / 100))
+const helpProfit = highest + bonus - amount * minCost(wood)
+const help = helpCount * helpProfit
+assert.deepEqual([maxDiscount, helpCount, highest, bonus, helpProfit, help], [5, 13, 7700, 770, 2170, 28210])
+// Der erste Einkauf des Eisenholzes im Sägewerk verbraucht mindestens
+// einen Tag. Das Erbe enthält kein Eisenholz, der Markt verkauft es nicht.
+// Alle weiteren Beschaffungsbesuche bleiben auch in dieser Variante frei.
+assert(woodId === "ironwood" && wood[3] === "sawmill" && !exotic.some(row => row[0] === woodId))
+assert(!fs.readFileSync("game/scripts/inheritance_rules.gd", "utf8").includes('"' + woodId + '"'))
+assert(marketDays < days && help < daily)
+const bound = (visits, helped) => (days - visits - Number(helped)) * daily + visits * market
+  + gift + windfall + regulars + (helped ? help : 0)
+const maxima = [false, true].map(helped => Math.max(...Array.from({length: marketDays + 1},
+  (_, visits) => bound(visits, helped))))
+const total = Math.max(...maxima)
 assert.deepEqual([variants, prices], [540, 7560000])
 assert.deepEqual([topChair, topTwoSales, topTable, threshold], [27450, 22020, 21710, 20050])
-assert.deepEqual([daily, gift, total], [69210, 1440, 25833490])
+assert.deepEqual([daily, gift, ...maxima], [69210, 1440, 25833490, 25792490])
 const hard = constant("inheritance_rules", "LEVELS").hard.fantasy
 assert(total < hard)
+const minimumImports = Math.ceil((hard - total) / topBudget)
+assert.equal(minimumImports, 9)
 console.log({variants, prices, topChair, topTwoSales, topTable, threshold, daily, gift,
   uniqueSets, uniqueCeiling, stallSlot, order, rent, market, marketDays, windfall, regulars,
-  everyMarketGM: bound(marketDays) / 10000,
+  maxDiscount, premiumWeight, helpCount, helpProfit, help,
+  withoutSawmillDayGM: (maxima[0] + help) / 10000, withAidGM: maxima[1] / 10000,
+  everyMarketGM: bound(marketDays, false) / 10000, minimumImports,
   totalPfennig: total, totalGM: total / 10000, shortfallGM: (hard - total) / 10000})

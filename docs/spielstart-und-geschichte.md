@@ -29,11 +29,13 @@ Die Beträge berücksichtigen die unterschiedlichen Verdienstmöglichkeiten beid
 
 ### Warum auf Schwer Handel zwischen den Welten nötig ist
 
-Für die Fantasywelt ergibt sich mit ausschließlich örtlichen Rohstoffen in 0.11.0 eine [rechnerische Obergrenze von **2.583,349 GM**](gewinnobergrenze.md). Selbst diese für den Spieler günstige Rechnung bleibt unter der Forderung von **2.600 GM**.
+Für die Fantasywelt ergibt sich mit ausschließlich örtlichen Rohstoffen in 0.12.0 eine [rechnerische Obergrenze von **2.583,349 GM**](gewinnobergrenze.md). Selbst diese für den Spieler günstige Rechnung bleibt unter der Forderung von **2.600 GM**.
 
 Die Rechnung erlaubt 365 Verkaufstage ohne Zeitaufwand für Einkauf und Lernen. Sie setzt durchgehend die günstigsten Materialpreise von 90 % des Basispreises an. Die Auswertung von 540 Kombinationen aus Rezept, einheimischen Materialien und Tischlerstufe berücksichtigt alle Stückpreise bis zum höchsten Kundenbudget. Mehrere Angebote einer Kategorie teilen sich die Nachfrage. Für drei Auslagenplätze zusammen ergibt das nach Materialkosten höchstens 274,50 + 217,10 + 200,50 = 692,10 Silbergroschen pro Tag.
 
 Omas Fichtenstuhl und die Rohstoffe für einen zweiten sind bereits bezahlt. Die Rechnung berücksichtigt dafür einmalig 14,40 Silbergroschen eingesparte Materialkosten. Hinzu kommen in der Rechnung 504 Silbergroschen für alle persönlichen Holzwünsche und höchstens 5.200 Silbergroschen für 26 günstige Stadtereignisse. Insgesamt ergeben sich 365 × 692,10 + 14,40 + 504 + 5.200 = 258.334,90 Silbergroschen. Es fehlen mindestens 16,651 GM. Deshalb müssen im Fantasyladen auch Waren mit Material aus unserer Welt Käufer finden.
+
+Für die [Aushilfe mit Eisenholz](konkurrenz.md) muss man mindestens einen dieser Verkaufstage im Sägewerk verbringen. Der mögliche zusätzliche Erlös aller 13 Lieferungen zusammen ist kleiner als der angesetzte Tagesgewinn. Die Obergrenze bleibt deshalb gültig.
 
 Davon getrennt spielt die [automatische Prüfung der Spielbalance](../tools/qa_balance.gd) die drei Stufen vom Erbe bis zur zweiten Zahlung durch. Auf Leicht und Normal nutzt sie heimische Rohstoffe, auf Schwer kombiniert sie Material aus beiden Welten.
 

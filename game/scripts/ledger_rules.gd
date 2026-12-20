@@ -18,7 +18,7 @@ static func entry(report: Dictionary, prototypes: Variant = null) -> Array:
 		row.append_array([0, 0, 0])
 	for transaction in report.transactions:
 		match transaction.get("kind", ""):
-			"material_sale": row[RESALE] += transaction.amount
+			"material_sale", "rival_supply": row[RESALE] += transaction.amount
 			"stall_rent": row[RENT] += transaction.amount
 			"stall_sale": row[STALL] += transaction.amount
 			"order_advance", "order_delivery", "regular_delivery":
@@ -111,7 +111,7 @@ static func validate(data: Dictionary, source_version: int = GameState.FORMAT_VE
 			if source_version < 8 or not row[PLACE] in ["weekly", "shop"]:
 				return "Die Marktbuchung passt nicht zum besuchten Ort."
 			if row[PLACE] == "weekly":
-				if not WeeklyMarket.is_open(row[DAY]) or row[RESALE] or not int(row[RENT]) in [0, WeeklyMarket.rent(row[WORLD])] or (row[STALL] and not row[RENT]):
+				if not WeeklyMarket.is_open(row[DAY]) or not int(row[RENT]) in [0, WeeklyMarket.rent(row[WORLD])] or (row[STALL] and not row[RENT]):
 					return "Standmiete oder Standverkauf ist ungültig."
 			elif row[STALL] or row[RENT] or not row[ORDERS]:
 				return "Die Auftragslieferung ist ungültig."
@@ -125,8 +125,12 @@ static func validate(data: Dictionary, source_version: int = GameState.FORMAT_VE
 			return "Die Angebote dieses Tages fehlen im Geschäftsbuch."
 		if (row[PLACE] != "shop" and (row[SALES] or row[EURO_COSTS] or row[SILVER_COSTS])) \
 			or (row[PLACE] != "library" and row[RECIPES]) \
-			or (row[PLACE] in ["shop", "library"] and (row[PURCHASES] or row[RESALE])):
+			or (row[PLACE] in ["shop", "library"] and row[PURCHASES]) \
+			or (row[RESALE] and row[PLACE] == "library"):
 			return "Die Buchung passt nicht zum besuchten Ort."
+		if row[RESALE] and row[PLACE] in ["shop", "weekly"]:
+			if source_version < 10 or not RivalRules.valid_payment(data.event_seed, row[WORLD], row[DAY], row[RESALE]):
+				return "Die Holzlieferung passt nicht zur Bitte der Konkurrenz."
 	if ledger.entries.is_empty():
 		if not ledger.migrated and not data.last_summary.is_empty():
 			return "Der letzte Tag fehlt im Geschäftsbuch."

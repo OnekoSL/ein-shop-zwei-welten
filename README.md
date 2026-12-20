@@ -6,13 +6,17 @@ Ein Handelsspiel für Windows. Du führst Omas Tischlerei in zwei Welten und kan
 
 **Stand 20. Dezember 2026**
 
-**Windows-Testbuild 0.11.0** mit Stammgästen, Zufallsereignissen und Preisvergleich
+**Windows-Testbuild 0.12.0** mit vier Jahreszeiten, konkurrierenden Tischlereien und neuen Entscheidungen
 
 **Titel:** „Ein Shop, zwei Welten“ beschreibt die Grundidee. Ein Spieltitel ist noch offen.
 
 ## Einblicke ins Spiel
 
 Du erbst zwei Läden, zwei Küchenstühle und Omas Schulden. Du hast in jeder Welt 365 Tage Zeit, um deinen Laden zu retten. Wähle ein Sortiment, lege Verkaufspreise fest und probiere aus, welche Waren du durch die Tür im Lager mitnehmen kannst.
+
+| Herbst in unserer Welt | Winter in der Fantasywelt |
+| --- | --- |
+| [![Ahorn am Fluss](docs/bilder/23-herbst.png)](docs/bilder/23-herbst.png) | [![Verschneite Dächer und Laternen](docs/bilder/24-winter.png)](docs/bilder/24-winter.png) |
 
 [![Nela besucht die Tischlerei in der Fantasywelt](docs/bilder/19-nela.png)](docs/bilder/19-nela.png)
 
@@ -43,13 +47,25 @@ Du erbst zwei Läden, zwei Küchenstühle und Omas Schulden. Du hast in jeder We
 
 ## Prototyp starten
 
-Nach dem [Build](docs/entwicklung.md#windows-build-erstellen) die portable ZIP unter `build/windows/EinShopZweiWelten-0.11.0-windows-x64.zip` vollständig entpacken und `EinShopZweiWelten.exe` starten. Ein neues Spiel ersetzt den bisherigen Stand nach Bestätigung.
+Nach dem [Build](docs/entwicklung.md#windows-build-erstellen) die portable ZIP unter `build/windows/EinShopZweiWelten-0.12.0-windows-x64.zip` vollständig entpacken und `EinShopZweiWelten.exe` starten. Ein neues Spiel ersetzt den bisherigen Stand nach Bestätigung.
 
-Die Formate 1 bis 8 bleiben lesbar. Die ersten fünf bleiben im freien Spiel. Ab Format 6 bleiben auch die Erbschaftsdaten erhalten, ab Format 7 das Geschäftsbuch. Frühere Umsätze werden nicht nachträglich geschätzt. Offene Marktaufträge aus 0.10.0 bleiben erhalten. Erst das nächste erfolgreiche Speichern schreibt Format 9.
+Die Formate 1 bis 9 bleiben lesbar. Die ersten fünf bleiben im freien Spiel. Ab Format 6 bleiben auch die Erbschaftsdaten erhalten, ab Format 7 das Geschäftsbuch. Frühere Umsätze werden nicht nachträglich geschätzt. Offene Marktaufträge aus 0.10.0 bleiben erhalten. Auch die Bekanntschaften, persönlichen Aufträge und Preisverläufe aus 0.11.0 bleiben erhalten. Erst das nächste erfolgreiche Speichern schreibt Format 10.
 
 Der Prototyp enthält zwei Stadtkarten, sechs Materialhändler, Bibliotheken, Herstellung, drei Auslagenplätze je Laden, berechnete Verkäufe und automatische Spielstände. Die [Handelsregeln](docs/handelsprototyp-0.3.md), [Chaosregeln](docs/chaoswert.md) und [Händlerreaktionen](docs/reputation-und-gespraeche.md) erklären die Zusammenhänge. Bei Weltchaos 100 in einer der Welten folgt auf den letzten gespeicherten Tagesbericht das Game Over.
 
-### Neu in 0.11.0
+### Neu in 0.12.0
+
+- **[Konkurrenz](docs/konkurrenz.md)**. Frank und Isabel sowie Brina und Silvan verfolgen deine Verkäufe. Läuft ein Modell besonders gut, geben sie gelegentlich Rabatt auf die passende Möbelgruppe. Auf dem Wochenmarkt kannst du auch ohne eigenen Stand mit ihnen sprechen.
+- **Eine Bitte um Holz**. Isabel hat für die Hochzeitstafel das falsche Holz bekommen. Lieferst du fünf Posten Eiche zum Wochenpreis, verlangst du mehr oder sagst du ab? Eure Beziehung beeinflusst spätere Rabatte.
+- **[Gewöhnung](docs/handel-und-waehrungen.md)**. Wenn die Kundschaft fremde Materialien kennenlernt, kann der Importaufschlag sinken. Die Analyse zeigt den Anfangswert und den aktuellen Wert. Du bestimmst den Verkaufspreis.
+- **[Vier Jahreszeiten](docs/bildgestaltung-jahreszeiten.md)**. Jede Welt hat einen eigenen Kalender. Während in der einen Stadt das Laub fällt, kann in der anderen noch Frühling sein. Bei Waldbränden und Holzknappheit wird Holz teurer. Schneestürme verteuern für einen Tag alle regulären Rohstoffe vor Ort.
+- **[Spielbalance](docs/gewinnobergrenze.md)**. Mit heimischen Rohstoffen lassen sich auf Leicht und Normal beide Läden retten. Schwer erfordert Handel zwischen den Welten. Die Forderungen der Gläubiger bleiben gleich.
+
+| Isabel benötigt Eichenholz | Brina und Silvan auf dem Wochenmarkt |
+| --- | --- |
+| [![Entscheidung über fünf Posten Eichenholz](docs/bilder/25-holzbitte.png)](docs/bilder/25-holzbitte.png) | [![Gespräch in der Fantasywelt](docs/bilder/26-konkurrenz.png)](docs/bilder/26-konkurrenz.png) |
+
+### Seit 0.11.0
 
 - **[Stammgäste](docs/spielablauf.md#freiwilliger-besuch-von-stammgästen)** besuchen dich am dritten und siebten Tag jeder örtlichen Woche. Klicke im Laden auf die Figur oder öffne **Stammgäste**. Am Markttag kannst du sie auch am gemieteten Stand treffen. Jede der sechs Figuren hat drei Kapitel und [eigene Porträts](docs/bildgestaltung-stammgaeste.md).
 - **Persönliche Bitten** kannst du mit freier Holzwahl annehmen, mit einem bestimmten Holz für mehr Geld und Vertrauen erfüllen oder ablehnen. Der Kalender zeigt die Lieferfrist neben der eines möglichen Marktauftrags.

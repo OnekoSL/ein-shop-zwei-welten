@@ -1,6 +1,6 @@
 # Spielablauf
 
-**Stand 20. Dezember 2026 · Version 0.11.0**
+**Stand 20. Dezember 2026 · Version 0.12.0**
 
 Die Weltwahl führt zu einem Ortsbesuch pro Tag. Bei bestehender Auslage ist der direkte Weg in den eigenen Laden möglich. An jedem siebten Tag der aktiven Welt öffnet zusätzlich der Wochenmarkt. Der Kalender zeigt Markttage und Lieferfristen beider Welten. Vor der Ortswahl gibt die Stadt gelegentlich einen Hinweis darauf, welche Möbel heute stärker oder schwächer gefragt sind.
 
@@ -93,6 +93,21 @@ Am dritten und siebten Tag jeder örtlichen Woche kann im eigenen Laden ein Stam
 
 Ein passendes Stück lässt sich sofort oder an einem der sieben örtlichen Folgetage aus dem Lager liefern. Bezahlt wird bei Übergabe. In jeder Welt können ein Marktauftrag und eine Bitte aus der Stammkundschaft gleichzeitig offen sein. Der **Kalender** zeigt beide Termine. Am [Wochenmarkt](wochenmarkt.md#stammgäste-am-stand) gelten für die Abgabe je nach Auftrag unterschiedliche Bedingungen.
 
+### Jahreszeiten und Konkurrenz
+
+Jede Stadt durchläuft ein eigenes Jahr. Die Stadtkarte und die Weltwahl zeigen das passende [Stadtbild](bildgestaltung-jahreszeiten.md). Der Kalender markiert die aktuelle Jahreszeit. Im freien Spiel beginnt an Tag 366 wieder der Frühling. In Omas Erbe findet an diesem Tag die Abrechnung statt.
+
+| Tage je Welt | Jahreszeit | Beispiele für örtliche Nachrichten |
+| --- | --- | --- |
+| 1–91 | Frühling | Blütenfest, Hochzeit und Hochwasser |
+| 92–182 | Sommer | Feriengäste, Stadtfest und Waldbrand |
+| 183–273 | Herbst | Erntedank, Karawanen und Holzknappheit |
+| 274–365 | Winter | Weihnachtsmarkt, Adventslesung und Schneesturm |
+
+Feuer und Holzknappheit erhöhen am betroffenen Tag den örtlichen Holzpreis um 10 %. Bei Schnee kosten alle regulären Rohstoffe dieser Welt 5 % mehr. Das gilt beim Einkauf und für die Nachproduktion. Am Abend endet der Aufschlag. Die Preise exotischer Marktware und der Rückkauf zum halben Basispreis bleiben gleich.
+
+Im Laden und auf dem Wochenmarkt zeigt **Konkurrenz** die Preise beider örtlichen Tischlereien und das persönliche Verhältnis. Die Weltwahl kündigt Rabattaktionen und Bitten um fünf Posten Holz an. Wie sich Hilfe, Aufpreis, Absage und Marktgespräche auswirken, steht unter [Konkurrenz](konkurrenz.md).
+
 ### Stadtgeschehen und Kundenstimmen
 
 In jedem Block von 14 örtlichen Tagen fällt eine Nachricht zufällig auf den sechsten bis zwölften Tag. Die Weltwahl, die Stadtkarte und der Laden zeigen sie an. Weltwechsel und erneutes Laden ändern die Ziehung nicht. Ein Spieleabend kann etwa die Nachfrage nach Tischen erhöhen, ein Platzregen sie senken. Erst wird die Nachfrage nach Preis, Konkurrenz und Chaosereignis berechnet. Das Stadtereignis verändert anschließend auf dem ersten passenden Auslagenplatz mit positiver Nachfrage die Zahl der Interessenten um eins. Bei einer Untersuchung mit vollständig ausbleibender Nachfrage bleibt es bei null. Tageslimit und Vorfinanzierung gelten weiterhin. Bleibt der Laden geschlossen, hat die Nachricht keine Verkaufswirkung.
@@ -103,7 +118,7 @@ Nach der Abrechnung erscheint höchstens eine kurze Kundenstimme mit Platznummer
 
 **Bestätigte Klärungen, E-020 und E-021:** Die Chaoswerte bleiben geheim. Der Spieler erkennt Auswirkungen indirekt anhand der Ereignisse am Rundenende und kann beim Besuch fremder Geschäfte durch Gespräche zunehmendes Misstrauen bemerken. Er findet selbst heraus, welche Folgen sein Handeln hat, und nutzt Erfahrungen für weitere Entscheidungen.
 
-**Weiterer Indikator für F-17, E-023:** Mit zunehmender Gewöhnung an eine Ware verringert sich ihre Preisdifferenz zwischen beiden Welten. Der Spieler kann die Preisentwicklung beobachten und daraus eigene Schlüsse ziehen. Die Vergleichsmethode und konkrete Bedingungen für einen geeigneten Angebotszeitpunkt bleiben offen; siehe [Handel und Währungen](handel-und-waehrungen.md).
+**Weiterer Indikator für F-17, E-023:** Mit zunehmender Gewöhnung an eine Ware verringert sich ihre Preisdifferenz zwischen beiden Welten. Der Spieler kann die Preisentwicklung beobachten und daraus eigene Schlüsse ziehen. Die Analyse vergleicht den heutigen Wert mit dem Anfangswert. Der [Importaufschlag](handel-und-waehrungen.md) kann um bis zu 10 % fallen. Der Verkaufspreis bleibt in Spielerhand.
 
 Auch eine Niederlage ohne gesonderte Vorabwarnung gehört zum gewünschten Spielerlebnis. Die Erkenntnis, durch eine Fehlentscheidung verloren zu haben, ist Teil des Lernens. Zu hohes Chaos und zwei unbezahlte Schulden sind als Verlustbedingungen bestätigt (E-031). Nach jeder beendeten Tagesrunde folgt ein Ereignis (E-032). Bei Weltchaos 100 folgt auf den letzten gespeicherten Tagesbericht das Spielende. Weitere Ereignisentscheidungen bleiben bei F-27 offen.
 

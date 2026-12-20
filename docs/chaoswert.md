@@ -1,8 +1,8 @@
 # Chaoswert
 
-**Stand 20. Dezember 2026 · Version 0.10.0**
+**Stand 20. Dezember 2026 · Version 0.12.0**
 
-Die acht exotischen Rohstoffe vom Wochenmarkt ergänzen die Risikotabelle. Für die Ladenauslage gelten weiterhin die Skala von 0 bis 100, der günstige Bereich von 20 bis 40, die langsame Erholung und zustandsabhängige Händlergespräche (E-089 bis E-091). Weltchaos 100 in einer Welt beendet die gesamte Partie (E-092). Materialpunkte, Nachfragebonus und Ereigniswahrscheinlichkeiten sind vorläufige Testwerte.
+Die Gewöhnung kann seit 0.12.0 auch den [Importaufschlag eines Möbels](handel-und-waehrungen.md#preisdifferenz-als-hinweis-auf-gewöhnung) verringern. Für das Weltchaos gelten weiterhin die Skala von 0 bis 100, der günstige Bereich von 20 bis 40, die langsame Erholung und zustandsabhängige Händlergespräche (E-089 bis E-091). Weltchaos 100 in einer Welt beendet die gesamte Partie (E-092). Materialpunkte, Preiswirkung, Nachfragebonus und Ereigniswahrscheinlichkeiten sind vorläufige Testwerte.
 
 ## Chaos, Gewöhnung und Spielende
 
@@ -54,6 +54,8 @@ Die folgenden Punkte werden pro verwendeter Materialart addiert. Es sind Testwer
 
 Ein Küchenstuhl aus Ebenholz und Titanbeschlägen bringt in der Fantasywelt anfangs **36 Punkte** mit. Bei einer ansonsten leeren Auslage und niedrigem Weltchaos weckt er Neugier. Zu 120 S und 1 Pfennig liegt er über jedem örtlichen Stuhlbudget. Die Nachfrage bleibt trotz Neugier bei null. Der Stuhl bleibt stehen und zählt für die Gewöhnung. Bei einem Verkauf am Folgetag zählt er noch einmal zum Angebotschaos. Danach endet die angefangene Gewöhnungsfolge, wenn kein gleiches Exemplar mehr ausgestellt ist.
 
+Bleibt derselbe Stuhl auf Tischlerstufe 1 durchgehend im Angebot, sinkt sein Wert in der Fantasywelt von 104 S auf 100,50 S nach 108 Angebotstagen. Von den 35 S für importierte Materialien entfallen dann 3,50 S. Der Bonus von 12 S für das Einzelstück bleibt vollständig erhalten. In unserer Welt ist er weiterhin 88 € wert.
+
 Die goldgerahmte Plakette „Einzelstück“ kennzeichnet die [besondere Verkaufsregel](herstellungs-kosten-verkaufsregeln.md). Auch ein vollständig heimisches Einzelstück trägt sie und hat einen Chaosbeitrag von 0.
 
 ### Laden und Wochenmarktstand am selben Tag
@@ -79,9 +81,9 @@ Bei Risiko 41 gibt es 4 % Gerüchte und 96 % Ruhe. Bei 60 sind es 20 % Misstraue
 
 **Testbalance seit 0.7.1.** Beim Besuch des eigenen Ladens erhöht Neugier die berechnete Nachfrage für jedes noch ungewöhnliche Angebot um 20 %. Das Ergebnis wird pro Angebot kaufmännisch auf ganze Interessenten gerundet. Bei 3 Interessenten steigt die Nachfrage auf 4 (3 × 1,2 = 3,6), bei 2 bleibt sie bei 2 (2 × 1,2 = 2,4). Bei negativen Ereignissen wird weiterhin abgerundet. Bei Misstrauen bleibt von 3 Interessenten beispielsweise 1 übrig (3 × 0,5 = 1,5).
 
-Erst danach greifen Tageslimit und Finanzierung. Bei Nachfrage 0 wird auch ein unfinanzierbarer Prototyp nicht verkauft. Bei anderen Ortsbesuchen entsteht durch ein Ereignis kein zusätzlicher Verkauf oder Kostenabzug. Es gibt eigene Ereignistexte für beide Welten; konkrete Auswahlentscheidungen folgen später.
+Nach dem Chaosereignis kann das Stadtgeschehen die Nachfrage nach einem Angebot verändern. Erst dann greifen Tageslimit und Finanzierung. Bei Nachfrage 0 bleibt auch ein unfinanzierbarer Prototyp in der Auslage. Bei anderen Ortsbesuchen gibt es keine Ladenverkäufe.
 
-Interne Reihenfolge: Auslage und bisherige Gewöhnung lesen → Weltchaos und Erholung fortschreiben → Ereignis bestimmen → Gewöhnung für den Folgetag fortschreiben → gegebenenfalls Verkäufe mit Ereigniswirkung berechnen → Ereignis anzeigen → beim Bestätigen den gesamten Tagesabschluss atomar speichern. Der Nachfragebonus verwendet noch die heutige Gewöhnung, nicht die gerade für morgen verdiente Senkung. Bis zum erfolgreichen Speichern bleibt der Tageszustand unverändert. Wiederholte Speicherfehler vervielfachen keine Wirkung. Ein gespeicherter Partiezufall zusammen mit Welt und Welttag hält den Wurf auch beim erneuten Laden desselben Tages stabil.
+Für die Abrechnung zählt die Gewöhnung vom Tagesanfang. Das gilt für den Neugierbonus, den heutigen Produktwert im Laden, die Dumpingprüfung und die Zahlungsbereitschaft am Wochenmarktstand. Eine am Abend erreichte Senkung gilt ab dem nächsten aktiven Tag dieser Welt. Bis zum erfolgreichen Speichern bleibt der Tageszustand unverändert. Wiederholte Speicherfehler vervielfachen keine Wirkung. Der Zufallsstartwert der Partie hält zusammen mit Welt und Welttag den Ereigniswurf auch beim erneuten Laden stabil.
 
 Die Spieleroberfläche zeigt Ereignis und Handelsfolgen, keine Chaoszahlen, Chancen oder Gewöhnungszähler. Bei Schmied, Sägewerk und Schneider öffnet „Über die Lage sprechen“ Hinweise auf die aktuelle Aufmerksamkeit, Misstrauen, beginnende Erholung, erreichte Gewöhnung und Händlerverärgerung. Gespräche kosten keinen zusätzlichen Tag und ändern keine Werte.
 
@@ -89,7 +91,7 @@ Version 0.7.1 behält Speicherformat 5 bei. Dieses ergänzt je Welt `recovery_da
 
 **Omas Erbe in 0.8.0.** Die Forderung an Welttag 1 ergänzt das normale Ereignis und lässt dessen Nachfragewirkung unverändert. Beim Betreten von Tag 366 gibt es keine weitere Handelsrunde und damit keinen neuen Chaoswurf. Erreicht Weltchaos zuvor 100, endet die gesamte Partie auch nach einer erfolgreichen Zahlung in der anderen Welt. Format 6 übernimmt frühere Partien als freies Spiel mit den bisherigen Chaosregeln.
 
-Seit Format 8 können Spielstände Gewöhnung an exotische Materialkombinationen enthalten. Die [Erholung des Händleransehens](reputation-und-gespraeche.md) hat einen eigenen Zähler je Welt. Offen bleiben die Preisangleichung durch Gewöhnung (E-023), verzweigte Gespräche und weitere Ereignisentscheidungen.
+Seit Format 8 können Spielstände Gewöhnung an exotische Materialkombinationen enthalten. Version 0.12.0 berechnet die Preiswirkung auch für frühere Spielstände aus der gespeicherten Gewöhnung. Alte Tagesberichte und abgeschlossene Verkäufe bleiben erhalten. Die [Erholung des Händleransehens](reputation-und-gespraeche.md) hat einen eigenen Zähler je Welt.
 
 ## Bestätigter Kern
 
@@ -136,11 +138,11 @@ Die Beispiele Ogerfleisch und Uhr stammen aus E-025. Beim Ogerfleisch ist eine F
 
 ## Zeitpunkt eines Angebots
 
-Das Beispiel „zu früh ein Mobiltelefon anbieten“ macht den Zeitpunkt für den Entwurf relevant. Die Gewöhnung senkt den Warenchaosbeitrag nach der oben beschriebenen Dreitagesregel. Die Preiswirkung ist noch auszuarbeiten.
+Der Zeitpunkt eines Angebots beeinflusst, wie lange eine Ware bereits bekannt ist. Nach je drei aufeinanderfolgenden Angebotstagen sinkt ihr Risikobeitrag in der aktiven Welt. Bei einem auffälligen Import kann gleichzeitig der Aufschlag sinken. Ein tatsächlicher Verkauf ist für beide Wirkungen entbehrlich.
 
-**Bestätigter Indikator aus F-17, E-023:** Die Preisdifferenz einer Ware zwischen beiden Welten liefert einen wichtigen Hinweis auf ihre Gewöhnung. Mit zunehmender Gewöhnung wird der Unterschied kleiner. Der Spieler kann die Preisentwicklung beobachten und daraus selbst Rückschlüsse auf einen geeigneten Zeitpunkt ziehen. Welche Preise sich verändern und ab welchem Abstand ein Angebot verträglich ist, bleibt offen. Der Vergleich steht in [Handel und Währungen](handel-und-waehrungen.md).
+**Beispiel für 0.12.0.** Ein Küchenstuhl aus Kiefer und Stahlnägeln auf Tischlerstufe 1 ist in der Fantasywelt anfangs 37,50 S wert. Seine Zutaten erhalten dort zusammen 15 S Importaufschlag. Der anfängliche Risikobeitrag von 8 sinkt nach den ersten drei Angebotstagen um 1. Am vierten Tag fällt der Wert um ein Achtel der maximalen Senkung von 1,50 S, gerundet um 19 Pfennig. Er beträgt dann 37,31 S. Nach 24 durchgehenden Angebotstagen sind es 36 S. In unserer Welt behält der Stuhl durchgehend seinen Wert von 30 €.
 
-Ein späterer Verkauf ist dadurch noch nicht automatisch als unproblematisch festgelegt.
+Der Preisabstand gibt damit einen indirekten Hinweis auf Gewöhnung (E-023). Bei einer unauffälligen Kombination oder einem bereits niedrigeren örtlichen Wert entfällt die Senkung. Dasselbe gilt, wenn der Wert eines Einzelstücks schon ohne Importaufschläge das höchste Käuferbudget erreicht. Auch dann können andere Waren und das bisherige Weltchaos zu Unruhe führen. Die genauen Grenzen und beide Handelsrichtungen erläutert [Handel und Währungen](handel-und-waehrungen.md#preisdifferenz-als-hinweis-auf-gewöhnung).
 
 ## Auswirkungen entdecken
 
