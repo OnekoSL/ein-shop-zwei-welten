@@ -1,21 +1,22 @@
 // Simulate a release change without writing to a packaged build or a user profile.
-// node tools/qa_web_update.cjs <unpacked web package> <output folder>
+// node tools/qa_web_update.cjs <unpacked web package> <output folder> [previous 0.16.0 package]
 'use strict';
 const fs = require('node:fs'), path = require('node:path');
 const assert = require('node:assert/strict');
 const {chromium} = require('playwright');
 const {createServer} = require('node:http');
-const [root, out] = process.argv.slice(2);
+const [root, out, previous] = process.argv.slice(2);
 const {bundle} = JSON.parse(fs.readFileSync(path.join(root, 'build.json'), 'utf8'));
 const base = '/spiele/ein-shop-zwei-welten/';
-const prior = bundle + '-prior';
-let phase = 'old';
+const prior = previous ? JSON.parse(fs.readFileSync(path.join(previous, 'build.json'), 'utf8')).bundle : bundle + '-prior';
+let phase = 'preview';
 const types = {'.png':'image/png','.jpg':'image/jpeg','.js':'text/javascript','.css':'text/css',
   '.html':'text/html; charset=utf-8','.webmanifest':'application/manifest+json','.wasm':'application/wasm'};
 const server = createServer((req, res) => {
   const url = new URL(req.url, 'http://localhost');
   const name = url.pathname.slice(base.length) || 'index.html';
-  const file = path.join(root, base, name.replace(prior, bundle));
+  const old = phase === 'old' || name.startsWith(prior);
+  const file = old && previous ? path.join(previous, base, name) : path.join(root, base, name.replace(prior, bundle));
   if(!url.pathname.startsWith(base) || !/^[\w.-]+$/.test(name) || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
     res.writeHead(404);
     return res.end();
@@ -26,7 +27,7 @@ const server = createServer((req, res) => {
   }
   const ext = path.extname(name);
   let data = fs.readFileSync(file);
-  if((phase === 'old' || name.startsWith(prior)) && ['.html','.webmanifest','.js'].includes(ext)) {
+  if(old && !previous && ['.html','.webmanifest','.js'].includes(ext)) {
     data = Buffer.from(data.toString('utf8').replaceAll(bundle, prior));
   }
   res.writeHead(200, {'Content-Type': types[ext] || 'application/octet-stream',
@@ -50,6 +51,17 @@ async function run() {
     await page.goto(url + 'test.html');
     await shot('test-phone');
     assert.equal(await page.evaluate(()=>document.body.scrollWidth),375);
+    assert.equal(requests.filter(url=>url.includes('.jahr-')).length,2);
+    await page.getByRole('button',{name:'Winter'}).tap();
+    assert.match(await page.locator('#highlights').innerText(),/Die Nacht der tausend Sterne/);
+    assert.match(await page.locator('#highlights').innerText(),/Wollstoff/);
+    assert.equal(await page.locator('#highlights .year-time:visible').count(),0);
+    await page.locator('#highlights img').evaluateAll(images=>Promise.all(images.map(i=>i.decode())));
+    await page.locator('#year').evaluate(e=>e.scrollIntoView());
+    await shot('test-year');
+    assert.equal(await page.evaluate(()=>document.body.scrollWidth),375);
+    await page.locator('#year summary').tap();
+    assert.ok(await page.locator('#year details p').isVisible());
     await page.locator('a[href="#feedback"]').tap();
     await page.locator('#report').fill('Test an der Werkbank');
     await page.locator('#copy').tap();
@@ -58,6 +70,7 @@ async function run() {
     await page.setViewportSize({width:1280,height:806});
     await page.evaluate(()=>scrollTo(0,0));
     await shot('test-page');
+    phase = 'old';
     await page.locator('.play').click();
     await ready();
     assert.equal(await build(),prior);
@@ -100,7 +113,11 @@ async function run() {
     const caches = await page.evaluate(()=>window.caches.keys());
     assert.ok(caches.includes('independent-site') && !caches.some(k=>k.endsWith(prior)));
     await page.waitForTimeout(1700);
-    assert.deepEqual(await read('after'),before);
+    if(previous) assert.equal(before.format_version,14);
+    assert.deepEqual(await read('after'),previous ? {...before,format_version:15,year:{real:{},fantasy:{}}} : before);
+    await page.locator('#year-open').click();
+    assert.match(await page.locator('#highlights').innerText(),/Tag 1 · In 42 Tagen/);
+    await page.locator('#year-close').click();
     console.log('OK test page, feedback, interrupted download, manual update, savegame and cache separation');
   } finally { await browser.close(); }
 }

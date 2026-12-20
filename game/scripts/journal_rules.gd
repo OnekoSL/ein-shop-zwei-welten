@@ -17,7 +17,9 @@ const TITLES := {
 	"restored_tarek": RestorationStories.JOBS.tarek.title,
 	"restored_borin": RestorationStories.JOBS.borin.title,
 	"restored_nela": RestorationStories.JOBS.nela.title,
-	"restored_door": "Die kleine Tür unter der Theke"
+	"restored_door": "Die kleine Tür unter der Theke",
+	"archive_0": "Der 24. Mai", "archive_1": "Drei schräge Kerben",
+	"archive_2": "Das leere Kästchen", "archive_3": "Noch ein Platz"
 }
 const PARTS := {"real": "clockwork", "fantasy": "starlight"}
 const SUPPLIES := {"real": ["amber", "stainless_nails"], "fantasy": ["star_crystal", "fairy_silk"]}
@@ -211,6 +213,7 @@ static func close_day(state: GameState, report: Dictionary) -> Array[String]:
 			found.append(PEOPLE[world] + "_return")
 			if book.stories[InheritanceRules.other(world)].get("followup", 0) > 0:
 				found.append("swallow")
+	found.append_array(ArchiveStory.collect(state, report))
 	var titles: Array[String] = []
 	for id in found:
 		if not book.pages.has(id):
@@ -221,6 +224,8 @@ static func close_day(state: GameState, report: Dictionary) -> Array[String]:
 
 static func _text(state: GameState, world: String, id: String) -> String:
 	var book: Dictionary = state.data.journal
+	if id in ArchiveStory.PAGES:
+		return ArchiveStory.note(state, id)
 	if id.begins_with("restored_"):
 		return RestorationStories.note(state, id.trim_prefix("restored_"))
 	if id == "first_visitor":
@@ -311,6 +316,10 @@ static func epilogue(state: GameState) -> String:
 				if ending.is_empty():
 					lines.append(place + " steht die Abrechnung noch aus.")
 		lines.append_array(_remembered(state, world))
+	if not ending.is_empty():
+		var memory := ArchiveStory.farewell(state)
+		if not memory.is_empty():
+			lines.append(memory)
 	if not ending.is_empty() and state.data.journal.pages.has("restored_door"):
 		lines.append(RestorationStories.farewell(state))
 	elif not ending.is_empty() and state.data.journal.pages.has("first_visitor"):
@@ -401,7 +410,10 @@ static func validate(data: Dictionary) -> String:
 			return "Der zugehörige Besuch in Omas Werkstattbuch fehlt."
 		var place: Variant = row[LedgerRules.PLACE]
 		var world: String = row[LedgerRules.WORLD]
-		if id == "sale":
+		if id in ArchiveStory.PAGES:
+			if place != "weekly" and not place in GameState.LOCATIONS:
+				return "Der Ort einer Spur in der Rathausmappe stimmt nicht."
+		elif id == "sale":
 			if not place in ["shop", "weekly"] or not _has_payment(row):
 				return "Der erste Möbelverkauf passt nicht zum besuchten Ort."
 		elif place != ("weekly" if id == "market" else "shop"):
@@ -415,6 +427,8 @@ static func validate(data: Dictionary) -> String:
 		if id == "first_visitor" and (data.get("format_version", 0) < 13 or world != "fantasy" \
 				or not GameState.is_integer(book.pages.get("lantern")) or book.pages.lantern >= visit):
 			return "Lumis Erinnerung setzt die reparierte Messingschwalbe voraus."
+	if not ArchiveStory.valid(data):
+		return "Eine Spur in der Rathausmappe passt nicht zu deinen Besuchen."
 	if not _valid_repairs(data, book.pages, entries):
 		return "Eine Seite im Werkstattbuch passt nicht zu deinen Restaurierungen."
 	if book.pages.has("local") and book.pages.get("craft", entries.size()) > book.pages.local:

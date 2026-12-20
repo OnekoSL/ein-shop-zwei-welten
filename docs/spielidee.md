@@ -1,6 +1,6 @@
 # Spielidee
 
-**Stand 0.16.0.** Neue Partien beginnen mit Omas Erbe. Die Tischlerei, vier Schwierigkeitsstufen, zwei lokale Schuldenfristen und alle vier Endtypen sind spielbar.
+**Stand 0.17.0.** Neue Partien beginnen mit Omas Erbe. Die Tischlerei, vier Schwierigkeitsstufen, zwei lokale Schuldenfristen und alle vier Endtypen sind spielbar.
 
 ## Grundgedanke
 
@@ -25,6 +25,8 @@ Erbe, Warenbestand, Brief und Gläubiger bilden den bestätigten Einstieg (E-026
 **Aktuelle Ausrichtung vom 9. Oktober 2026:** Genannt sind Tischler, Bäcker, Fleischer, Alchemie, Töpferei, Schmied, Atelier und Schneider. Diese Bereiche geben dem eigenen Geschäft ein Handwerksprofil (E-033). Die endgültige Auswahl beim Start und die Einbindung in Omas Erbe bleiben offen. Frühere Ladenpaare bleiben als Varianten erhalten. Details stehen in [Handwerk und Herstellung](handwerk-und-herstellung.md).
 
 Der Spieler sucht sich zu Beginn einen Shop und zwei oder drei magische Fähigkeiten aus. Bisher genannt sind Kommunikation, Heilung, Alchemie, Reparatur, Verzauberungen und Analyse. Kommunikation erweitert die Rassen und Kulturen, mit denen der Charakter reden kann.
+
+**Umsetzung in 0.17.0.** Die [Jahreschronik](jahresereignisse.md) hält fest, wem der Spieler in den beiden Städten geholfen hat. Wer bei der Wiedereröffnung des Rathauses mithilft, entdeckt eine Spur zu Omas Verschwinden. In der Fantasywelt kehren die Waldgeister zurück.
 
 **Umsetzung in 0.16.0.** Die Fähigkeit [Reparatur](restaurierungen.md) öffnet an der Werkbank zwei Wege. Spieler restaurieren Erinnerungsstücke für bekannte Gäste und kaufen auf eigenes Risiko beschädigte Möbel auf dem Wochenmarkt. Aufgestellte Fundstücke belegen separate Dekorationsplätze. Ein Verkauf ist einmalig am eigenen Marktstand möglich.
 

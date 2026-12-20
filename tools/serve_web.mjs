@@ -9,7 +9,7 @@ const project = join(here, '..');
 const standalone = existsSync(join(here, 'build.json'));
 function projectBuild() {
   const version = process.argv[2] ?? readFileSync(join(project, 'game/project.godot'), 'utf8').match(/^config\/version="([\d.]+)"/m)[1];
-  if (!/^\d+\.\d+\.\d+$/.test(version)) throw Error('Version im Format 0.16.0 angeben.');
+  if (!/^\d+\.\d+\.\d+$/.test(version)) throw Error('Version im Format 0.17.0 angeben.');
   return join(project, 'build/web/EinShopZweiWelten-' + version);
 }
 const port = Number(process.argv[standalone ? 2 : 3] ?? 8080);

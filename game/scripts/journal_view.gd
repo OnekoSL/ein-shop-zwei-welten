@@ -144,9 +144,13 @@ func _mode(readings: bool, target := "") -> void:
 			_tab(note.id, "%02d    %s" % [i + 1, heading], "Page_" + note.id).tooltip_text = note.title
 		if not _notes.is_empty():
 			target = _notes.back().id
+			# Papers recovered together should open at the first new clue.
+			if target in ArchiveStory.PAGES:
+				for id in ArchiveStory.PAGES:
+					if state.data.journal.pages.get(id) == state.data.journal.pages[target]:
+						target = id
+						break
 	_select(target)
-	if _buttons.has(target):
-		_page_list.get_parent().ensure_control_visible.call_deferred(_buttons[target])
 
 
 func _tab(key: String, text: String, id: String) -> Button:
@@ -163,6 +167,8 @@ func _select(key: String) -> void:
 	for id in _buttons:
 		UiHelpers.style_small_button(_buttons[id], key != id)
 		_buttons[id].custom_minimum_size.y = 68 if _readings else 45
+	if _buttons.has(key):
+		_page_list.get_parent().ensure_control_visible.call_deferred(_buttons[key])
 	_clear(_sheet)
 	var body := UiHelpers.column(_scroll(_sheet), 12)
 	body.size_flags_vertical = SIZE_EXPAND_FILL
@@ -201,18 +207,32 @@ func _hand(body: Control, text: String, pt: int) -> Label:
 
 func _note(body: Control, note: Dictionary, index: int) -> void:
 	var context := "SEITE %02d   /   OMAS ERBE" % (index + 1)
-	if note.day > 0:
+	var chapter := ArchiveStory.PAGES.find(note.id)
+	if chapter >= 0:
+		context = "SEITE %02d   /   RATHAUSMAPPE  %d VON 4   ·   TAG %d" % [index + 1, chapter + 1, note.day]
+	elif note.day > 0:
 		context = "SEITE %02d   /   %s   ·   TAG %d" % [index + 1, UiHelpers.WORLD_NAMES[note.world_id].to_upper(), note.day]
 	_heading(body, note.title, context)
+	if chapter >= 0:
+		var lines: String = note.text
+		if chapter == 0:
+			# Keep the first lead in view alongside the illustration.
+			var parts := lines.split("\n\n", true, 1)
+			var lead := HBoxContainer.new()
+			lead.add_theme_constant_override("separation", 20)
+			body.add_child(lead)
+			var intro := _hand(lead, parts[0], 24)
+			intro.size_flags_horizontal = SIZE_EXPAND_FILL
+			intro.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			var drawing := _memory(lead, "ArchiveMemory", "res://assets/omas-auftrag.png")
+			drawing.size_flags_horizontal = SIZE_EXPAND_FILL
+			drawing.size_flags_stretch_ratio = 1.4
+			lines = parts[1]
+		_hand(body, lines, 25).name = "JournalText"
+		_archive_hint(body, chapter + 1)
+		return
 	if note.id == "restored_door":
-		var memory := TextureRect.new()
-		memory.name = "GrandmaMemory"
-		memory.texture = load("res://assets/omas-erinnerung.png")
-		memory.texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-		memory.expand_mode = TextureRect.EXPAND_FIT_HEIGHT_PROPORTIONAL
-		memory.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		memory.mouse_filter = MOUSE_FILTER_IGNORE
-		body.add_child(memory)
+		_memory(body, "GrandmaMemory", "res://assets/omas-erinnerung.png")
 	var story := HBoxContainer.new()
 	story.add_theme_constant_override("separation", 22)
 	body.add_child(story)
@@ -258,6 +278,45 @@ func _note(body: Control, note: Dictionary, index: int) -> void:
 		picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		body.add_child(picture)
+
+
+func _memory(body: Control, id: String, path: String) -> TextureRect:
+	var memory := TextureRect.new()
+	memory.name = id
+	memory.texture = load(path)
+	memory.texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	memory.expand_mode = TextureRect.EXPAND_FIT_HEIGHT_PROPORTIONAL
+	memory.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	memory.mouse_filter = MOUSE_FILTER_IGNORE
+	body.add_child(memory)
+	return memory
+
+
+func _archive_hint(body: Control, next: int) -> void:
+	if next >= ArchiveStory.PAGES.size():
+		return
+	var id: String = ArchiveStory.PAGES[next]
+	if _buttons.has(id):
+		UiHelpers.small_button(body, "Weiterblättern", "NextArchive", _select.bind(id))
+		return
+	var day: int = state.data.worlds.real.day
+	if not state.ending().is_empty() or (not state.data.inheritance.is_empty() and day >= InheritanceRules.DUE_DAY):
+		return
+	var event: String = YearEvents.IDS.real[next]
+	var last := YearEvents.last_day("real", event)
+	var hint := "Unsere Welt · Sag zwischen Tag %d und %d unter „Stadtgeschehen“ zu und hilf bis Tag %d." % [YearEvents.DAYS.real[next], last - 1, last]
+	match YearEvents.status(state, "real", event):
+		"waiting", "finish":
+			hint = "Unsere Welt · Hilf bis Tag %d unter „Stadtgeschehen“." % last
+		"late":
+			hint = "Ab morgen liegt in unserer Welt ein weiteres Blatt in der Rathausmappe bereit."
+		"missed":
+			hint = "In unserer Welt liegt ein weiteres Blatt in der Rathausmappe bereit."
+		"done":
+			hint = "Das nächste Blatt kommt heute Abend ins Buch."
+	if day > last and state.data.journal.has("_archive"):
+		hint = "Das nächste Blatt kommt heute Abend ins Buch."
+	UiHelpers.label(body, hint, 17, true).name = "ArchiveHint"
 
 
 static func _materials(piece: Dictionary) -> String:

@@ -15,9 +15,8 @@ fs.mkdirSync(out, {recursive: true});
 const file = name => path.join(out, browserName + '-' + name);
 const legacyFile = legacyPath || file('legacy.json');
 if(!legacyPath) {
-  const prior = {...structuredClone(desktop),format_version:13};
-  delete prior.skills.repair;
-  delete prior.restoration;
+  const prior = {...structuredClone(desktop),format_version:14};
+  delete prior.year;
   fs.writeFileSync(legacyFile,JSON.stringify(prior));
 }
 const version = fs.readFileSync('game/project.godot', 'utf8').match(/^config\/version="([\d.]+)"/m)[1];
@@ -27,6 +26,40 @@ const server = spawn(process.execPath, ['tools/serve_web.mjs', version, String(p
 const errors = [];
 let browser, page;
 async function shot(name) { await page.screenshot({path:file(name + '.png')}); }
+async function calendar(state, name, touch=false) {
+  const activate = locator => touch ? locator.tap() : locator.click();
+  await activate(page.locator('#year-open'));
+  const selected = page.locator('#seasons [aria-pressed=true]');
+  const labels = page.locator('#highlights .year-time:visible');
+  if(state) {
+    const text = await labels.allTextContents();
+    assert.ok(text[0].startsWith('Tag '+state.worlds.real.day+' · '));
+    assert.ok(text[1].startsWith('Tag '+state.worlds.fantasy.day+' · '));
+  } else assert.equal(await labels.count(),0);
+  if(name === 'year-active') {
+    assert.equal(await selected.innerText(),'Herbst');
+    assert.equal(await page.locator('#seasons .today').innerText(),'Herbst');
+    assert.equal(await page.locator('#highlights .today').count(),1);
+    assert.match(await labels.nth(1).innerText(),/In 183 Tagen/);
+  }
+  const dates = [[43,57],[134,148],[225,239],[330,344]];
+  const seasons = ['Frühling','Sommer','Herbst','Winter'];
+  for (const [index, season] of seasons.entries()) {
+    await activate(page.locator('#seasons button').nth(index));
+    assert.equal(await selected.innerText(),season);
+    assert.deepEqual(await page.locator('#highlights .year-date').allTextContents(),
+      dates[index].map((day,i)=>(i?'Fantasywelt':'Unsere Welt')+' · Tag '+day+'–'+(day+6)));
+    const images = await page.locator('#highlights img').evaluateAll(async images=>{
+      await Promise.all(images.map(image=>image.decode()));
+      return images.map(image=>image.naturalWidth);
+    });
+    assert.deepEqual(images,[640,640]);
+    assert.ok(await page.locator('#year').evaluate(e=>e.scrollWidth<=e.clientWidth));
+    if(index===2) await shot(name);
+  }
+  await activate(page.locator('#year-close'));
+  assert.ok(await page.locator('#year').isHidden());
+}
 async function openGame(context) {
   page = await context.newPage();
   page.setDefaultTimeout(11000);
@@ -57,6 +90,7 @@ async function offline(context,started) {
   await context.setOffline(true);
   try {
     await openGame(context);
+    await calendar(started,'year-offline');
     assert.deepEqual(await download('offline'),started);
     await click(224,401);
     await shot('offline-worlds');
@@ -211,6 +245,7 @@ async function tablet() {
   await openGame(touch);
   assert.ok(await page.locator('#rotate').isVisible());
   await shot('tablet-portrait');
+  await calendar(null,'year-tablet',true);
   await page.setViewportSize({width:1024,height:768});
   await page.waitForTimeout(500);
   assert.ok(!await page.locator('#rotate').isVisible());
@@ -220,6 +255,7 @@ async function tablet() {
   await page.setViewportSize({width:844,height:390});
   await page.waitForTimeout(400);
   await shot('phone');
+  await calendar(null,'year-phone',true);
   await click(920,580,true);
   await page.locator('#zoom').tap();
   await click(214,475,true);
@@ -334,12 +370,19 @@ async function test(){
   await upload(legacyFile);
   const old = JSON.parse(fs.readFileSync(legacyFile,'utf8').replace(/^\uFEFF/,''));
   const upgraded = await download('migrated');
-  assert.equal(upgraded.format_version,14);
-  assert.equal(upgraded.skills.repair,0);
-  assert.deepEqual(upgraded.restoration.jobs,{});
-  assert.deepEqual(upgraded.money,old.money);
-  assert.deepEqual(upgraded.ledger,old.ledger);
+  assert.equal(old.format_version,14);
+  assert.deepEqual(upgraded,{...old,format_version:15,year:{real:{},fantasy:{}}});
   console.log('Invalid, cancelled and legacy imports checked');
+  // Two independent clocks, including an active autumn event. No choices
+  // are made by the guide, so the complete save must survive unchanged.
+  const active = structuredClone(started);
+  active.worlds.real.day = 225;
+  active.worlds.fantasy.day = 56;
+  fs.writeFileSync(file('active.json'), JSON.stringify(active));
+  await upload(file('active.json'));
+  await calendar(active,'year-active');
+  assert.deepEqual(await download('year-unchanged'),active);
+  console.log('Annual guide and independent local dates checked');
   await upload(nativeFile);
   assert.equal(desktop.worlds.fantasy.day,14);
   assert.deepEqual(await download('roundtrip'),desktop);

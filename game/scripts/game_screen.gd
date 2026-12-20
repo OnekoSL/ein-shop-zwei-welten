@@ -77,6 +77,10 @@ func remember_view() -> void:
 func restore_view() -> void:
 	if is_instance_valid(trade_view):
 		trade_view.restore_view()
+		if view_memory.has("year_id"):
+			var id: String = view_memory.year_id
+			view_memory.erase("year_id")
+			_open_reading.call_deferred("Jahreschronik", id)
 
 func _letter() -> void:
 	%Heading.text = "Ein Brief im Lager"
@@ -118,10 +122,30 @@ func _open_reading(title: String, piece_id: String = "") -> void:
 		book.piece_id = piece_id
 		page.add_child(book)
 	elif title == "Kalender":
+		var link := UiHelpers.button(top, "Jahreschronik", "OpenYear", func() -> void:
+			close_reading()
+			_open_reading("Jahreschronik"))
+		top.move_child(link, back.get_index())
 		var calendar := MarketCalendar.new()
 		calendar.name = "MarketCalendar"
 		calendar.state = state
 		page.add_child(calendar)
+	elif title == "Jahreschronik":
+		var album := YearView.new()
+		album.name = "YearView"
+		album.state = state
+		album.selection = piece_id
+		album.world = world_id if world_id in GameState.WORLDS else "real"
+		if piece_id.is_empty() and world_id.is_empty() \
+				and not YearEvents.active("fantasy", state.data.worlds.fantasy.day).is_empty() \
+				and YearEvents.active("real", state.data.worlds.real.day).is_empty():
+			album.world = "fantasy"
+		if phase == GameSession.Phase.VISIT:
+			album.visiting = world_id
+			album.command_requested.connect(func(action: String, args: Array) -> void:
+				view_memory.year_id = args[0]
+				trade_requested.emit(action, args))
+		page.add_child(album)
 	elif title == "Omas Brief":
 		var paper := UiHelpers.panel(page)
 		paper.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -162,6 +186,9 @@ func _world_card(row: Control, id: String, status: String) -> VBoxContainer:
 	var closed: bool = not state.data.inheritance.is_empty() and today >= InheritanceRules.DUE_DAY
 	var festival := FestivalRules.scheduled(today)
 	banner.texture = load(FestivalRules.banner(id, festival)) if not closed and festival >= 0 else CityMap.texture_for(id, Seasons.YEAR if closed else today)
+	var highlight := YearEvents.active(id, today)
+	if not highlight.is_empty():
+		banner.texture = load(YearEvents.image_path(id, YearEvents.IDS[id].find(highlight)))
 	banner.texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	banner.custom_minimum_size.y = 125
 	banner.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -267,6 +294,18 @@ func _world_selection() -> void:
 			if id == "fantasy" and CustomOrders.next_due(state) > 0:
 				UiHelpers.label(card, "Maßanfertigung   ·   bis Tag %d" % CustomOrders.next_due(state), 18)
 			_rival_notice(card, id)
+			var highlight := YearEvents.active(id, day)
+			if not highlight.is_empty():
+				var title: String = YearEvents.EVENTS[highlight].title
+				var stage := YearEvents.status(state, id, highlight)
+				var note_day := "bis Tag %d" % YearEvents.last_day(id, highlight)
+				if stage == "done":
+					note_day = "Geholfen"
+				elif stage == "late":
+					note_day = "Anmeldung vorbei"
+				var line := UiHelpers.label(card, "%s   ·   %s" % [title, note_day], 18)
+				line.name = "YearNotice_" + id
+				line.add_theme_color_override("font_color", MarketCalendar.PURPLE if id == "fantasy" else MarketCalendar.GREEN)
 		var actions := HBoxContainer.new()
 		actions.add_theme_constant_override("separation", 12)
 		card.add_child(actions)
@@ -380,6 +419,17 @@ func _select_location(id: String) -> void:
 func _visit() -> void:
 	%Heading.text = UiHelpers.LOCATION_NAMES[location_id]
 	var columns := _reading_columns()
+	var id_today := YearEvents.active(world_id, state.data.worlds[world_id].day)
+	var copies := ArchiveStory.can_read(state, world_id)
+	if not id_today.is_empty() or copies:
+		var city := HBoxContainer.new()
+		columns.body.add_child(city)
+		if not id_today.is_empty():
+			var stage := YearEvents.status(state, world_id, id_today)
+			var action := "Stadtgeschehen   ·   " + str(YearEvents.EVENTS[id_today].title)
+			UiHelpers.small_button(city, action, "YearButton", _open_reading.bind("Jahreschronik", id_today), stage not in ["start", "finish"])
+		if copies:
+			UiHelpers.small_button(city, "Rathausmappe", "ReadArchive", trade_requested.emit.bind("read_archive", []))
 	trade_view = WeeklyView.new() if location_id == "weekly" else TradeView.new()
 	trade_view.name = "TradeView"
 	trade_view.state = state
@@ -616,6 +666,10 @@ func _summary() -> void:
 		if new_pages.size() > 1:
 			entry += "  (+%d)" % (new_pages.size() - 1)
 		UiHelpers.small_button(body, entry, "ReadNewPages", _open_reading.bind("Omas Werkstattbuch"))
+	if last.has("highlight"):
+		var id: String = last.highlight.id
+		var stage := "Zugesagt" if last.highlight.stage == "start" else "Geholfen"
+		UiHelpers.small_button(body, "%s   ·   %s" % [stage, YearEvents.EVENTS[id].title], "YearOutcome", _open_reading.bind("Jahreschronik", id))
 	if not last.get("sales", []).is_empty():
 		_sales_overview(body, last)
 	var festival: Dictionary = state.data.worlds[last.world_id].festival.entries.get(str(last.day), {})

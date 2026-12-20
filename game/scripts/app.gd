@@ -63,7 +63,13 @@ func _web_escape(_args: Array) -> void:
 		event.pressed = pressed
 		get_viewport().push_input(event, true)
 
+func _web_year(state: GameState) -> void:
+	if _web != null:
+		_web.yearStatus("" if state == null else JSON.stringify({"real": state.data.worlds.real.day, "fantasy": state.data.worlds.fantasy.day}))
+
+
 func _web_week(state: GameState) -> void:
+	_web_year(state)
 	# Only the selected, committed save can enter the local weekly comparison.
 	if state == null or state.data.inheritance.get("difficulty") != "normal" \
 			or state.data.event_seed != _web.currentWeek() or state.data.ledger.migrated:
@@ -256,6 +262,7 @@ func _on_session_changed() -> void:
 			_show_game()
 
 func _show_game() -> void:
+	_web_year(session.state)
 	_choosing_level = false
 	var screen := GAME_SCREEN.instantiate()
 	if is_instance_valid(_current_screen) and _current_screen.get_script() == screen.get_script() \
@@ -313,7 +320,8 @@ func _trade_action(action: String, arguments: Array) -> void:
 			"answer_regular", "deliver_regular", "answer_rival", "talk_rival", "answer_story",
 			"answer_chance", "festival_entry", "festival_trophy", "lantern_step",
 			"offer_custom", "deliver_custom", "answer_spirit",
-			"buy_find", "inspect_piece", "restore_piece", "decorate"]:
+			"buy_find", "inspect_piece", "restore_piece", "decorate",
+			"start_highlight", "finish_highlight", "read_archive"]:
 		if action == "answer_story" and arguments[0] == "withdraw":
 			var story := JournalRules.encounter(session.state, session.world_id)
 			if story.get("status") == "question":

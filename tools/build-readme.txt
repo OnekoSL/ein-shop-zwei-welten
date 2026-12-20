@@ -1,4 +1,4 @@
-Ein Shop, zwei Welten — Prototyp 0.16.0
+Ein Shop, zwei Welten — Prototyp 0.17.0
 
 Entpacke die komplette ZIP-Datei und starte EinShopZweiWelten.exe.
 Lass die EXE, die PCK-Datei und die Begleitdateien im selben Ordner.
@@ -41,6 +41,19 @@ auf die letzte Seite. Auch ohne Begegnungen kannst du beide Läden retten.
 Sobald du beide Gäste wiedergesehen hast, öffne im Laden „Andenken“.
 Oskar und Yuna helfen dir bei der Reparatur von Omas Laterne. Die
 Teile brauchen besondere Beschläge von beiden Wochenmärkten.
+
+Die Jahreschronik
+-----------------
+Öffne „Kalender“ und dann „Jahreschronik“. Unsere Stadt eröffnet an
+Tag 43 das Rathaus. Ab Tag 57 kommen in der Fantasywelt die Waldgeister.
+In beiden Welten erwartet dich jede Jahreszeit ein besonderes Ereignis.
+
+Wähle an einem der ersten sechs Tage einer Veranstaltungswoche bei
+einem beliebigen Besuch „Stadtgeschehen“ und entscheide dich für ein
+Projekt. Hilf an einem späteren Tag derselben Woche persönlich oder
+mit einem Posten Material. Dabei kannst du ganz normal verkaufen.
+Eine Spur verpasst? Hol die Unterlagen nach der Veranstaltung in
+unserer Welt über „Rathausmappe“ nach. Lies abends im Werkstattbuch.
 
 Die Sprache der anderen Welt
 ----------------------------
@@ -356,7 +369,10 @@ Frühere Werte untersuchter Waren werden nicht nachträglich geschätzt.
 Pokale und Laterne aus 0.14.0 bleiben erhalten. Die neuen Gespräche
 kannst du auch in einer laufenden Partie beginnen.
 Gespräche, Maßanfertigungen und Lumis Seite aus 0.15.0 bleiben erhalten.
-Der nächste erfolgreiche Speichervorgang stellt auf Format 14 um.
+Reparaturen, Funde und Dekoration aus 0.16.0 bleiben erhalten.
+Du beginnst mit einer leeren Jahreschronik. Ältere Unterlagen findest
+du bei einem Besuch in unserer Welt unter „Rathausmappe“.
+Der nächste erfolgreiche Speichervorgang stellt auf Format 15 um.
 Die Sicherung enthält dann noch die vorherige Version deiner Partie.
 
 Godot 4.7.2 Standard, Windows x86_64, Compatibility-Renderer.

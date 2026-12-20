@@ -3,13 +3,19 @@
 **Stand 20. Dezember 2026**
 
 **Bestätigt:** Godot als Engine, zunächst ein PC-Spiel (E-046); erster Build mit Godot 4.7.2 Standard, GDScript und Windows x86_64 (E-069).  
-**Stand 0.16.0.** Die Meilensteine 1 bis 6 sind spielbar. In der Fantasybibliothek kannst du Analyse, Kommunikation und Reparatur lernen. Es gibt acht Möbelrezepte, Wettbewerbe auf den Handwerksfesten und vier Schwierigkeitsgrade. Neben der Windows-Fassung liegt eine lokale Web-Beta vor. Für Meilenstein 7 stehen Spielerrückmeldungen und die Abnahme auf dem vorgesehenen Webserver aus. Der [Prüfstand](entwicklung.md) beschreibt die bisherigen Tests.
+**Stand 0.17.0.** Die Meilensteine 1 bis 6 sind spielbar. In der Fantasybibliothek kannst du Analyse, Kommunikation und Reparatur lernen. Es gibt acht Möbelrezepte, Wettbewerbe auf den Handwerksfesten und vier Schwierigkeitsgrade. Neben der Windows-Fassung liegt eine lokale Web-Beta vor. Für Meilenstein 7 stehen Spielerrückmeldungen und die Abnahme auf dem vorgesehenen Webserver aus. Der [Prüfstand](entwicklung.md) beschreibt die bisherigen Tests.
 
 Das erste Ziel ist eine spielbare Fassung, in der der Spieler in beiden Welten Materialien beschafft, Produkte herstellt, Angebote vorbereitet und die wirtschaftlichen sowie gesellschaftlichen Folgen erlebt. Dafür wird zunächst eine Tischlerei umgesetzt. Das bereits ausgearbeitete Beispiel „Stuhl = Holz + Nägel“ erlaubt es, Materialwahl, Qualität, Preis, Tagesabsatz und Chaos gemeinsam zu prüfen. Der Einstieg und die Spielenden wurden vorgezogen. Wochenmarkt und Einzelstücke sind seit 0.10.0 spielbar.
 
 Die bestätigten Regeln aus [Entscheidungen](entscheidungen.md) gelten als Grundlage. Offene Regeln werden vor dem jeweils abhängigen Arbeitsschritt konkretisiert. Vorläufige Formeln und Testwerte bleiben als solche gekennzeichnet und werden erst nach Bestätigung als verbindliche Festlegungen übernommen.
 
-## Neu in 0.16.0
+## Neu in 0.17.0
+
+- [Ein besonderes Jahr](jahresereignisse.md) verteilt acht illustrierte Ereigniswochen auf die beiden Welten. Jede Entscheidung hat Folgen für die beteiligte Werkstatt und die Geschichte der Stadt.
+- [Omas Rathausmappe](werkstattbuch.md#die-rathausmappe) führt von der Wiedereröffnung im Frühling bis zur Weihnachtsfeier im Kinderheim. Wer eine Woche verpasst hat, kann die Seiten nachlesen.
+- Die [Web-Beta](web-beta.md) erhält einen eigenen Jahreskalender mit lokalen Terminen und Offline-Vorschauen. Die [Spielbalance](gewinnobergrenze.md) ist mit und ohne Hilfe auf allen vier Stufen geprüft.
+
+## Seit 0.16.0
 
 - Die [Werkbank](restaurierungen.md) verbindet die neue Reparaturmagie mit vier Erinnerungsstücken, Josts Trödelmarkt, animierten Arbeitsschritten und zwei Dekorationsplätzen pro Laden.
 - [Omas Geschichte](werkstattbuch.md#die-kleine-tür-unter-der-theke) erzählt, wie sie den Weg in die andere Welt fand. Die Wahl des Holzes verändert die Erinnerung und die Schlussseite.
@@ -265,7 +271,7 @@ Menüs lassen sich mit Control-Nodes und Containern aufbauen. Das Speichersystem
 | Punkt | Stand |
 | --- | --- |
 | Engine und Plattformfamilie | Godot 4.7.2 Standard, Windows x86_64 und Web-Beta ohne Threads, GDScript, Compatibility |
-| Roadmap | Stand 0.16.0 |
+| Roadmap | Stand 0.17.0 |
 | Umfang und technische Aufteilung | 18 reguläre und acht exotische Materialien, acht Rezepte, Bibliothek und Handel in beiden Welten |
 | Meilenstein 0 | Regelgrundlage für den ersten Handelsablauf festgelegt; endgültige Balance bleibt offen |
 | Meilenstein 1 Umsetzung | Grundprojekt und Windows-Testbuild 0.1.0 umgesetzt und abgenommen; Prüfstand in der Entwicklungsanleitung |
@@ -273,7 +279,7 @@ Menüs lassen sich mit Control-Nodes und Containern aufbauen. Das Speichersystem
 | Meilenstein 2 Umsetzung | Tagesablauf, zwei Welten und Spielstände in 0.2.0 umgesetzt und abgenommen; Prüfstand in der Entwicklungsanleitung |
 | Meilenstein 3 Umsetzung | Handelsablauf seit 0.3.0, Rohstoffverkauf und erweiterter Tagesbericht seit 0.7.1. In 0.9.0 folgen der direkte Ladenbesuch, das Geschäftsbuch und der kompakte Tagesbericht. Seit 0.13.0 zeigt das Werkstattbuch frühere Messungen analysierter Möbel. |
 | Meilenstein 4 Umsetzung | Die Versionen 0.4.0 bis 0.6.0 führen Chaos, Gewöhnung, Ereignisse, Dumping und erste Gespräche ein. Version 0.9.0 ergänzt sechs Händlerpersönlichkeiten, Gesprächsverzweigungen und sichtbare Unruhe. Mit 0.10.0 folgen Erholung des Ansehens und Entscheidungen bei Aufträgen. Seit 0.11.0 folgen Stadtgeschehen, Stammgäste und Kundenreaktionen. Seit 0.12.0 gibt es eine Preisangleichung durch Gewöhnung, Jahreszeiten, Rabattaktionen und Bitten um Holz. Seit 0.14.0 entwickelt die Konkurrenz eigene Modelle. |
-| Meilenstein 5 Umsetzung | Wochenmarkt, Einzelstücke, eigener Stand und Aufträge sind seit 0.10.0 spielbar. Seit 0.14.0 gibt es Feste mit Wettbewerben. |
+| Meilenstein 5 Umsetzung | Wochenmarkt, Einzelstücke, eigener Stand und Aufträge sind seit 0.10.0 spielbar. Seit 0.14.0 gibt es Feste mit Wettbewerben. Seit 0.17.0 gibt es zusätzlich acht Ereigniswochen. |
 | Meilenstein 6 Umsetzung | Chaosende seit 0.7.0. Erbe, Schwierigkeitswahl, lokale Abrechnungen, freiwilliger Teilerfolg und Schuldenenden seit 0.8.0. Seit 0.9.0 lässt sich der Brief nachlesen. Das Geschäftsbuch weist Zahlungen an die Gläubiger aus. Seit 0.13.0 ergänzen zwei Geschichten und eine persönliche Schlussseite Omas Erbe. |
 | Meilenstein 7 Umsetzung | Die [Balanceprüfung](gewinnobergrenze.md) dokumentiert die automatischen Kampagnen. Die lokale Web-Beta enthält eine Wochenaufgabe. Rückmeldungen von Spielern und die Abnahme auf dem vorgesehenen Webserver stehen aus. |
 

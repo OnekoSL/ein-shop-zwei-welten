@@ -1,6 +1,6 @@
 # Omas Werkstattbuch
 
-**Stand 0.16.0** · Das Buch begleitet die Tischlerei in beiden Welten. Unter **Erinnerungen** findest du Omas Notizen, die Gespräche im Laden und die Geschichten der restaurierten Möbel. Die **Warenanalyse** zeigt die Entwicklung deiner untersuchten Möbel. Lesen kostet keinen Tag.
+**Stand 0.17.0** · Das Buch begleitet die Tischlerei in beiden Welten. Unter **Erinnerungen** findest du Omas Notizen, die Gespräche im Laden, die Geschichten der restaurierten Möbel und die [Rathausmappe](#die-rathausmappe). Die **Warenanalyse** zeigt die Entwicklung deiner untersuchten Möbel. Lesen kostet keinen Tag.
 
 ## Die ersten Seiten
 
@@ -95,6 +95,39 @@ In der Fantasywelt ist jetzt Tag 45, in unserer Welt Tag 42. Das Lager enthält 
 
 </details>
 
+## Die Rathausmappe
+
+Im alten Rathaus taucht ein Auftrag für eine Kinderbank auf. Die Unterschrift sieht aus wie die auf deinen Geburtstagskarten. Doch das Datum liegt drei Wochen nach Omas Verschwinden. Wer hat den Auftrag unterschrieben?
+
+Bei vier Jahresereignissen in **unserer Welt** kannst du der Sache nachgehen. Öffne bei einem beliebigen Ortsbesuch **Stadtgeschehen**. Entscheide dich zuerst für Frank oder Isabel. Hilf an einem späteren Tag derselben Woche persönlich oder spende das angezeigte Material. Beim Tagesabschluss kommt ein Blatt ins Werkstattbuch. Mit wem du gearbeitet hast, bestimmt, wie du die Spur entdeckst. Bei jedem Ereignis kannst du neu wählen.
+
+| Ereignis | Zusage möglich | Hilfe spätestens | Verpasstes Blatt ab |
+| --- | --- | --- | --- |
+| Das alte Rathaus öffnet wieder | Tag 43–48 | Tag 49 | Tag 50 |
+| Das große Stadtjubiläum | Tag 134–139 | Tag 140 | Tag 141 |
+| Das Jahrhunderthochwasser | Tag 225–230 | Tag 231 | Tag 232 |
+| Weihnachten für das Kinderheim | Tag 330–335 | Tag 336 | Tag 337 |
+
+Die Tage der Fantasywelt zählen für diese Termine nicht mit. Die Geschichte ist unabhängig von Lumi, der kleinen Tür und den Handwerksfesten. Du brauchst keine besondere Fähigkeit.
+
+**Ein Blatt verpasst?** Öffne bei einem Besuch in unserer Welt die **Rathausmappe**. Am Abend erhältst du alle fehlenden Blätter aus abgelaufenen Wochen. Auch wenn du erst bei einem späteren Ereignis mithilfst, bekommst du die früheren Unterlagen dazu. Mit **Weiterblättern** liest du sie der Reihe nach. In der Jahreschronik bleibt nachvollziehbar, bei welchen Ereignissen du selbst geholfen hast. Für das Nachlesen gibt es keinen nachträglichen Beziehungsbonus.
+
+In Omas Erbe bleibt Zeit bis zum Ende von Tag 365 in unserer Welt. Im freien Spiel ist die Mappe auch nach dem ersten Jahr verfügbar. Wer alle vier Blätter gefunden hat, entdeckt auf der Schlussseite eine weitere Erinnerung.
+
+<details>
+<summary>Die beiden Testspielstände für Rathaus und Weihnachten</summary>
+
+![Die Kinderbank und die Zeichnung in Omas Rathausmappe](../game/assets/omas-auftrag.png)
+
+Die Spielstände setzen die Partie aus `EinShopZweiWelten-0.16.0-Tuer.json` fort. In der Fantasywelt ist in beiden Fällen noch Tag 45. Dort wartet auch die kleine Tür auf deine Materialwahl.
+
+* **EinShopZweiWelten-0.17.0-Rathaus.json** startet an Tag 43 in unserer Welt. Wähle den eigenen Laden und öffne **Stadtgeschehen**. Entscheide dich für die Kinderbank oder die Fensternische. Beende den Tag, wähle an Tag 44 erneut **Unsere Welt** und besuche den Laden. Unter **Stadtgeschehen** kannst du mithelfen oder Kiefernholz spenden. Lies nach dem Tagesabschluss den ersten Fund in **Omas Werkstattbuch** unter **Erinnerungen**.
+* **EinShopZweiWelten-0.17.0-Weihnachten.json** startet an Tag 330 in unserer Welt. Die drei ersten Spuren stehen schon im Buch. Entscheide dich für die Sternenwerkstatt oder die Lesenacht. Am nächsten Tag kannst du mithelfen oder das Leinen aus dem Lager spenden.
+
+Wer den Weg selbst spielen möchte, baut an Tag 42 im Laden unserer Welt eine Holztruhe aus Buche und Edelstahlnägeln, analysiert sie und stellt sie für 144 € auf Platz 3 aus. Damit ist der erste Spielstand erreicht. Für den zweiten öffne bis einschließlich Tag 329 täglich diesen Laden. Sage an den Tagen 43, 134 und 225 der Reihe nach Frank, Isabel und Frank zu und hilf jeweils am Folgetag persönlich mit.
+
+</details>
+
 ## Warenanalyse
 
 Nach dem Erlernen der Analyse in der Fantasybibliothek kannst du ein eigenes Möbel untersuchen. Von der Auslage führt ein direkter Weg zum passenden Eintrag. Gleiche Rezepte mit denselben Materialien und derselben Qualität werden gemeinsam betrachtet. Für jede Welt zeigt das Buch Anfangswert, heutigen Wert, den letzten erfassten Wert und die tatsächlich verkauften Stückzahlen. Die jüngsten fünf Angebote stehen mit Ort, Welttag, Preis und Absatz auf der Seite. Auch ein Angebot ohne Verkauf bleibt sichtbar.
@@ -113,19 +146,28 @@ Format 13 übernimmt auch die reparierte Messingschwalbe. Wer Lumi noch nie bege
 
 Format 14 behält Lumis Antwort und alle bisherigen Seiten. Die fünf neuen Erinnerungen verweisen jeweils auf den Ladenbesuch, bei dem das Stück fertig wurde. Eine Untersuchung allein füllt noch keine Seite.
 
+Format 15 übernimmt ältere Bücher mit leerer Jahreschronik. Die Rathausmappe verweist auf den Besuch, an dem du geholfen oder die Kopien angefordert hast. Auch ältere Spielstände können die Unterlagen aus verstrichenen Wochen nachholen.
+
 [qa_journal.gd](../tools/qa_journal.gd) spielt drei Wege mit je 27 Besuchen, beiden Geschichten, Speichern und Laden. Die Prüfungen umfassen auch den Wochenmarkt vor dem ersten Verkauf, eine persönliche Lieferung, aufgeschobene Antworten, einen simulierten Speicherfehler und den Wechsel von Format 10 und 11 sowie den Einkauf und die Verarbeitung der vier Zutaten für die Laterne. Die Schlussseiten und ungültigen Einträge prüft das Skript an getrennten Zustandskopien. Für den Lauf werden ein importiertes Godot-Projekt und ein separates Ausgabeverzeichnis benötigt.
 
 [qa_stories.gd](../tools/qa_stories.gd) spielt beide Materialentscheidungen für alle vier Gäste und alle vier Kombinationen aus Lumis Gespräch und der Türreparatur. Das Skript liest dazu eine Kopie des Laternenstands. Liegt der frühere Lumi-Spielstand vor, legt es zusätzlich unter `door-demo/savegame.json` im Ausgabeverzeichnis des Laufs die oben beschriebene Fortsetzung an.
+
+[qa_archive.gd](../tools/qa_archive.gd) prüft beide Wege durch die vier Jahreszeiten, verpasste und abgebrochene Projekte, das Nachlesen im freien Spiel, die getrennten Kalender und einen Speicherfehler. Mit dem Türspielstand als zweitem Argument spielt es zusätzlich beide Fortsetzungen mit regulären Spielzügen bis zu den Tagen 43 und 330. Sie liegen im Ordner des Prüflaufs unter `rathaus/savegame.json` und `weihnachten/savegame.json`.
 
 ```powershell
 $godot = (Resolve-Path .\.tools\godot-4.7.2\Godot_v4.7.2-stable_win64_console.exe).Path
 $test = (Resolve-Path .\tools\qa_journal.gd).Path
 $stories = (Resolve-Path .\tools\qa_stories.gd).Path
-$out = Join-Path (Get-Location) 'build\qa\journal-0.16.0'
+$archive = (Resolve-Path .\tools\qa_archive.gd).Path
+$out = Join-Path (Get-Location) 'build\qa\journal-0.17.0'
 & $godot --headless --path game --script $test -- $out
 $save = Get-ChildItem "$out\run-*\lantern-show\savegame.json" | Sort-Object LastWriteTime -Descending | Select-Object -First 1
 $inputs = @((Join-Path $out 'stories'), $save.FullName)
 $lumi = Join-Path (Get-Location) 'build\qa\EinShopZweiWelten-0.15.0-Lumi.json'
 if (Test-Path -LiteralPath $lumi) { $inputs += $lumi }
 & $godot --headless --path game --script $stories -- @inputs
+$inputs = @((Join-Path $out 'archive'))
+$door = Join-Path (Get-Location) 'build\qa\EinShopZweiWelten-0.16.0-Tuer.json'
+if (Test-Path -LiteralPath $door) { $inputs += $door }
+& $godot --headless --path game --script $archive -- @inputs
 ```

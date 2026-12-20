@@ -1,0 +1,69 @@
+section#year {
+  padding-block: clamp(2.25rem, 5vw, 4rem);
+  border-bottom: 1px solid #ccbfa3;
+}
+dialog#year {
+  width: min(94vw, 55rem);
+  max-width: none;
+  padding: clamp(12px, 2.5vw, 26px);
+}
+#year .top { gap: 5px }
+#year .top h2 { margin: 0; font-size: clamp(1.3rem, 5vw, 2rem) }
+#seasons {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  margin: 1.15rem 0;
+  padding: 4px;
+  background: #e8dfcb;
+  border-radius: .65rem;
+}
+#seasons button {
+  width: 100%; padding: 4px 0; min-height: 44px;
+  background: transparent; border: 0; border-radius: .45rem;
+  color: #234f45; font: 650 clamp(.78rem, 3.2vw, 1rem)/1.2 system-ui, sans-serif;
+  cursor: pointer; touch-action: manipulation;
+}
+#seasons button:hover { background: #faf4e5 }
+#seasons [aria-pressed=true], #seasons [aria-pressed=true]:hover { color: #fffaf0; background: #24574a }
+#seasons .today { text-decoration: underline 3px #d49439; text-underline-offset: .35em }
+#year-open.today { color: #ffdfa2; border-color: #efc071 }
+#seasons button:focus-visible { outline: 3px solid #9c691a; outline-offset: 1px }
+#highlights { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(.8rem, 2.6vw, 1.75rem) }
+#highlights article { min-width: 0 }
+#highlights img {
+  display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover;
+  border-radius: 1rem 1rem .25rem .25rem;
+}
+#highlights p { margin: 0 }
+#highlights .year-date { margin-top: .75rem; color: #805221; font-size: .92rem; font-weight: 650 }
+#highlights h3 {
+  display: block; font: bold clamp(1.3rem, 2.4vw, 1.7rem)/1.1 Georgia, serif;
+  letter-spacing: -.025em; margin: .25rem 0 0; text-wrap: balance; overflow-wrap: anywhere;
+}
+#highlights .year-time, #highlights .year-material { font-size: .96rem; margin-top: .5rem; color: #405e55 }
+#highlights .today .year-time { font-weight: bold; color: #075837; border-left: 4px solid #c4832c; padding-left: .5rem }
+.year-guide { margin: 1.35rem 0 0; padding: 1rem; border-radius: .5rem; background: #e4ecdf; text-wrap: pretty }
+@media (max-width: 39rem) {
+  #highlights { grid-template-columns: 1fr; gap: 1.3rem }
+  #seasons { margin: .8rem 0; gap: 2px }
+  dialog#year .top .control { padding-inline: 8px; font-size: 13px }
+  dialog #highlights article { display: grid; grid-template-columns: 27% 1fr; gap: .75rem }
+  dialog #highlights img { height: 100%; border-radius: .5rem }
+  dialog #highlights .year-date { margin: 0; font-size: .82rem }
+  dialog #highlights h3 { font-size: clamp(.9rem, 4.35vw, 1.15rem) }
+  dialog #highlights .year-time, dialog #highlights .year-material { font-size: .9rem }
+  dialog .year-guide { padding: .8rem; font-size: .9rem }
+}
+@media (min-width: 39.01rem) and (max-height: 760px) {
+  dialog #highlights img { height: min(26vh, 23vw) }
+}
+@media (max-height: 620px) {
+  dialog#year { max-height: 96dvh; padding: 8px 14px }
+  #year .top h2 { font-size: 1.35rem }
+  dialog #seasons { margin: .35rem 0; padding: 2px }
+  dialog #highlights img { height: clamp(60px, 19vh, 145px); border-radius: .45rem; object-position: center 38% }
+  dialog #highlights p:is(.year-date, .year-time, .year-material) { margin-top: .2rem; font-size: .85rem }
+  dialog #highlights h3 { margin-top: .15rem; font-size: min(4.35vw, 1.08rem) }
+  dialog .year-guide { margin-top: .5rem; padding: .45rem .65rem; font-size: .85rem }
+}

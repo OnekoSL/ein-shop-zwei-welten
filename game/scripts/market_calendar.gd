@@ -86,6 +86,16 @@ func _world(parent: Control, id: String) -> void:
 		UiHelpers.label(column, message, 20)
 		return
 	_seasons(column, today, accent)
+	for i in 4:
+		var key: String = YearEvents.IDS[id][i]
+		var until := YearEvents.last_day(id, key)
+		if today <= until:
+			var title: String = YearEvents.EVENTS[key].title
+			var dates := "Tag %d–%d" % [YearEvents.DAYS[id][i], until]
+			var project := UiHelpers.label(column, dates + "   ·   " + title, 18)
+			project.name = "YearDate_" + id
+			project.add_theme_color_override("font_color", accent)
+			break
 	if show_fair:
 		var info := UiHelpers.label(column, "Tag %d   ·   %s" % [fair, FestivalRules.NAMES[id][index]], 19)
 		info.name = "FestivalDate_" + id

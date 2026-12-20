@@ -132,6 +132,11 @@ func _run() -> void:
 	root.add_child(app)
 	session = app.get("session")
 	await _settle()
+	if "--year-only" in OS.get_cmdline_user_args():
+		await _year_flow()
+		_save_report()
+		quit(0 if failures.is_empty() else 1)
+		return
 	if "--repairs-only" in OS.get_cmdline_user_args():
 		await _bench_flow()
 		_save_report()
@@ -408,6 +413,7 @@ func _run() -> void:
 	await _guest_flow()
 	await _seasons_flow()
 	await _festival_flow()
+	await _year_flow()
 	await _bench_flow()
 	await _spirits_flow()
 	await _journal_flow()
@@ -940,6 +946,80 @@ func _trade_flow() -> void:
 			await _press("DialogAccept")
 			await _press("ContinueButton")
 	await _press("BackButton")
+
+func _year_flow() -> void:
+	await _resize(Vector2i(1280, 720))
+	for world in GameState.WORLDS:
+		var fixture := InheritanceRules.start("normal")
+		fixture.data.inheritance.letter_read = true
+		fixture.data.event_seed = 106
+		fixture.data.worlds[world].day = YearEvents.DAYS[world][0]
+		fixture.data.inventory.materials = {"pine": 1}
+		_check(saves.save_game(fixture).is_empty(), "Prepare annual story " + world)
+		app.call("_show_main_menu")
+		await _settle()
+		await _press("ContinueButton")
+		_layout("Year at world selection " + world)
+		_check(app.find_child("YearNotice_" + world, true, false) != null, "Project shown in the right world")
+		await _press("CalendarButton")
+		_check(app.find_child("YearDate_" + world, true, false) != null, "Dates in calendar")
+		await _press("OpenYear")
+		var id: String = YearEvents.IDS[world][0]
+		_check(_texts().contains(YearEvents.EVENTS[id].title) and _button("YearStart_0") == null, "Preview only at world selection")
+		for i in 4:
+			await _press("YearDate_%d" % i)
+			var key: String = YearEvents.IDS[world][i]
+			var picture := app.find_child("YearPicture", true, false) as TextureRect
+			_check(picture != null and picture.texture.resource_path == YearEvents.image_path(world, i) and _texts().contains(YearEvents.EVENTS[key].title), "Date opens correct story " + key)
+			_layout("Year preview " + key)
+			await _capture("year-" + key)
+		await _key(KEY_ESCAPE)
+		await _enter(world, "shop")
+		_layout("Year inside shop")
+		await _press("YearButton")
+		await _press("YearTab_" + InheritanceRules.other(world))
+		_check(_button("YearStart_0") == null, "Cannot act in the other world")
+		await _press("YearTab_" + world)
+		_layout("Year actions " + world)
+		await _capture("year-" + id + "-choice")
+		var path := 0 if world == "real" else 1
+		await _press("YearStart_%d" % path)
+		_check(_texts().contains("Zugesagt!") and _button("YearWork") == null, "Cannot finish on the same day")
+		await _press("CloseReading")
+		await _show_daily_report()
+		await _press("YearOutcome")
+		_check(_button("YearWork") == null, "Daily report only shows a preview")
+		await _press("CloseReading")
+		await _press("NextRoundButton")
+		await _enter(world, "sawmill")
+		await _press("YearButton")
+		_layout("Year help " + world)
+		await _capture("year-" + id + "-help")
+		_check(_button("YearGift").disabled == (world == "fantasy"), "Material needed for donation only")
+		await _press("YearGift" if world == "real" else "YearWork")
+		var record: Dictionary = session.state.data.year[world][id]
+		_check(_texts().contains(YearEvents.outcome(id, record)) and record.finish > 0, "Outcome of completed story visible")
+		await _press("CloseReading")
+		await _show_daily_report()
+		_check(session.state.data.last_summary.highlight.stage == "finish", "Report contains project result")
+		if world == "real":
+			await _press("ReadNewPages")
+			_layout("Clue from town hall")
+			await _capture("year-clue")
+			await _press("CloseReading")
+		await _press("NextRoundButton")
+	var old := GameState.new()
+	old.data.worlds.real.day = 50
+	_check(saves.save_game(old).is_empty(), "Save after end of event")
+	app.call("_show_main_menu")
+	await _settle()
+	await _press("ContinueButton")
+	await _enter("real", "shop")
+	await _press("ReadArchive")
+	_check(_button("ReadArchive") == null, "Archive can only be collected once")
+	await _finish_day()
+	_check(session.state.data.journal.pages.has("archive_0") and session.state.data.year.real.is_empty(), "Missed story recovered without bonus")
+
 
 func _bench_flow() -> void:
 	await _resize(Vector2i(1280, 720))

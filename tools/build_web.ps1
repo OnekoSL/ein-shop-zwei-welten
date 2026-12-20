@@ -102,7 +102,7 @@ try {
         # The web canvas uses an 856 px wide shop pane at the design size.
         # Keep a generous margin for full screen. Portrait atlases retain
         # their original dimensions so their cells remain pixel aligned.
-        if ($image.Name -match '^(fest-|wochenmarkt-|stadt-|werkstatt[.-]|omas-erinnerung\.|werkbank\.)') {
+        if ($image.Name -match '^(fest-|jahr-|wochenmarkt-|stadt-|werkstatt[.-]|omas-(erinnerung|auftrag)\.|werkbank\.)') {
             $data = $data -replace '(?m)^process/size_limit=\d+', 'process/size_limit=1200'
         } elseif ($image.Name -match '^(guest-.*|troedler)\.png$') {
             $data = $data -replace '(?m)^process/size_limit=\d+', 'process/size_limit=720'

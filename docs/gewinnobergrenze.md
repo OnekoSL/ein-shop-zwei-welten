@@ -1,14 +1,16 @@
 # Wie weit reichen rein lokale Waren in der Fantasywelt?
 
-**Stand 0.16.0 vom 20. Dezember 2026.** Vor Tag 366 kann die Fantasykasse mit heimischen Rohstoffen höchstens **2.583,544 Goldmark (GM)** enthalten. Heimisch heißt hier, dass die im Fantasyladen verkauften Möbel nur Materialien aus der Fantasywelt enthalten. Dazu gehören auch Drachenholz, Mithrilbeschläge, Phönixseide und Sternenkristall. Die Rechnung berücksichtigt den Wochenmarkt, alle drei Standplätze, verhandelte Aufträge, Stammgäste, [Maßanfertigungen](massanfertigungen.md), [Restaurierungen und Trödel](#was-kosten-die-restaurierungen), saisonale Ereignisse sowie Rabatte, Hilfsgesuche und Restposten. Omas Werkstattbuch bringt weder eine neue Einnahmequelle noch zusätzliche Käufer. Wer ein Stück zurücknimmt, gibt den Auslagenplatz vor der Abrechnung frei. Die Wettbewerbspreise der Stadtfeste bestehen aus Plänen und Pokalen. Die Rechnung gewährt ohnehin alle Rezepte kostenlos.
+**Stand 0.17.0 vom 20. Dezember 2026.** Vor Tag 366 kann die Fantasykasse mit heimischen Rohstoffen höchstens **2.583,544 Goldmark (GM)** enthalten. Heimisch heißt hier, dass die im Fantasyladen verkauften Möbel nur Materialien aus der Fantasywelt enthalten. Dazu gehören auch Drachenholz, Mithrilbeschläge, Phönixseide und Sternenkristall. Die Rechnung berücksichtigt den Wochenmarkt, alle drei Standplätze, verhandelte Aufträge, Stammgäste, [Maßanfertigungen](massanfertigungen.md), [Restaurierungen und Trödel](#was-kosten-die-restaurierungen), [die acht Jahresereignisse](#was-kosten-die-acht-jahresereignisse), saisonale Ereignisse sowie Rabatte, Hilfsgesuche und Restposten. Omas Werkstattbuch bringt weder eine neue Einnahmequelle noch zusätzliche Käufer. Wer ein Stück zurücknimmt, gibt den Auslagenplatz vor der Abrechnung frei. Die Wettbewerbspreise der Stadtfeste bestehen aus Plänen und Pokalen. Die Rechnung gewährt ohnehin alle Rezepte kostenlos.
 
-Die Obergrenze ist bewusst großzügig. Die Rechnung schenkt dem Spieler sämtliche Rezepte und Tischlerstufen, die niedrigsten Einkaufspreise und 365 Tage für Laden oder Markt. Sie zieht bei Hilfe für die Konkurrenz einen Einkaufstag ab. Kommunikation für Maßanfertigungen und Reparatur für Restaurierungen erfordern je einen Besuch in der Fantasybibliothek.
+Die Obergrenze ist bewusst großzügig. Die Rechnung schenkt dem Spieler sämtliche Rezepte und Tischlerstufen, die niedrigsten Einkaufspreise und 365 Tage für Laden oder Markt. Für eine Eisenholzlieferung an die Konkurrenz zieht sie einen Einkaufstag ab. Kommunikation für Maßanfertigungen und Reparatur für Restaurierungen erfordern je einen Besuch in der Fantasybibliothek.
 
 Für **Schwer** mit 2.600 Goldmark fehlen selbst im günstigsten Fall 16,456 GM. Auf **Unmöglich** fehlen zur Forderung von 3.260 GM mindestens 676,456 GM. Im Fantasyladen müssen Möbel mit mindestens einem Bestandteil aus unserer Welt tatsächlich verkauft werden. Ein fremdes Schaufensterstück allein reicht nicht. Mehr als 200 Silbergroschen (2 GM) bezahlt kein Käufer. Die Lücken erfordern damit mindestens **neun** verkaufte Stücke mit fremdem Material auf Schwer und **339** auf Unmöglich. Ein einzelner dauerhaft ausgestellter Prototyp kann viele Verkäufe erzeugen.
 
-## Ergebnis der Prüfung von 0.16.0
+## Ergebnis der Prüfung von 0.17.0
 
-Am 20. Dezember 2026 liefen alle 128 Kampagnen aus Version 0.15.0 und acht neue Partien mit Reparaturmagie durch. In den bisherigen Partien blieben die Kassenstände, der erste Tag mit beiden Schuldensummen und die Enden unverändert. **132 Partien erreichten das gute Ende.** Die rein heimische Kontrollpartie auf Schwer endete mit einem Teilerfolg. Drei Vergleichspartien auf Unmöglich verfehlten beide Forderungen.
+Auf **allen vier Stufen** konnte der Test beide Läden retten und alle acht Jahresereignisse abschließen. Das gelang sowohl mit persönlicher Hilfe als auch mit Materialspenden. Auf Unmöglich hängt der Erfolg bei Spenden von der Einkaufsplanung ab. Die Forderungen bleiben unverändert.
+
+Am 20. Dezember 2026 liefen die 136 Kampagnen aus Version 0.16.0 und neun zusätzliche Partien mit allen acht Jahresereignissen durch. In den bisherigen Partien blieben die Kassenstände, der erste Tag mit beiden Schuldensummen und die Enden unverändert. **140 Partien erreichten das gute Ende.** Die rein heimische Kontrollpartie auf Schwer endete mit einem Teilerfolg. Vier Vergleichspartien auf Unmöglich verfehlten beide Forderungen. Die Testreihe umfasst gezielt erfolgreiche Wege und Gegenproben. Sie misst keine Gewinnwahrscheinlichkeit.
 
 | Testreihe | Partien | Tageszüge | Bestandene Prüfungen |
 | --- | ---: | ---: | ---: |
@@ -20,7 +22,35 @@ Am 20. Dezember 2026 liefen alle 128 Kampagnen aus Version 0.15.0 und acht neue 
 | Alle acht Feste und fünf Begegnungsarten | 4 | 2.920 | 76 |
 | Vier Maßanfertigungen je Stufe | 4 | 2.920 | 77 |
 | Restaurierungen mit und ohne Trödel, einschließlich der Kalenderprüfung | 8 | 5.840 | 160 |
-| **Gesamt** | **136** | **99.280** | **2.624** |
+| Acht Jahresereignisse und Omas Geschichte | 9 | 6.570 | 182 |
+| **Gesamt** | **145** | **105.850** | **2.806** |
+
+## Was kosten die acht Jahresereignisse?
+
+Jede der neun Partien verwendet den Startwert 1010. Die Läden folgen den bisherigen Plänen ohne Wochenmarkt, auf Unmöglich dem [Regalplan](#wie-knapp-ist-unmöglich). Für die Zusage und den späteren Abschluss nutzt der Test zwei ohnehin eingeplante Besuche im Laden oder in der Bibliothek. Der Test beginnt die Projekte in unserer Welt an den Tagen 43, 134, 225 und 330, in der Fantasywelt an den Tagen 57, 148, 239 und 344. Er schließt sie jeweils einen, zwei, vier und sechs Tage später ab und wechselt dabei zwischen den beiden örtlichen Werkstätten. Nach den Abrechnungen sind alle vier Spuren zu Omas Kinderbank und der passende Ausklang im Werkstattbuch erhalten.
+
+Die Tabelle zeigt, an welchem Tag beide Forderungen erstmals gedeckt waren und wie viel vor der Zahlung in den Kassen lag. Leicht und Normal kommen mit heimischem Material aus. Schwer und Unmöglich verwenden Rohstoffe aus beiden Welten für die Möbel. Alle Spenden stammen aus der jeweiligen Stadt.
+
+| Stufe | Persönliche Hilfe | Euro | GM | Materialspenden | Euro | GM |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Leicht | Tag 302 | 25.044,45 | 145,5336 | Tag 307 | 24.735,05 | 143,7986 |
+| Normal | Tag 276 | 106.484,40 | 815,5122 | Tag 281 | 105.213,80 | 805,7852 |
+| Schwer | Tag 350 | 228.201,67 | 2.723,1160 | Tag 352 | 226.673,17 | 2.704,8010 |
+| Unmöglich | Tag 364 | 292.988,86 | 3.272,4340 | Tag 365 | 293.087,16 | 3.262,5310 |
+
+**Persönliche Hilfe** kostet kein Material. In allen vier Testpartien sind die Schulden jeweils am selben Tag gedeckt wie ohne Teilnahme. Auch die Kassenstände vor der Abrechnung stimmen überein. Am Abend verbessert sich die Beziehung zur gewählten Werkstatt um einen Punkt, bei einer Spende um zwei, jeweils bis höchstens +2. Dadurch können sich spätere Rabatte der Konkurrenz ändern. Die Rechnung zur Obergrenze prüft bereits alle zulässigen Rabatte und lässt selbst die Kosten der Spenden weg. Die Jahresereignisse und Omas Geschichte zahlen kein Geld aus.
+
+**Für alle acht Spenden** braucht man zweimal Kiefer, einmal Eisennägel und einmal Leinen in unserer Welt sowie zweimal Fichte, einmal Eisennägel und einmal Wollstoff in der Fantasywelt. Auf Leicht, Normal und Schwer kauft der Test an Tag 22 im Sägewerk, an Tag 23 beim Schmied und an Tag 24 beim Schneider. Die Waren kosten zusammen 16,90 € und 15,10 S. Auf Leicht und Normal fallen je Welt drei Öffnungen aus, auf Schwer zwei.
+
+### Wie gelingen alle Spenden auf Unmöglich?
+
+Bei drei separaten Einkaufstagen je Welt bleiben vor der Abrechnung nur 290.464,56 € und 3.244,0950 GM. **Es fehlen 535,44 € und 15,9050 GM.** Die meisten Einbußen entstehen durch die sechs ausgefallenen Öffnungen. Mit denselben Spenden und nur einem zusätzlichen Einkaufstag reicht das Geld im Test.
+
+1. In unserer Welt an den Tagen 6 bis 8 die vier Posten für die Spenden gleich mit den übrigen Vorräten kaufen. Sie kosten zusammen 17 €.
+2. In der Fantasywelt an Tag 8 in der Schmiede Eisennägel mitnehmen und an Tag 22 Wollstoff kaufen. Nur für den Wollstoff bleibt der Laden zusätzlich geschlossen.
+3. Die beiden Posten Fichte im Laden bei „Die letzte Kiste“ für je 3 S kaufen. Bei Startwert 1010 gelang das an Tag 50 und 63. Bei einem anderen Zufallsstart können die Termine abweichen. Fehlt das Material, bleibt persönliche Hilfe möglich.
+
+Das Material kostet in der Fantasywelt insgesamt 12,30 S. An Tag 22 entgehen dem Laden 978 S Umsatz. Zugleich spart er 115,30 € für den Nachbau mit importierten Rohstoffen. Deshalb ist die Eurokasse trotz der 17 € für Spenden um 98,30 € voller als bei persönlicher Hilfe. Nach beiden Zahlungen bleiben **2.087,16 € und 2,5310 GM**.
 
 ## Zehn Referenzpartien
 
@@ -268,7 +298,7 @@ Die Befehle laufen vom Projektstamm aus. Die Rechnung benötigt Node.js ohne Zus
 node .\tools\qa_fantasy_bound.cjs
 $godot = (Resolve-Path .\.tools\godot-4.7.2\Godot_v4.7.2-stable_win64_console.exe).Path
 $test = (Resolve-Path .\tools\qa_balance.gd).Path
-$ausgabe = Join-Path (Get-Location) 'build\qa\balance-0.16.0'
+$ausgabe = Join-Path (Get-Location) 'build\qa\balance-0.17.0'
 # Zehn Referenzpartien
 & $godot --headless --path game --script $test -- $ausgabe
 # 60 zusätzliche Partien mit zwei Standpreisen und fünf Zufallsstarts
@@ -285,15 +315,17 @@ $ausgabe = Join-Path (Get-Location) 'build\qa\balance-0.16.0'
 & $godot --headless --path game --script $test -- $ausgabe --custom
 # Die vier Restaurierungen mit und ohne Trödelfund sowie der Händlerkalender
 & $godot --headless --path game --script $test -- $ausgabe --repairs
+# Alle acht Jahresereignisse mit Arbeit und Spenden sowie ein zusätzlicher Einkaufsvergleich
+& $godot --headless --path game --script $test -- $ausgabe --year
 
 # Früherer Handelsplan auf Schwer mit den aktuell geladenen Spielregeln
 & $godot --headless --path game --script $test -- $ausgabe --legacy
 & $godot --headless --path game --script $test -- $ausgabe --legacy-sensitivity
 ```
 
-Der Spieltest nutzt reguläre Spielaktionen. Er prüft beide Kassen nach jedem Tag und gleicht vor der Abrechnung das Geschäftsbuch ab. Gewöhnliche Tage bleiben im Arbeitsspeicher. An ausgewählten Markttagen, bei der ersten Marktlieferung, bei Vereinbarung und Übergabe der Maßanfertigungen, nach jeder Restaurierung, beim Kauf und Verkauf der alten Truhe, an beiden Tagen der Begegnungen, am letzten Spieltag und bei beiden Abrechnungen speichert er über den regulären Speicherdienst in einem eigenen Testverzeichnis. Jeder Aufruf legt ein eigenes Verzeichnis mit `report.json` an. Bei `--repairs` protokolliert der Abschnitt `finds` zusätzlich das Trödelangebot in beiden Welten. Bei den beiden Sensitivitätsproben enthält der Abschnitt `sensitivity` zusätzlich die Erfolgszahlen und Spannen in Cent und Pfennig. Die historischen Vergleichsläufe sind in der obigen Summe von 136 Partien nicht enthalten. Sie prüfen dieselben Spielaktionen. Dort darf auch der frühere Handelsplan auf Schwer die Forderung verfehlen. Die Option `--legacy` ändert nur den Plan. Die Werte für den früheren Plan unter 0.11.0 stammen aus dem damaligen Testbericht. Der neue Plan wurde zusätzlich in einer Kopie von 0.11.0 geprüft.
+Der Spieltest nutzt reguläre Spielaktionen. Er prüft beide Kassen nach jedem Tag und gleicht vor der Abrechnung das Geschäftsbuch ab. Gewöhnliche Tage bleiben im Arbeitsspeicher. An ausgewählten Markttagen, bei der ersten Marktlieferung, bei Vereinbarung und Übergabe der Maßanfertigungen, nach jeder Restaurierung, beim Kauf und Verkauf der alten Truhe, bei Zusage und Abschluss jedes Jahresprojekts, an beiden Tagen der Begegnungen, am letzten Spieltag und bei beiden Abrechnungen speichert er über den regulären Speicherdienst in einem eigenen Testverzeichnis. Jeder Aufruf legt ein eigenes Verzeichnis mit `report.json` an. Bei `--year` prüft der Test Lager und Kassen vor dem Tagesabschluss sowie Beziehungswerte und Omas Geschichte nach dem Laden. Der Bericht weist die Zahl der Projekte, Spenden, Restpostenkäufe und die Materialkosten in Cent und Pfennig aus. Bei `--repairs` protokolliert der Abschnitt `finds` zusätzlich das Trödelangebot in beiden Welten. Bei den beiden Sensitivitätsproben enthält der Abschnitt `sensitivity` zusätzlich die Erfolgszahlen und Spannen in Cent und Pfennig. Die historischen Vergleichsläufe sind in der obigen Summe von 145 Partien nicht enthalten. Sie prüfen dieselben Spielaktionen. Dort darf auch der frühere Handelsplan auf Schwer die Forderung verfehlen. Die Option `--legacy` ändert nur den Plan. Die Werte für den früheren Plan unter 0.11.0 stammen aus dem damaligen Testbericht. Der neue Plan wurde zusätzlich in einer Kopie von 0.11.0 geprüft.
 
-Das Skript [qa_fantasy_bound.cjs](../tools/qa_fantasy_bound.cjs) liest Waren, Rezepte, Preiszyklen, lokale Risikowerte, Kundengruppen, Marktgrenzen, Konkurrenzrabatte, Hilfsgesuche, Budgets und Fristen der Maßanfertigungen, die Werkstoffe der Reparaturwege, Sonderpreise für Restposten, saisonale Ereignisse und Schuldenwerte aus den Godot-Skripten. Es bildet die Rechenregeln aus `trade_rules.gd` und `market_rules.gd` nach. Die Beschränkung auf einen Ortsbesuch, die Anzahl der Plätze, die einmalige Auftragsannahme und die Trennung von Einzelstücken und Dauerangeboten sind Voraussetzungen der Herleitung. Änderungen an diesen Regeln oder neue Einnahmequellen erfordern eine erneute Prüfung.
+Das Skript [qa_fantasy_bound.cjs](../tools/qa_fantasy_bound.cjs) liest Waren, Rezepte, Preiszyklen, lokale Risikowerte, Kundengruppen, Marktgrenzen, Konkurrenzrabatte, Hilfsgesuche, Budgets und Fristen der Maßanfertigungen, die Werkstoffe für Reparaturen und Jahresereignisse, Sonderpreise für Restposten, saisonale Ereignisse und Schuldenwerte aus den Godot-Skripten. Es bildet die Rechenregeln aus `trade_rules.gd` und `market_rules.gd` nach. Die Beschränkung auf einen Ortsbesuch, die Anzahl der Plätze, die einmalige Auftragsannahme und die Trennung von Einzelstücken und Dauerangeboten sind Voraussetzungen der Herleitung. Änderungen an diesen Regeln oder neue Einnahmequellen erfordern eine erneute Prüfung.
 
 ## Reguläre Waren und Preisstufen
 

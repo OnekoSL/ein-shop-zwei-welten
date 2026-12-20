@@ -210,6 +210,22 @@ for (const routes of repairRoutes) {
     assert(row && minCost(row) > 0)
   }
 }
+// A year project awards only a relationship change. All future discounts
+// are included above. For the upper bound allow help on any opening day
+// and waive the cost of donations, even if they require extra shopping.
+const year = constant("year_events", "EVENTS")
+const projects = constant("year_events", "IDS")
+assert.deepEqual(Object.keys(year).sort(), Object.values(projects).flat().sort())
+const donationBase = {}
+for (const world of ["real", "fantasy"]) {
+  assert.equal(projects[world].length, 4)
+  donationBase[world] = projects[world].reduce((cost, id) => {
+    const row = materials.find(item => item[0] === year[id].material && item[2] === world)
+    assert(row && minCost(row) > 0)
+    return cost + row[5]
+  }, 0)
+}
+assert.deepEqual(donationBase, { real: 1700, fantasy: 1500 })
 // Grant a special lot on every possible event date. The daily production
 // price never uses the special rate. A lot can only save the price of one
 // physical ingredient, even if a bookshelf needs two. No subsidized ironwood.
@@ -271,7 +287,7 @@ const minimumImpossible = Math.ceil((impossible - total) / topBudget)
 assert.deepEqual([minimumImports, minimumImpossible], [9, 339])
 console.log({variants, prices, topChair, topTwoSales, topTable, threshold, daily, gift,
   uniqueSets, uniqueCeiling, stallSlot, order, rent, market, marketDays, windfall, regulars,
-  maxDiscount, premiumWeight, helpCount, helpProfit, help, lotCount, lotSaving, minimumImpossible,
+  donationBase, maxDiscount, premiumWeight, helpCount, helpProfit, help, lotCount, lotSaving, minimumImpossible,
   withoutSawmillDayGM: (maxima[0] + help) / 10000, withAidGM: maxima[1] / 10000,
   custom, withCustomGM: maxima[2] / 10000, withBothGM: maxima[3] / 10000,
   withRepairGM: withRepair / 10000, withFantasyStallSaleGM: withSale / 10000,

@@ -10,15 +10,18 @@ const [source, target, version] = process.argv.slice(2);
 const shell = join(root, 'web');
 const webroot = resolve(target, 'spiele', 'ein-shop-zwei-welten');
 const read = file => readFileSync(join(shell, file), 'utf8');
+const year = JSON.parse(readFileSync(join(source, 'index.year.json'), 'utf8'));
 const files = ['.js', '.wasm', '.pck', '.audio.worklet.js', '.audio.position.worklet.js', '.icon.png', '.192.png', '.512.png', '.alltag.jpg', '.magie.jpg'];
+for (const season of year) for (const event of season.events) files.push(event.image);
 const licenses = [
   ['GODOT_LICENSE.txt', 'Godot Engine'],
   ['GODOT_COPYRIGHT.txt', 'Bibliotheken der Godot Engine'],
   ['JOURNAL_FONT.txt', 'Handschrift im Werkstattbuch'],
 ];
 const hash = createHash('sha256');
+hash.update(JSON.stringify(year));
 for (const suffix of files) hash.update(readFileSync(join(source, 'index' + suffix)));
-for (const file of ['shell.html', 'shell.css', 'shell.js', 'app.js', 'weekly.js', 'card.css', 'service-worker.js', 'manifest.webmanifest', 'test.html', 'test.css', 'test.js']) hash.update(read(file));
+for (const file of ['shell.html', 'shell.css', 'shell.js', 'app.js', 'weekly.js', 'year.html', 'year.css', 'year.js', 'card.css', 'service-worker.js', 'manifest.webmanifest', 'test.html', 'test.css', 'test.js']) hash.update(read(file));
 hash.update(readFileSync(join(source, 'index.titel.jpg')));
 for (const [file] of licenses) hash.update(readFileSync(join(root, 'legal', file)));
 hash.update(readFileSync(fileURLToPath(import.meta.url)));
@@ -26,6 +29,7 @@ const bundle = 'spiel-' + version + '-' + hash.digest('hex').slice(0, 12);
 const windows = 'EinShopZweiWelten-' + version + '-windows-x64.zip';
 const config = {executable: bundle, fileSizes: {}};
 const render = template => template
+  .replaceAll('__YEAR__', read('year.html'))
   .replaceAll('__BUNDLE__', bundle).replaceAll('__WINDOWS__', windows)
   .replaceAll('__VERSION__', version).replaceAll('__CONFIG__', JSON.stringify(config));
 mkdirSync(webroot, {recursive: true});
@@ -39,6 +43,8 @@ for (const suffix of files) {
 put(bundle + '.shell.js', read('shell.js'));
 put(bundle + '.app.js', read('app.js'));
 put(bundle + '.weekly.js', read('weekly.js'));
+put(bundle + '.year.js', render(read('year.js')).replace('__YEAR_DATA__', JSON.stringify(year)));
+put(bundle + '.year.css', read('year.css'));
 put(bundle + '.webmanifest', render(read('manifest.webmanifest')));
 put(bundle + '.css', read('shell.css'));
 put('index.html', render(read('shell.html')));
@@ -91,6 +97,7 @@ writeFileSync(join(target, 'VORSCHAU.txt'), [
   '3. Im Browser http://127.0.0.1:8080/de.html#spiele öffnen und „Im Browser spielen“ wählen.',
   '4. Mit Strg+C im Terminal beenden. Spielstände bleiben im selben Browserprofil unter derselben Adresse.',
   'Für den Offline-Start im Spiel unter „App“ auf die Bereitschaft warten und die direkte Spieladresse merken.',
+  'Unter „Jahreskalender“ bzw. „Jahr“ findest du die Termine der beiden Städte auch offline.',
   'Diese Adresse lautet http://127.0.0.1:8080/spiele/ein-shop-zwei-welten/ bei Verwendung des Standardports.',
   'Die Testseite mit Spieleinstieg und lokalem Bericht findest du unter http://127.0.0.1:8080/spiele/ein-shop-zwei-welten/test.html',
   'Spätere Updates lassen sich im Hauptmenü über „App & Offline“ übernehmen.',

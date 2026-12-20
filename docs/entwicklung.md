@@ -1,6 +1,6 @@
 # Entwicklung und Testbuilds für Windows und Web
 
-**Stand 20. Dezember 2026 · Version 0.16.0**
+**Stand 20. Dezember 2026 · Version 0.17.0**
 
 Godot 4.7.2 Standard (`4.7.2.stable.official.ed1daf0bf`), GDScript und Compatibility-Renderer. Windows x86_64 und die [Web-Beta](web-beta.md) verwenden dieselben Spielregeln und dasselbe Speicherformat.
 
@@ -8,7 +8,7 @@ Die beiden Welten haben eigene Kassen, Auslagen und Tageszähler. Lager, Rezepte
 
 ## Spielen
 
-Die portable ZIP unter `build/windows/EinShopZweiWelten-0.16.0-windows-x64.zip` vollständig entpacken und `EinShopZweiWelten.exe` starten. EXE, PCK und Begleitdateien zusammenlassen. Neben der ZIP liegt die SHA-256-Datei.
+Die portable ZIP unter `build/windows/EinShopZweiWelten-0.17.0-windows-x64.zip` vollständig entpacken und `EinShopZweiWelten.exe` starten. EXE, PCK und Begleitdateien zusammenlassen. Neben der ZIP liegt die SHA-256-Datei.
 
 Im Hauptmenü einen der drei Speicherplätze wählen. Die Karten zeigen die Schwierigkeit und beide Welttage in der Reihenfolge **Unsere Welt / Fantasywelt**. Fortsetzen, Neustart, Sicherung, Import und Export beziehen sich jeweils auf den aktiven Platz. Frühere Spielstände liegen auf Platz 1.
 
@@ -57,6 +57,10 @@ Schon ein exotischer Bestandteil macht ein Möbel zum **Einzelstück**. Es läss
 Ein Viertel des Gesamtpreises fließt sofort als Vorschuss. Der Kalender nennt Möbel, Holzart, Frist und Restzahlung. Je nach Kundenwunsch kann die Bestellung eine Holztruhe oder ein Beistelltisch sein, sobald das passende Rezept bekannt ist. Sonst wird ein Küchenstuhl bestellt. Am ersten Markt wird Eichenholz bzw. Fichtenholz verlangt, am zweiten Ebenholz bzw. Drachenholz. Danach wechseln sich die Holzwünsche ab. Das gewünschte exotische Holz ist am Auftragstag erhältlich. Die Nägel sind frei wählbar.
 
 Ab dem Folgetag in der Auftragswelt im eigenen Laden **Auftrag → Aus dem Lager liefern** wählen. Ein passendes vorhandenes Exemplar genügt. Auch Herstellung und Lieferung im selben Ladenbesuch sind möglich. Eine noch gültige Bestellung kann am nächsten Markt ohne erneute Standmiete abgegeben werden. Die Lieferung entfernt das Möbel und bringt die Restzahlung. Bei Verzug bleibt der Vorschuss erhalten, der Auftrag verfällt und das örtliche Ansehen sinkt um bis zu fünf Punkte.
+
+### Jahreschronik und Rathausmappe
+
+**Kalender → Jahreschronik** zeigt die [acht Wochen](jahresereignisse.md). Bei einem Ortsbesuch unter **Stadtgeschehen** ein Projekt wählen. An einem späteren Tag derselben Woche persönlich helfen oder einen Materialposten geben. Die [Rathausmappe](werkstattbuch.md#die-rathausmappe) ermöglicht das Nachlesen früherer Kapitel.
 
 ### Handwerksfeste und Pokale
 
@@ -164,10 +168,10 @@ Das [Web-Buildskript](../tools/build_web.ps1) benötigt zusätzlich Node.js ohne
 
 ```powershell
 pwsh -NoProfile -File .\tools\build_web.ps1
-node .\tools\serve_web.mjs 0.16.0 8080
+node .\tools\serve_web.mjs 0.17.0 8080
 ```
 
-Unter `build/web/` entstehen der Versionsordner, `EinShopZweiWelten-0.16.0-web.zip` und die SHA-256-Datei. Das Paket enthält die Spielseite, komprimierte Dateien, Lizenzen und zwei Sprachkarten für die Website. Der Windows-Download benötigt die separate Windows-ZIP derselben Version. Beide Builds liefern die Schriftlizenz [JOURNAL_FONT.txt](../legal/JOURNAL_FONT.txt) mit. Das Webskript veröffentlicht nichts.
+Unter `build/web/` entstehen der Versionsordner, `EinShopZweiWelten-0.17.0-web.zip` und die SHA-256-Datei. Das Paket enthält die Spielseite, komprimierte Dateien, Lizenzen und zwei Sprachkarten für die Website. Der Windows-Download benötigt die separate Windows-ZIP derselben Version. Beide Builds liefern die Schriftlizenz [JOURNAL_FONT.txt](../legal/JOURNAL_FONT.txt) mit. Das Webskript veröffentlicht nichts.
 
 Für die Offline-Vorschau die ZIP entpacken und im entpackten Verzeichnis `node vorschau.mjs` starten. Die [deutsche Spieleübersicht](http://127.0.0.1:8080/de.html#spiele) öffnet das Spiel erst auf Klick. Die Vorschau läuft auf einem lokalen Webserver. Für spätere Besuche dieselbe Adresse und denselben Port verwenden, damit der Browser seine Spielstände wiederfindet.
 
@@ -201,7 +205,7 @@ Fehlende, beschädigte und inkompatible Spielstände werden unterschieden. Ohne 
 
 **Spielstand importieren** prüft die ausgewählte JSON-Datei mit demselben Leser wie **Fortsetzen**. Die Vorschau zeigt Zielplatz, Spielmodus bzw. Schwierigkeit und beide Welttage. Erst **Importieren** schreibt die neue Hauptdatei. Ein gültiger bisheriger Hauptstand wird zur Sicherung und ersetzt die ältere Sicherung. Bei Abbruch oder ungültigen Daten bleibt die bisherige Partie erhalten. Eine übertragene Datei lässt sich in beiden Fassungen auf einem beliebigen Platz einlesen.
 
-### Umstieg auf Format 14
+### Umstieg auf Format 15
 
 `GameState.decode` prüft zuerst das ursprüngliche Format. Die Umstellung erfolgt im Speicher. Erst der nächste erfolgreiche Speichervorgang ersetzt die Datei und sichert das Original. Tageszähler, Materialbestand, Fähigkeiten, Auslagen, Qualitäten, gespeicherte Berichte und bereits eingetretene Spielenden bleiben erhalten. Abrechnung und gespeicherter Spielmodus gelten unverändert weiter.
 
@@ -217,6 +221,8 @@ Fehlende, beschädigte und inkompatible Spielstände werden unterschieden. Ohne 
 | 0.14.0, Format 12 | Die Wettbewerbe, Pokale, Begegnungen und jeder Schritt der Laternenreparatur bleiben erhalten. |
 | 0.15.0, Format 13 | Kommunikation, Antworten, Bindungen, offene Maßanfertigungen und die Seite über Lumis ersten Besuch bleiben erhalten. |
 
+Alle bisherigen Formate starten mit einer leeren Jahreschronik. Format 14 aus 0.16.0 behält Werkbank, Trödel, Dekoration und Erinnerungen. Vergangene Ereignisse werden nicht nachträglich als gespielt gewertet.
+
 Beim Umstieg aus den Formaten 1 bis 13 sind Werkbank und Dekorationsplätze leer. Reparatur ist noch nicht erlernt.
 
 Alle Formate vor 13 starten ohne Sprachkenntnisse, persönliche Gespräche mit den vier neuen Gästen oder Maßanfertigungen. Eine fertige Laterne kann die neue Erinnerung an Lumi auslösen, sobald Kommunikation erlernt ist.
@@ -231,6 +237,7 @@ Vor Format 9 beginnen beide Welten ohne frühere Bekanntschaften. Alte Buchungen
 
 ## Aufbau und Schnittstellen
 
+- **YearEvents** verwaltet die Termine, Projekte und Abschlüsse je Welt. **YearView** zeigt Vorschau und Entscheidungen. **ArchiveStory** ermittelt, welche Seiten beim Tagesabschluss hinzukommen. Die Beziehung ändert sich erst nach dem Verkauf.
 - **RestorationRules** bestimmt Josts Termine, Art, Zustand und Preis mit voneinander getrennten Zufallsziehungen. **RestorationStories** enthält die beiden Materialwege und die späteren Reaktionen. **RestorationView** verbindet Werkbank und Marktbesuch mit den Aktionen der GameSession. **BenchArt** zeichnet das Werkzeug und die Partikel über das Werkstück. Animationen blockieren keine Eingaben.
 
 - **App** verwaltet die Ansichten, Bestätigungen und die laufende GameSession. Ansichten erhalten eine Kopie des Zustands und senden Benutzerwünsche als Signale; sie ändern keine Bestände direkt.
@@ -262,11 +269,13 @@ Vor Format 9 beginnen beide Welten ohne frühere Bekanntschaften. Alte Buchungen
 
 **ReputationRules** erkennt Dumping bei einem Ladenbesuch, wenn ein Angebot mindestens 20 % unter dem örtlichen Produktwert oder unter den lokalen Vergleichskosten liegt. Die Vergleichsrechnung nutzt reguläre Wochenpreise und für Exoten den Basispreis des örtlichen Gegenstücks. Aufschläge betreffen nur benötigte reguläre Rohstoffe der Welt. Nach drei fairen Ladenöffnungen mit belegter Auslage steigt das Ansehen um bis zu einen Punkt und jede Materialwarnung sinkt um eine Stufe. Andere Besuche und leere Auslagen pausieren die Zählung. Dumping und verpasste Lieferfristen für Marktaufträge setzen sie auf null. Die Preise werden bei `choose_world` neu veröffentlicht. Weitere Einzelheiten stehen unter [Reputation und Gespräche](reputation-und-gespraeche.md).
 
-### Speicherformat 14
+### Speicherformat 15
 
 | Feld | Inhalt |
 | --- | --- |
-| `format_version` | Ganzzahl 14. Jeder Speicherplatz enthält eine vollständige Partie. Die Platznummer gehört zur Dateiauswahl. |
+| `format_version` | Ganzzahl 15. Jeder Speicherplatz enthält eine vollständige Partie. Die Platznummer gehört zur Dateiauswahl. |
+| `year.real`, `year.fantasy` | Je Projekt örtlicher Beginn `start`, Wahl `path`, Abschlusstag `finish` und Hilfe `help`. Bis zum Abschluss stehen die letzten beiden Werte auf 0 und leerem Text. |
+| `last_summary.highlight` | Am Projektbeginn oder Abschluss enthält der Bericht die Projektkennung und die Phase. Beide Termine müssen zur Veranstaltungswoche und zum Geschäftsbuch passen. |
 | `journal.pages` | Jede freigeschaltete Seiten-ID verweist auf den nullbasierten Index eines abgeschlossenen Besuchs in `ledger.entries`. Mehrere Seiten können auf denselben Besuch verweisen. Die Schlussseite ergibt sich aus der Abrechnung und den Erinnerungen. |
 | `journal.stories` | Pro Welt leer oder mit örtlichem `day`, Antwort `choice` aus `show`, `evade` oder `withdraw` und `followup` für den späteren Ladenbesuch. Die 0 steht für ein ausstehendes Wiedersehen. |
 | `inheritance` | Im freien Spiel leer. Sonst `difficulty` mit `easy`, `normal`, `hard` oder `impossible`, `amounts` in Cent bzw. Pfennig, `letter_read` und je Welt ein Eintrag in `results` mit `open`, `paid`, `lost` oder `abandoned`. |
@@ -313,7 +322,7 @@ Alle Befehle im Projektstamm in PowerShell 7 ausführen. Beim ersten Durchlauf o
 
 ```powershell
 $engine = (Resolve-Path .\.tools\godot-4.7.2\Godot_v4.7.2-stable_win64_console.exe).Path
-$out = Join-Path (Get-Location) 'build\qa\version-0160'
+$out = Join-Path (Get-Location) 'build\qa\version-0170'
 & $engine --headless --path .\game --editor --import
 if ($LASTEXITCODE -ne 0) { throw 'Projektimport fehlgeschlagen' }
 ```
@@ -331,7 +340,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Wochenmarktprüfung fehlgeschlagen' }
 Für die vollständige Godot-Prüfung nach dem Import die folgende Schleife verwenden. Geschäftsbuch, Möbel, exotische Materialien und Oberfläche laufen mit dem Renderer. Die übrigen Tests benötigen kein Fenster.
 
 ```powershell
-foreach ($name in 'state','slots','trade','reputation','chaos','game_over','inheritance','merchants','weekly','exotics','regulars','reactions','town','seasons','rivals','chance','festivals','values','journal','spirits','custom_orders','stories','finds','balance','ledger','furniture','ui') {
+foreach ($name in 'state','slots','trade','reputation','chaos','game_over','inheritance','merchants','weekly','exotics','regulars','reactions','town','seasons','rivals','chance','festivals','values','journal','spirits','custom_orders','stories','finds','year','archive','balance','ledger','furniture','ui') {
     $scriptFile = (Resolve-Path ".\tools\qa_$name.gd").Path
     $mode = if ($name -in 'ledger','furniture','ui','exotics') { '--disable-vsync' } else { '--headless' }
     & $engine $mode --path .\game --script $scriptFile -- (Join-Path $out $name)
@@ -352,6 +361,8 @@ if ($LASTEXITCODE -ne 0) { throw 'Balanceprüfung mit allen Stadtfesten fehlgesc
 if ($LASTEXITCODE -ne 0) { throw 'Balanceprüfung mit Maßanfertigungen fehlgeschlagen' }
 & $engine --headless --path .\game --script $test -- (Join-Path $out 'repairs') --repairs
 if ($LASTEXITCODE -ne 0) { throw 'Balanceprüfung mit Restaurierungen fehlgeschlagen' }
+& $engine --headless --path .\game --script $test -- (Join-Path $out 'year-campaigns') --year
+if ($LASTEXITCODE -ne 0) { throw 'Balanceprüfung mit Jahresereignissen fehlgeschlagen' }
 ```
 
 `report.json` liegt je nach Test im jeweiligen Ausgabeordner oder dessen Laufunterordner. Der Zustandstest blockiert absichtlich einen Verzeichnispfad. Die Godot-Meldung `Could not create directory` für genau diesen Fall ist erwartet. Exitcode, Prüfbericht und Protokoll kontrollieren. Die Oberflächenprüfung verwendet Maus- und Tastaturereignisse im Viewport. Die PNGs zusätzlich bei Mindestgröße 960 × 540, Startgröße 1280 × 720 und maximiertem Fenster auf abgeschnittene Texte, erreichbare Aktionen und Fokus prüfen.
@@ -363,6 +374,10 @@ $test = (Resolve-Path .\tools\qa_ui.gd).Path
 & $engine --disable-vsync --path .\game --script $test -- (Join-Path $out 'book-only') --book-only
 if ($LASTEXITCODE -ne 0) { throw 'Oberflächenprüfung des Werkstattbuchs fehlgeschlagen' }
 ```
+
+### Gezielte Prüfungen für 0.17.0
+
+[qa_year.gd](../tools/qa_year.gd) prüft Fristen, Verkäufe und ungültige Daten. [qa_archive.gd](../tools/qa_archive.gd) prüft beide Wege und nachgeholte Kapitel. Das [Werkstattbuch](werkstattbuch.md#die-rathausmappe) beschreibt die spielbaren Fortsetzungen. Mit `--year-only` prüft [qa_ui.gd](../tools/qa_ui.gd) alle acht Vorschauen und zwei vollständige Projekte.
 
 ### Gezielte Prüfungen für 0.16.0
 
@@ -432,6 +447,14 @@ Der optionale Spielparameter `--save-dir=...` überschreibt ausschließlich das 
 9. Auf Platz 1 bis zum ersten Fest an Tag 28 unserer Welt spielen. Vorher ein eigenes Möbel im Lager lassen. Unter **Stadtfest** einmal einreichen und das Juryergebnis prüfen. Nach dem Abschluss neu laden. Unter **Andenken** müssen Ergebnis und gegebenenfalls Pokal weiterhin verfügbar sein.
 
 Die Browserprüfungen sind in [Web-Beta](web-beta.md) beschrieben.
+
+## Änderung und Prüfung 0.17.0
+
+Am 20. Dezember 2026 bestanden 15.962 Einzelprüfungen in 28 Godot-Prüfreihen, darunter 10.890 zur Oberfläche. Die neun [Balancereihen](gewinnobergrenze.md#was-kosten-die-acht-jahresereignisse) mit 145 Partien und 105.850 Tageszügen ergänzen 2.806 Prüfungen. Die gesonderten [Browserprüfungen](web-beta.md) umfassten auch das Update von 0.16.0.
+
+Die Prüfsummen beider ZIPs und die enthaltenen Dateien stimmten mit den Exportordnern überein. Der Spielstandleser übernahm 191 Kopien der Formate 5 bis 15 mit unveränderten Kassen, einschließlich eines Browserexports.
+
+**Windows-Test offen.** Bitdefender blockierte bei der automatisierten Startprüfung eine entpackte Testkopie wegen verdächtigen Verhaltens. Der Codeabschnitt der EXE stimmt mit der offiziellen Godot-Vorlage überein. Der konkrete Auslöser ist ungeklärt. Vor der Weitergabe des Windows-Pakets die Meldung klären.
 
 ## Änderung und Prüfung 0.16.0
 

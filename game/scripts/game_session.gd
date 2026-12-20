@@ -204,6 +204,9 @@ func end_round() -> bool:
 	var reaction := CustomerReactions.for_report(state, report)
 	if not reaction.is_empty():
 		report.reaction = reaction
+	var highlight := YearEvents.close_day(_pending, world_id)
+	if not highlight.is_empty():
+		report.highlight = highlight
 	new_pages = JournalRules.close_day(_pending, report)
 	_pending.data.ledger.entries.append(LedgerRules.entry(report, state.data.prototypes, state))
 	_pending.data.worlds[world_id].day += 1
@@ -596,6 +599,24 @@ func deliver_regular(id: String) -> bool:
 	var label: String = guest.name + " · " + GameCatalog.name_for(guest.recipe_id)
 	_transactions.append({"kind": "regular_delivery", "label": label, "currency": GameCatalog.currency(world_id), "amount": amount})
 	return _accept("%s hat dir %s bezahlt." % [guest.name, UiHelpers.money(amount, world_id == "fantasy")])
+
+
+func start_highlight(id: String, path: int) -> bool:
+	if not _at(location_id) or not YearEvents.start(state, world_id, id, path):
+		return _reject("Du kannst dieses Projekt heute nicht beginnen.")
+	return _accept("Zugesagt. Hilf ab morgen bis einschließlich Tag %d unter „Stadtgeschehen“." % YearEvents.last_day(world_id, id))
+
+
+func finish_highlight(id: String, help: String) -> bool:
+	if not _at(location_id) or not YearEvents.finish(state, world_id, id, help):
+		return _reject("Prüfe den Termin und das benötigte Material für dieses Projekt.")
+	return _accept("Geschafft! Die Jahreschronik im Kalender hält deine Entscheidung fest.")
+
+
+func read_archive() -> bool:
+	if not _at(location_id) or not ArchiveStory.read(state, world_id):
+		return _reject("Die Rathausmappe enthält zurzeit keine neuen Spuren.")
+	return _accept("Heute Abend kommen die Blätter aus dem Rathaus in Omas Werkstattbuch.")
 
 
 func festival_entry(id: String) -> bool:

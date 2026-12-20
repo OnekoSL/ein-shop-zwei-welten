@@ -64,6 +64,7 @@ li::before { content: counter(step, decimal-leading-zero); font-variant-numeric:
 h3 { display: inline-block; font-size: 1.5rem; margin: 0 0 .45rem; color: #143b34 }
 li p { margin: 0 }
 details { border-top: 1px solid #ccbfa3; padding-block: .2rem }
+#year details { margin-top: 1.25rem }
 summary { padding: .9rem 0; font-weight: 650; cursor: pointer }
 summary::marker { color: #855328 }
 details p { max-width: 68ch; margin-top: 0; text-wrap: pretty }

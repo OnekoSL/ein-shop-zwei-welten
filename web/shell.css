@@ -24,7 +24,7 @@ header, footer {
 small { font: 650 12px/1.4 system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: #f2ce90 }
 footer { color: #d3ddd3; font-size: 13px; padding-block: 4px }
 #storage { margin-right: auto }
-#weekly { padding-block: 3px; border-color: #709889; font-size: 13px; gap: 0 }
+#weekly, #year-open { padding-block: 3px; border-color: #709889; font-size: 13px; gap: 0 }
 #app-open { gap: 0; white-space: nowrap }
 #app-open .long { margin-left: .25em }
 .light { background: #e6c27c; width: 9px; height: 9px; border-radius: 100%; margin-right: 7px }
@@ -107,7 +107,7 @@ canvas {
 }
 #pan-tip { grid-column: 1 / -1; font-size: 12px; line-height: 1.1; color: #f7d49f; text-align: center }
 .magnified footer { justify-content: center }
-.magnified #storage, .magnified #weekly, .magnified footer a, .magnified #rotate { display: none }
+.magnified #storage, .magnified #weekly, .magnified #year-open, .magnified footer a, .magnified #rotate { display: none }
 #loader {
   position: absolute;
   inset: 0;
@@ -178,14 +178,15 @@ summary { font-weight: 650; cursor: pointer; padding: 14px 0 4px }
   .control, .control.touch, footer a, .actions a { min-height: 46px; padding-inline: 14px; display: inline-flex; align-items: center }
   header, footer { padding-block: 3px; gap: 8px }
   .brand { gap: 8px }
-  #weekly { font-size: 14px }
+  #weekly, #year-open { font-size: 14px }
   summary { min-height: 46px }
 }
 @media (any-pointer: coarse) and (orientation: portrait) {
   #rotate { display: block }
 }
 @media (max-width: 650px) {
-  footer { flex-wrap: wrap; justify-content: center; gap: 4px 16px }
+  footer { flex-wrap: wrap; justify-content: center; gap: 4px 8px }
+  footer .control { padding-inline: 8px }
   #storage { text-align: center; width: 100%; font-size: 12px }
   header .control { padding-inline: 9px; font-size: 13px }
   .long, footer a { display: none }
@@ -200,7 +201,7 @@ summary { font-weight: 650; cursor: pointer; padding: 14px 0 4px }
   body {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 110px;
-    grid-template-rows: auto repeat(6, minmax(0, 1fr));
+    grid-template-rows: auto repeat(7, minmax(0, 1fr));
   }
   header, footer { display: contents }
   .brand, #storage, footer a, .long, #back span, #fullscreen svg { display: none }
@@ -215,9 +216,10 @@ summary { font-weight: 650; cursor: pointer; padding: 14px 0 4px }
   #escape { grid-row: 2 }
   #zoom { grid-row: 3 }
   #weekly { grid-row: 4 }
-  #app-open { grid-row: 5 }
-  #fullscreen { grid-row: 6 }
-  #back { grid-row: 7 }
+  #year-open { grid-row: 5 }
+  #app-open { grid-row: 6 }
+  #fullscreen { grid-row: 7 }
+  #back { grid-row: 8 }
   .magnified #app-open, .magnified #fullscreen, .magnified #back { display: none }
   .magnified #lens {
     grid-row: 4 / -1; grid-column: 2;

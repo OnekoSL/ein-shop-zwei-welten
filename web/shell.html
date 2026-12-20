@@ -9,8 +9,10 @@
   <link rel="apple-touch-icon" href="__BUNDLE__.192.png">
   <link rel="manifest" href="__BUNDLE__.webmanifest">
   <link rel="stylesheet" href="__BUNDLE__.css">
+  <link rel="stylesheet" href="__BUNDLE__.year.css">
   <script defer src="__BUNDLE__.app.js"></script>
   <script defer src="__BUNDLE__.weekly.js"></script>
+  <script defer src="__BUNDLE__.year.js"></script>
   <script defer src="__BUNDLE__.shell.js"></script>
 </head>
 <body>
@@ -67,8 +69,16 @@
       <span id="pan-tip">Zum Verschieben den Rahmen ziehen</span>
     </div>
     <button class="control" id="weekly" type="button" aria-haspopup="dialog" hidden>Woche<span class="long">naufgabe</span></button>
+    <button class="control" id="year-open" type="button" aria-haspopup="dialog" aria-label="Jahreskalender" hidden>Jahr<span class="long">eskalender</span></button>
     <a href="lizenzen.html" target="_blank" rel="noopener">Lizenzen</a>
   </footer>
+  <dialog id="year" aria-labelledby="year-title">
+    <div class="top">
+      <h2 id="year-title">Jahreskalender</h2>
+      <button class="control" type="button" id="year-close" autofocus>Schließen</button>
+    </div>
+    __YEAR__
+  </dialog>
   <dialog id="app-info" aria-labelledby="app-title">
     <div class="top">
       <small>Web-Beta · __VERSION__</small>

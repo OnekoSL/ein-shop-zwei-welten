@@ -16,6 +16,8 @@
     'Beide Läden teilen sich das Lager. Die Kassen bleiben getrennt.',
     'Eine Preisänderung gilt erst, wenn du „Preis setzen“ wählst.',
     'Jede Welt zählt ihre eigenen Tage. Schau vor dem Wechsel in den Kalender.',
+    'Im Jahreskalender siehst du, wann die Städte deine Hilfe brauchen. Plane dafür zwei Tage ein.',
+    'Ein Stadtprojekt verpasst? In unserer Welt findest du fehlende Hinweise zu Oma später in der Rathausmappe.',
     'An jedem siebten Tag öffnet der Wochenmarkt in der jeweiligen Welt.',
     'Lerne Reparatur in der Fantasybibliothek. Die Werkbank kannst du in beiden Läden nutzen.',
     'Beim Trödler kann auch ein Fehlkauf dabei sein. Lass etwas Geld für Material übrig.',
@@ -137,8 +139,10 @@
     setMenu(slot, week, escape) {
       ShopWeek.setMenu(slot, week);
       ShopApp.menu(slot, escape);
+      byID('year-open').hidden = false;
     },
     currentWeek: ShopWeek.currentWeek, weekStatus: ShopWeek.weekStatus,
+    yearStatus: ShopYear.yearStatus,
     setPersistent, saved, back: goBack, pickSave,
   });
 

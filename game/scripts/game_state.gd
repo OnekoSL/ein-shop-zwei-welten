@@ -2,7 +2,7 @@ class_name GameState
 extends RefCounted
 ## Serializable domain data. UI nodes and the unfinished day never enter a save.
 
-const FORMAT_VERSION := 14
+const FORMAT_VERSION := 15
 const WORLDS := ["real", "fantasy"]
 const LOCATIONS := ["shop", "smith", "sawmill", "tailor", "library"]
 const MAX_VALUE := 1_000_000_000_000
@@ -22,6 +22,7 @@ func _init() -> void:
 		"prototypes": {},
 		"skills": {"carpentry": 1, "analysis": 0, "communication": 0, "repair": 0},
 		"restoration": RestorationRules.initial(),
+		"year": YearEvents.initial(),
 		"spirits": SpiritGuests.initial(),
 		"next_prototype_id": 1,
 		"recipes": ["kitchen_chair"],
@@ -212,6 +213,10 @@ static func validate(value: Variant, source_version: int = FORMAT_VERSION) -> St
 				var festival_error := FestivalRules.validate(world, world_id, value)
 				if not festival_error.is_empty():
 					return festival_error
+	if source_version >= 15:
+		var year_error := YearEvents.validate(value)
+		if not year_error.is_empty():
+			return year_error
 	if source_version >= 14:
 		var repair_error := RestorationRules.validate(value)
 		if not repair_error.is_empty():
@@ -286,7 +291,11 @@ static func validate(value: Variant, source_version: int = FORMAT_VERSION) -> St
 		if not custom_error.is_empty():
 			return custom_error
 	if source_version >= 7:
-		return LedgerRules.validate(value, source_version)
+		var ledger_error := LedgerRules.validate(value, source_version)
+		if not ledger_error.is_empty():
+			return ledger_error
+	if source_version >= 15 and not YearEvents.valid_visits(value):
+		return "Kalender, Tagesbericht und Jahreschronik stimmen nicht überein."
 	return ""
 
 
@@ -482,6 +491,9 @@ static func decode(value: Variant) -> Dictionary:
 		migrated.format_version = FORMAT_VERSION
 		migrated.skills["repair"] = 0
 		migrated["restoration"] = RestorationRules.initial()
+	if source_version < 15:
+		migrated.format_version = FORMAT_VERSION
+		migrated["year"] = YearEvents.initial()
 	error = validate(migrated)
 	if not error.is_empty():
 		return {"state": null, "error": error}
