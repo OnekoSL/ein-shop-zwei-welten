@@ -41,7 +41,7 @@ func check(ok: bool, label: String) -> void:
 
 
 func _run() -> void:
-	check(GameState.FORMAT_VERSION == 10 and InheritanceRules.DUE_DAY == 366, "Format ten, due on day 366")
+	check(GameState.FORMAT_VERSION == 11 and InheritanceRules.DUE_DAY == 366, "Format eleven, due on day 366")
 	for level in CLAIMS:
 		_test_start(level)
 	for first in GameState.WORLDS:

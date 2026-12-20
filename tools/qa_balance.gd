@@ -1,7 +1,7 @@
 extends SceneTree
 ## Play full campaigns from the inheritance through both payments.
 ## Use only public game actions, never seeded balances.
-## Pass -- <output directory> [--sensitivity | --legacy | --legacy-sensitivity | --rivals].
+## Pass -- <output directory> [--sensitivity | --legacy | --legacy-sensitivity | --rivals | --stories].
 ## Legacy varies the hard-mode strategy only, never the active game rules.
 
 const REAL := "real"
@@ -14,6 +14,8 @@ const CURRENCIES := ["eur_cent", "fantasy_pfennig"]
 const FIRST_MARKET := 35
 const LAST_MARKET := 364
 const SAMPLE_SEEDS := [101, 202, 303, 404, 505]
+const STORY_DAY := 22
+const STORY_CHOICES := ["show", "evade", "withdraw"]
 
 var directory: String
 var session: GameSession
@@ -27,14 +29,20 @@ var returned: Array[String] = []
 var legacy := false
 var neighbors := ""
 var deliveries := {}
+var story_choices := {}
+var story_controls := {}
 
 
 class InMemorySave extends SaveService:
+	var save_story := false
+
 	# Keep ordinary turns in memory. Use real files for sample markets, a
 	# delivery, the last day and both settlements, including validation.
 	func save_game(state: GameState, preserve_backup: bool = false) -> String:
 		var last: Dictionary = state.data.last_summary
 		var sample: bool = last.has("weekly") and last.day in [35, 36, 42, 364]
+		if save_story and last.get("day") in [STORY_DAY, STORY_DAY + 1]:
+			sample = true
 		if sample or (state.data.worlds.real.day == 366 and state.data.worlds.fantasy.day == 366):
 			var error := super.save_game(state, preserve_backup)
 			if not error.is_empty():
@@ -46,8 +54,8 @@ class InMemorySave extends SaveService:
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
 	if args.is_empty() or args[0].is_empty() or args[0].begins_with("--") or args.size() > 2 \
-			or (args.size() == 2 and not args[1] in ["--sensitivity", "--legacy", "--legacy-sensitivity", "--rivals"]):
-		printerr("Usage: -- <isolated output directory> [--sensitivity | --legacy | --legacy-sensitivity | --rivals]")
+			or (args.size() == 2 and not args[1] in ["--sensitivity", "--legacy", "--legacy-sensitivity", "--rivals", "--stories"]):
+		printerr("Usage: -- <isolated output directory> [--sensitivity | --legacy | --legacy-sensitivity | --rivals | --stories]")
 		quit(1)
 		return
 	directory = args[0].path_join("run-%d-%d" % [OS.get_process_id(), Time.get_ticks_usec()])
@@ -62,8 +70,17 @@ func _initialize() -> void:
 func _run(sensitivity: bool) -> void:
 	var summaries: Array[Dictionary] = []
 	var compare := "--rivals" in OS.get_cmdline_user_args()
+	var stories := "--stories" in OS.get_cmdline_user_args()
 	for level in ["easy", "normal", "hard"]:
-		if compare:
+		if stories:
+			# Same materials and schedule as the answered runs, with no dialogue.
+			story_choices = {REAL: "ignore", FANTASY: "ignore"}
+			_campaign(level, false)
+			for oskar in STORY_CHOICES:
+				for yuna in STORY_CHOICES:
+					story_choices = {REAL: oskar, FANTASY: yuna}
+					_campaign(level, false)
+		elif compare:
 			for action in ["fair", "premium", "decline", "talk"]:
 				neighbors = action
 				_campaign(level, true, false, 1010, 0, true)
@@ -75,7 +92,7 @@ func _run(sensitivity: bool) -> void:
 			_campaign(level, false)
 			_campaign(level, true)
 			_campaign(level, true, false, 1010, 0, true)
-	if not sensitivity and not compare:
+	if not sensitivity and not compare and not stories:
 		# Counterexample check, not the proof. Only local ingredients on hard.
 		_campaign("hard", true, true)
 	var file := FileAccess.open(directory.path_join("report.json"), FileAccess.WRITE)
@@ -84,7 +101,7 @@ func _run(sensitivity: bool) -> void:
 		quit(1)
 		return
 	file.store_string(JSON.stringify({"passed": passed, "failed": failed, "campaigns": runs, "sensitivity": summaries,
-		"strategy_version": "0.11.0" if legacy else "0.12.0"}, "\t"))
+		"strategy_version": "0.11.0" if legacy else ("0.13.0" if stories else "0.12.0")}, "\t"))
 	file.close()
 	print("BALANCE QA: %d passed, %d failed; %s" % [passed.size(), failed.size(), directory])
 	quit(0 if failed.is_empty() else 1)
@@ -132,6 +149,8 @@ func _campaign(level: String, market: bool, domestic_control: bool = false, init
 		strategy += "-regulars"
 	if not neighbors.is_empty():
 		strategy += "-" + neighbors
+	if not story_choices.is_empty():
+		strategy += "-stories-%s-%s" % [story_choices[REAL], story_choices[FANTASY]]
 	if percent > 0:
 		strategy += "-%d-%d" % [percent, initial]
 	next_stall = {}
@@ -145,10 +164,13 @@ func _campaign(level: String, market: bool, domestic_control: bool = false, init
 		"order_recipes": {}, "talks": 0, "requests_answered": 0, "promotions": 0,
 		"stall_slots": 3 if domestic_control else (1 if market else 0),
 		"exotic_purchases": 0, "rents": 0,
-		"import_days": 0, "imports_allowed": level == "hard" and not domestic_control,
+		"import_days": 0, "imports_allowed": (level == "hard" and not domestic_control) or not story_choices.is_empty(),
 		"opening_days_per_week": 6 if level == "hard" else 5}
+	if not story_choices.is_empty():
+		run.stories = {}
 	runs.append(run)
 	var saves := InMemorySave.new(directory.path_join(strategy))
+	saves.save_story = not story_choices.is_empty()
 	session = GameSession.new(saves)
 	session.save_failed.connect(func(message: String): printerr(message))
 	session.action_failed.connect(func(message: String): printerr(message))
@@ -162,7 +184,7 @@ func _campaign(level: String, market: bool, domestic_control: bool = false, init
 		return
 	if (level == "normal" or domestic_control) and not _check(_local_furniture(domestic_control), "Three local products"):
 		return
-	if run.imports_allowed and not _check(_imports(historical), "Three offers per shop using cross-world trade"):
+	if level == "hard" and run.imports_allowed and not _check(_imports(historical), "Three offers per shop using cross-world trade"):
 		return
 	var first: int = session.state.data.worlds.real.day
 	if not _check(first == session.state.data.worlds.fantasy.day, "Both shops set up by day %d" % (first - 1)):
@@ -183,7 +205,10 @@ func _campaign(level: String, market: bool, domestic_control: bool = false, init
 		var count_ok: bool = run.requests_answered == 4 if neighbors in ["fair", "premium"] else (run.talks == 192 if neighbors == "talk" else run.requests_answered > 4)
 		if not _check(count_ok and run.promotions > 0, "Played through " + neighbors + " and encountered discounts"):
 			return
-	if not _check((run.import_days > 0) == run.imports_allowed, "Foreign production costs only in the two import campaigns"):
+	if not story_choices.is_empty() and not _check(_story_results(), "Both stories completed with matching demand, wallets and journal"):
+		return
+	var imports_expected: bool = run.imports_allowed and (level == "hard" or story_choices.values().count("withdraw") < 2)
+	if not _check((run.import_days > 0) == imports_expected, "Foreign production costs only when trading across worlds"):
 		return
 	var visits := 96 if market else 0
 	var commissions := 94 if market else 0
@@ -214,6 +239,17 @@ func _campaign(level: String, market: bool, domestic_control: bool = false, init
 
 
 func _play_day(world: String, day: int, first: int, market: bool) -> bool:
+	if not story_choices.is_empty():
+		if day == STORY_DAY - 3:
+			if world == REAL:
+				return _buy(REAL, "sawmill", {"pine": 1, "beech": 1})
+			return _buy(FANTASY, "smith", {"magic_nails": 1})
+		if day == STORY_DAY - 2 and world == REAL:
+			return _buy(REAL, "smith", {"stainless_nails": 1})
+		if day == STORY_DAY - 1 and world == REAL and not CHEST in session.state.data.recipes:
+			return _library(REAL, [CHEST], "")
+		if day in [STORY_DAY, STORY_DAY + 1]:
+			return _story_visit(world, day)
 	if market:
 		# 47 chairs for the stall and 47 orders, 24 of them using ordinary wood.
 		# The local control adds two padded chairs to each of the 47 sales days.
@@ -254,6 +290,103 @@ func _play_day(world: String, day: int, first: int, market: bool) -> bool:
 					or not session.deliver_regular(session.state.data.inventory.prototype_ids.back()):
 				return false
 	return _finish()
+
+
+func _story_visit(world: String, day: int) -> bool:
+	if not _enter(world, "shop"):
+		return false
+	var display: Array = session.state.data.worlds[world].display
+	var choice: String = story_choices[world]
+	if day == STORY_DAY:
+		# Replace the corresponding product for one day. Easy has just one chair.
+		var slot := 2 if (run.level == "hard" and world == REAL) or (run.level == "normal" and world == FANTASY) else 0
+		var previous: Dictionary = display[slot]
+		if not session.withdraw(slot):
+			return false
+		# The two story items are the only imports on easy and normal.
+		var materials := ["pine", "magic_nails"] if world == REAL else ["beech", "stainless_nails"]
+		if not session.craft(CHAIR if world == REAL else CHEST, materials):
+			return false
+		var id: String = session.state.data.inventory.prototype_ids.back()
+		# Fixed prices are also available without the analysis skill.
+		var price := 4000 if run.level == "easy" else 8000
+		if world == FANTASY:
+			price = 10500 if run.level == "easy" else 15000
+		if not session.exhibit(id, slot, price):
+			return false
+		var question := JournalRules.encounter(session.state, world)
+		if question.get("status") != "question" or question.slot != slot or question.id != ("oskar" if world == REAL else "yuna"):
+			return false
+		var money: Dictionary = session.state.data.money.duplicate()
+		var demand := MarketRules.demand(session.state, world)
+		var inventory: Dictionary = session.state.data.inventory.duplicate(true)
+		var before := display.duplicate(true)
+		if choice != "ignore" and not session.answer_story(choice):
+			return false
+		if choice == "withdraw":
+			before[slot] = null
+			inventory.prototype_ids.append(id)
+		elif MarketRules.demand(session.state, world) != demand:
+			return false
+		if display != before or session.state.data.inventory != inventory or session.state.data.money != money:
+			return false
+		run.stories[world] = {"choice": choice, "slot": slot, "previous": previous, "id": id, "price": price, "sold": 0}
+	else:
+		var visit := JournalRules.encounter(session.state, world)
+		if choice != "ignore" and (visit.get("status") != "followup" or visit.choice != choice or visit.trusted != (choice == "show")):
+			return false
+		var record: Dictionary = run.stories[world]
+		record.trusted = visit.get("trusted", false)
+		if choice != "withdraw" and not session.withdraw(record.slot):
+			return false
+		if session.state.data.inventory.prototype_ids.count(record.id) != 1:
+			return false
+		if not session.exhibit(record.previous.prototype_id, record.slot, record.previous.price_minor):
+			return false
+	if not _finish() or not _reload(GameSession.Phase.WORLD_SELECTION):
+		return false
+	var saved: Dictionary = session.state.data.journal.stories[world]
+	if choice == "ignore":
+		if not saved.is_empty():
+			return false
+	elif saved.get("choice") != choice or saved.day != STORY_DAY or saved.followup != (0 if day == STORY_DAY else day):
+		return false
+	var piece: Dictionary = run.stories[world]
+	if day == STORY_DAY:
+		for row in session.state.data.last_summary.sales:
+			if row.prototype_id == piece.id:
+				if choice == "withdraw" or row.prototype_sold or row.sold <= 0 or row.revenue != piece.price * row.sold:
+					return false
+				piece.sold = row.sold
+		if (piece.sold == 0) != (choice == "withdraw"):
+			return false
+	return session.state.data.inventory.prototype_ids.count(piece.id) == int(day > STORY_DAY or choice == "withdraw")
+
+
+func _story_results() -> bool:
+	# All outcomes with the same withdrawn pieces must have identical sales
+	# and balances. With both items kept, the control is the unanswered visit.
+	var key: String = run.level
+	var result := {"money": session.state.data.money.duplicate(), "funded": run.first_funded_day}
+	for world in GameState.WORLDS:
+		var record: Dictionary = run.stories[world]
+		var saved: Dictionary = session.state.data.journal.stories[world]
+		if record.choice == "ignore":
+			if not saved.is_empty():
+				return false
+		elif saved.get("choice") != record.choice or saved.day != STORY_DAY or saved.followup != STORY_DAY + 1:
+			return false
+		record.followup = saved.get("followup", 0)
+		if session.state.data.inventory.prototype_ids.count(record.id) != 1:
+			return false
+		if record.choice == "withdraw":
+			key += "-" + world
+		result[world] = record.sold
+	if run.level != "hard" and run.import_days != 2 - story_choices.values().count("withdraw"):
+		return false
+	if not story_controls.has(key):
+		story_controls[key] = result
+	return result == story_controls[key]
 
 
 func _market(world: String, day: int) -> bool:
@@ -382,7 +515,7 @@ func _materials(world: String) -> Array:
 func _craft(recipe: String, materials: Array) -> bool:
 	# One-offs and commissions never incur production costs at settlement.
 	# Check the actual ingredient origins at the workbench, too.
-	if not run.imports_allowed:
+	if run.level != "hard" or not run.imports_allowed:
 		for id in materials:
 			if GameCatalog.material(id).world != session.world_id:
 				return false
@@ -540,6 +673,13 @@ func _settle(reload: bool) -> void:
 	run.ending = session.state.ending()
 	if not _check(_reload(GameSession.Phase.GAME_OVER) and session.state.ending() == ending, "Ending persists"):
 		return
+	if not story_choices.is_empty():
+		var pages := JournalRules.pages(session.state).map(func(page): return page.id)
+		var answered := int(story_choices[REAL] != "ignore")
+		if not _check(pages.count("epilogue") == 1 and pages.count("local") == 1 \
+				and ["oskar", "oskar_return", "yuna", "yuna_return", "swallow"].all(func(id): return pages.count(id) == answered),
+				"Journal and ending agree with both visits after reloading"):
+			return
 	if run.price_percent > 0:
 		_check(returned.all(func(id: String) -> bool:
 			return session.state.data.prototypes.has(id) and session.state.data.inventory.prototype_ids.count(id) == 1

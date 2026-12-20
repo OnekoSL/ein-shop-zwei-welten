@@ -23,6 +23,7 @@ var _selection_label: Label
 var learned_today := false
 var notice := ""
 var event_id := ""
+var new_pages: Array[String] = []
 var view_memory: Dictionary = {}
 var trade_view: TradeView
 var _reading: Control
@@ -31,10 +32,12 @@ var _previous_focus: Control
 func _ready() -> void:
 	%MoneyLabel.text = "%s   /   %s" % [UiHelpers.money(state.data.money.eur_cent), UiHelpers.money(state.data.money.fantasy_pfennig, true)]
 	var top := %MoneyLabel.get_parent()
-	top.add_theme_constant_override("separation", 14)
+	top.add_theme_constant_override("separation", 10)
+	$Margin/Layout/TopBar/Brand.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	if phase != GameSession.Phase.LETTER:
 		if not state.data.inheritance.is_empty():
 			UiHelpers.small_button(top, "Omas Brief", "LetterButton", _open_reading.bind("Omas Brief"))
+		UiHelpers.small_button(top, "Werkstattbuch", "JournalButton", _open_reading.bind("Omas Werkstattbuch"))
 		UiHelpers.small_button(top, "Kalender", "CalendarButton", _open_reading.bind("Kalender"))
 		UiHelpers.small_button(top, "Geschäftsbuch", "LedgerButton", _open_reading.bind("Geschäftsbuch"))
 	%BackButton.pressed.connect(func() -> void: back_requested.emit())
@@ -94,7 +97,7 @@ func _letter_text(paper: VBoxContainer) -> void:
 	UiHelpers.label(paper, "In Liebe, deine Oma", 24, true)
 
 
-func _open_reading(title: String) -> void:
+func _open_reading(title: String, piece_id: String = "") -> void:
 	if is_instance_valid(_reading):
 		return
 	_previous_focus = get_viewport().gui_get_focus_owner()
@@ -108,7 +111,13 @@ func _open_reading(title: String) -> void:
 	page.add_child(top)
 	UiHelpers.label(top, title, 34).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var back := UiHelpers.button(top, "Zurück", "CloseReading", close_reading, true)
-	if title == "Kalender":
+	if title == "Omas Werkstattbuch":
+		var book := JournalView.new()
+		book.name = "JournalView"
+		book.state = state
+		book.piece_id = piece_id
+		page.add_child(book)
+	elif title == "Kalender":
 		var calendar := MarketCalendar.new()
 		calendar.name = "MarketCalendar"
 		calendar.state = state
@@ -303,6 +312,7 @@ func _settlement() -> void:
 	UiHelpers.button(actions, "Weiter zur Weltwahl", "ResumeButton", func() -> void: resume_requested.emit()).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if paid:
 		UiHelpers.button(actions, "Für immer hierbleiben", "StayButton", func() -> void: stay_requested.emit(), true).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	UiHelpers.small_button(body, "Im Werkstattbuch weiterlesen", "ReadSettlement", _open_reading.bind("Omas Werkstattbuch")).size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 
 
 func _world_heading() -> String:
@@ -367,6 +377,7 @@ func _visit() -> void:
 		view_memory.focus = "Tab_Auftrag"
 	trade_view.memory = view_memory
 	trade_view.navigation = columns.sidebar
+	trade_view.journal_requested.connect(func(id: String) -> void: _open_reading("Omas Werkstattbuch", id))
 	trade_view.command_requested.connect(func(action: String, arguments: Array) -> void: trade_requested.emit(action, arguments))
 	trade_view.refresh_requested.connect(func() -> void: refresh_requested.emit())
 	columns.body.add_child(trade_view)
@@ -580,6 +591,11 @@ func _summary() -> void:
 	var body := UiHelpers.column(scroll, 12)
 	if ended:
 		UiHelpers.label(body, "Deine Partie ist beendet. Die Unruhe hat den Weiterbetrieb deines Geschäfts unmöglich gemacht.", 22)
+	if not new_pages.is_empty():
+		var entry: String = "Neu im Werkstattbuch  ·  " + new_pages.back()
+		if new_pages.size() > 1:
+			entry += "  (+%d)" % (new_pages.size() - 1)
+		UiHelpers.small_button(body, entry, "ReadNewPages", _open_reading.bind("Omas Werkstattbuch"))
 	if not last.get("sales", []).is_empty():
 		_sales_overview(body, last)
 	if last.has("weekly"):
@@ -661,6 +677,7 @@ func _game_over() -> void:
 		_chaos_ending(body)
 	else:
 		_debt_ending(body)
+	UiHelpers.button(body, "Die letzte Seite in Omas Werkstattbuch", "ReadEpilogue", _open_reading.bind("Omas Werkstattbuch"), true).size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	%BackButton.reparent(%Content)
 	UiHelpers.button(%Content, "Neues Spiel", "NewGameButton", func() -> void: new_requested.emit(), true)
 

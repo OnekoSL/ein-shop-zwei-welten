@@ -1,18 +1,20 @@
 # Ein Shop, zwei Welten
 
-Ein Handelsspiel für Windows. Du führst Omas Tischlerei in zwei Welten und kannst durch eine magische Tür im Lager zwischen ihnen wechseln.
+Ein Handelsspiel für Windows und als Web-Beta für Desktop und Notebook. Du führst Omas Tischlerei in zwei Welten und kannst durch eine magische Tür im Lager zwischen ihnen wechseln.
 
 Öffentliches Repository: [OnekoSL/ein-shop-zwei-welten](https://github.com/OnekoSL/ein-shop-zwei-welten), Hauptbranch `main`.
 
 **Stand 20. Dezember 2026**
 
-**Windows-Testbuild 0.12.0** mit vier Jahreszeiten, konkurrierenden Tischlereien und neuen Entscheidungen
+**Version 0.13.0** mit [Omas Werkstattbuch](docs/werkstattbuch.md) und einer [lokal spielbaren Web-Beta](docs/web-beta.md)
 
 **Titel:** „Ein Shop, zwei Welten“ beschreibt die Grundidee. Ein Spieltitel ist noch offen.
 
 ## Einblicke ins Spiel
 
 Du erbst zwei Läden, zwei Küchenstühle und Omas Schulden. Du hast in jeder Welt 365 Tage Zeit, um deinen Laden zu retten. Wähle ein Sortiment, lege Verkaufspreise fest und probiere aus, welche Waren du durch die Tür im Lager mitnehmen kannst.
+
+[![Die erste Münze in Omas Werkstattbuch](docs/bilder/27-werkstattbuch.png)](docs/bilder/27-werkstattbuch.png)
 
 | Herbst in unserer Welt | Winter in der Fantasywelt |
 | --- | --- |
@@ -47,13 +49,29 @@ Du erbst zwei Läden, zwei Küchenstühle und Omas Schulden. Du hast in jeder We
 
 ## Prototyp starten
 
-Nach dem [Build](docs/entwicklung.md#windows-build-erstellen) die portable ZIP unter `build/windows/EinShopZweiWelten-0.12.0-windows-x64.zip` vollständig entpacken und `EinShopZweiWelten.exe` starten. Ein neues Spiel ersetzt den bisherigen Stand nach Bestätigung.
+- **Windows** · Nach dem [Build](docs/entwicklung.md#windows-build-erstellen) die portable ZIP unter `build/windows/EinShopZweiWelten-0.13.0-windows-x64.zip` vollständig entpacken und `EinShopZweiWelten.exe` starten.
+- **Browser** · Die [Web-Beta](docs/web-beta.md) mit `pwsh -File tools/build_web.ps1` erstellen. Mit `node tools/serve_web.mjs` den lokalen Server starten und die [Spielseite](http://127.0.0.1:8080/spiele/ein-shop-zwei-welten/) im Browser öffnen.
+- **Spielstand übertragen** · Im Hauptmenü **Exportieren** wählen. Über **Spielstand importieren** dieselbe JSON-Datei in der anderen Fassung öffnen. Ein neues Spiel und ein Import ersetzen die bisherige Partie nach Bestätigung. Es gibt keine automatische Synchronisierung.
 
-Die Formate 1 bis 9 bleiben lesbar. Die ersten fünf bleiben im freien Spiel. Ab Format 6 bleiben auch die Erbschaftsdaten erhalten, ab Format 7 das Geschäftsbuch. Frühere Umsätze werden nicht nachträglich geschätzt. Offene Marktaufträge aus 0.10.0 bleiben erhalten. Auch die Bekanntschaften, persönlichen Aufträge und Preisverläufe aus 0.11.0 bleiben erhalten. Erst das nächste erfolgreiche Speichern schreibt Format 10.
+Die Formate 1 bis 10 bleiben lesbar. Die ersten fünf bleiben im freien Spiel. Ab Format 6 bleiben auch die Erbschaftsdaten erhalten, ab Format 7 das Geschäftsbuch. Frühere Umsätze werden nicht nachträglich geschätzt. Offene Marktaufträge aus 0.10.0 bleiben erhalten. Auch die Bekanntschaften, persönlichen Aufträge und Preisverläufe aus 0.11.0 bleiben erhalten. Die Konkurrenz und die Gewöhnung aus 0.12.0 bleiben bestehen. Das Werkstattbuch beginnt mit neuen Erlebnissen. Erst das nächste erfolgreiche Speichern schreibt Format 11.
 
 Der Prototyp enthält zwei Stadtkarten, sechs Materialhändler, Bibliotheken, Herstellung, drei Auslagenplätze je Laden, berechnete Verkäufe und automatische Spielstände. Die [Handelsregeln](docs/handelsprototyp-0.3.md), [Chaosregeln](docs/chaoswert.md) und [Händlerreaktionen](docs/reputation-und-gespraeche.md) erklären die Zusammenhänge. Bei Weltchaos 100 in einer der Welten folgt auf den letzten gespeicherten Tagesbericht das Game Over.
 
-### Neu in 0.12.0
+### Neu in 0.13.0
+
+- **[Omas Werkstattbuch](docs/werkstattbuch.md)** sammelt Erinnerungen an deinen ersten Verkauf, die eigene Herstellung und den Wochenmarkt. Lesen kostet keinen Tag. Auch mit rein heimischen Materialien kannst du Omas Geschichte entdecken.
+- **Zwei Spuren** führen zu Oskar und Yuna. Oskar hört in unserer Welt einen Stuhl mit magischen Nägeln summen. Yuna sucht in der Fantasywelt nach dem Zauber auf einer Holztruhe mit Edelstahlnägeln.
+- **Deine Antwort** prägt das Wiedersehen im Laden. Zeig dein Handwerk, weiche aus oder hol das Stück ins Lager. Ein leerer Auslagenplatz bringt an diesem Tag keinen Umsatz.
+- **Die Warenanalyse** zeigt für jede Welt den Anfangswert, den letzten erfassten Wert und den heutigen Wert. Vergleiche die Preise der jüngsten Angebote mit dem tatsächlichen Absatz.
+- **Die letzte Seite** erinnert nach der Abrechnung an deine Läden und die Menschen, denen du begegnet bist. Alle vier Spielenden bleiben auch ohne die Geschichten erreichbar.
+
+| Oskar hört etwas | Werte und Absatz beider Welten |
+| --- | --- |
+| [![Oskar fragt nach dem Stuhl](docs/bilder/28-oskar.png)](docs/bilder/28-oskar.png) | [![Warenanalyse für die beiden Werkstätten](docs/bilder/29-warenanalyse.png)](docs/bilder/29-warenanalyse.png) |
+
+Die [Balanceprüfung](docs/gewinnobergrenze.md) umfasst 112 vollständige Partien. Leicht und Normal sind mit örtlichen Waren zu schaffen. Auf Schwer braucht die Fantasywerkstatt Verkäufe mit fremdem Material. Omas Forderungen bleiben unverändert.
+
+### Seit 0.12.0
 
 - **[Konkurrenz](docs/konkurrenz.md)**. Frank und Isabel sowie Brina und Silvan verfolgen deine Verkäufe. Läuft ein Modell besonders gut, geben sie gelegentlich Rabatt auf die passende Möbelgruppe. Auf dem Wochenmarkt kannst du auch ohne eigenen Stand mit ihnen sprechen.
 - **Eine Bitte um Holz**. Isabel hat für die Hochzeitstafel das falsche Holz bekommen. Lieferst du fünf Posten Eiche zum Wochenpreis, verlangst du mehr oder sagst du ab? Eure Beziehung beeinflusst spätere Rabatte.
@@ -197,4 +215,4 @@ Für den aktuellen Entwurf sind keine laufenden Betriebskosten vorgesehen (Vorsc
 
 Das PDF ergänzt Berufe, Weiterbildung, Produktakzeptanz, Kundenerwartungen und weitere Optionen. Die Schuldenfristen sind inzwischen konkretisiert: Erster Gläubigerbesuch an Welttag 1, Rückkehr 365 Tage später an Tag 366. Die Varianten zu Startmagie, Tagesaktionen, Ereignissen und Ladenpaaren stehen im [PDF Abgleich](docs/pdf-abgleich.md); eine unveränderte Quellenkopie liegt in `docs/quellen/`.
 
-**F-18** ist geklärt: ein Ortsbesuch pro Tag, Ereignis nach dem Beenden der Runde, Tagesabschluss zuletzt. **F-37** beschreibt Rezepte und Materialverbrauch; **F-25** den Transfer über das Lager. **F-26** hält die Vorfinanzierung in den Einkaufswährungen sowie den Prototypverkauf bei fehlendem Geld fest. Nachfrage- und Wertformeln, Qualität, drei Auslagenplätze, Preisperioden und Analyse sind für 0.3.0 in den [Handelsregeln](docs/handelsprototyp-0.3.md) festgelegt. Chaos und erste wirksame Ereignisse sind seit 0.4.0 umgesetzt. Dumping und erste Rohstoffreaktionen sind seit 0.5.0 umgesetzt. Endgültige Balance, Preisangleichung durch Gewöhnung, weitere Ereignisse und Konkurrenzreaktionen folgen später. Weitere Fragen stehen in [Offene Fragen](docs/offene-fragen.md).
+**F-18** ist geklärt: ein Ortsbesuch pro Tag, Ereignis nach dem Beenden der Runde, Tagesabschluss zuletzt. **F-37** beschreibt Rezepte und Materialverbrauch; **F-25** den Transfer über das Lager. **F-26** hält die Vorfinanzierung in den Einkaufswährungen sowie den Prototypverkauf bei fehlendem Geld fest. Nachfrage- und Wertformeln, Qualität, drei Auslagenplätze, Preisperioden und Analyse sind für 0.3.0 in den [Handelsregeln](docs/handelsprototyp-0.3.md) festgelegt. Chaos und erste wirksame Ereignisse sind seit 0.4.0 umgesetzt. Dumping und erste Rohstoffreaktionen sind seit 0.5.0 umgesetzt. Seit 0.12.0 verändern Gewöhnung, Jahreszeiten und Konkurrenz das Geschäft. Für die weitere Abstimmung sammeln wir Rückmeldungen zu den drei Schwierigkeitsgraden. Weitere Fragen stehen in [Offene Fragen](docs/offene-fragen.md).

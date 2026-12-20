@@ -2,6 +2,8 @@ extends Control
 signal new_requested
 signal continue_requested
 signal restore_requested
+signal import_requested
+signal export_requested
 signal quit_requested
 signal difficulty_requested(level: String)
 signal cancel_requested
@@ -21,11 +23,24 @@ func _ready() -> void:
 	%ContinueButton.pressed.connect(func() -> void: continue_requested.emit())
 	%StartButton.pressed.connect(func() -> void: new_requested.emit())
 	%QuitButton.pressed.connect(func() -> void: quit_requested.emit())
-	%SaveStatus.text = save_status
-	%SaveStatus.visible = not save_status.is_empty()
+	if OS.has_feature("web"):
+		%QuitButton.text = "Zur Spieleübersicht"
+		%VersionLabel.text = "Web-Beta %s" % ProjectSettings.get_setting("application/config/version")
+	show_status(save_status)
 	%RestoreButton.visible = can_restore
 	%RestoreButton.pressed.connect(func() -> void: restore_requested.emit())
+	var footer := $Margin/Layout/Footer
+	footer.add_theme_constant_override("separation", 14)
+	var read := UiHelpers.small_button(footer, "Spielstand importieren", "ImportSave", import_requested.emit)
+	var write := UiHelpers.small_button(footer, "Exportieren", "ExportSave", export_requested.emit)
+	write.disabled = not can_continue
+	footer.move_child(read, 1)
+	footer.move_child(write, 2)
 	UiHelpers.focus_first(self)
+
+func show_status(text: String) -> void:
+	%SaveStatus.text = text
+	%SaveStatus.visible = not text.is_empty()
 
 
 func _difficulty() -> void:

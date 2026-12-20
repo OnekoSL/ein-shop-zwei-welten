@@ -6,10 +6,11 @@ extends RefCounted
 
 enum { WORLD, DAY, PLACE, SALES, RESALE, PURCHASES, RECIPES, EURO_COSTS, SILVER_COSTS, RENT, STALL, ORDERS, MARKET_WIDTH }
 const WIDTH := RENT # Keep ordinary days and format-7 history compact.
-enum { VARIANT, PRICE, UNITS, OFFER_WIDTH }
+enum { VARIANT, PRICE, UNITS, QUALITY, APPRAISAL, ANALYZED_WIDTH }
+const OFFER_WIDTH := QUALITY
 
 
-static func entry(report: Dictionary, prototypes: Variant = null) -> Array:
+static func entry(report: Dictionary, prototypes: Variant = null, before: GameState = null) -> Array:
 	var local := GameCatalog.currency(report.world_id)
 	var row := [report.world_id, report.day, report.location_id, report.income[local],
 		0, 0, 0, report.costs.eur_cent, report.costs.fantasy_pfennig]
@@ -31,8 +32,12 @@ static func entry(report: Dictionary, prototypes: Variant = null) -> Array:
 	if prototypes != null and (report.location_id == "shop" or (at_market and row[RENT] > 0)):
 		var offers := []
 		for sale in (report.weekly.results if at_market else report.sales):
-			var variant := ChaosRules.variant_key(prototypes[sale.prototype_id])
-			offers.append([variant, sale.price_minor, _units(sale, at_market)])
+			var piece: Dictionary = prototypes[sale.prototype_id]
+			var offer := [ChaosRules.variant_key(piece), sale.price_minor, _units(sale, at_market)]
+			# Capture the same price basis that customers saw, before today's learning.
+			if before != null and piece.analyzed:
+				offer.append_array([piece.quality, TradeRules.value(piece, report.world_id, before)])
+			offers.append(offer)
 		row.append(offers)
 	return row
 
@@ -47,7 +52,7 @@ static func has_offers(row: Array) -> bool:
 	return row.size() in [WIDTH + 1, MARKET_WIDTH + 1]
 
 
-static func _valid_offers(row: Array, variants: Dictionary) -> bool:
+static func _valid_offers(row: Array, variants: Dictionary, source_version: int) -> bool:
 	var at_market: bool = row[PLACE] == "weekly"
 	if not (row[PLACE] == "shop" or (at_market and row[RENT] > 0)):
 		return false
@@ -56,9 +61,15 @@ static func _valid_offers(row: Array, variants: Dictionary) -> bool:
 		return false
 	var revenue := 0
 	for offer in offers:
-		if not offer is Array or offer.size() != OFFER_WIDTH or not offer[VARIANT] is String \
+		if not offer is Array or not offer.size() in [OFFER_WIDTH, ANALYZED_WIDTH] or not offer[VARIANT] is String \
 			or not GameState.is_integer(offer[PRICE], 1) or not GameState.is_integer(offer[UNITS]):
 			return false
+		if offer.size() == ANALYZED_WIDTH:
+			var q: Variant = offer[QUALITY]
+			var worth: Variant = offer[APPRAISAL]
+			if source_version < 11 or not (q is int or q is float) or not is_finite(q) or q < 0 or q > GameState.MAX_VALUE \
+					or not (worth is int or worth is float) or not is_finite(worth) or worth < 0 or worth != floor(worth) or worth > GameState.MAX_VALUE * 1000:
+				return false
 		var key: String = offer[VARIANT]
 		if not variants.has(key):
 			var prototype := ChaosRules.prototype_from_key(key)
@@ -86,6 +97,8 @@ static func _matches_last_offers(row: Array, data: Dictionary) -> bool:
 			return false
 		var prototype: Dictionary = data.prototypes.get(sale.get("prototype_id", ""), {})
 		if not prototype.is_empty() and offer[VARIANT] != ChaosRules.variant_key(prototype):
+			return false
+		if not prototype.is_empty() and offer.size() == ANALYZED_WIDTH and (not prototype.analyzed or prototype.quality != offer[QUALITY]):
 			return false
 	return true
 
@@ -118,7 +131,7 @@ static func validate(data: Dictionary, source_version: int = GameState.FORMAT_VE
 		elif not row[PLACE] in GameState.LOCATIONS:
 			return "Der Ort im Geschäftsbuch ist ungültig."
 		if has_offers(row):
-			if source_version < 9 or not _valid_offers(row, variants):
+			if source_version < 9 or not _valid_offers(row, variants, source_version):
 				return "Preise oder Stückzahlen im Geschäftsbuch sind ungültig."
 			tracking = true
 		elif tracking and (row[PLACE] == "shop" or (row[PLACE] == "weekly" and row[RENT])):

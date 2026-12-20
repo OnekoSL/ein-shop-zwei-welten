@@ -127,7 +127,7 @@ func _stall_slot(index: int, slot: Variant) -> void:
 	UiHelpers.label(info, _piece_name(slot.prototype_id), 18)
 	UiHelpers.label(info, "Aktueller Preis " + _amount(slot.price_minor), 20)
 	if piece.analyzed:
-		_analysis(info, piece)
+		_analysis(info, slot.prototype_id)
 	var row := _row(card)
 	var edit := _price_input(row, key, _price_text(slot.price_minor))
 	UiHelpers.button(row, "Preis setzen", "StallSet_%d" % index, func() -> void:

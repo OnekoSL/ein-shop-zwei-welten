@@ -31,6 +31,7 @@ func _run() -> void:
 	_exception_cases()
 	_chest()
 	_shop()
+	_journal_variants()
 	for world in GameState.WORLDS:
 		_progress(world)
 		_demand(world)
@@ -193,14 +194,101 @@ func _shop() -> void:
 			"Exposure day %d settles at the morning value" % day)
 		var old: Dictionary = JSON.parse_string(JSON.stringify(session.state.data))
 		old.format_version = 9
+		old.erase("journal")
+		# Format 9 stored only variant, price and units, without appraisal snapshots.
+		for row in old.ledger.entries:
+			if LedgerRules.has_offers(row):
+				for offer in row.back():
+					offer.resize(LedgerRules.OFFER_WIDTH)
 		for local in old.worlds.values():
 			local.erase("rivals")
 		var decoded := GameState.decode(old)
 		check(decoded.error.is_empty() and decoded.state.data.last_summary == report \
 			and TradeRules.value(piece, "fantasy", decoded.state) == 10487, "Format 9 preserves history and applies the learned discount on day %d" % (day + 1))
+		if decoded.error.is_empty():
+			var missing := _journal_summary(decoded.state, piece, "fantasy")
+			check(not missing.is_empty() and missing.last.is_empty() and missing.offers == 0 and missing.total == 0 and missing.current == 10487,
+				"Format 9 has no invented appraisal for the historical sale on day %d" % day)
 		if not session.continue_game().is_empty():
 			check(false, "Cannot reload chest sale")
 			return
+		var view := _journal_summary(session.state, piece, "fantasy")
+		check(not view.is_empty() and view.initial == 10500 and view.current == 10487 and view.offers == day - 2 and view.total == day - 1 \
+			and view.last == {"day": day, "location": "shop", "worth": 10500 if day == 3 else 10487, "price": 13999, "units": units},
+			"Chest appraisal is the morning value, separate from the asking price and actual sales on day %d" % day)
+	# Day six is the second familiarity step. Now initial, last and current
+	# values are all different, even though no one accepted the last price.
+	for day in [5, 6]:
+		if not session.choose_world("fantasy", true) or not session.set_price(0, 99000) or not session.end_round() \
+				or not session.finish_event() or not session.continue_game().is_empty():
+			check(false, "Cannot reload overpriced chest on day %d" % day)
+			return
+	var history: Dictionary = JournalAnalysis.collect(session.state).get(JournalAnalysis.key(piece), {})
+	if history.is_empty():
+		check(false, "Missing appraised chest after zero sales")
+		return
+	var latest := JournalAnalysis.summary(history, "fantasy", session.state)
+	check(latest.initial == 10500 and latest.current == 10475 and latest.last == \
+		{"day": 6, "location": "shop", "worth": 10487, "price": 99000, "units": 0},
+		"An unsold offer records its pre-learning value, not today's or the original value")
+	check(latest.total == 3 and latest.offers == 4 and history.fantasy.back().worth == 10500,
+		"Zero sales count as offers without erasing earlier units or rewriting their appraisal")
+	var other := JournalAnalysis.summary(history, "real", session.state)
+	check(other.last.is_empty() and other.total == 0 and other.offers == 0 and other.initial == 9000 and other.current == 9000,
+		"Missing history in the other world is distinct from a recorded offer with zero sales")
+
+
+func _journal_summary(state: GameState, piece: Dictionary, world: String) -> Dictionary:
+	var item: Dictionary = JournalAnalysis.collect(state).get(JournalAnalysis.key(piece), {})
+	return {} if item.is_empty() else JournalAnalysis.summary(item, world, state)
+
+
+func _journal_variants() -> void:
+	var state := GameState.new()
+	state.data.event_seed = 170
+	state.data.skills.analysis = 1
+	state.data.inventory.materials = {"pine": 2, "rune_nails": 2, "oak": 1, "steel_nails": 1, "ebony": 1, "real_iron_nails": 1}
+	var service := SaveService.new(directory.path_join("journal"))
+	var s := GameSession.new(service)
+	if not service.save_game(state).is_empty() or not s.continue_game().is_empty() or not s.choose_world("real") \
+			or not s.visit("shop") or not s.craft("kitchen_chair", ["pine", "rune_nails"]) \
+			or not s.craft("kitchen_chair", ["oak", "steel_nails"]) or not s.craft("kitchen_chair", ["ebony", "real_iron_nails"]) \
+			or not s.analyze("p000001") or not s.analyze("p000003") or not s.exhibit("p000001", 0, 99000) \
+			or not s.exhibit("p000002", 1, 98000) or not s.exhibit("p000003", 2, 6200) \
+			or not s.end_round() or not s.finish_event() or not s.continue_game().is_empty():
+		check(false, "Cannot prepare appraised and unappraised chairs")
+		return
+	var archive := JournalAnalysis.key(_piece(["ebony", "real_iron_nails"]))
+	var items := JournalAnalysis.collect(s.state)
+	if not items.has(archive):
+		check(false, "Archived collector chair missing")
+		return
+	var archived := JournalAnalysis.summary(items[archive], "real", s.state)
+	check(not s.state.data.prototypes.has("p000003") and items[archive].id.is_empty() and archived.total == 1 \
+		and archived.initial == 6200 and archived.current == 6200 and archived.last == \
+		{"day": 1, "location": "shop", "price": 6200, "worth": 6200, "units": 1},
+		"Sold unique chair remains archived without a live prototype after reload")
+	var oak := JournalAnalysis.key(_piece(["oak", "steel_nails"]))
+	check(items.size() == 2 and not items.has(oak), "An unappraised chair is absent from the journal")
+	if not s.choose_world("real") or not s.visit("library") or not s.learn("carpentry") or not s.end_round() \
+			or not s.finish_event() or not s.next_round() or not s.choose_world("real", true) or not s.analyze("p000002") \
+			or not s.craft("kitchen_chair", ["rune_nails", "pine"]) or not s.analyze("p000004") \
+			or not s.exhibit("p000004", 2, 97000) or not s.end_round() or not s.finish_event() or not s.continue_game().is_empty():
+		check(false, "Cannot record a second quality and a late appraisal")
+		return
+	var before := s.state.data.duplicate(true)
+	items = JournalAnalysis.collect(s.state)
+	var pine := JournalAnalysis.key(_piece(["pine", "rune_nails"]))
+	var trained := JournalAnalysis.key(_piece(["pine", "rune_nails"], "kitchen_chair", 2))
+	if items.size() != 4 or not items.has_all([archive, pine, oak, trained]):
+		check(false, "Appraisals must group by exact material set and quality, regardless of ingredient order")
+		return
+	check(items[pine].id == "p000001" and items[pine].real.size() == 2 and items[pine].real[0].worth == 6000 \
+		and items[trained].id == "p000004" and items[trained].real.size() == 1 and items[trained].real[0].worth == 6400,
+		"Same materials at qualities 20 and 22 keep separate histories")
+	check(items[oak].id == "p000002" and items[oak].real == [{"day": 3, "location": "shop", "price": 98000, "worth": 4000, "units": 0}],
+		"Different materials at quality 20 stay separate and late analysis cannot backfill day one")
+	check(s.state.data == before, "Collecting live and archived appraisals never mutates the saved game")
 
 
 func _progress(world: String) -> void:
@@ -282,3 +370,11 @@ func _stall(world: String) -> void:
 	check(session.state.data.last_summary.weekly.results[0].sold and WeeklyMarket.limit(session.state, world, "p1") < quote,
 		"Sell at the quoted price, apply learned discount tomorrow " + world)
 	check(session.continue_game().is_empty() and WeeklyMarket.limit(session.state, world, "p1") < quote, "Reload the new stand quote " + world)
+	var items := JournalAnalysis.collect(session.state)
+	var item: Dictionary = items.get(JournalAnalysis.key(piece), {})
+	var view := _journal_summary(session.state, piece, world)
+	var worth := 6000 if world == "real" else 3750
+	check(items.size() == 1 and item.get("id") == "p1" and view.offers == 1 and view.total == 1 and view.initial == worth \
+		and view.current == (5983 if world == "real" else 3731) and view.last == \
+		{"day": 7, "location": "weekly", "worth": worth, "price": quote, "units": 1},
+		"Sold stall copy joins its identical live chair with the pre-learning value in " + world)

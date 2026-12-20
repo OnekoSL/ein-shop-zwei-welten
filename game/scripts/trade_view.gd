@@ -4,6 +4,7 @@ extends VBoxContainer
 
 signal command_requested(action: String, arguments: Array)
 signal refresh_requested
+signal journal_requested(piece_id: String)
 
 var state: GameState
 var world_id := ""
@@ -50,6 +51,10 @@ func _ready() -> void:
 					caption += " · Rabatt"
 			if tab == "Auftrag" and not local.order.is_empty():
 				caption += " · bis Tag %d" % local.order.due
+			if tab == "Auslage":
+				var story := JournalRules.encounter(state, world_id)
+				if not story.is_empty():
+					caption += " · " + story.name
 			if tab == "Stammgäste" and not guest.is_empty():
 				caption += " · " + (("Tag %d" % guest.due) if guest.status == "active" else guest.name)
 			var button := UiHelpers.button(tabs, caption, "Tab_" + tab, _change_tab.bind(tab), memory.tab != tab)
@@ -123,6 +128,10 @@ func remember_view() -> void:
 		memory.focus = str(focus.get_parent().name) if focus.get_parent() is SpinBox else str(focus.name)
 
 func restore_view() -> void:
+	if memory.erase("story_focus") and find_child("StoryCard", true, false) != null:
+		memory.erase("after_slot")
+		memory.focus = "Tab_Auslage"
+		memory.scroll = 0
 	if memory.has("after_slot"):
 		memory.focus = "WorkshopSlot_%d" % memory.after_slot
 		memory.scroll = 0
@@ -415,14 +424,15 @@ func _prototype_details(parent: Node, id: String) -> void:
 		var costs := TradeRules.costs(prototype, state)
 		UiHelpers.label(parent, "Je zusätzlichem Verkauf: %s + %s · Tageslimit: %d" % [UiHelpers.money(costs.eur_cent), UiHelpers.money(costs.fantasy_pfennig, true), TradeRules.limit(prototype)], 18)
 	if prototype.analyzed:
-		_analysis(parent, prototype)
+		_analysis(parent, id)
 	else:
 		var analyze_button := UiHelpers.button(parent, "Exemplar analysieren", "Analyze_" + id, func() -> void: command_requested.emit("analyze", [id]), true)
 		analyze_button.disabled = state.data.skills.analysis < 1
 		if analyze_button.disabled:
 			analyze_button.tooltip_text = "Analyse in der Fantasybibliothek erlernen."
 
-func _analysis(parent: Node, piece: Dictionary) -> void:
+func _analysis(parent: Node, id: String) -> void:
+	var piece: Dictionary = state.data.prototypes[id]
 	var real := TradeRules.value_trend(piece, "real", state)
 	var magic := TradeRules.value_trend(piece, "fantasy", state)
 	UiHelpers.label(parent, "Analyse · Wert: %s / %s" % [UiHelpers.money(real.current), UiHelpers.goldmark(magic.current)], 20)
@@ -431,6 +441,8 @@ func _analysis(parent: Node, piece: Dictionary) -> void:
 		UiHelpers.label(parent, trend, 17, true).name = "ValueTrend"
 	else:
 		UiHelpers.label(parent, "Der Wert entspricht dem Anfangswert.", 17, true)
+	UiHelpers.small_button(parent, "Wert und Absatz im Werkstattbuch", "JournalItem_" + id,
+		journal_requested.emit.bind(id)).size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 
 func _warehouse() -> void:
 	var materials := _card("Gemeinsamer Materialbestand")
@@ -459,6 +471,7 @@ func _warehouse() -> void:
 	UiHelpers.label(_body, "Zum Ausstellen öffne die Auslage und wähle einen freien Platz.", 18, true)
 
 func _display() -> void:
+	JournalView.show_encounter(self)
 	var studio := WorkshopView.new()
 	studio.name = "WorkshopView"
 	studio.state = state

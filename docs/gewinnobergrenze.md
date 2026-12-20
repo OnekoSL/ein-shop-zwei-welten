@@ -1,10 +1,22 @@
 # Wie weit reichen rein lokale Waren in der Fantasywelt?
 
-**Stand 0.12.0 vom 20. Dezember 2026.** Vor Tag 366 kann die Fantasykasse mit heimischen Rohstoffen höchstens **2.583,349 Goldmark (GM)** enthalten. Heimisch heißt hier, dass die im Fantasyladen verkauften Möbel nur Materialien aus der Fantasywelt enthalten. Dazu gehören auch Drachenholz, Mithrilbeschläge, Phönixseide und Sternenkristall. Die Rechnung berücksichtigt den Wochenmarkt, alle drei Standplätze, verhandelte Aufträge, Stammgäste, saisonale Ereignisse sowie Rabatte und Hilfsgesuche der Konkurrenz.
+**Stand 0.13.0 vom 20. Dezember 2026.** Vor Tag 366 kann die Fantasykasse mit heimischen Rohstoffen höchstens **2.583,349 Goldmark (GM)** enthalten. Heimisch heißt hier, dass die im Fantasyladen verkauften Möbel nur Materialien aus der Fantasywelt enthalten. Dazu gehören auch Drachenholz, Mithrilbeschläge, Phönixseide und Sternenkristall. Die Rechnung berücksichtigt den Wochenmarkt, alle drei Standplätze, verhandelte Aufträge, Stammgäste, saisonale Ereignisse sowie Rabatte und Hilfsgesuche der Konkurrenz. Omas Werkstattbuch bringt weder eine neue Einnahmequelle noch zusätzliche Käufer. Wer ein Stück zurücknimmt, gibt den Auslagenplatz vor der Abrechnung frei. Die Obergrenze gilt daher weiterhin.
 
 Die Obergrenze ist bewusst großzügig. Die Rechnung schenkt dem Spieler sämtliche Rezepte und Lernstufen, die niedrigsten Einkaufspreise und 365 Tage für Laden oder Markt. Nur bei Hilfe für die Konkurrenz wird ein einziger Einkaufstag abgezogen.
 
 Für die Forderung von **2.600 Goldmark** fehlen damit selbst im günstigsten Fall 16,651 Goldmark. Im Fantasyladen müssen Waren mit mindestens einem Bestandteil aus unserer Welt tatsächlich verkauft werden. Ein fremdes Schaufensterstück allein reicht nicht. Ein Stück kostet höchstens 200 Silbergroschen, wenn noch jemand kaufen soll. Die Lücke entspricht damit mindestens neun verkauften Stücken mit fremdem Material. Ein einzelner dauerhaft ausgestellter Prototyp kann viele Verkäufe erzeugen.
+
+## Ergebnis der Prüfung von 0.13.0
+
+Am 20. Dezember 2026 liefen die 82 bisherigen Kampagnen und 30 zusätzliche Partien zu Omas Werkstattbuch durch. Für alle 82 bisherigen Partien stimmen die aufgezeichneten Ergebnisse mit den Berichten von 0.12.0 überein. Alle 111 auf beide Zahlungen ausgelegten Partien erreichten das gute Ende. Die rein heimische Kontrollpartie auf Schwer endete wie erwartet mit einem Teilerfolg.
+
+| Testreihe | Partien | Tageszüge | Bestandene Prüfungen |
+| --- | ---: | ---: | ---: |
+| Referenzpartien | 10 | 7.300 | 181 |
+| Standpreise und Zufallsstarts | 60 | 43.800 | 1.152 |
+| Entscheidungen zur Konkurrenz | 12 | 8.760 | 228 |
+| Oskar und Yuna | 30 | 21.900 | 600 |
+| **Gesamt** | **112** | **81.760** | **2.161** |
 
 ## Zehn Referenzpartien
 
@@ -97,7 +109,7 @@ In 0.11.0 kostete die Truhe in unserer Welt 146,66 €, der Tisch aus Eiche und 
 
 Die drei Referenzbeträge stehen jeweils vor der Abrechnung. Die letzte Spalte bezieht sich auf die 20 Preisproben. Mit dem früheren Plan reicht die Eurokasse in 0.12.0 für die erste Zahlung, bei der zweiten bleibt es in allen schweren Vergleichspartien beim Teilerfolg.
 
-## Wie viel ändern die einzelnen Regeln?
+## Wie viel ändern die einzelnen Regeln aus 0.12.0?
 
 Für den Vergleich wurde der identische Startwert 1010 in getrennten Testkopien verwendet. Jede Zeile umfasst zehn Partien mit dem neuen Plan und zehn mit dem früheren Plan. Die Tabelle zeigt den Stand vor der Zahlung auf Schwer mit Wochenmarkt und Stammgästen. Die Schalter im Quellcode sind nur für diese Vergleiche vorgesehen.
 
@@ -119,6 +131,31 @@ Vier Varianten je Stufe verwenden dieselben Angebote, den Wochenmarkt und alle p
 
 Alle zwölf Partien bezahlten beide Forderungen. Bei den Lieferungen zum Wochenpreis blieben in jeder Stufe 5 € und 0,21 GM weniger als ohne Holzhandel. Beim Aufpreis waren es 5,50 € mehr und 0,077 GM weniger. Der Vorrat wurde in der Fantasywelt teurer eingekauft, als sich beim späteren Verkauf erzielen ließ. Gespräche und Absagen änderten die Rabatte, bei den verwendeten Verkaufspreisen jedoch nicht den Jahreserlös.
 
+## Was ändern die Antworten an Oskar und Yuna?
+
+Der Test `--stories` spielt für jede Schwierigkeitsstufe alle neun Kombinationen aus Vorführen, Ausweichen und Zurücknehmen. Je Stufe gibt es außerdem eine Kontrollpartie, in der beide Fragen unbeantwortet bleiben. Alle 30 Partien beginnen mit dem Zufallsstartwert 1010, laufen ohne Wochenmarkt und enden mit zwei bezahlten Schuldscheinen.
+
+An Tag 19 kauft der Spieler in unserer Welt Kiefer und Buche, in der Fantasywelt magische Nägel. Am nächsten Tag besorgt er in unserer Welt Edelstahlnägel. Auf Leicht kommt an Tag 21 das Rezept für die Holztruhe dazu. An Tag 22 zeigt er Oskar in unserer Welt einen Küchenstuhl aus Kiefer und magischen Nägeln. Yuna entdeckt in der Fantasywelt eine Buchentruhe mit Edelstahlnägeln. Auf Leicht kosten die beiden Stücke 40 € und 105 S, auf Normal und Schwer 80 € und 150 S. Auch auf Leicht und Normal gibt es in diesen gesonderten Partien also kurzzeitig Importe.
+
+Nach der Antwort speichert der Test und lädt den Stand wieder. Beim nächsten Ladenbesuch an Tag 23 prüft er die Reaktion und stellt die vorherigen Angebote wieder aus. Er lädt auch nach diesem Besuch und nach dem Spielende erneut. Beide neuen Stücke müssen am Ende je einmal im Lager liegen. Wer beide Fragen beantwortet, findet zusätzlich zu den einzelnen Begegnungen die gemeinsame Erinnerung an die Messingschwalbe.
+
+| Stufe | Rücknahme an Tag 22 | Verkaufte Stühle | Verkaufte Truhen | Beide Summen erstmals vorhanden | Euro vor Zahlung | GM vor Zahlung |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Leicht | keine | 5 | 2 | Tag 300 | 24.814,45 | 146,5056 |
+| Leicht | Truhe | 5 | 0 | Tag 304 | 24.870,85 | 144,4056 |
+| Leicht | Stuhl | 0 | 2 | Tag 297 | 24.639,45 | 147,0056 |
+| Leicht | Stuhl und Truhe | 0 | 0 | Tag 303 | 24.695,85 | 144,9056 |
+| Normal | keine | 3 | 1 | Tag 276 | 106.508,10 | 815,3802 |
+| Normal | Truhe | 3 | 0 | Tag 276 | 106.536,30 | 813,8802 |
+| Normal | Stuhl | 0 | 1 | Tag 277 | 106.283,10 | 815,6802 |
+| Normal | Stuhl und Truhe | 0 | 0 | Tag 277 | 106.311,30 | 814,1802 |
+| Schwer | keine | 3 | 1 | Tag 351 | 226.450,67 | 2.712,7760 |
+| Schwer | Truhe | 3 | 0 | Tag 351 | 226.478,87 | 2.711,2760 |
+| Schwer | Stuhl | 0 | 1 | Tag 351 | 226.225,67 | 2.713,0760 |
+| Schwer | Stuhl und Truhe | 0 | 0 | Tag 351 | 226.253,87 | 2.711,5760 |
+
+Die Stückzahlen gelten nur für die zwei neuen Angebote an Tag 22. Vorführen schafft Vertrauen, Ausweichen wahrt das Geheimnis. Ohne Rücknahme stimmen Absatz, Zeitpunkt der ersten Deckung und beide Kassenstände mit der unbeantworteten Kontrolle überein. Die Rücknahme verschiebt die Bilanz ausschließlich über die entfallenden Verkäufe und Produktionskosten. Auf Schwer bringt der Verkauf der drei Stühle beispielsweise 240 € Umsatz und kostet 15 € für Kiefer sowie 30 S für magische Nägel. Wer den Stuhl zurücknimmt, hat danach 225 € weniger und 0,30 GM mehr. Die kleinste Reserve in diesen zehn schweren Partien beträgt **111,2760 GM**.
+
 ## Prüfungen wiederholen
 
 Die Befehle laufen vom Projektstamm aus. Die Rechnung benötigt Node.js ohne Zusatzpakete. Für die Spieltests muss das Godot-Projekt bereits importiert sein.
@@ -127,20 +164,22 @@ Die Befehle laufen vom Projektstamm aus. Die Rechnung benötigt Node.js ohne Zus
 node .\tools\qa_fantasy_bound.cjs
 $godot = (Resolve-Path .\.tools\godot-4.7.2\Godot_v4.7.2-stable_win64_console.exe).Path
 $test = (Resolve-Path .\tools\qa_balance.gd).Path
-$ausgabe = Join-Path (Get-Location) 'build\qa\balance-0.12.0'
+$ausgabe = Join-Path (Get-Location) 'build\qa\balance-0.13.0'
 # Zehn Referenzpartien
 & $godot --headless --path game --script $test -- $ausgabe
 # 60 zusätzliche Partien mit zwei Standpreisen und fünf Zufallsstarts
 & $godot --headless --path game --script $test -- $ausgabe --sensitivity
 # Zwölf Partien mit Marktgesprächen und Antworten auf Lieferengpässe
 & $godot --headless --path game --script $test -- $ausgabe --rivals
+# 27 Antwortkombinationen und drei Kontrollen ohne Antwort
+& $godot --headless --path game --script $test -- $ausgabe --stories
 
 # Früherer Handelsplan auf Schwer mit den aktuell geladenen Spielregeln
 & $godot --headless --path game --script $test -- $ausgabe --legacy
 & $godot --headless --path game --script $test -- $ausgabe --legacy-sensitivity
 ```
 
-Der Spieltest nutzt reguläre Spielaktionen. Er prüft beide Kassen nach jedem Tag und gleicht vor der Abrechnung das Geschäftsbuch ab. Gewöhnliche Tage bleiben im Arbeitsspeicher. An ausgewählten Markttagen, bei der ersten Lieferung, am letzten Spieltag und bei beiden Abrechnungen speichert er über den regulären Speicherdienst in einem eigenen Testverzeichnis. Jeder Aufruf legt ein eigenes Verzeichnis mit `report.json` an. Bei den beiden Sensitivitätsproben enthält der Abschnitt `sensitivity` zusätzlich die Erfolgszahlen und Spannen in Cent und Pfennig. Am 20. Dezember 2026 bestanden in den Referenzpartien 181 Prüfungen über 7.300 Tageszüge und in der Sensitivitätsprobe 1.152 Prüfungen über 43.800 Tageszüge. Die Vergleichsläufe prüfen dieselben Spielaktionen. Bei ihnen darf auch der frühere Handelsplan auf Schwer die Forderung verfehlen. Die Option `--legacy` ändert nur den Plan. Die Werte für den früheren Plan unter 0.11.0 stammen aus dem damaligen Testbericht. Der neue Plan wurde zusätzlich in einer Kopie von 0.11.0 geprüft.
+Der Spieltest nutzt reguläre Spielaktionen. Er prüft beide Kassen nach jedem Tag und gleicht vor der Abrechnung das Geschäftsbuch ab. Gewöhnliche Tage bleiben im Arbeitsspeicher. An ausgewählten Markttagen, bei der ersten Lieferung, an beiden Tagen der Begegnungen, am letzten Spieltag und bei beiden Abrechnungen speichert er über den regulären Speicherdienst in einem eigenen Testverzeichnis. Jeder Aufruf legt ein eigenes Verzeichnis mit `report.json` an. Bei den beiden Sensitivitätsproben enthält der Abschnitt `sensitivity` zusätzlich die Erfolgszahlen und Spannen in Cent und Pfennig. Die historischen Vergleichsläufe sind in der obigen Summe von 112 Partien nicht enthalten. Sie prüfen dieselben Spielaktionen. Dort darf auch der frühere Handelsplan auf Schwer die Forderung verfehlen. Die Option `--legacy` ändert nur den Plan. Die Werte für den früheren Plan unter 0.11.0 stammen aus dem damaligen Testbericht. Der neue Plan wurde zusätzlich in einer Kopie von 0.11.0 geprüft.
 
 Das Skript [qa_fantasy_bound.cjs](../tools/qa_fantasy_bound.cjs) liest Waren, Rezepte, Preiszyklen, lokale Risikowerte, Kundengruppen, Marktgrenzen, Konkurrenzrabatte, Hilfsgesuche, saisonale Ereignisse und Schuldenwerte aus den Godot-Skripten. Es bildet die Rechenregeln aus `trade_rules.gd` und `market_rules.gd` nach. Die Beschränkung auf einen Ortsbesuch, die Anzahl der Plätze, die einmalige Auftragsannahme und die Trennung von Einzelstücken und Dauerangeboten sind Voraussetzungen der Herleitung. Änderungen an diesen Regeln oder neue Einnahmequellen erfordern eine erneute Prüfung.
 

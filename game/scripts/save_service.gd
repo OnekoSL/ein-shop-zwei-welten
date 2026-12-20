@@ -2,6 +2,7 @@ class_name SaveService
 extends RefCounted
 ## All filesystem work is isolated here; tests inject a separate directory.
 
+signal committed
 var path: String
 
 
@@ -19,10 +20,14 @@ func read_file(file_path: String) -> Dictionary:
 	var file := FileAccess.open(file_path, FileAccess.READ)
 	if file == null:
 		return {"state": null, "error": "Der Spielstand kann nicht gelesen werden.", "missing": false}
-	var parser := JSON.new()
-	var parse_error := parser.parse(file.get_as_text())
+	var text := file.get_as_text()
 	file.close()
-	if parse_error != OK:
+	return decode_text(text)
+
+
+static func decode_text(text: String) -> Dictionary:
+	var parser := JSON.new()
+	if parser.parse(text) != OK:
 		return {"state": null, "error": "Die Spielstanddatei ist beschädigt (ungültiges JSON).", "missing": false}
 	var decoded := GameState.decode(parser.data)
 	decoded["missing"] = false
@@ -64,6 +69,7 @@ func save_game(state: GameState, preserve_backup: bool = false) -> String:
 			return "Die Sicherung konnte nicht aktualisiert werden. Der bisherige Spielstand bleibt erhalten."
 	if _replace_file(temporary, path) != OK:
 		return "Die Spielstanddatei konnte nicht ersetzt werden. Der bisherige Spielstand bleibt erhalten."
+	committed.emit()
 	return ""
 
 

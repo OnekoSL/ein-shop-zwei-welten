@@ -1,14 +1,14 @@
-# Entwicklung und Windows-Testbuild
+# Entwicklung und Testbuilds für Windows und Web
 
-**Stand 20. Dezember 2026 · Version 0.12.0**
+**Stand 20. Dezember 2026 · Version 0.13.0**
 
-Godot 4.7.2 Standard (`4.7.2.stable.official.ed1daf0bf`), GDScript, Compatibility-Renderer, Windows x86_64.
+Godot 4.7.2 Standard (`4.7.2.stable.official.ed1daf0bf`), GDScript und Compatibility-Renderer. Windows x86_64 und die [Web-Beta](web-beta.md) verwenden dieselben Spielregeln und dasselbe Speicherformat.
 
 Die beiden Welten haben eigene Kassen, Auslagen und Tageszähler. Lager, Rezepte und Fähigkeiten sind gemeinsam. Seit 0.12.0 bestimmen die lokalen Kalender auch die [Jahreszeiten](bildgestaltung-jahreszeiten.md). Die vier [Tischlereien](konkurrenz.md) reagieren auf die Verkäufe der letzten sieben Welttage. Die Gestaltung ist für die [Städte und die Werkstatt](bildgestaltung.md) sowie den [Wochenmarkt](bildgestaltung-wochenmarkt.md) dokumentiert.
 
 ## Spielen
 
-Die portable ZIP unter `build/windows/EinShopZweiWelten-0.12.0-windows-x64.zip` vollständig entpacken und `EinShopZweiWelten.exe` starten. EXE, PCK und Begleitdateien zusammenlassen. Neben der ZIP liegt die SHA-256-Datei. Der Build gehört nicht ins Repository.
+Die portable ZIP unter `build/windows/EinShopZweiWelten-0.13.0-windows-x64.zip` vollständig entpacken und `EinShopZweiWelten.exe` starten. EXE, PCK und Begleitdateien zusammenlassen. Neben der ZIP liegt die SHA-256-Datei. Beide Plattformen bieten im Hauptmenü **Spielstand importieren** und **Exportieren** an.
 
 ### Vom Erbe zum ersten Verkauf
 
@@ -58,6 +58,14 @@ Im Laden und auf dem Markt führt **Konkurrenz** zu den Preisen der beiden Gesch
 
 In der Fantasybibliothek **Analyse** lernen und im Lager ein Möbelstück untersuchen. Steht ein importiertes Stück mehrere Tage in der Auslage, kann sein Importaufschlag sinken. Die Analyse zeigt den ursprünglichen und den heutigen Wert. Der gesetzte Verkaufspreis bleibt bestehen. Der [Vergleich der Handelspläne](gewinnobergrenze.md) zeigt den Effekt auf den Jahresgewinn.
 
+### Omas Werkstattbuch
+
+Nach Omas Brief steht oben das [Werkstattbuch](werkstattbuch.md) zur Verfügung. Lesen kostet keinen Tag. Unter **Erinnerungen** erscheinen beim Tagesabschluss einmalig Seiten zum ersten Möbelverkauf, zum ersten eigenen Bau, zum ersten Bau nur mit örtlichen Materialien und zum ersten Wochenmarktbesuch. Ein Hinweis im Tagesbericht öffnet die neuen Einträge.
+
+In der **Auslage** unserer Welt interessiert sich Oskar für einen Küchenstuhl oder Polsterstuhl mit magischen Nägeln. In der Fantasywelt fragt Yuna nach einer Holztruhe mit Edelstahlnägeln. **Handwerk vorführen**, **Ausweichen** oder **Stück ins Lager legen** bestimmen das spätere Gespräch. Die letzte Antwort entfernt das Möbel sofort aus der Auslage. Die Frage darf auch offenbleiben. Nach einer Antwort folgt das Wiedersehen beim nächsten Besuch desselben Ladens. Beide Geschichten zusammen erschließen eine gemeinsame Erinnerung.
+
+Nach einer Analyse führt **Wert und Absatz im Werkstattbuch** zum passenden Eintrag. Die **Warenanalyse** vergleicht für jede Welt den Anfangswert, den aktuellen Wert und den letzten tatsächlich erfassten Wert. Sie zeigt die jüngsten fünf analysierten Angebote, auch bei null Verkäufen. Am Ende ergänzt das Buch die Abrechnung um persönliche Erinnerungen. Alle bisherigen Spielenden bleiben ohne die Gespräche erreichbar.
+
 ### Geschäftsbuch und Spielende
 
 Im **Geschäftsbuch** eine Welt oder **Beide Welten** und den Zeitraum **Gesamt**, **7 Tage** oder **28 Tage** wählen. Die Zeiträume zählen die zuletzt abgeschlossenen Tage jeder Welt getrennt. Bei sieben Tagen können so bis zu 14 Besuche erscheinen.
@@ -72,9 +80,9 @@ Nach der ersten Zahlung erlaubt **Für immer hierbleiben** einen freiwilligen Te
 
 ### Bedienung
 
-Maus, Tab, Umschalt+Tab, Enter und Leertaste bedienen die Schaltflächen. Escape schließt zunächst Kalender, Brief oder Geschäftsbuch und erhält laufende Eingaben. Im Spiel führt Escape zum Hauptmenü. Bei einer begonnenen Runde erscheint vor dem Verwerfen eine Rückfrage, ebenso beim Fensterschließen. In Dialogen ist zunächst Abbrechen bzw. Zurück fokussiert. Die Weltwahl und den gespeicherten Tagesabschluss kann man ohne Verlustwarnung verlassen.
+Maus, Tab, Umschalt+Tab, Enter und Leertaste bedienen die Schaltflächen. Escape schließt zunächst Kalender, Brief, Werkstattbuch oder Geschäftsbuch und erhält laufende Eingaben. Im Spiel führt Escape zum Hauptmenü. Bei einer begonnenen Runde erscheint vor dem Verwerfen eine Rückfrage, unter Windows auch beim Fensterschließen. In Dialogen ist zunächst Abbrechen bzw. Zurück fokussiert. Die Weltwahl und den gespeicherten Tagesabschluss kann man ohne Verlustwarnung verlassen.
 
-Lange Listen und Berichte per Mausrad lesen. Bei fokussiertem Listenbereich scrollen Pfeiltasten, Bild auf/ab sowie Pos1/Ende. Tab auf ein Eingabefeld oder eine Schaltfläche bringt das Element ins Sichtfeld. Das Fenster startet mit 1280 × 720, lässt sich maximieren und hat eine Mindestgröße von 960 × 540.
+Lange Listen und Berichte per Mausrad lesen. Bei fokussiertem Listenbereich scrollen Pfeiltasten, Bild auf/ab sowie Pos1/Ende. Tab auf ein Eingabefeld oder eine Schaltfläche bringt das Element ins Sichtfeld. Das Windows-Fenster startet mit 1280 × 720, lässt sich maximieren und hat eine Mindestgröße von 960 × 540.
 
 ## Entwicklungsumgebung einrichten
 
@@ -116,6 +124,17 @@ Das Skript importiert das Projekt und verwendet das Profil „Windows Desktop“
 
 `application/config/version` im Godot-Projekt ist die Quelle der Prototypversionsnummer für Menü und Paket. Bei einer Versionsänderung auch die Windows-Versionsfelder im Exportprofil und die mitgelieferte Bedienungsanleitung anpassen.
 
+## Web-Beta erstellen
+
+Das [Web-Buildskript](../tools/build_web.ps1) benötigt zusätzlich Node.js ohne npm-Pakete. Es entnimmt dem geprüften lokalen Vorlagenarchiv die Webvorlagen ohne Threads. Das [Webprofil](../web/export_presets.cfg) und die verlustbehaftete PNG-Importqualität von 0,85 gelten ausschließlich in der temporären Projektkopie. Das Windows-Profil und die Originalbilder bleiben erhalten.
+
+```powershell
+pwsh -NoProfile -File .\tools\build_web.ps1
+node .\tools\serve_web.mjs 0.13.0 8080
+```
+
+Unter `build/web/` entstehen der Versionsordner, `EinShopZweiWelten-0.13.0-web.zip` und die SHA-256-Datei. Das Paket enthält die Spielseite, komprimierte Dateien, Lizenzen und zwei Sprachkarten für die Website. Der Windows-Download benötigt die separate Windows-ZIP derselben Version. Beide Builds liefern die Schriftlizenz [JOURNAL_FONT.txt](../legal/JOURNAL_FONT.txt) mit. Das Webskript veröffentlicht nichts. Einrichtung, Speicherverhalten und Browserprüfungen stehen in der [Anleitung zur Web-Beta](web-beta.md).
+
 ## Spielstand und Fehlerbehandlung
 
 Standardpfad unter Windows:
@@ -130,7 +149,13 @@ Der neue Zustand einschließlich Handelsbericht wird zunächst vorbereitet, in e
 
 Fehlende, beschädigte und inkompatible Spielstände werden unterschieden. Ohne gültigen Hauptstand bleibt **Fortsetzen** deaktiviert. Bei gültiger Sicherung erscheint **Sicherung wiederherstellen** mit Bestätigung. Es gibt keine automatische Rücksetzung oder stillschweigende Wiederherstellung.
 
-### Umstieg auf Format 10
+### Spielstand übertragen
+
+**Exportieren** liest die letzte gültige Hauptdatei ein und schlägt für die Kopie `EinShopZweiWelten.json` vor. Unter Windows einen anderen Ordner als das Spielstandverzeichnis wählen. Die Datei enthält den bestätigten Zustand einschließlich beider Welten, Geschäftsbuch und Werkstattbuch. Für die Übertragung gilt eine Grenze von 8 MiB je Datei.
+
+**Spielstand importieren** prüft die ausgewählte JSON-Datei mit demselben Leser wie **Fortsetzen**. Die Vorschau zeigt Spielmodus bzw. Schwierigkeit und beide Welttage. Erst **Importieren** schreibt die neue Hauptdatei. Ein gültiger bisheriger Hauptstand wird zur Sicherung und ersetzt die ältere Sicherung. Bei Abbruch oder ungültigen Daten bleibt die bisherige Partie erhalten. Eine übertragene Datei lässt sich in beiden Fassungen verwenden.
+
+### Umstieg auf Format 11
 
 `GameState.decode` prüft zuerst das ursprüngliche Format. Die Umstellung erfolgt im Speicher. Erst der nächste erfolgreiche Speichervorgang ersetzt die Datei und sichert das Original. Tageszähler, Materialbestand, Fähigkeiten, Auslagen, Qualitäten, gespeicherte Berichte und bereits eingetretene Spielenden bleiben erhalten. Abrechnung und gespeicherter Spielmodus gelten unverändert weiter.
 
@@ -141,8 +166,11 @@ Fehlende, beschädigte und inkompatible Spielstände werden unterschieden. Ohne 
 | 0.9.0, Format 7 | Bestehende Buchungen einschließlich des bisherigen Übernahmestatus bleiben erhalten. Die neun Felder jeder früheren Zeile behalten ihre Bedeutung. |
 | 0.10.0, Format 8 | Bisherige Buchungen, offene Marktaufträge und Fortschritte bei der Erholung des Ansehens bleiben erhalten. |
 | 0.11.0, Format 9 | Der Spielstand enthält die Bekanntschaften, persönliche Bitten und die aufgezeichneten Möbelangebote. |
+| 0.12.0, Format 10 | Gespeicherte Beziehungen zur Konkurrenz, frühere Angebote, saisonale Ereignisse und vorhandene Analysen bleiben erhalten. |
 
-Beim Umstieg auf Format 10 sind die Beziehungen zu beiden Tischlereien je Welt neutral. Ein gespeicherter Stadtbericht bleibt erhalten und wird mit der damaligen Ereignisliste geprüft. Bereits bekannte Waren behalten ihre Gewöhnung. Sie kann ab dem nächsten Angebot die Wertberechnung verändern.
+Bei allen Formaten vor 11 beginnt das Werkstattbuch mit leeren Erinnerungen und ohne gespeicherte Antworten. Frühere Buchungen behalten ihren Inhalt. Das Spiel ergänzt weder nachträgliche Begegnungen noch geschätzte historische Warenwerte. Bereits analysierte Stücke können ihren heutigen Wert anzeigen. Für eine erste historische Messung muss ein analysiertes Angebot abgerechnet werden.
+
+Bei Formaten vor 10 beginnen die Beziehungen zu beiden Tischlereien je Welt neutral. Ein gespeicherter Stadtbericht bleibt erhalten und wird mit der damaligen Ereignisliste geprüft. Bereits bekannte Waren behalten ihre Gewöhnung. Sie kann ab dem nächsten Angebot die Wertberechnung verändern.
 
 Vor Format 9 beginnen beide Welten ohne frühere Bekanntschaften. Alte Buchungen behalten ihre Beträge. Preise und Stückzahlen werden erst für neue Angebote aufgezeichnet. Vor Format 8 beginnen beide Welten mit `order = {}` und `fair_days = 0`. Steht eine Welt beim Laden beispielsweise vor Tag 7 oder 14, ist der Wochenmarkt sofort erreichbar. Für vergangene Tage werden keine Aufträge oder Marktumsätze ergänzt. Unbekannte Material- oder Rezept-IDs und mehr als drei Auslagenplätze je Welt führen zu einer Fehlermeldung. Version 0.1.0 hatte keine Spielstände.
 
@@ -152,7 +180,9 @@ Vor Format 9 beginnen beide Welten ohne frühere Bekanntschaften. Alte Buchungen
 - **GameSession** beginnt neue Partien in `LETTER`. Normale Tage durchlaufen `WORLD_SELECTION → CITY_MAP → VISIT → EVENT → SUMMARY`. Die erste Abrechnung öffnet `SETTLEMENT`. Ein bezahlter Laden kann zur Entscheidung wieder aufgerufen werden. `resume_journey` führt zur Weltwahl. `stay_here` beendet die Partie mit Teilerfolg. Alle Enden führen zu `GAME_OVER`. `changed` aktualisiert die Ansicht, `save_failed` öffnet den Fehlerdialog.
 - **GameState** speichert Geld als ganze Cent und Pfennig sowie die nächsten Welttage. `last_summary` enthält den letzten Handelstag vor einer etwaigen Abrechnung. `ending()` leitet den Endtyp aus Weltchaos und beiden Ergebnissen ab. Ein offener Termin ist keine Niederlage. Das Chaosende hat Vorrang.
 - **InheritanceRules** erzeugt die geerbten Waren und speichert Forderungen, Briefstatus und Zahlungsergebnisse. Die Prüfung an Tag 366 arbeitet auf einer Zustandskopie. Brief, Abrechnung und freiwilliger Teilerfolg werden jeweils vor dem Ansichtswechsel gespeichert. Ein Fehler lässt den Ausgangszustand unverändert.
-- **SaveService** kapselt Lesen, Validierung, temporäres Schreiben und ausdrückliche Wiederherstellung. Das Speicherverzeichnis ist für Tests austauschbar.
+- **SaveService** kapselt Lesen, Validierung, temporäres Schreiben und ausdrückliche Wiederherstellung. `committed` meldet das erfolgreiche Ersetzen der Hauptdatei. Das Speicherverzeichnis ist für Tests austauschbar. **SaveTransfer** übernimmt Dateiauswahl, Größenprüfung und Export. **App** bestätigt die geprüfte Importvorschau vor dem Speichern.
+- **JournalRules** ermittelt passende Auslagenplätze, prüft Antworten und ordnet abgeschlossene Besuche den Erinnerungen zu. `GameSession.answer_story` verwendet bei einer Rücknahme die reguläre Aktion `withdraw`. `JournalRules.close_day` arbeitet auf dem vorbereiteten Folgezustand unmittelbar vor dem Hinzufügen der Tagesbuchung. So verweisen neue Seiten auf genau diesen Besuch.
+- **JournalAnalysis** gruppiert analysierte Angebote nach Rezept, sortierten Material-IDs und gespeicherter Qualität. Auch verkaufte Exemplare bleiben anhand ihrer Buchungen nachvollziehbar. **JournalView** zeigt Einträge, Warenanalyse und Begegnungen. Die Schrift `Kalam-Regular.ttf` liegt im Spielprojekt.
 - **Seasons** leitet aus jedem Welttag die Jahreszeit im 365-Tage-Zyklus ab. **CityMap** setzt bedienbare Gebäude über die acht Stadtbilder. Unruhe färbt die Karte ein und verändert die Lichtpartikel. Visuelle Effekte ändern den Ereigniszufall nicht.
 - **WorkshopView** und **FurnitureArt** verwenden dieselben Rezept- und Materialdaten für die drei Auslagenplätze, das Lager und die Vorschau. **ShopEffect** zeichnet Hammer und Münzen. **MerchantPortrait** liest sechs Motive aus einem gemeinsamen Bild.
 - **LedgerRules** erzeugt, validiert und summiert Tagesbuchungen. **LedgerView** und **LedgerChart** zeigen Verlauf, Produkte und Buchungen an. Der direkte Ladenbesuch nutzt `choose_world(id, true)` einschließlich der regulären Preisberechnung.
@@ -172,14 +202,16 @@ Vor Format 9 beginnen beide Welten ohne frühere Bekanntschaften. Alte Buchungen
 
 **ReputationRules** erkennt Dumping bei einem Ladenbesuch, wenn ein Angebot mindestens 20 % unter dem örtlichen Produktwert oder unter den lokalen Vergleichskosten liegt. Die Vergleichsrechnung nutzt reguläre Wochenpreise und für Exoten den Basispreis des örtlichen Gegenstücks. Aufschläge betreffen nur benötigte reguläre Rohstoffe der Welt. Nach drei fairen Ladenöffnungen mit belegter Auslage steigt das Ansehen um bis zu einen Punkt und jede Materialwarnung sinkt um eine Stufe. Andere Besuche und leere Auslagen pausieren die Zählung. Dumping und verpasste Lieferfristen für Marktaufträge setzen sie auf null. Die Preise werden bei `choose_world` neu veröffentlicht. Weitere Einzelheiten stehen unter [Reputation und Gespräche](reputation-und-gespraeche.md).
 
-### Speicherformat 10
+### Speicherformat 11
 
 | Feld | Inhalt |
 | --- | --- |
-| `format_version` | Ganzzahl 10 |
+| `format_version` | Ganzzahl 11 |
+| `journal.pages` | Jede freigeschaltete Seiten-ID verweist auf den nullbasierten Index eines abgeschlossenen Besuchs in `ledger.entries`. Mehrere Seiten können auf denselben Besuch verweisen. Die Schlussseite ergibt sich aus der Abrechnung und den Erinnerungen. |
+| `journal.stories` | Pro Welt leer oder mit örtlichem `day`, Antwort `choice` aus `show`, `evade` oder `withdraw` und `followup` für den späteren Ladenbesuch. Die 0 steht für ein ausstehendes Wiedersehen. |
 | `inheritance` | Im freien Spiel leer. Sonst `difficulty`, `amounts` in Cent bzw. Pfennig, `letter_read` und je Welt ein Eintrag in `results` mit `open`, `paid`, `lost` oder `abandoned`. |
 | `ledger` | `migrated` kennzeichnet übernommene Partien ohne frühere Buchungen. Jede Zeile in `entries` enthält Welt, Welttag, Ort, Ladenumsatz, Rohstoffverkauf, Materialeinkauf, Rezeptkauf und die beiden Herstellungskosten in Cent und Pfennig. Bei Marktbesuchen und Auftragslieferungen folgen drei weitere Beträge für Standmiete, Standumsatz und Auftragszahlungen. |
-| Angebote in `ledger.entries` | Bei neuen Ladenbesuchen und gemieteten Ständen enthält das letzte Feld bis zu drei Einträge aus Warenart, Stückpreis und verkaufter Menge. Die Menge 0 erfasst ein erfolgloses Angebot. Bei älteren Zeilen fehlt dieses Feld. |
+| Angebote in `ledger.entries` | Bei Ladenbesuchen und gemieteten Ständen enthält das letzte Feld bis zu drei Angebote aus Warenart, Stückpreis und verkaufter Menge. Bei analysierten Angeboten kommen ab Format 11 Qualität und damaliger örtlicher Wert vor der Gewöhnung dieses Tages hinzu. Die Menge 0 erfasst ein erfolgloses Angebot. Zeilen vor Format 9 enthalten keine Angebotsliste. |
 | `money` | `eur_cent` und `fantasy_pfennig` als nichtnegative Ganzzahlen |
 | `event_seed` | Gespeicherter Partiezufall für reproduzierbare Tagesereignisse und Markthändler |
 | `inventory` | `materials` ordnet jeder Material-ID eine positive Anzahl zu. `prototype_ids` enthält eindeutige Exemplar-IDs. |
@@ -202,7 +234,7 @@ Während des Marktbesuchs liegen gekaufte Mengen, Standplätze und die Entscheid
 
 Der Tagesbericht führt `weekly_purchase` und `stall_rent` als Ausgaben sowie `stall_sale`, `order_advance`, `order_delivery` und `regular_delivery` als Einnahmen in `transactions`. Das Geschäftsbuch zählt Markteinkäufe zu den Materialeinkäufen. Vorschuss und Restzahlung gehören jeweils zum tatsächlichen Zahlungstag. Standverkäufe werden getrennt von Ladenumsätzen geführt.
 
-Die Validierung prüft Pflichtfelder, IDs, Wertebereiche, Preislisten, Handelsbericht, Erstellreihenfolge und Eigentum. Jedes gespeicherte Exemplar liegt entweder im Lager oder auf genau einem Auslagenplatz. Die Prüfung umfasst auch Auftragspreise und -fristen sowie die Übereinstimmung von Marktbuchungen, Zahlungseingängen und Tagesbilanz. Ganzzahlige JSON-Zahlen werden beim Laden in Integer überführt. Ältere gebrochene Qualitätswerte bleiben erhalten. Die technische Obergrenze für numerische Zustandswerte beträgt 10¹². Zu den Orts-IDs `shop`, `smith`, `sawmill`, `tailor` und `library` kommt an Markttagen `weekly` hinzu.
+Die Validierung prüft Pflichtfelder, IDs, Wertebereiche, Preislisten, Handelsbericht, Erstellreihenfolge und Eigentum. Jedes gespeicherte Exemplar liegt entweder im Lager oder auf genau einem Auslagenplatz. Die Prüfung umfasst auch Auftragspreise und -fristen sowie die Übereinstimmung von Marktbuchungen, Zahlungseingängen und Tagesbilanz. Erinnerungen müssen zum jeweiligen Ort und Wiedersehen zum nächsten Ladenbesuch derselben Welt passen. Ganzzahlige JSON-Zahlen werden beim Laden in Integer überführt. Ältere gebrochene Qualitätswerte bleiben erhalten. Für Geldbestände gilt eine technische Obergrenze von 10¹² Cent bzw. Pfennig. Zu den Orts-IDs `shop`, `smith`, `sawmill`, `tailor` und `library` kommt an Markttagen `weekly` hinzu.
 
 Git führt Quellen, Ressourcen, UID-Dateien, Dokumentation und Werkzeuge. `.tools/`, `game/.godot/`, `build/` und `tmp/` sind ausgeschlossen. Das öffentliche Repository ist [OnekoSL/ein-shop-zwei-welten](https://github.com/OnekoSL/ein-shop-zwei-welten); `main` folgt `origin/main`.
 
@@ -212,7 +244,7 @@ Alle Befehle im Projektstamm in PowerShell 7 ausführen. Beim ersten Durchlauf o
 
 ```powershell
 $engine = (Resolve-Path .\.tools\godot-4.7.2\Godot_v4.7.2-stable_win64_console.exe).Path
-$out = Join-Path (Get-Location) 'build\qa\version-0110'
+$out = Join-Path (Get-Location) 'build\qa\version-0130'
 & $engine --headless --path .\game --editor --import
 if ($LASTEXITCODE -ne 0) { throw 'Projektimport fehlgeschlagen' }
 ```
@@ -230,7 +262,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Wochenmarktprüfung fehlgeschlagen' }
 Für die vollständige Godot-Prüfung nach dem Import die folgende Schleife verwenden. Geschäftsbuch, Möbel, exotische Materialien und Oberfläche laufen mit dem Renderer. Die übrigen Tests benötigen kein Fenster.
 
 ```powershell
-foreach ($name in 'state','trade','reputation','chaos','game_over','inheritance','merchants','weekly','exotics','regulars','reactions','town','seasons','rivals','values','balance','ledger','furniture','ui') {
+foreach ($name in 'state','trade','reputation','chaos','game_over','inheritance','merchants','weekly','exotics','regulars','reactions','town','seasons','rivals','values','journal','balance','ledger','furniture','ui') {
     $scriptFile = (Resolve-Path ".\tools\qa_$name.gd").Path
     $mode = if ($name -in 'ledger','furniture','ui','exotics') { '--disable-vsync' } else { '--headless' }
     & $engine $mode --path .\game --script $scriptFile -- (Join-Path $out $name)
@@ -241,11 +273,21 @@ $test = (Resolve-Path .\tools\qa_balance.gd).Path
 if ($LASTEXITCODE -ne 0) { throw 'Balanceprüfung mit abweichenden Standpreisen fehlgeschlagen' }
 & $engine --headless --path .\game --script $test -- (Join-Path $out 'decisions') --rivals
 if ($LASTEXITCODE -ne 0) { throw 'Balanceprüfung mit Entscheidungen fehlgeschlagen' }
+& $engine --headless --path .\game --script $test -- (Join-Path $out 'stories') --stories
+if ($LASTEXITCODE -ne 0) { throw 'Balanceprüfung mit Oskar und Yuna fehlgeschlagen' }
 ```
 
 `report.json` liegt je nach Test im jeweiligen Ausgabeordner oder dessen Laufunterordner. Der Zustandstest blockiert absichtlich einen Verzeichnispfad. Die Godot-Meldung `Could not create directory` für genau diesen Fall ist erwartet. Exitcode, Prüfbericht und Protokoll kontrollieren. Die Oberflächenprüfung verwendet Maus- und Tastaturereignisse im Viewport. Die PNGs zusätzlich bei Mindestgröße 960 × 540, Startgröße 1280 × 720 und maximiertem Fenster auf abgeschnittene Texte, erreichbare Aktionen und Fokus prüfen.
 
-[qa_balance.gd](../tools/qa_balance.gd) spielt alle Schwierigkeitsgrade mit und ohne Markt. Eine weitere Partie auf Schwer beschränkt die Rohstoffe auf die jeweilige Welt. Die unabhängige [Rechnung zur Gewinnobergrenze](gewinnobergrenze.md) lässt sich mit Node.js ohne Zusatzpakete wiederholen.
+[qa_journal.gd](../tools/qa_journal.gd) prüft beide Begegnungen, die Rückkehr nach erneutem Laden, mehrere gleichzeitig gefundene Seiten, Speicherfehler, die Übernahme aus Format 10 und ungültige Verweise. Für eine kürzere Oberflächenprüfung rund um das Werkstattbuch und die Importvorschau genügt nach dem Projektimport der folgende Aufruf.
+
+```powershell
+$test = (Resolve-Path .\tools\qa_ui.gd).Path
+& $engine --disable-vsync --path .\game --script $test -- (Join-Path $out 'book-only') --book-only
+if ($LASTEXITCODE -ne 0) { throw 'Oberflächenprüfung des Werkstattbuchs fehlgeschlagen' }
+```
+
+[qa_balance.gd](../tools/qa_balance.gd) spielt alle Schwierigkeitsgrade mit und ohne Markt. Eine weitere Partie auf Schwer beschränkt die Rohstoffe auf die jeweilige Welt. Die zusätzlichen Läufe variieren Standpreise, Reaktionen auf die Konkurrenz und Antworten im Werkstattbuch. Die unabhängige [Rechnung zur Gewinnobergrenze](gewinnobergrenze.md) lässt sich mit Node.js ohne Zusatzpakete wiederholen.
 
 ```powershell
 node .\tools\qa_fantasy_bound.cjs
@@ -268,6 +310,18 @@ Der optionale Spielparameter `--save-dir=...` überschreibt ausschließlich das 
 3. **Wochenmarkt → Betreten** wählen. Händler und Bestände notieren, einen Posten kaufen und über das Hauptmenü den begonnenen Tag verwerfen. Nach **Fortsetzen** denselben Markt erneut öffnen. Händler, Bestände und Geld müssen wieder dem Tagesbeginn entsprechen.
 4. Über **Mein Stand** für 50 € mieten. Da im Beispiel nur das Startrezept bekannt ist, erscheint ein Auftrag für einen Küchenstuhl aus Eichenholz. **Annehmen** wählen und die Runde beenden. Im Tagesbericht 18,75 € Vorschuss, den Auftrag bis Tag 14 und die Standmiete prüfen. Der eigene Laden hat keinen Umsatz. Nach einem Neustart muss der Kalender den offenen Auftrag weiter anzeigen.
 5. An Tag 8 im eigenen Laden den bestellten Küchenstuhl herstellen. Im Register **Auftrag** den Stuhl auswählen und **Aus dem Lager liefern** drücken. Nach dem Abschluss müssen die 56,25 € Restzahlung im Geschäftsbuch stehen. Der gelieferte Stuhl und der offene Auftrag sind entfernt. Der ausgestellte Kiefernstuhl kann am selben Tag regulär verkaufen.
+6. Im **Werkstattbuch** die Seiten zum ersten Verkauf, zum eigenen Bau mit örtlichen Materialien und zum ersten Wochenmarktbesuch prüfen. Wiederholte Handlungen dürfen keine doppelten Einträge erzeugen.
+7. Im Hauptmenü **Exportieren** wählen und die JSON-Datei außerhalb von `$saveDir` ablegen. Einen weiteren Tag abschließen und die exportierte Datei über **Spielstand importieren** auswählen. Zuerst abbrechen und den neueren Stand prüfen. Danach den Import bestätigen. Die Tageszähler und Erinnerungen müssen wieder zur Kopie passen. Die frühere Hauptdatei mit dem zusätzlichen Tag muss jetzt als `savegame.json.bak` vorliegen.
+
+Die Browserprüfungen sind in [Web-Beta](web-beta.md) beschrieben.
+
+## Änderung und Prüfung 0.13.0
+
+Version 0.13.0 ergänzt Omas Werkstattbuch, die gemeinsame Spielstandübertragung und den Webexport. Am 20. Dezember 2026 bestanden **14.699 Einzelprüfungen** in 20 regulären Godot-Prüfreihen und drei zusätzlichen Balancereihen. Davon entfielen 8.626 auf die Bedienung und Darstellung und 144 auf das Werkstattbuch. In drei Durchläufen mit jeweils 27 Besuchen entstanden je neun Erinnerungen. Der Speichertest erzeugte die erwartete Fehlermeldung für einen unbeschreibbaren Pfad.
+
+Der Test der entpackten Windows-ZIP prüfte die sieben Dateien, die Versionsangaben und die SHA-256-Prüfsumme. Die EXE startete einmal ohne Spielstand und mit 59 Testdateien, darunter acht Browserexporte. Keine dieser Dateien wurde beim Start verändert.
+
+Die vier [Balancereihen](gewinnobergrenze.md) unter `build/qa/strategies-0.13.0/` umfassen **112 vollständige Partien** mit je 730 regulären Tageszügen. Die zehn Referenzpartien bestanden 181 Prüfungen, die 60 Preisproben 1.152, die zwölf Konkurrenzvarianten 228 und die 30 Geschichtenpartien 600. Bei den Geschichten wurden je Schwierigkeitsgrad neun Antwortkombinationen und ein Durchlauf ohne Antwort verglichen. Alle 30 erreichten das gute Ende. In der Kontrollpartie auf Schwer mit ausschließlich heimischen Materialien gelang nur die Zahlung in unserer Welt.
 
 ## Änderung und Prüfung 0.12.0
 

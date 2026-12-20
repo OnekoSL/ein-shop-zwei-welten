@@ -1,0 +1,29 @@
+.ow-shop {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  background: #faf4e5;
+  color: #193f37;
+  border: 1px solid #d5c9ad;
+  border-radius: 18px;
+  overflow: hidden;
+  font: 1rem/1.5 system-ui, sans-serif;
+}
+.ow-shop-art { display: flex; min-height: 12rem }
+.ow-shop-art img { width: 50%; max-width: 50%; height: auto; object-fit: cover; margin: 0 }
+.ow-shop-art img + img { border-left: 2px solid #dcb967 }
+.ow-shop-copy { padding: clamp(20px, 3vw, 36px) }
+.ow-shop-copy h3 { margin: 8px 0; color: inherit; font: bold 2rem/1.2 Georgia, serif }
+.ow-shop-copy p { margin: .8rem 0; color: inherit }
+.ow-shop-copy .ow-shop-tag {
+  font-size: .75rem;
+  font-weight: 650;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: #805a24;
+  margin: 0;
+}
+.ow-shop-actions { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin-top: 1.5rem }
+.ow-shop-actions a { padding: .6rem .8rem; color: #24574a; font-weight: 600; text-underline-offset: .2em }
+.ow-shop-actions a:first-child { background: #24574a; color: #fff; text-decoration: none; border-radius: .5rem }
+.ow-shop-actions a:hover { text-decoration: underline }
+.ow-shop-actions a:focus-visible { outline: 3px solid #996938; outline-offset: 3px }

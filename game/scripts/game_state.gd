@@ -2,7 +2,7 @@ class_name GameState
 extends RefCounted
 ## Serializable domain data. UI nodes and the unfinished day never enter a save.
 
-const FORMAT_VERSION := 10
+const FORMAT_VERSION := 11
 const WORLDS := ["real", "fantasy"]
 const LOCATIONS := ["shop", "smith", "sawmill", "tailor", "library"]
 const MAX_VALUE := 1_000_000_000_000
@@ -14,6 +14,7 @@ func _init() -> void:
 	data = {
 		"format_version": FORMAT_VERSION,
 		"inheritance": {},
+		"journal": JournalRules.initial(),
 		"ledger": {"migrated": false, "entries": []},
 		"event_seed": randi(),
 		"money": {"eur_cent": 10000, "fantasy_pfennig": 10000},
@@ -197,6 +198,10 @@ static func validate(value: Variant, source_version: int = FORMAT_VERSION) -> St
 				var rival_error := RivalRules.validate(world, world_id)
 				if not rival_error.is_empty():
 					return rival_error
+	if source_version >= 11:
+		var journal_error := JournalRules.validate(value)
+		if not journal_error.is_empty():
+			return journal_error
 	var summary: Dictionary = value.last_summary
 	if not summary.is_empty():
 		var weekly: bool = source_version >= 8 and summary.get("location_id") == "weekly"
@@ -423,6 +428,9 @@ static func decode(value: Variant) -> Dictionary:
 		migrated.format_version = FORMAT_VERSION
 		for world in migrated.worlds.values():
 			world["rivals"] = RivalRules.initial()
+	if source_version < 11:
+		migrated.format_version = FORMAT_VERSION
+		migrated["journal"] = JournalRules.initial()
 	error = validate(migrated)
 	if not error.is_empty():
 		return {"state": null, "error": error}

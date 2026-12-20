@@ -132,6 +132,11 @@ func _run() -> void:
 	root.add_child(app)
 	session = app.get("session")
 	await _settle()
+	if "--book-only" in OS.get_cmdline_user_args():
+		await _journal_flow()
+		_save_report()
+		quit(0 if failures.is_empty() else 1)
+		return
 	if "--seasons-only" in OS.get_cmdline_user_args():
 		await _seasons_flow()
 		_save_report()
@@ -385,6 +390,7 @@ func _run() -> void:
 	await _weekly_flow()
 	await _guest_flow()
 	await _seasons_flow()
+	await _journal_flow()
 	await _chaos_events()
 	await _merchant_conversations()
 	await _dumping_flow()
@@ -914,6 +920,125 @@ func _trade_flow() -> void:
 			await _press("DialogAccept")
 			await _press("ContinueButton")
 	await _press("BackButton")
+
+func _journal_flow() -> void:
+	await _resize(Vector2i(1280, 720))
+	var fixture := InheritanceRules.start("normal")
+	fixture.data.inheritance.letter_read = true
+	fixture.data.event_seed = 106
+	fixture.data.money = {"eur_cent": 37000, "fantasy_pfennig": 41800}
+	fixture.data.skills.analysis = 1
+	fixture.data.recipes.append("wooden_chest")
+	for id in ["real", "fantasy"]:
+		var magic: bool = id == "fantasy"
+		var key := "p000002" if magic else "p000001"
+		var piece: Dictionary = fixture.data.prototypes[key]
+		piece.material_ids = ["spruce", "stainless_nails"] if magic else ["oak", "magic_nails"]
+		piece.recipe_id = "wooden_chest" if magic else "kitchen_chair"
+		piece.analyzed = true
+		piece.quality = TradeRules.quality(piece.material_ids, 1)
+		fixture.data.inventory.prototype_ids.erase(key)
+		fixture.data.worlds[id].display[0] = {"prototype_id": key, "price_minor": 99000 if magic else 5600}
+		fixture.data.worlds[id].day = 18
+	_check(saves.save_game(fixture).is_empty(), "Prepare both story scenes")
+	app.call("_show_main_menu")
+	await _settle()
+	await _press("ContinueButton")
+	await _press("JournalButton")
+	_check(_texts().contains("Leere Seiten"), "No invented early history")
+	await _press("Journal_Warenanalyse")
+	_check(_texts().contains("Noch kein Angebot"), "No invented price history")
+	await _press("CloseReading")
+	for id in ["real", "fantasy"]:
+		var key := "p000002" if id == "fantasy" else "p000001"
+		await _press("QuickShop_" + id)
+		_layout("journal-encounter-" + id)
+		await _capture("story-" + id)
+		await _press("StoryChoice_show" if id == "real" else "StoryChoice_evade")
+		_check(_button("StoryChoice_show") == null and app.find_child("StoryText", true, false) != null, "Choice consumed " + id)
+		await _show_daily_report()
+		await _press("ReadNewPages")
+		_layout("journal-answer-" + id)
+		await _capture("answer-" + id)
+		await _press("CloseReading")
+		await _press("NextRoundButton")
+		await _press("BackButton")
+		await _press("ContinueButton")
+		await _press("QuickShop_" + id)
+		_check(app.find_child("StoryText", true, false) != null and not _button("StoryChoice_show"), "Return after reload " + id)
+		await _press("JournalItem_" + key)
+		_check(app.find_child("JournalOffer_" + id + "_0", true, false) != null, "Selected analysis " + id)
+		if id == "fantasy":
+			_check(_texts().contains("0 verkauft"), "Analysis includes unsuccessful offers")
+		_layout("book-values-" + id)
+		await _capture("book-values-" + id)
+		await _key(KEY_ESCAPE)
+		await _show_daily_report()
+		await _press("ReadNewPages")
+		_layout("journal-followup-" + id)
+		if id == "fantasy":
+			_check(_texts().contains("Messingschwalbe"), "Joined both stories")
+			await _capture("swallow")
+			await _press("Page_sale")
+			await _capture("first-coin")
+			await _press("Page_oskar_return")
+			await _capture("clock")
+		await _press("CloseReading")
+		await _press("NextRoundButton")
+	var end := session.state.copy()
+	# Test actual transfers below using the campaign's in-progress state.
+	await _press("BackButton")
+	var initial := FileAccess.get_file_as_bytes(saves.path)
+	var exchange := app.get("_transfer") as SaveTransfer
+	exchange.preview("not json")
+	await _settle()
+	_check(not _button("DialogAccept") and FileAccess.get_file_as_bytes(saves.path) == initial, "Bad import preserves save")
+	exchange.preview(JSON.stringify(fixture.data))
+	await _settle()
+	await _press("DialogCancel")
+	_check(FileAccess.get_file_as_bytes(saves.path) == initial, "Cancelled import preserves save")
+	var transfer_path := output_dir.path_join("export.json")
+	exchange._write_copy(saves.path, JSON.stringify(fixture.data).to_utf8_buffer())
+	_check(FileAccess.get_file_as_bytes(saves.path) == initial, "Export cannot overwrite active save")
+	exchange._write_copy(transfer_path, JSON.stringify(fixture.data).to_utf8_buffer())
+	_check(saves.read_file(transfer_path).state.data == fixture.data, "Exported JSON can be read on desktop")
+	exchange.read_copy(transfer_path)
+	await _settle()
+	await _press("DialogAccept")
+	_check(saves.load_game().state.data == fixture.data and FileAccess.get_file_as_bytes(saves.path + ".bak") == initial, "Import and backup")
+	await _resize(Vector2i(960, 540))
+	await _press("ContinueButton")
+	await _press("QuickShop_real")
+	await _press("StoryChoice_withdraw")
+	_check(session.state.data.worlds.real.display[0] == null and "p000001" in session.state.data.inventory.prototype_ids, "Return to warehouse in UI")
+	_layout("story-minimum")
+	await _finish_day()
+	await _press("BackButton")
+	# Bring the two real story paths to the deadline and read the personal ending.
+	end.data.worlds.real.day = 365
+	end.data.money = {"eur_cent": 8000000, "fantasy_pfennig": 6000000}
+	_check(saves.save_game(end).is_empty(), "Prepare journal epilogue")
+	app.call("_show_main_menu")
+	await _settle()
+	await _press("ContinueButton")
+	await _enter("real", "library")
+	await _finish_day()
+	session.state.data.worlds.fantasy.day = 365
+	await _enter("fantasy", "library")
+	await _finish_day()
+	await _press("RealWorldButton")
+	await _press("ReadSettlement")
+	_check(_texts().contains("Nach der ersten Abrechnung"), "Partial epilogue")
+	await _press("CloseReading")
+	await _press("ResumeButton")
+	await _press("FantasyWorldButton")
+	await _press("ReadEpilogue")
+	_check(_texts().contains("Die letzte Seite") and _texts().contains("Oskar") and _texts().contains("Yuna"), "Two personal endings")
+	_layout("journal-epilogue")
+	await _capture("book-epilogue")
+	await _press("CloseReading")
+	await _press("BackButton")
+
 
 func _seasons_flow() -> void:
 	await _resize(Vector2i(1280, 720))

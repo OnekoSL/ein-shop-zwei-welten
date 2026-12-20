@@ -319,6 +319,7 @@ func _test_shortcuts() -> void:
 	ready.data.worlds.real.day = 8
 	ready.data.last_summary = {}
 	ready.data.ledger.entries = []
+	ready.data.journal = JournalRules.initial()
 	check(service.save_game(ready).is_empty() and s.continue_game().is_empty(), "Prepare price-week boundary")
 	var normal := GameSession.new(service)
 	check(normal.continue_game().is_empty() and normal.choose_world("real") and normal.visit("shop"), "Regular visit")

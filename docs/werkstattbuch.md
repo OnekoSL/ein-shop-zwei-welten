@@ -1,0 +1,52 @@
+# Omas Werkstattbuch
+
+**Stand 0.13.0** · Das Buch begleitet die Tischlerei in beiden Welten. Unter **Erinnerungen** findest du Omas Notizen und die Gespräche im Laden. Die **Warenanalyse** zeigt die Entwicklung deiner untersuchten Möbel. Lesen kostet keinen Tag.
+
+## Die ersten Seiten
+
+Omas erste Münze, ein krummer Nagel und eine Handvoll Kirschen erinnern sie an ihre Anfänge. Jede Seite erscheint einmal, in der Reihenfolge deiner Besuche. Mehrere Seiten können am selben Abend hinzukommen.
+
+| Was du tust | Was ins Buch kommt |
+| --- | --- |
+| Das erste Möbel verkaufen | „Die erste Münze“. Ein Verkauf im Laden oder am Stand und eine bezahlte Auftragslieferung zählen. Ein Vorschuss oder ein Rohstoffverkauf genügt dafür nicht. |
+| Das erste Möbel selbst bauen | „Der krumme Nagel“. Auch ein noch am selben Tag verkauftes oder geliefertes Stück zählt. Omas fertige Küchenstühle zählen beim Bau nicht mit. |
+| Zum ersten Mal nur örtliche Materialien verbauen | „Vor der Haustür“. Je nach Werkstatt erzählt Oma von deiner Fußbank oder einem kleinen Boot. Diese Seite ist auch bei rein heimischem Handel erreichbar. |
+| Den [Wochenmarkt](wochenmarkt.md) besuchen | „Eine Handvoll Kirschen“. Du brauchst keinen Stand zu mieten. |
+
+## Zwei Spuren im Laden
+
+**Oskar** hört in unserer Welt einen Küchenstuhl oder Polsterstuhl summen. Dazu braucht es magische Nägel aus der Fantasywelt. **Yuna** sucht in der Fantasywelt nach dem Schutzzauber auf einer Holztruhe mit Edelstahlnägeln aus unserer Welt. Die Holzart kannst du jeweils selbst wählen.
+
+Das passende Möbel muss in der Auslage des eigenen Ladens stehen. Der Bauort spielt keine Rolle. Liegen mehrere passende Stücke aus, fragt der Gast nach dem ersten Platz, der zu seiner Geschichte passt. Die Begegnung ist unabhängig von den persönlichen Aufträgen der [Stammgäste](spielablauf.md#freiwilliger-besuch-von-stammgästen).
+
+| Deine Antwort | Was folgt |
+| --- | --- |
+| Handwerk vorführen | Der Gast fasst Vertrauen. Beim Wiedersehen erzählt Oskar von Lottas Neugier oder Yuna von den Fragen ihrer Lehrlinge. |
+| Ausweichen | Die Herkunft bleibt dein Geheimnis. Der Gast spricht beim nächsten Mal von Omas Arbeit. |
+| Stück ins Lager legen | Das Stück kommt sofort zurück ins gemeinsame Lager. Der Gast hält Abstand. Ein leerer Platz bringt bei der Abrechnung keinen Umsatz. |
+
+Du kannst die Frage auch offenlassen und den Tag beenden. Steht später wieder ein passendes Stück in der Auslage, kannst du noch antworten. Das Gespräch selbst hat keinen Einfluss auf Kassen, Nachfrage, Chaos oder persönliche Aufträge. Für die tatsächlich ausgestellten Stücke gelten weiterhin die normalen [Handelsregeln](handel-und-waehrungen.md).
+
+Nach einer Antwort kommt der Gast beim nächsten Besuch im selben Laden wieder, auch wenn das Möbel inzwischen weg ist. Einkäufe, Markttage und Besuche der anderen Welt lassen diesen Moment offen. Beide Geschichten können in beliebiger Reihenfolge beginnen. Wenn du beide Gäste wiedergesehen hast, verrät eine gemeinsame Seite, wie Oskars Schlagwerk und Yunas Laterne zusammengehören.
+
+## Warenanalyse
+
+Nach dem Erlernen der Analyse in der Fantasybibliothek kannst du ein eigenes Möbel untersuchen. Von der Auslage führt ein direkter Weg zum passenden Eintrag. Gleiche Rezepte mit denselben Materialien und derselben Qualität werden gemeinsam betrachtet. Für jede Welt zeigt das Buch Anfangswert, heutigen Wert, den letzten erfassten Wert und die tatsächlich verkauften Stückzahlen. Die jüngsten fünf Angebote stehen mit Ort, Welttag, Preis und Absatz auf der Seite. Auch ein Angebot ohne Verkauf bleibt sichtbar.
+
+Die Aufzeichnung beginnt mit dem analysierten Angebot. Wurde ein Einzelstück später verkauft, bleibt der Eintrag als Archiv erhalten. Fehlende ältere Messungen bleiben offen. Alle Buchungen stehen im [Geschäftsbuch](spielablauf.md#geschäftsbuch). Du bestimmst den Preis selbst, der [Chaoswert](chaoswert.md) bleibt verborgen.
+
+## Die letzte Seite
+
+Nach der ersten Abrechnung steht im Buch, welche Werkstatt du behalten oder verloren hast und wo die Entscheidung noch aussteht. Die Schlussseite erzählt auch von Menschen, denen du begegnet bist. Oskar und Yuna erinnern sich an deine Antwort. Bei anderen erfüllten Bitten knüpft die Erinnerung an den zuletzt abgeschlossenen Auftrag der Person an. Ohne diese Begegnungen bleiben alle [Spielenden](spielenden.md) und die Wahl zum Bleiben erreichbar.
+
+## Speichern und prüfen
+
+Format 11 hält die abgeschlossenen Besuche als Verweise auf das Geschäftsbuch fest. Die Seiten werden mit dem Tagesabschluss gespeichert. Ältere Spielstände beginnen mit leeren Erinnerungen. Der bisherige Handelsverlauf bleibt erhalten. Das Buch ergänzt keine nachträglich geschätzten Werte.
+
+[qa_journal.gd](../tools/qa_journal.gd) spielt drei Wege mit je 27 Besuchen, beiden Geschichten, Speichern und Laden. Die Prüfungen umfassen auch den Wochenmarkt vor dem ersten Verkauf, eine persönliche Lieferung, aufgeschobene Antworten, einen simulierten Speicherfehler und den Wechsel von Format 10. Die Schlussseiten und ungültigen Einträge prüft das Skript an getrennten Zustandskopien. Für den Lauf werden ein importiertes Godot-Projekt und ein separates Ausgabeverzeichnis benötigt.
+
+```powershell
+$godot = (Resolve-Path .\.tools\godot-4.7.2\Godot_v4.7.2-stable_win64_console.exe).Path
+$test = (Resolve-Path .\tools\qa_journal.gd).Path
+& $godot --headless --path game --script $test -- (Join-Path (Get-Location) 'build\qa\journal-0.13.0')
+```

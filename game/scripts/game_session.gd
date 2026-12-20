@@ -17,6 +17,7 @@ var _busy := false
 var learned_today := false
 var notice := ""
 var event_id := ""
+var new_pages: Array[String] = []
 var _day_start_money: Dictionary = {}
 var _transactions: Array = []
 var _delivered: Dictionary = {}
@@ -44,6 +45,7 @@ func _adopt(next_state: GameState, settled_world: String = "") -> void:
 
 
 func _reset_day() -> void:
+	new_pages.clear()
 	learned_today = false
 	notice = ""
 	event_id = ""
@@ -193,7 +195,8 @@ func end_round() -> bool:
 	var reaction := CustomerReactions.for_report(state, report)
 	if not reaction.is_empty():
 		report.reaction = reaction
-	_pending.data.ledger.entries.append(LedgerRules.entry(report, state.data.prototypes))
+	new_pages = JournalRules.close_day(_pending, report)
+	_pending.data.ledger.entries.append(LedgerRules.entry(report, state.data.prototypes, state))
 	_pending.data.worlds[world_id].day += 1
 	phase = Phase.EVENT
 	changed.emit()
@@ -351,6 +354,7 @@ func craft(recipe_id: String, material_ids: Array) -> bool:
 		"quality": TradeRules.quality(material_ids, state.data.skills.carpentry), "created_order": order, "analyzed": false}
 	state.data.inventory.prototype_ids.append(id)
 	state.data.next_prototype_id = order + 1
+	JournalRules.record_craft(state, world_id)
 	return _accept(GameCatalog.name_for(recipe_id) + " · " + id + " wurde hergestellt und eingelagert.")
 
 
@@ -532,6 +536,17 @@ func deliver_regular(id: String) -> bool:
 	var label: String = guest.name + " · " + GameCatalog.name_for(guest.recipe_id)
 	_transactions.append({"kind": "regular_delivery", "label": label, "currency": GameCatalog.currency(world_id), "amount": amount})
 	return _accept("%s hat dir %s bezahlt." % [guest.name, UiHelpers.money(amount, world_id == "fantasy")])
+
+
+func answer_story(choice: String) -> bool:
+	if not _at("shop"):
+		return false
+	var scene := JournalRules.encounter(state, world_id)
+	if scene.get("status") != "question" or not JournalRules.answer(state, world_id, choice):
+		return _reject("Diese Begegnung ist bereits vorüber.")
+	if choice == "withdraw":
+		return withdraw(scene.slot)
+	return _accept("Du führst die Arbeit vor." if choice == "show" else "Du behältst die Herkunft für dich.")
 
 
 func talk_rival(index: int) -> bool:

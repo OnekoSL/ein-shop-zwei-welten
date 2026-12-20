@@ -1,4 +1,4 @@
-Ein Shop, zwei Welten — Prototyp 0.12.0
+Ein Shop, zwei Welten — Prototyp 0.13.0
 
 Entpacke die komplette ZIP-Datei und starte EinShopZweiWelten.exe.
 Lass die EXE, die PCK-Datei und die Begleitdateien im selben Ordner.
@@ -20,6 +20,23 @@ Holz und Nägel für zwei weitere Stühle liegen bereit. Beide Kassen sind leer.
 
 Jetzt sollten 44 Euro und 22 Silbergroschen in deinen Kassen liegen.
 Beide neuen Stühle bleiben für weitere Verkäufe in der Auslage.
+
+Omas Werkstattbuch
+------------------
+Öffne das Buch in der oberen Leiste. Beim ersten Verkauf, beim eigenen
+Bau und auf dem Wochenmarkt findest du handgeschriebene Erinnerungen.
+Lies sie, wann du möchtest. Dabei verstreicht kein Tag.
+
+Stelle in unserer Welt einen Stuhl mit magischen Nägeln aus. Was hört
+Oskar? Yuna interessiert sich in der Fantasywelt für eine Holztruhe
+mit Edelstahlnägeln. Zeige den beiden dein Handwerk, weiche aus oder
+hole das Möbel ins Lager. Deine Antwort wirkt beim nächsten Besuch
+im selben Laden nach. Ein leerer Auslagenplatz bringt keinen Umsatz.
+
+Unter „Warenanalyse“ vergleichst du für untersuchte Stücke die Werte,
+deine Preise und die verkauften Stückzahlen in beiden Welten.
+Nach der ersten Abrechnung und am Spielende lohnt sich ein Blick
+auf die letzte Seite. Auch ohne Begegnungen kannst du beide Läden retten.
 
 Omas Erbe
 ---------
@@ -224,8 +241,8 @@ Bedienung
 Mit der Maus klickst du Schaltflächen an. Tab und Umschalt+Tab wechseln
 den Fokus. Enter oder Leertaste bestätigen die Auswahl. Lange Ansichten
 liest du mit dem Mausrad oder den Pfeiltasten im fokussierten Bereich.
-Escape schließt zuerst Kalender, Omas Brief oder Geschäftsbuch. Im Spiel
-führt die Taste zum Hauptmenü. Vor dem Verwerfen eines begonnenen Tages
+Escape schließt zuerst ein geöffnetes Buch, den Kalender oder Omas Brief.
+Im Spiel führt die Taste zum Hauptmenü. Vor dem Verwerfen eines Tages
 fragt das Spiel nach, auch beim Schließen des Fensters.
 Das Fenster lässt sich vergrößern. Die Mindestgröße ist 960 × 540.
 
@@ -236,6 +253,12 @@ am Tagesende, bei der Abrechnung und beim freiwilligen Teilerfolg.
 „Fortsetzen“ öffnet den ungelesenen Brief oder die Weltwahl.
 „Spielende ansehen“ öffnet ein gespeichertes Ende. „Neues Spiel“
 ersetzt die bisherige Partie erst nach Bestätigung.
+
+„Exportieren“ im Hauptmenü schreibt eine Kopie des letzten bestätigten
+Stands als JSON-Datei. Über „Spielstand importieren“ kannst du sie auch
+in der Web-Beta einlesen und von dort wieder zurückwechseln. Kontrolliere
+vor dem Bestätigen die beiden Welttage. Deine bisherige Partie bleibt
+als Sicherung bis zum nächsten Speichern erhalten.
 
 Die Datei liegt unter
 %APPDATA%\Godot\app_userdata\Ein Shop, zwei Welten\savegame.json
@@ -254,8 +277,11 @@ abgeschlossenen Tag. Buchungen aus 0.9.0 und 0.10.0 bleiben erhalten.
 Der Preisvergleich beginnt mit den ersten Angeboten ab 0.11.0.
 Bekanntschaften und offene Bitten aus 0.11.0 bleiben erhalten.
 Die Konkurrenz beginnt in älteren Partien mit neutralem Verhältnis.
-Der nächste erfolgreiche Speichervorgang stellt auf Format 10 um.
+Das Werkstattbuch beginnt bei älteren Partien mit neuen Erlebnissen.
+Frühere Werte untersuchter Waren werden nicht nachträglich geschätzt.
+Der nächste erfolgreiche Speichervorgang stellt auf Format 11 um.
 Die Sicherung enthält dann noch die vorherige Version deiner Partie.
 
 Godot 4.7.2 Standard, Windows x86_64, Compatibility-Renderer.
 Die Godot-Lizenz und Hinweise auf enthaltene Drittkomponenten liegen bei.
+Die Lizenz der Handschrift Kalam findest du in JOURNAL_FONT.txt.

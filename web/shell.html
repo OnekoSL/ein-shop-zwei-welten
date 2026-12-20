@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#153a34">
+  <title>Ein Shop, zwei Welten · Oneko’s Work</title>
+  <link rel="icon" href="__BUNDLE__.icon.png">
+  <link rel="stylesheet" href="__BUNDLE__.css">
+  <script defer src="__BUNDLE__.shell.js"></script>
+</head>
+<body>
+  <header>
+    <a id="back" class="control" href="/de.html#spiele">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+      <span>Zur Spieleübersicht</span>
+    </a>
+    <div class="brand"><strong>Oneko’s Work</strong><small>Web-Beta · __VERSION__</small></div>
+    <button class="control" id="fullscreen" type="button" aria-label="Vollbild" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>
+      <span>Vollbild</span>
+    </button>
+  </header>
+  <p id="warning" role="alert" hidden></p>
+  <main>
+    <canvas id="canvas" width="1280" height="720" tabindex="0" aria-label="Ein Shop, zwei Welten"></canvas>
+    <section id="loader">
+      <div class="book">
+        <div class="towns" aria-hidden="true">
+          <img src="__BUNDLE__.alltag.jpg" alt="">
+          <img src="__BUNDLE__.magie.jpg" alt="">
+        </div>
+        <div class="copy">
+          <small>Handelssimulation · Deutsch</small>
+          <h1>Ein Shop, zwei Welten</h1>
+          <p id="state" role="status">Die Werkstätten öffnen …</p>
+          <progress aria-label="Spielfortschritt beim Laden" max="100"></progress>
+          <noscript>Zum Spielen brauchst du JavaScript.</noscript>
+          <div class="actions">
+            <button type="button" class="control" id="retry" hidden>Erneut versuchen</button>
+            <a href="__WINDOWS__" download>Windows herunterladen</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <span id="storage" role="status">Spielstände bleiben in diesem Browser.</span>
+    <a href="lizenzen.html" target="_blank" rel="noopener">Lizenzen</a>
+  </footer>
+  <script id="config" type="application/json">__CONFIG__</script>
+</body>
+</html>

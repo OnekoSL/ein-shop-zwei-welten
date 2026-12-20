@@ -9,9 +9,16 @@ var _dialog: DecisionDialog
 var _in_game := false
 var _choosing_level := false
 var _retry_save: Callable
+var _web: JavaScriptObject
+var _transfer: SaveTransfer
 
 func _ready() -> void:
-	get_window().min_size = Vector2i(960, 540)
+	if OS.has_feature("web"):
+		_web = JavaScriptBridge.get_interface("ShopWeb")
+		if _web != null:
+			_web.setPersistent(OS.is_userfs_persistent())
+	else:
+		get_window().min_size = Vector2i(960, 540)
 	get_tree().auto_accept_quit = false
 	get_window().close_requested.connect(_request_exit.bind(true))
 	var directory := "user://"
@@ -21,11 +28,44 @@ func _ready() -> void:
 			directory = argument.trim_prefix("--save-dir=")
 	if saves == null:
 		saves = SaveService.new(directory)
+	if OS.has_feature("web"):
+		saves.committed.connect(_web_save)
+	_transfer = SaveTransfer.new()
+	_transfer.saves = saves
+	_transfer.received.connect(_request_import)
+	_transfer.message.connect(_transfer_message)
+	add_child(_transfer)
 	session = GameSession.new(saves)
 	session.changed.connect(_on_session_changed)
 	session.save_failed.connect(_on_save_failed)
 	session.action_failed.connect(_on_action_failed)
 	_show_main_menu()
+
+func _web_save() -> void:
+	if _web != null:
+		_web.saved()
+	JavaScriptBridge.force_fs_sync()
+
+func _transfer_message(text: String) -> void:
+	if not _in_game and not _choosing_level:
+		_current_screen.show_status(text)
+
+func _request_import(candidate: GameState) -> void:
+	if _in_game or _choosing_level:
+		return
+	var description: String = "Freies Spiel" if candidate.data.inheritance.is_empty() else "Omas Erbe · " + InheritanceRules.NAMES[candidate.data.inheritance.difficulty]
+	description += "\nUnsere Welt · Tag %d     Fantasywelt · Tag %d" % [candidate.data.worlds.real.day, candidate.data.worlds.fantasy.day]
+	if saves.load_game().state != null:
+		description += "\nDie bisherige Partie wird als Sicherung aufbewahrt und ersetzt die ältere Sicherung."
+	_confirm(description + "\nDiesen Spielstand übernehmen?", "Importieren", _import_game.bind(candidate))
+
+func _import_game(candidate: GameState) -> void:
+	var error := saves.save_game(candidate)
+	if error.is_empty():
+		_show_main_menu()
+		_transfer_message("Spielstand importiert.")
+	else:
+		_transfer_message(error)
 
 func _replace_screen(screen: Control) -> void:
 	if is_instance_valid(_current_screen):
@@ -36,6 +76,8 @@ func _replace_screen(screen: Control) -> void:
 
 func _show_main_menu() -> void:
 	_in_game = false
+	if _web != null:
+		_web.setUnfinished(false)
 	_choosing_level = false
 	var menu := MAIN_MENU.instantiate()
 	var current := saves.load_game()
@@ -49,6 +91,8 @@ func _show_main_menu() -> void:
 	menu.new_requested.connect(_request_new_game)
 	menu.continue_requested.connect(_continue_game)
 	menu.restore_requested.connect(_request_restore)
+	menu.import_requested.connect(_transfer.choose_import)
+	menu.export_requested.connect(_transfer.export_game)
 	menu.quit_requested.connect(_request_exit.bind(true))
 	_replace_screen(menu)
 
@@ -100,6 +144,8 @@ func _restore_backup() -> void:
 	_show_main_menu()
 
 func _on_session_changed() -> void:
+	if _web != null:
+		_web.setUnfinished(session.has_unfinished_day())
 	if _in_game:
 		if session.can_combine_event():
 			# A failed automatic save must leave the prepared event reachable
@@ -122,6 +168,7 @@ func _show_game() -> void:
 	screen.learned_today = session.learned_today
 	screen.notice = session.notice
 	screen.event_id = session.event_id
+	screen.new_pages = session.new_pages.duplicate()
 	screen.world_requested.connect(_choose_world)
 	screen.quick_shop_requested.connect(_quick_shop)
 	screen.letter_read.connect(_read_letter)
@@ -162,11 +209,17 @@ func _stay() -> void:
 func _trade_action(action: String, arguments: Array) -> void:
 	if action in ["buy_material", "sell_material", "buy_recipe", "learn", "craft", "exhibit", "withdraw", "set_price", "analyze",
 			"buy_weekly", "rent_stall", "stall_exhibit", "stall_withdraw", "stall_price", "answer_order", "deliver_order",
-			"answer_regular", "deliver_regular", "answer_rival", "talk_rival"]:
+			"answer_regular", "deliver_regular", "answer_rival", "talk_rival", "answer_story"]:
+		if action == "answer_story" and arguments[0] == "withdraw":
+			var story := JournalRules.encounter(session.state, session.world_id)
+			if story.get("status") == "question":
+				_current_screen.view_memory.erase("OfferPrice_%d" % story.slot)
 		if action in ["exhibit", "withdraw"]:
 			var index: int = arguments[1] if action == "exhibit" else arguments[0]
 			_current_screen.view_memory.erase("OfferPrice_%d" % index)
 			_current_screen.view_memory.after_slot = index
+		if action == "answer_story" or action == "exhibit":
+			_current_screen.view_memory.story_focus = true
 		elif action == "craft":
 			_current_screen.view_memory.just_crafted = true
 		elif action in ["stall_exhibit", "stall_withdraw"]:
@@ -207,7 +260,9 @@ func _request_exit(quit_app: bool) -> void:
 		_leave(quit_app)
 
 func _leave(quit_app: bool) -> void:
-	if quit_app:
+	if quit_app and _web != null:
+		_web.back()
+	elif quit_app:
 		get_tree().quit()
 	else:
 		_show_main_menu()

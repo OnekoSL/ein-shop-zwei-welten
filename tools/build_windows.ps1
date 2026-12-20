@@ -76,7 +76,7 @@ try {
             throw "Exportdatei fehlt oder ist leer: $file"
         }
     }
-    Copy-Item -LiteralPath (Join-Path $projectRoot 'legal\GODOT_LICENSE.txt'), (Join-Path $projectRoot 'legal\GODOT_COPYRIGHT.txt') -Destination $buildStage
+    Copy-Item -LiteralPath (Join-Path $projectRoot 'legal\GODOT_LICENSE.txt'), (Join-Path $projectRoot 'legal\GODOT_COPYRIGHT.txt'), (Join-Path $projectRoot 'legal\JOURNAL_FONT.txt') -Destination $buildStage
     Copy-Item -LiteralPath (Join-Path $projectRoot 'tools\build-readme.txt') -Destination (Join-Path $buildStage 'LIESMICH.txt')
     @("Ein Shop, zwei Welten $appVersion", "Engine: $engineVersion", 'Plattform: Windows x86_64', 'Renderer: Compatibility') |
         Set-Content -LiteralPath (Join-Path $buildStage 'BUILDINFO.txt') -Encoding UTF8
