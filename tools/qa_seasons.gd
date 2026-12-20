@@ -101,6 +101,6 @@ func _migrate(world: String) -> void:
 	for place in old.worlds.values():
 		place.erase("rivals")
 	var decoded := GameState.decode(JSON.parse_string(JSON.stringify(old)))
-	_check(decoded.state != null and decoded.state.data.format_version == 11 and decoded.state.data.last_summary.town.id == old_id and decoded.state.data.worlds[world].rivals == RivalRules.initial(), world + " preserve old headline")
+	_check(decoded.state != null and decoded.state.data.format_version == 12 and decoded.state.data.last_summary.town.id == old_id and decoded.state.data.worlds[world].rivals == RivalRules.initial(), world + " preserve old headline")
 	old.last_summary.town.seasonal = "true"
 	_check(GameState.decode(old).state == null, world + " reject invalid draw type")

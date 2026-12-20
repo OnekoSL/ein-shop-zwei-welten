@@ -1,43 +1,39 @@
 # Spielstart und Geschichte
 
-**Stand:** 19. Dezember 2026  
-**Stand der Umsetzung in 0.9.0.** Neue Partien beginnen mit Omas Erbe. Die drei Schwierigkeitsstufen, die beiden Gläubigerbesuche je Welt und die [Spielenden](spielenden.md) aus 0.8.0 bleiben bestehen. Omas Brief und das Geschäftsbuch helfen beim Wiedereinstieg (E-104).
+**Stand 20. Dezember 2026 · Version 0.14.0.** Neue Partien beginnen mit Omas Erbe. Die Stufe „Unmöglich“ ergänzt die drei bisherigen Schwierigkeitsgrade. Die beiden Gläubigerbesuche je Welt und die [Spielenden](spielenden.md) bleiben bestehen. Omas Brief und das Geschäftsbuch helfen beim Wiedereinstieg (E-104).
 
 ## Reihenfolge des Spielbeginns
 
-1. **Schwierigkeit wählen.** Vor Spielbeginn sind die beiden Forderungen für Leicht, Normal und Schwer sichtbar. Normal ist vorausgewählt. Die Auswahl gilt für die gesamte Partie.
+1. **Schwierigkeit wählen.** Vor Spielbeginn sind die beiden Forderungen für Leicht, Normal, Schwer und Unmöglich sichtbar. Normal ist vorausgewählt. Die Auswahl gilt für die gesamte Partie.
 2. **Die Tischlerei übernehmen.** Zum Erbe gehören beide Läden und ein gemeinsames magisches Lager. Darin liegen zwei Küchenstühle sowie Holz und Nägel für zwei weitere. Beide Kassen und Auslagen sind leer.
 3. **Omas Brief lesen.** Sie warnt vor Chaos und nennt ihre letzten Verkaufspreise. Den Küchenstuhl aus Kiefer hat sie für 20 € verkauft, den aus Fichte für 15 Silbergroschen. Der Brief verbraucht keinen Tag. Über **Omas Brief** kann der Spieler ihn später jederzeit erneut lesen.
 4. **Die erste Welt frei wählen.** Beide Welten beginnen an Tag 1 mit leeren Auslagen. Auf der Stadtkarte kann der Spieler den eigenen Laden wählen und einen geerbten Stuhl anbieten oder einen anderen Ort besuchen. Sobald ein Angebot ausliegt, führt auch **Direkt zum Laden** aus der Weltwahl dorthin (E-102).
 5. **Die Forderungen erhalten.** Am Ende des ersten Tages jeder Welt erscheinen dort die Gläubiger. Je nach erster Weltwahl melden sich zuerst die Kredithaie unserer Welt oder die Halsabschneider der Fantasywelt.
 
-Der [Startbestand](testsortiment-und-startbestand.md) ist für alle drei Stufen gleich. Der Spieler legt die Preise selbst fest. Bei leerer Kasse und vorhandener Nachfrage verkauft er zunächst das ausgestellte Exemplar. Mit dem Erlös kann er weitere Verkäufe vorfinanzieren.
+Der [Startbestand](testsortiment-und-startbestand.md) ist für alle vier Stufen gleich. Der Spieler legt die Preise selbst fest. Bei leerer Kasse und vorhandener Nachfrage verkauft er zunächst das ausgestellte Exemplar. Mit dem Erlös kann er weitere Verkäufe vorfinanzieren.
 
 ## Schulden in beiden Welten
 
-**Testwerte seit 0.8.0.** Nur die beiden Forderungen ändern sich mit der Schwierigkeit. Die Beträge werden im Spielstand festgehalten. Eine Goldmark (GM) entspricht 100 Silbergroschen.
+**Testwerte für 0.14.0.** Nur die beiden Forderungen ändern sich mit der Schwierigkeit. Die Beträge werden im Spielstand festgehalten. Eine Goldmark (GM) entspricht 100 Silbergroschen.
 
 | Schwierigkeit | Unsere Welt · Kredithaie | Fantasywelt · Halsabschneider |
 | --- | ---: | ---: |
 | Leicht | 20.000 € | 120 GM |
 | Normal | 80.000 € | 600 GM |
 | Schwer | 180.000 € | 2.600 GM |
+| Unmöglich | 291.000 € | 3.260 GM |
 
-**Ziel der Abstimmung (E-095).** Auf Leicht und Normal sollen beide Schulden mit heimischen Rohstoffen bezahlbar sein. Auf Schwer soll das gute Ende den Handel zwischen beiden Welten erfordern. Maßgeblich sind allein die beiden verfügbaren Geldbeträge. Der Spieler muss keine bestimmte Ware importiert haben. Wer nur die Euroforderung bezahlt, kann auch auf Schwer einen Teilerfolg erreichen.
+**Ziel der Abstimmung (E-095).** Auf Leicht und Normal sollen beide Schulden mit heimischen Rohstoffen bezahlbar sein. Auf Schwer und Unmöglich soll das gute Ende den Handel zwischen beiden Welten erfordern. Maßgeblich sind allein die beiden verfügbaren Geldbeträge. Der Spieler muss keine bestimmte Ware importiert haben. Wer nur die Euroforderung bezahlt, kann auch auf Schwer einen Teilerfolg erreichen.
 
 Die Beträge berücksichtigen die unterschiedlichen Verdienstmöglichkeiten beider Welten. Es gibt keinen Wechselkurs und keinen direkten Währungstausch (E-053).
 
 ### Warum auf Schwer Handel zwischen den Welten nötig ist
 
-Für die Fantasywelt ergibt sich mit ausschließlich örtlichen Rohstoffen in 0.12.0 eine [rechnerische Obergrenze von **2.583,349 GM**](gewinnobergrenze.md). Selbst diese für den Spieler günstige Rechnung bleibt unter der Forderung von **2.600 GM**.
+Die [Rechnung zur Gewinnobergrenze](gewinnobergrenze.md) prüft 1.251 Kombinationen aus Rezept, örtlichen Materialien und Tischlerstufe. Sogar mit kostenlosen Bauplänen, günstigen Einkaufspreisen und vollen 365 Verkaufstagen ergeben sich in der Fantasywelt höchstens **2.583,544 GM**. Dabei sind der Wochenmarkt, Stammgäste, Stadtereignisse, Aushilfen und Restposten bereits berücksichtigt.
 
-Die Rechnung erlaubt 365 Verkaufstage ohne Zeitaufwand für Einkauf und Lernen. Sie setzt durchgehend die günstigsten Materialpreise von 90 % des Basispreises an. Die Auswertung von 540 Kombinationen aus Rezept, einheimischen Materialien und Tischlerstufe berücksichtigt alle Stückpreise bis zum höchsten Kundenbudget. Mehrere Angebote einer Kategorie teilen sich die Nachfrage. Für drei Auslagenplätze zusammen ergibt das nach Materialkosten höchstens 274,50 + 217,10 + 200,50 = 692,10 Silbergroschen pro Tag.
+Damit fehlen auf Schwer mindestens 16,456 GM und auf Unmöglich mindestens 676,456 GM. Bei höchstens 2 GM pro verkauftem Stück sind also auf Schwer mindestens neun und auf Unmöglich mindestens 339 Verkäufe mit fremdem Material nötig. Das ist eine Untergrenze. Ein einzelner dauerhaft ausgestellter Prototyp kann viele Käufer erreichen.
 
-Omas Fichtenstuhl und die Rohstoffe für einen zweiten sind bereits bezahlt. Die Rechnung berücksichtigt dafür einmalig 14,40 Silbergroschen eingesparte Materialkosten. Hinzu kommen in der Rechnung 504 Silbergroschen für alle persönlichen Holzwünsche und höchstens 5.200 Silbergroschen für 26 günstige Stadtereignisse. Insgesamt ergeben sich 365 × 692,10 + 14,40 + 504 + 5.200 = 258.334,90 Silbergroschen. Es fehlen mindestens 16,651 GM. Deshalb müssen im Fantasyladen auch Waren mit Material aus unserer Welt Käufer finden.
-
-Für die [Aushilfe mit Eisenholz](konkurrenz.md) muss man mindestens einen dieser Verkaufstage im Sägewerk verbringen. Der mögliche zusätzliche Erlös aller 13 Lieferungen zusammen ist kleiner als der angesetzte Tagesgewinn. Die Obergrenze bleibt deshalb gültig.
-
-Davon getrennt spielt die [automatische Prüfung der Spielbalance](../tools/qa_balance.gd) die drei Stufen vom Erbe bis zur zweiten Zahlung durch. Auf Leicht und Normal nutzt sie heimische Rohstoffe, auf Schwer kombiniert sie Material aus beiden Welten.
+Die [automatischen Spielpartien](../tools/qa_balance.gd) prüfen die vier Schwierigkeitsgrade vom Erbe bis zur zweiten Zahlung. Auf Leicht und Normal genügten örtliche Rohstoffe. Auf Schwer reichte es damit nur für den Laden in unserer Welt. Die optimierten Partien auf Unmöglich hatten die beiden erforderlichen Beträge erst an Tag 364 zusammen.
 
 ### Fester Ablauf der Rückzahlung
 

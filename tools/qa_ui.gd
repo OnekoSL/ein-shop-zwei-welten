@@ -132,6 +132,12 @@ func _run() -> void:
 	root.add_child(app)
 	session = app.get("session")
 	await _settle()
+	if "--festival-only" in OS.get_cmdline_user_args():
+		await _festival_flow()
+		await _journal_flow()
+		_save_report()
+		quit(0 if failures.is_empty() else 1)
+		return
 	if "--book-only" in OS.get_cmdline_user_args():
 		await _journal_flow()
 		_save_report()
@@ -390,6 +396,7 @@ func _run() -> void:
 	await _weekly_flow()
 	await _guest_flow()
 	await _seasons_flow()
+	await _festival_flow()
 	await _journal_flow()
 	await _chaos_events()
 	await _merchant_conversations()
@@ -921,6 +928,105 @@ func _trade_flow() -> void:
 			await _press("ContinueButton")
 	await _press("BackButton")
 
+func _festival_flow() -> void:
+	await _resize(Vector2i(1280, 720))
+	var fixture := InheritanceRules.start("impossible")
+	fixture.data.inheritance.letter_read = true
+	fixture.data.event_seed = 106
+	fixture.data.worlds.real.day = 27
+	fixture.data.worlds.fantasy.day = 14
+	fixture.data.inventory.materials = {"beech": 2, "mithril": 2}
+	fixture.data.skills.carpentry = 10
+	_check(saves.save_game(fixture).is_empty(), "Prepare the spring festival")
+	app.call("_show_main_menu")
+	await _settle()
+	await _press("ContinueButton")
+	await _press("CalendarButton")
+	_check(_texts().contains("Frühlingsmesse") and _texts().contains("Kirschblütenfest"), "Calendar announces fairs 14 days ahead")
+	_layout("fair calendar")
+	await _capture("festival-calendar")
+	await _press("CloseReading")
+	await _enter("real", "shop")
+	await _press("Tab_Herstellen")
+	await _press("CraftButton")
+	_check(session.state.data.prototypes.has("p000003"), "Build exhibit")
+	await _finish_day()
+	await _enter("real", "weekly")
+	await _press("Tab_Stadtfest")
+	_layout("festival selection")
+	await _capture("festival")
+	await _press("FestivalSubmit")
+	_check(app.find_child("FestivalResult", true, false) != null and session.state.data.recipes.has("desk"), "Winner gets first plan")
+	_layout("jury")
+	await _capture("jury")
+	await _show_daily_report()
+	_check(app.find_child("FestivalOutcome", true, false) != null, "Prize on market report")
+	await _press("NextRoundButton")
+	await _press("BackButton")
+	await _press("ContinueButton")
+	await _enter("real", "shop")
+	await _press("Tab_Auslage")
+	_check(app.find_child("PrizeCup", true, false) != null, "Trophy is displayed after load")
+	await _capture("prize")
+	await _press("Tab_Andenken")
+	await _press("Trophy_28")
+	await _press("Tab_Auslage")
+	_check(app.find_child("PrizeCup", true, false) == null, "Trophy put away")
+	await _press("Tab_Andenken")
+	await _press("Trophy_28")
+	await _finish_day()
+	await _press("BackButton")
+	for id in ["real", "fantasy"]:
+		for index in 4:
+			var sample := InheritanceRules.start("normal")
+			sample.data.inheritance.letter_read = true
+			sample.data.worlds[id].day = FestivalRules.DAYS[index]
+			sample.data.money = {"eur_cent": 100000, "fantasy_pfennig": 100000}
+			_check(saves.save_game(sample).is_empty(), "Festival sample " + id + str(index))
+			app.call("_show_main_menu")
+			await _settle()
+			await _press("ContinueButton")
+			await _enter(id, "weekly")
+			await _press("OpenFestival")
+			var frame := app.find_child("FestivalArt", true, false) as TextureRect
+			_check(frame.texture.resource_path == FestivalRules.banner(id, index), "Correct artwork " + id + str(index))
+			_layout("festival " + id + str(index))
+			await _capture("fest-" + id + str(index))
+			if index == 3:
+				_check(session.rent_stall(), "Rent during the festival")
+				await _settle()
+				await _press("Tab_Stadtfest")
+				_layout("festival plus pending order " + id)
+			await _press("BackButton")
+			await _press("DialogAccept")
+
+
+func _lantern_flow() -> void:
+	for id in ["amber", "stainless_nails", "star_crystal", "fairy_silk"]:
+		session.state.data.inventory.materials[id] = 1
+	for step in ["starlight", "clockwork", "lantern"]:
+		var world := "real" if step == "clockwork" else "fantasy"
+		await _enter(world, "shop")
+		await _press("Tab_Andenken")
+		_layout("lantern-" + step)
+		if step == "clockwork":
+			await _capture("lantern-task")
+		await _press("Lantern_" + step)
+		await _press("Tab_Auslage")
+		if step == "lantern":
+			_check(app.find_child("SwallowLight", true, false) != null, "Lantern hangs in shop")
+			await _capture("lantern")
+		_check(not session.lantern_step(step), "No double action " + step)
+		await _finish_day()
+		await _press("BackButton")
+		await _press("ContinueButton")
+		_check(session.state.data.journal.pages.has(step), "Saved " + step)
+	await _press("JournalButton")
+	_check(_texts().contains("Ein Licht für den Heimweg"), "New memory at end of quest")
+	await _capture("lantern-page")
+	await _press("CloseReading")
+
+
 func _journal_flow() -> void:
 	await _resize(Vector2i(1280, 720))
 	var fixture := InheritanceRules.start("normal")
@@ -985,6 +1091,7 @@ func _journal_flow() -> void:
 			await _capture("clock")
 		await _press("CloseReading")
 		await _press("NextRoundButton")
+	await _lantern_flow()
 	var end := session.state.copy()
 	# Test actual transfers below using the campaign's in-progress state.
 	await _press("BackButton")

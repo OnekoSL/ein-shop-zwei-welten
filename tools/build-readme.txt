@@ -1,4 +1,4 @@
-Ein Shop, zwei Welten — Prototyp 0.13.0
+Ein Shop, zwei Welten — Prototyp 0.14.0
 
 Entpacke die komplette ZIP-Datei und starte EinShopZweiWelten.exe.
 Lass die EXE, die PCK-Datei und die Begleitdateien im selben Ordner.
@@ -38,16 +38,23 @@ deine Preise und die verkauften Stückzahlen in beiden Welten.
 Nach der ersten Abrechnung und am Spielende lohnt sich ein Blick
 auf die letzte Seite. Auch ohne Begegnungen kannst du beide Läden retten.
 
+Sobald du beide Gäste wiedergesehen hast, öffne im Laden „Andenken“.
+Oskar und Yuna helfen dir bei der Reparatur von Omas Laterne. Die
+Teile brauchen besondere Beschläge von beiden Wochenmärkten.
+
 Omas Erbe
 ---------
                Unsere Welt       Fantasywelt
 Leicht         20.000 Euro       120 Goldmark
 Normal         80.000 Euro       600 Goldmark
 Schwer        180.000 Euro     2.600 Goldmark
+Unmöglich     291.000 Euro     3.260 Goldmark
 
 Eine Goldmark entspricht 100 Silbergroschen. Die Kassen bleiben getrennt.
-Auf Leicht und Normal reichen heimische Rohstoffe. Um auf Schwer beide
-Läden zu retten, brauchst du den Handel zwischen den Welten.
+Auf Leicht und Normal reichen heimische Rohstoffe. Auf Schwer und
+Unmöglich brauchst du den Handel zwischen den Welten. Auf Unmöglich
+zählen selbst wenige verpasste Öffnungstage. Achte auf die Stückzahl
+bei steigender Qualität und auf die Kassen beider Werkstätten.
 
 Die Gläubiger erscheinen am ersten Abend jeder Welt. An Tag 366 kommen
 sie vor Ladenöffnung zur Abrechnung. Bis dahin brauchst du die ganze
@@ -82,6 +89,24 @@ Möbeln den aktuellen Wert in beiden Welten. Bei veränderten Werten
 siehst du auch den Anfangswert. Gewöhnen sich die Leute an fremde
 Materialien, kann der Importaufschlag um bis zu zehn Prozent sinken.
 Dein Verkaufspreis bleibt stehen, bis du ihn selbst anpasst.
+
+Neue Möbel und Stadtfeste
+-------------------------
+Ein Bücherregal braucht zwei Posten derselben Holzart, ein Himmelbett
+zwei Posten desselben Stoffs. Das gilt auch bei der Nachproduktion.
+Ab Tischlerstufe 2 kannst du einen Schreibtisch bauen. Ein Schaukelstuhl
+aus Materialien beider Welten erhält einen höheren Wert.
+
+An Tag 28, 119, 210 und 301 findet auf dem Wochenmarkt jeder Stadt
+ein Handwerksfest statt. Der Kalender verrät 14 Tage vorher, was
+die Jury sucht. Baue ein passendes Stück und lass es im Lager.
+Betritt am Festtag den Wochenmarkt und wähle „Stadtfest“.
+Du kannst einmal ein eigenes Stück zeigen. Es bleibt bei dir.
+Eine Standmiete brauchst du dafür nicht.
+
+Der erste Platz bringt einen Pokal und einen noch unbekannten Bauplan,
+solange es einen zu gewinnen gibt. Unter „Andenken“ wählst du den Pokal
+für deinen Laden aus. Die Auslagenplätze bleiben für deine Möbel frei.
 
 Der Kalender und der Wochenmarkt
 --------------------------------
@@ -138,6 +163,11 @@ Unter „Konkurrenz“ lernst du die beiden anderen Tischlereien kennen.
 Sie beobachten, wovon du viel verkaufst. Manchmal bieten sie diese
 Möbel für einen Tag günstiger an. Gute Beziehungen mildern die Rabatte.
 Du kannst auf dem Wochenmarkt kostenlos mit beiden sprechen.
+
+Manchmal nimmt ein Betrieb dein Erfolgsmodell zum Vorbild. Gibst du
+einen Plan weiter, kommt die eigene Variante des Betriebs früher in den
+Handel. Unter „Konkurrenz“ findest du auch Restposten, Anfragen vom
+Hof, die Bitte eines Gelehrten und Hilfe bei den Festvorbereitungen.
 
 Manchmal bittet dich jemand um fünf Posten Eichenholz oder Eisenholz.
 Antworte im Laden oder auf dem Wochenmarkt unter „Konkurrenz“. Zum
@@ -248,6 +278,8 @@ Das Fenster lässt sich vergrößern. Die Mindestgröße ist 960 × 540.
 
 Speichern und Fortsetzen
 ------------------------
+Im Hauptmenü hast du drei unabhängige Plätze. Wähle zuerst den Platz,
+den du spielen, exportieren oder ersetzen möchtest.
 Das Spiel speichert eine Partie automatisch beim Start, nach Omas Brief,
 am Tagesende, bei der Abrechnung und beim freiwilligen Teilerfolg.
 „Fortsetzen“ öffnet den ungelesenen Brief oder die Weltwahl.
@@ -260,11 +292,12 @@ in der Web-Beta einlesen und von dort wieder zurückwechseln. Kontrolliere
 vor dem Bestätigen die beiden Welttage. Deine bisherige Partie bleibt
 als Sicherung bis zum nächsten Speichern erhalten.
 
-Die Datei liegt unter
+Platz 1 verwendet weiterhin die bisherige Datei unter
 %APPDATA%\Godot\app_userdata\Ein Shop, zwei Welten\savegame.json
 
-Die Datei savegame.json.bak enthält die vorherige gültige Sicherung.
-Bei einem beschädigten Stand kannst du sie im Hauptmenü wiederherstellen.
+Plätze 2 und 3 verwenden savegame-2.json und savegame-3.json im selben
+Ordner. Zu jedem Platz gehört eine eigene Sicherung mit dem Zusatz .bak.
+Im Hauptmenü kannst du die Sicherung des gewählten Platzes laden.
 Bei Speicherfehlern kannst du den Abschluss erneut versuchen oder den
 ungespeicherten Tag verwerfen. Verwerfen nimmt auch Einkäufe, Bauten,
 Lernen, Analyse, Auslagenwechsel, Standmiete und Auftragsentscheidungen
@@ -277,9 +310,10 @@ abgeschlossenen Tag. Buchungen aus 0.9.0 und 0.10.0 bleiben erhalten.
 Der Preisvergleich beginnt mit den ersten Angeboten ab 0.11.0.
 Bekanntschaften und offene Bitten aus 0.11.0 bleiben erhalten.
 Die Konkurrenz beginnt in älteren Partien mit neutralem Verhältnis.
-Das Werkstattbuch beginnt bei älteren Partien mit neuen Erlebnissen.
+Bei Partien vor 0.13.0 beginnt das Buch mit neuen Erlebnissen.
+Aus 0.13.0 bleiben Erinnerungen und bisherige Antworten erhalten.
 Frühere Werte untersuchter Waren werden nicht nachträglich geschätzt.
-Der nächste erfolgreiche Speichervorgang stellt auf Format 11 um.
+Der nächste erfolgreiche Speichervorgang stellt auf Format 12 um.
 Die Sicherung enthält dann noch die vorherige Version deiner Partie.
 
 Godot 4.7.2 Standard, Windows x86_64, Compatibility-Renderer.

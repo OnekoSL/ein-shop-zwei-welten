@@ -2,7 +2,7 @@ class_name GameState
 extends RefCounted
 ## Serializable domain data. UI nodes and the unfinished day never enter a save.
 
-const FORMAT_VERSION := 11
+const FORMAT_VERSION := 12
 const WORLDS := ["real", "fantasy"]
 const LOCATIONS := ["shop", "smith", "sawmill", "tailor", "library"]
 const MAX_VALUE := 1_000_000_000_000
@@ -34,6 +34,8 @@ func _init() -> void:
 		world.fair_days = 0
 		world.regulars = RegularCustomers.initial()
 		world.rivals = RivalRules.initial()
+		world.festival = FestivalRules.initial()
+		world.chance = ChanceRules.initial()
 
 
 func copy() -> GameState:
@@ -198,6 +200,13 @@ static func validate(value: Variant, source_version: int = FORMAT_VERSION) -> St
 				var rival_error := RivalRules.validate(world, world_id)
 				if not rival_error.is_empty():
 					return rival_error
+			if source_version >= 12:
+				var chance_error := ChanceRules.validate(world, world_id, value.event_seed)
+				if not chance_error.is_empty():
+					return chance_error
+				var festival_error := FestivalRules.validate(world, world_id, value)
+				if not festival_error.is_empty():
+					return festival_error
 	if source_version >= 11:
 		var journal_error := JournalRules.validate(value)
 		if not journal_error.is_empty():
@@ -217,6 +226,9 @@ static func validate(value: Variant, source_version: int = FORMAT_VERSION) -> St
 				return report_error
 		if source_version >= 10 and not RivalRules.valid_report(summary, value.event_seed):
 			return "Die Angaben zur Aushilfe stimmen nicht mit der Abrechnung überein."
+		if source_version >= 12 and (not ChanceRules.valid_report(summary, value.event_seed) \
+				or not ChanceRules.matches_saved(summary, value.worlds[summary.world_id])):
+			return "Das Stadtereignis stimmt nicht mit dem Tagesbericht überein."
 		if weekly or summary.has("weekly"):
 			if source_version < 8 or not summary.has("transactions") or not WeeklyMarket.valid_report(summary, value):
 				return "Der Bericht zum Wochenmarkt ist ungültig."
@@ -332,6 +344,9 @@ static func _validate_report(report: Dictionary, source_version: int) -> String:
 			elif entry.kind == "regular_delivery":
 				if source_version < 9 or not report.location_id in ["shop", "weekly"]:
 					return "Die persönliche Lieferung ist ungültig."
+			elif entry.kind == "chance_purchase":
+				if source_version < 12 or not report.location_id in ["shop", "weekly"]:
+					return "Ein Restposten gehört in den Laden oder auf den Markt."
 			elif entry.kind == "rival_supply":
 				if source_version < 10 or not report.location_id in ["shop", "weekly"]:
 					return "Die Aushilfe ist ungültig."
@@ -431,6 +446,11 @@ static func decode(value: Variant) -> Dictionary:
 	if source_version < 11:
 		migrated.format_version = FORMAT_VERSION
 		migrated["journal"] = JournalRules.initial()
+	if source_version < 12:
+		migrated.format_version = FORMAT_VERSION
+		for world in migrated.worlds.values():
+			world.festival = FestivalRules.initial()
+			world.chance = ChanceRules.initial()
 	error = validate(migrated)
 	if not error.is_empty():
 		return {"state": null, "error": error}

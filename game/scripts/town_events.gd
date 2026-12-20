@@ -34,7 +34,7 @@ const NEWS := {
 	"snow": ["chests", -1, "Schneesturm", "Lieferwagen kommen kaum durch. Ein Umzug fällt aus.", "Schnee am Drachenpass", "Der Pass ist zugeschneit. Ein Händler verschiebt seine Reise."],
 	"ice": ["tables", -1, "Glatteis", "Die Lieferung eines neuen Tisches wäre heute zu riskant.", "Eis auf dem Kanal", "Eine Wirtin wartet, bis der Kahn wieder Möbel bringen kann."]
 }
-const GOODS := {"chairs": "Stühlen", "tables": "Tischen", "chests": "Truhen"}
+const GOODS := {"chairs": "Stühlen", "tables": "Tischen", "chests": "Wohnmöbeln"}
 
 
 static func draw(event_seed: int, world: String, day: int, seasonal: bool = SEASONS_ENABLED) -> String:

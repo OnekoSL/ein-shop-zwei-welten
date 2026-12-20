@@ -10,6 +10,7 @@ var _in_game := false
 var _choosing_level := false
 var _retry_save: Callable
 var _web: JavaScriptObject
+var _week_callback: JavaScriptObject
 var _transfer: SaveTransfer
 
 func _ready() -> void:
@@ -17,6 +18,7 @@ func _ready() -> void:
 		_web = JavaScriptBridge.get_interface("ShopWeb")
 		if _web != null:
 			_web.setPersistent(OS.is_userfs_persistent())
+			_week_callback = JavaScriptBridge.create_callback(_request_week)
 	else:
 		get_window().min_size = Vector2i(960, 540)
 	get_tree().auto_accept_quit = false
@@ -46,6 +48,30 @@ func _web_save() -> void:
 		_web.saved()
 	JavaScriptBridge.force_fs_sync()
 
+func _update_web_menu() -> void:
+	if _web != null:
+		var active := not _in_game and not _choosing_level and not (is_instance_valid(_dialog) and _dialog.is_inside_tree())
+		_web.setMenu(saves.slot if active else 0, _week_callback)
+
+func _request_week(args: Array) -> void:
+	if _in_game or _choosing_level or args.size() != 2 or args[1] != saves.slot:
+		return
+	if not GameState.is_integer(args[0], 1) or args[0] > 999953:
+		return
+	var candidate := InheritanceRules.start("normal")
+	candidate.data.event_seed = int(args[0])
+	var message := "Wochenaufgabe mit Startwert %d auf Platz %d beginnen?" % [args[0], saves.slot]
+	if saves.has_files():
+		message += "\nDiese Partie ersetzt den Spielstand auf diesem Platz. Der letzte gültige Stand bleibt als Sicherung erhalten."
+	_confirm(message, "Woche beginnen", _start_week.bind(candidate))
+
+func _start_week(candidate: GameState) -> void:
+	var error := saves.save_game(candidate)
+	if error.is_empty():
+		_continue_game()
+	else:
+		_confirm(error, "Erneut versuchen", _start_week.bind(candidate), "Zurück")
+
 func _transfer_message(text: String) -> void:
 	if not _in_game and not _choosing_level:
 		_current_screen.show_status(text)
@@ -57,13 +83,13 @@ func _request_import(candidate: GameState) -> void:
 	description += "\nUnsere Welt · Tag %d     Fantasywelt · Tag %d" % [candidate.data.worlds.real.day, candidate.data.worlds.fantasy.day]
 	if saves.load_game().state != null:
 		description += "\nDie bisherige Partie wird als Sicherung aufbewahrt und ersetzt die ältere Sicherung."
-	_confirm(description + "\nDiesen Spielstand übernehmen?", "Importieren", _import_game.bind(candidate))
+	_confirm(description + "\nDiesen Spielstand auf Platz %d übernehmen?" % saves.slot, "Importieren", _import_game.bind(candidate))
 
 func _import_game(candidate: GameState) -> void:
 	var error := saves.save_game(candidate)
 	if error.is_empty():
 		_show_main_menu()
-		_transfer_message("Spielstand importiert.")
+		_transfer_message("Spielstand auf Platz %d importiert." % saves.slot)
 	else:
 		_transfer_message(error)
 
@@ -73,8 +99,15 @@ func _replace_screen(screen: Control) -> void:
 		_current_screen.queue_free()
 	_current_screen = screen
 	add_child(screen)
+	_update_web_menu()
 
-func _show_main_menu() -> void:
+func _select_slot(number: int) -> void:
+	if _in_game or _choosing_level or (is_instance_valid(_dialog) and _dialog.is_inside_tree()):
+		return
+	if saves.slot != number and saves.select_slot(number):
+		_show_main_menu(true)
+
+func _show_main_menu(focus_slot: bool = false) -> void:
 	_in_game = false
 	if _web != null:
 		_web.setUnfinished(false)
@@ -82,12 +115,18 @@ func _show_main_menu() -> void:
 	var menu := MAIN_MENU.instantiate()
 	var current := saves.load_game()
 	var backup := saves.load_backup()
+	menu.slot = saves.slot
+	menu.slot_summaries = saves.slot_summaries(current)
+	menu.focus_slot = focus_slot
+	menu.slot_requested.connect(_select_slot)
 	menu.can_continue = current.state != null
 	menu.ended_game = current.state != null and not current.state.ending().is_empty()
-	menu.can_restore = current.state == null and backup.state != null
+	menu.can_restore = backup.state != null
 	menu.save_status = "" if current.state != null or current.missing else current.error
 	if current.missing and backup.state != null:
 		menu.save_status = "Eine Sicherung deiner letzten Partie ist vorhanden."
+	elif current.missing and not backup.missing:
+		menu.save_status = "Die Sicherung auf diesem Platz kann nicht gelesen werden."
 	menu.new_requested.connect(_request_new_game)
 	menu.continue_requested.connect(_continue_game)
 	menu.restore_requested.connect(_request_restore)
@@ -99,6 +138,7 @@ func _show_main_menu() -> void:
 func _request_new_game() -> void:
 	_choosing_level = true
 	var menu := MAIN_MENU.instantiate()
+	menu.slot = saves.slot
 	menu.choosing_level = true
 	menu.difficulty_requested.connect(_choose_level)
 	menu.cancel_requested.connect(_cancel_level)
@@ -112,7 +152,7 @@ func _cancel_level() -> void:
 
 func _choose_level(level: String) -> void:
 	if saves.has_files():
-		_confirm("Eine neue Partie auf „%s“ ersetzt deinen bisherigen Spielstand. Neues Spiel beginnen?" % InheritanceRules.NAMES[level], "Neues Spiel", _new_game.bind(level))
+		_confirm("Eine neue Partie auf „%s“ ersetzt den Spielstand auf Platz %d. Der letzte gültige Stand bleibt als Sicherung erhalten. Neues Spiel beginnen?" % [InheritanceRules.NAMES[level], saves.slot], "Neues Spiel", _new_game.bind(level))
 	else:
 		_new_game(level)
 
@@ -134,7 +174,10 @@ func _continue_game() -> void:
 	_show_game()
 
 func _request_restore() -> void:
-	_confirm("Die Sicherung enthält den vorherigen gültigen Speicherstand. Möchtest du diesen Stand wiederherstellen?", "Wiederherstellen", _restore_backup)
+	var text := "Sicherung auf Platz %d wiederherstellen?" % saves.slot
+	if saves.load_game().state != null:
+		text += "\nDer aktuelle Spielstand und die Sicherung auf diesem Platz tauschen die Plätze."
+	_confirm(text, "Wiederherstellen", _restore_backup)
 
 func _restore_backup() -> void:
 	var error := saves.restore_backup()
@@ -209,7 +252,8 @@ func _stay() -> void:
 func _trade_action(action: String, arguments: Array) -> void:
 	if action in ["buy_material", "sell_material", "buy_recipe", "learn", "craft", "exhibit", "withdraw", "set_price", "analyze",
 			"buy_weekly", "rent_stall", "stall_exhibit", "stall_withdraw", "stall_price", "answer_order", "deliver_order",
-			"answer_regular", "deliver_regular", "answer_rival", "talk_rival", "answer_story"]:
+			"answer_regular", "deliver_regular", "answer_rival", "talk_rival", "answer_story",
+			"answer_chance", "festival_entry", "festival_trophy", "lantern_step"]:
 		if action == "answer_story" and arguments[0] == "withdraw":
 			var story := JournalRules.encounter(session.state, session.world_id)
 			if story.get("status") == "question":
@@ -250,6 +294,9 @@ func _confirm(message: String, accept_text: String, action: Callable, cancel_tex
 	_dialog.name = "DecisionDialog"
 	add_child(_dialog)
 	_dialog.setup(message, accept_text, action, cancel_text)
+	if _web != null:
+		_update_web_menu()
+		_dialog.tree_exited.connect(_update_web_menu, CONNECT_ONE_SHOT)
 
 func _request_exit(quit_app: bool) -> void:
 	if is_instance_valid(_dialog) and _dialog.is_inside_tree():

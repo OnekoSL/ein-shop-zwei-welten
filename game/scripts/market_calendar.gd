@@ -11,16 +11,16 @@ const PAPER := Color("fff9ed")
 var state: GameState
 
 
-static func banner(parent: Control, world: String, height: int) -> TextureRect:
+static func banner(parent: Control, world: String, height: int, festival := -1) -> TextureRect:
 	var result := TextureRect.new()
-	result.texture = load(BANNERS[world])
+	result.texture = load(FestivalRules.banner(world, festival) if festival >= 0 else BANNERS[world])
 	result.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	result.custom_minimum_size.y = height
 	result.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	result.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	result.mouse_filter = MOUSE_FILTER_IGNORE
 	parent.add_child(result)
-	if height >= 125:
+	if height >= 125 and festival < 0:
 		var flags := MarketFlags.new()
 		flags.magic = world == "fantasy"
 		result.add_child(flags)
@@ -34,6 +34,9 @@ static func upcoming(state_now: GameState, world: String) -> String:
 	var note := "Heute Wochenmarkt" if next_market == active else "Wochenmarkt an Tag %d" % next_market
 	if not state_now.data.inheritance.is_empty() and next_market >= InheritanceRules.DUE_DAY:
 		note = "Kein weiterer Markt"
+	var index := FestivalRules.scheduled(active)
+	if index >= 0:
+		note = "Heute " + FestivalRules.NAMES[world][index]
 	if not data.order.is_empty():
 		note += "   ·   Auftrag bis Tag %d" % data.order.due
 	return note
@@ -46,10 +49,16 @@ static func order_text(order: Dictionary) -> String:
 func _ready() -> void:
 	size_flags_vertical = SIZE_EXPAND_FILL
 	add_theme_constant_override("separation", 10)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	UiHelpers.keyboard_scroll(scroll)
+	add_child(scroll)
 	var columns := HBoxContainer.new()
 	columns.size_flags_vertical = SIZE_EXPAND_FILL
+	columns.size_flags_horizontal = SIZE_EXPAND_FILL
 	columns.add_theme_constant_override("separation", 20)
-	add_child(columns)
+	scroll.add_child(columns)
 	for id in GameState.WORLDS:
 		_world(columns, id)
 	UiHelpers.label(self, "Nur die besuchte Welt zählt weiter. Am Markttag kannst du auf der Stadtkarte den Wochenmarkt wählen.", 19, true)
@@ -64,7 +73,10 @@ func _world(parent: Control, id: String) -> void:
 	var column := UiHelpers.panel(parent)
 	column.add_theme_constant_override("separation", 8)
 	var personal: Dictionary = world.regulars.order
-	banner(column, id, 95 if personal.is_empty() else 48)
+	var fair := FestivalRules.upcoming(state, id)
+	var index := FestivalRules.scheduled(fair)
+	var show_fair := fair > 0 and state.ending().is_empty()
+	banner(column, id, 42 if show_fair else (95 if personal.is_empty() else 48), index if show_fair else -1)
 	var heading := UiHelpers.label(column, UiHelpers.WORLD_NAMES[id] + "   ·   Tag %d" % today, 25)
 	heading.add_theme_color_override("font_color", accent)
 	if not state.ending().is_empty() or (not contract.is_empty() and today >= InheritanceRules.DUE_DAY):
@@ -74,6 +86,11 @@ func _world(parent: Control, id: String) -> void:
 		UiHelpers.label(column, message, 20)
 		return
 	_seasons(column, today, accent)
+	if show_fair:
+		var info := UiHelpers.label(column, "Tag %d   ·   %s" % [fair, FestivalRules.NAMES[id][index]], 19)
+		info.name = "FestivalDate_" + id
+		info.add_theme_color_override("font_color", accent)
+		UiHelpers.label(column, FestivalRules.tip(id, index), 16, true)
 	var grid := GridContainer.new()
 	grid.columns = 7
 	grid.add_theme_constant_override("h_separation", 6)
@@ -92,6 +109,8 @@ func _world(parent: Control, id: String) -> void:
 		var tag := "Heute" if day == today else ""
 		if WeeklyMarket.is_open(day):
 			tag = "Markt"
+		if FestivalRules.scheduled(day) >= 0:
+			tag = "Fest"
 		if due:
 			tag = "Frist"
 		if closed:

@@ -6,9 +6,10 @@ const DUE_DAY := 366
 const LEVELS := {
 	"easy": {"real": 2_000_000, "fantasy": 1_200_000},
 	"normal": {"real": 8_000_000, "fantasy": 6_000_000},
-	"hard": {"real": 18_000_000, "fantasy": 26_000_000}
+	"hard": {"real": 18_000_000, "fantasy": 26_000_000},
+	"impossible": {"real": 29_100_000, "fantasy": 32_600_000}
 }
-const NAMES := {"easy": "Leicht", "normal": "Normal", "hard": "Schwer"}
+const NAMES := {"easy": "Leicht", "normal": "Normal", "hard": "Schwer", "impossible": "Unmöglich"}
 
 
 static func start(difficulty: String) -> GameState:

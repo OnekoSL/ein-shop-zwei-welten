@@ -7,7 +7,7 @@ const GREEN := Color("206248")
 const VIOLET := Color("643f84")
 
 
-static func _portrait(parent: Control, world: String, index: int, side: int) -> void:
+static func portrait(parent: Control, world: String, index: int, side: int) -> void:
 	var image := AtlasTexture.new()
 	image.atlas = load(SHEET)
 	var cell := image.atlas.get_size() / 2.0
@@ -26,6 +26,7 @@ static func _portrait(parent: Control, world: String, index: int, side: int) -> 
 
 static func show_rivals(view: TradeView) -> void:
 	var world := view.world_id
+	ChanceView.show_encounter(view)
 	var request := RivalRules.decision(view.state, world)
 	if not request.is_empty():
 		_request(view, request)
@@ -39,7 +40,7 @@ static func show_rivals(view: TradeView) -> void:
 	var columns := view._row(view._body)
 	for index in 2:
 		_store(view, columns, index, sale)
-	var message := "Läuft ein Modell besonders gut, kann die Konkurrenz darauf mit einem Rabatt reagieren. Bei gutem Verhältnis fällt der Rabatt kleiner aus."
+	var message := "Läuft ein Modell besonders gut, kann die Konkurrenz es nachbauen. Die Preisklasse bleibt gleich. Bei gutem Verhältnis fallen Rabatte kleiner aus."
 	if view.location_id == "shop":
 		message += " Auf dem Wochenmarkt kannst du mit beiden sprechen."
 	UiHelpers.label(view._body, message, 17, true)
@@ -61,7 +62,7 @@ static func _store(view: TradeView, parent: Control, index: int, sale: Dictionar
 		panel.add_theme_stylebox_override("panel", paper)
 	var body := UiHelpers.column(panel, 9)
 	var identity := view._row(body)
-	_portrait(identity, world, index, 112)
+	portrait(identity, world, index, 112)
 	var names := UiHelpers.column(identity, 4)
 	names.alignment = BoxContainer.ALIGNMENT_CENTER
 	var heading := UiHelpers.label(names, person.name, 26)
@@ -75,6 +76,9 @@ static func _store(view: TradeView, parent: Control, index: int, sale: Dictionar
 		var price_row := view._row(body)
 		var product := UiHelpers.label(price_row, GameCatalog.name_for(offer.recipe_id), 18)
 		product.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if offer.has("model_name"):
+			product.text += "\n„%s“" % offer.model_name
+			product.name = "RivalModel_%d" % index
 		var amount := UiHelpers.label(price_row, UiHelpers.money(offer.price, fantasy), 18)
 		amount.name = "RivalPrice_%d_%s" % [index, category]
 		amount.autowrap_mode = TextServer.AUTOWRAP_OFF
@@ -82,9 +86,22 @@ static func _store(view: TradeView, parent: Control, index: int, sale: Dictionar
 			product.text += "  −%d %%" % sale.percent
 			product.add_theme_color_override("font_color", GREEN)
 			amount.add_theme_color_override("font_color", GREEN)
+	var development := RivalRules.development(view.state, world, index)
+	if not development.is_empty():
+		var detail := view._row(body)
+		var art := FurnitureArt.new()
+		art.name = "RivalDesignArt_%d" % index
+		art.prototype = RivalRules.preview(view.state, world, index)
+		art.custom_minimum_size = Vector2(90, 90)
+		art.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		detail.add_child(art)
+		var note := UiHelpers.label(detail, development, 17, true)
+		note.name = "RivalDevelopment_%d" % index
+		note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.add_child(HSeparator.new())
 	var spoken: bool = local.rivals.talked[index] == local.day
-	var words: String = person.intro
+	var memory := ChanceRules.recollection(view.state, world, index)
+	var words: String = person.intro if memory.is_empty() else memory
 	if spoken:
 		var relation: int = local.rivals.relations[index]
 		words = person.friendly if relation >= 2 else (person.reserved if relation <= 0 else person.talk)
@@ -101,7 +118,7 @@ static func _store(view: TradeView, parent: Control, index: int, sale: Dictionar
 static func _request(view: TradeView, request: Dictionary) -> void:
 	var card := view._card(request.title)
 	var row := view._row(card)
-	_portrait(row, view.world_id, request.index, 102)
+	portrait(row, view.world_id, request.index, 102)
 	var words := UiHelpers.column(row, 5)
 	words.alignment = BoxContainer.ALIGNMENT_CENTER
 	UiHelpers.label(words, request.name + "  ·  " + RivalRules.STORES[request.index], 20)

@@ -160,7 +160,8 @@ func _world_card(row: Control, id: String, status: String) -> VBoxContainer:
 	banner.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	var today: int = state.data.worlds[id].day
 	var closed: bool = not state.data.inheritance.is_empty() and today >= InheritanceRules.DUE_DAY
-	banner.texture = CityMap.texture_for(id, Seasons.YEAR if closed else today)
+	var festival := FestivalRules.scheduled(today)
+	banner.texture = load(FestivalRules.banner(id, festival)) if not closed and festival >= 0 else CityMap.texture_for(id, Seasons.YEAR if closed else today)
 	banner.texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	banner.custom_minimum_size.y = 125
 	banner.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -328,6 +329,9 @@ func _city_map() -> void:
 		UiHelpers.label(columns.body, TownEvents.headline(news, world_id), 21)
 		UiHelpers.label(columns.body, TownEvents.description(news, world_id), 18, true)
 	_rival_notice(columns.body, world_id, true)
+	var chance := ChanceRules.encounter(state, world_id)
+	if not chance.is_empty():
+		UiHelpers.label(columns.body, chance.title + "   ·   Im Laden unter „Konkurrenz“", 18).name = "ChanceHint"
 	_selection_label = UiHelpers.label(columns.sidebar, "Wähle einen Ort für deinen heutigen Besuch.", 20, true)
 	var map := CityMap.new()
 	map.name = "CityMap"
@@ -337,8 +341,10 @@ func _city_map() -> void:
 	map.location_selected.connect(_select_location)
 	columns.body.add_child(map)
 	if WeeklyMarket.is_open(today):
-		MarketCalendar.banner(columns.sidebar, world_id, 90)
-		var market := UiHelpers.button(columns.sidebar, "Wochenmarkt", "Map_weekly", map.select_weekly, true)
+		var festival := FestivalRules.scheduled(today)
+		MarketCalendar.banner(columns.sidebar, world_id, 90, festival)
+		var title: String = "Wochenmarkt" if festival < 0 else FestivalRules.NAMES[world_id][festival]
+		var market := UiHelpers.button(columns.sidebar, title, "Map_weekly", map.select_weekly, true)
 		map.location_selected.connect(func(id: String) -> void:
 			market.theme_type_variation = &"Button" if id == "weekly" else &"SecondaryButton")
 	_enter_button = _sidebar_actions(columns.sidebar, "Betreten", "EnterButton", func() -> void: visit_requested.emit(_selected_location))
@@ -348,6 +354,8 @@ func _select_location(id: String) -> void:
 	_selected_location = id
 	var notes := {"shop": "Möbel bauen, Preise festlegen und deine Auslage verkaufen.", "library": "Lernen und Rezepte für beide Läden kaufen.",
 		"weekly": "Seltene Waren kaufen oder einen Stand mieten. Dein Laden bleibt heute zu."}
+	if id == "weekly" and FestivalRules.scheduled(state.data.worlds[world_id].day) >= 0:
+		notes.weekly = "Stadtfest mit Wettbewerb und Wochenmarkt. Dein Laden bleibt heute zu."
 	if id in ["smith", "sawmill", "tailor"]:
 		var stock: Array[String] = []
 		for material in GameCatalog.materials_for(world_id, id):
@@ -598,6 +606,12 @@ func _summary() -> void:
 		UiHelpers.small_button(body, entry, "ReadNewPages", _open_reading.bind("Omas Werkstattbuch"))
 	if not last.get("sales", []).is_empty():
 		_sales_overview(body, last)
+	var festival: Dictionary = state.data.worlds[last.world_id].festival.entries.get(str(last.day), {})
+	if not festival.is_empty():
+		UiHelpers.label(body, FestivalRules.podium(festival), 22).name = "FestivalOutcome"
+	if last.has("chance"):
+		UiHelpers.label(body, last.chance.title + "   ·   " + last.chance.name, 20).name = "ChanceOutcome"
+		UiHelpers.label(body, "„%s“" % last.chance.story, 18, true)
 	if last.has("weekly"):
 		_weekly_overview(body, last)
 	if last.has("regular"):

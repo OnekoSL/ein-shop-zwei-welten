@@ -36,6 +36,10 @@ func _ready() -> void:
 		var guest := RegularCustomers.visit(state, world_id, location_id)
 		if location_id == "shop" or state.data.weekly.rented:
 			sections.append("Stammgäste")
+		if location_id == "weekly" and FestivalRules.scheduled(local.day) >= 0:
+			sections.insert(1, "Stadtfest")
+		if location_id == "shop" and (state.data.journal.pages.has("swallow") or not local.festival.entries.is_empty()):
+			sections.append("Andenken")
 		if not memory.get("tab") in sections:
 			memory.tab = sections.front()
 		var tabs := VBoxContainer.new()
@@ -43,9 +47,14 @@ func _ready() -> void:
 		navigation.add_child(tabs)
 		for tab in sections:
 			var caption: String = "Konkurrenz" if tab == "Markt" else tab
+			if tab == "Andenken" and not JournalRules.lantern_task(state, world_id).is_empty():
+				caption += " · Laterne"
 			if tab == "Markt":
 				var request := RivalRules.decision(state, world_id)
-				if not request.is_empty() and request.choice.is_empty():
+				var chance := ChanceRules.encounter(state, world_id)
+				if not chance.is_empty() and chance.choice.is_empty():
+					caption += " · Besuch"
+				elif not request.is_empty() and request.choice.is_empty():
 					caption += " · Bitte"
 				elif not RivalRules.promotion(state, world_id).is_empty():
 					caption += " · Rabatt"
@@ -104,6 +113,7 @@ func _populate() -> void:
 		"shop":
 			match memory.get("tab", "Herstellen"):
 				"Herstellen": _crafting()
+				"Andenken": FestivalView.keepsakes(self)
 				"Lager": _warehouse()
 				"Auslage": _display()
 				"Markt": _market()
@@ -346,12 +356,19 @@ func _library() -> void:
 		analysis.disabled = learned_today or state.data.skills.analysis > 0
 	else:
 		UiHelpers.label(learning, "Die Magie Analyse wird in der Fantasybibliothek gelehrt.", 18, true)
-	for id in ["side_table", "wooden_chest", "padded_chair"]:
+	for id in GameCatalog.RECIPES:
+		if id == "kitchen_chair":
+			continue
 		var recipe: Dictionary = GameCatalog.RECIPES[id]
 		var card := _card(recipe.name)
 		var groups: Array[String] = []
 		for group in recipe.groups:
-			groups.append(GameCatalog.GROUP_NAMES[group])
+			var amount := GameCatalog.amount(id, group)
+			groups.append(("%d × " % amount if amount > 1 else "") + GameCatalog.GROUP_NAMES[group])
+		if recipe.has("min_skill"):
+			UiHelpers.label(card, "Für den Bau brauchst du Tischlern auf Stufe %d." % recipe.min_skill, 18, true)
+		if id == "rocking_chair":
+			UiHelpers.label(card, "Material aus beiden Welten erhöht den Wert des Schaukelstuhls.", 18, true)
 		UiHelpers.label(card, " + ".join(groups) + " · " + UiHelpers.money(recipe[world_id + "_price"], world_id == "fantasy"), 20)
 		var known: bool = id in state.data.recipes
 		var buy := UiHelpers.button(card, "In beiden Welten bekannt" if known else "Rezept kaufen", "Recipe_" + id, func() -> void: command_requested.emit("buy_recipe", [id]))
@@ -375,14 +392,17 @@ func _crafting() -> void:
 		refresh_requested.emit())
 	var recipe_id: String = recipe_selector.get_selected_metadata()
 	var selectors: Array[OptionButton] = []
+	var min_skill: int = GameCatalog.RECIPES[recipe_id].get("min_skill", 1)
+	var skilled: bool = state.data.skills.carpentry >= min_skill
 	var possible := true
 	for group in GameCatalog.RECIPES[recipe_id].groups:
-		UiHelpers.label(card, GameCatalog.GROUP_NAMES[group] + " · ein Posten", 18, true)
+		var amount := GameCatalog.amount(recipe_id, group)
+		UiHelpers.label(card, GameCatalog.GROUP_NAMES[group] + (" · ein Posten" if amount == 1 else " · zwei gleiche Posten"), 18, true)
 		var choices: Array = []
 		var names: Array = []
 		for material_row in GameCatalog.ALL_MATERIAL_ROWS:
 			var id: String = material_row[0]
-			if material_row[4] == group and state.data.inventory.materials.get(id, 0) > 0:
+			if material_row[4] == group and state.data.inventory.materials.get(id, 0) >= amount:
 				choices.append(id)
 				names.append("%s · %s · Lager: %d" % [material_row[1], UiHelpers.WORLD_NAMES[material_row[2]], state.data.inventory.materials[id]])
 		selectors.append(_select(card, "Material_" + group, choices, names))
@@ -406,7 +426,9 @@ func _crafting() -> void:
 	update.call(0)
 	var build := UiHelpers.button(panel, "Herstellen und einlagern", "CraftButton", func() -> void:
 		command_requested.emit("craft", [recipe_id, preview.prototype.material_ids]))
-	build.disabled = not possible
+	build.disabled = not possible or not skilled
+	if not skilled:
+		UiHelpers.label(panel, "Für den Bau brauchst du Tischlern auf Stufe %d." % min_skill, 18, true)
 	if not possible:
 		UiHelpers.label(panel, "Es fehlen passende Materialien. Sägewerk, Schmied und Schneider liefern ins gemeinsame Lager.", 18, true)
 	else:
@@ -478,6 +500,7 @@ func _display() -> void:
 	studio.world_id = world_id
 	_body.add_child(studio)
 	CustomerView.invite(self, studio)
+	FestivalView.decorate(studio, state, world_id)
 	studio.slot_selected.connect(_edit_slot)
 	UiHelpers.label(_body, "Platz 1 erhält zuerst Produktionsgeld. Einnahmen werden erst nach allen Plätzen gutgeschrieben.", 18, true)
 	for index in range(3):

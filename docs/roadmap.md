@@ -3,13 +3,21 @@
 **Stand 20. Dezember 2026**
 
 **Bestätigt:** Godot als Engine, zunächst ein PC-Spiel (E-046); erster Build mit Godot 4.7.2 Standard, GDScript und Windows x86_64 (E-069).  
-**Stand 0.13.0.** Die Meilensteine 1 bis 6 sind spielbar. Omas Werkstattbuch verbindet die Wahl fremder Materialien mit zwei persönlichen Geschichten. Neben der Windows-Fassung liegt eine lokale Web-Beta vor. Für Meilenstein 7 stehen Spielerrückmeldungen und die Abnahme auf dem vorgesehenen Webserver aus. Der [Prüfstand](entwicklung.md) beschreibt die bisherigen Tests.
+**Stand 0.14.0.** Die Meilensteine 1 bis 6 sind spielbar. Es gibt acht Möbelrezepte, Wettbewerbe auf den Handwerksfesten und vier Schwierigkeitsgrade. Neben der Windows-Fassung liegt eine lokale Web-Beta vor. Für Meilenstein 7 stehen Spielerrückmeldungen und die Abnahme auf dem vorgesehenen Webserver aus. Der [Prüfstand](entwicklung.md) beschreibt die bisherigen Tests.
 
 Das erste Ziel ist eine spielbare Fassung, in der der Spieler in beiden Welten Materialien beschafft, Produkte herstellt, Angebote vorbereitet und die wirtschaftlichen sowie gesellschaftlichen Folgen erlebt. Dafür wird zunächst eine Tischlerei umgesetzt. Das bereits ausgearbeitete Beispiel „Stuhl = Holz + Nägel“ erlaubt es, Materialwahl, Qualität, Preis, Tagesabsatz und Chaos gemeinsam zu prüfen. Der Einstieg und die Spielenden wurden vorgezogen. Wochenmarkt und Einzelstücke sind seit 0.10.0 spielbar.
 
 Die bestätigten Regeln aus [Entscheidungen](entscheidungen.md) gelten als Grundlage. Offene Regeln werden vor dem jeweils abhängigen Arbeitsschritt konkretisiert. Vorläufige Formeln und Testwerte bleiben als solche gekennzeichnet und werden erst nach Bestätigung als verbindliche Festlegungen übernommen.
 
-## Neu in 0.13.0
+## Neu in 0.14.0
+
+- Bücherregal, Schreibtisch, Himmelbett und Schaukelstuhl sind in beiden Bibliotheken erhältlich. Bei den [Handwerksfesten](handwerksfeste.md) an Welttag 28, 119, 210 und 301 kann ein selbst gebautes Möbel einen Pokal und einen noch unbekannten Bauplan gewinnen (E-127 und E-128).
+- Nach den Geschichten von Oskar und Yuna lässt sich die Messingschwalbe bauen. Oskar braucht Bernstein und Edelstahlnägel für das Schlagwerk, Yuna Sternenkristall und Feenseide für das Irrlicht. Die fertige Laterne leuchtet in beiden Läden (E-129).
+- Die [Konkurrenz](konkurrenz.md) entwickelt eigene Varianten erfolgreicher Modelle. Eine Hochzeit, ein Restposten, ein neugieriger Magier und ein Unwetter vor dem Fest stellen den Spieler vor weitere freiwillige Entscheidungen (E-130 und E-131).
+- Auf **Unmöglich** werden 291.000 € und 3.260 Goldmark fällig. Die [Testbalance](gewinnobergrenze.md) lässt die drei bisherigen Stufen und die Abrechnung an Welttag 366 unverändert (E-132).
+- Windows und Browser bieten drei lokale Speicherplätze. Format 12 übernimmt die Formate 1 bis 11. Die [Web-Beta](web-beta.md) lässt sich aus dem entpackten Paket mit `node vorschau.mjs` lokal starten. Eine freiwillige Wochenaufgabe auf Normal ermöglicht den Vergleich nach je sieben Tagen. Die Ergebnisse bleiben auf dem Gerät (E-133 und E-134).
+
+## Seit 0.13.0
 
 - [Omas Werkstattbuch](werkstattbuch.md) sammelt Erinnerungen an den ersten Möbelverkauf, den ersten eigenen Bau und den ersten Marktbesuch. Eine weitere Seite lässt sich mit rein heimischen Materialien entdecken.
 - Oskar interessiert sich für magische Nägel an einem Stuhl, Yuna für Edelstahlnägel an einer Truhe. Die Antwort prägt das Wiedersehen im Laden. Wenn beide zurückgekehrt sind, verrät Oma, was die beiden Spuren verbindet. Die Schlussseite greift die Geschichte der Werkstätten und ihrer Gäste auf (E-120 bis E-124).
@@ -50,20 +58,20 @@ Die bestätigten Einkaufsorte und Bibliotheksfunktionen werden mit folgenden vor
 | --- | --- |
 | Spielweise | Einzelspieler; Bedienung über Stadtkarte und Menüs |
 | Welten | Unsere Welt und Fantasywelt; getrennte Tageszähler, Geldbestände, Angebote und geheime Chaoswerte |
-| Handwerk | Eine Tischlerei in beiden Welten; Küchenstuhl als bekanntes Startrezept, drei weitere Rezepte als Bibliotheksangebot umgesetzt |
+| Handwerk | Tischlerei in beiden Welten, Küchenstuhl als Startrezept, sieben weitere Rezepte in den Bibliotheken |
 | Materialien | Je drei verschiedene Waren bei Schmied, Sägewerk und Schneider sind bestätigt; umgesetzt sind je Welt drei Holzarten, drei Nägelarten und drei Stoffarten gemäß Testsortiment |
 | Orte | Eigener Laden, Schmied, Sägewerk, Schneider und Bibliothek. Der Wochenmarkt erscheint jeden siebten Tag. |
 | Bibliothek | Werte verbessern und Rezepte kaufen; einmal lernen je Besuch zusätzlich zu Rezeptkäufen. Tischlern kostenlos +1 bis Stufe 10; Analyse einmalig in der Fantasybibliothek statt Tischlern lernen |
 | Lager | Gemeinsames Lager für Materialien und gebaute Exemplare; praktisch unbegrenzter Platz |
 | Verkauf | Dauerhafte Ausstellungsstücke, Preiswahl, verborgener Wert, Analyse und qualitätsabhängiges Tageslimit |
 | Rückmeldung | Tagesbericht, Geschäftsbuch, Werkstattbuch mit Warenanalyse, Gespräche, sichtbare Stadtstimmung und ein Ereignis nach jeder beendeten Runde |
-| Markt | Acht seltene Rohstoffe, Einzelstücke, Stand mit drei Plätzen und Aufträge mit Frist. |
-| Ziele | Omas Erbe und Brief, Gläubigerbesuche an Welttag 1 und 366, vier Endtypen |
-| Spielstand | Lokales Speichern an Tagesgrenzen und bei Abrechnungen, Sicherung und Dateiübertragung zwischen Windows und Browser |
+| Markt | Acht seltene Rohstoffe, Einzelstücke, Stand mit drei Plätzen, Aufträge mit Frist und vier Handwerksfeste pro Welt und Jahr |
+| Ziele | Omas Erbe und Brief, vier Schwierigkeitsgrade, Gläubigerbesuche an Welttag 1 und 366, vier Endtypen |
+| Spielstand | Drei lokale Plätze mit eigener Sicherung und Dateiübertragung zwischen Windows und Browser |
 
 Für die erste Prüfung genügt eine Folge von ungefähr 20 bis 30 Tagesrunden mit mehreren Weltwechseln. Die Schuldenfristen bleiben bei Tag 366; vorbereitete Testspielstände erlauben das Prüfen der Enden ohne hunderte manuelle Runden. Eine vollständige Partie gehört zur anschließenden Prüfung der Wirtschaft.
 
-Weitere Handwerke, Rezepte über das erste Bibliotheksangebot hinaus, Startberufe, freie Fähigkeitsauswahl sowie eine Fortsetzung nach dem guten Ende folgen nach dem Prototyp. Bibliothek und Weiterbildung sind bereits Teil des ersten Tests. Die acht genannten Handwerksbereiche bleiben Grundlage für die spätere Auswahl und Ausarbeitung.
+Weitere Handwerke, Startberufe, freie Fähigkeitsauswahl sowie eine Fortsetzung nach dem guten Ende bleiben offen. Die acht genannten Handwerksbereiche bilden die Grundlage für die spätere Auswahl und Ausarbeitung.
 
 ## Meilensteine und Abhängigkeiten
 
@@ -84,7 +92,7 @@ Weitere Handwerke, Rezepte über das erste Bibliotheksangebot hinaus, Startberuf
 
 Drei Auslagenplätze, unbegrenzte Händlervorräte, kostenlose Lernaktionen, Rezeptkäufe und Analysezugang sind bestätigt. Drei Kundengruppen vergleichen den Spieler mit zwei festen Konkurrenten. Materialpreise verändern sich ab Welttag 8 in festen Wochenzyklen. Das Küchenstuhlbeispiel und Mehrangebotsfälle dienen als verbindliche Rechenproben.
 
-**Weiter offen:** endgültige Balance, weitere gesellschaftliche Ereignisse und Produktentwicklung der Konkurrenz. Preisangleichung und Rabattaktionen sind seit 0.12.0 spielbar.
+**Weiter offen:** endgültige Balance und weitere gesellschaftliche Ereignisse. Preisangleichung und Rabattaktionen sind seit 0.12.0 spielbar, eigene Modelle der Konkurrenz seit 0.14.0.
 
 ### Meilenstein 1 Godot-Projekt und Export einrichten
 
@@ -244,17 +252,17 @@ Menüs lassen sich mit Control-Nodes und Containern aufbauen. Das Speichersystem
 | Punkt | Stand |
 | --- | --- |
 | Engine und Plattformfamilie | Godot 4.7.2 Standard, Windows x86_64 und Web-Beta ohne Threads, GDScript, Compatibility |
-| Roadmap | Stand 0.13.0 |
-| Erster Umfang und technische Aufteilung | 18 reguläre und acht exotische Materialien, vier Rezepte, Bibliothek und Handel in beiden Welten |
+| Roadmap | Stand 0.14.0 |
+| Umfang und technische Aufteilung | 18 reguläre und acht exotische Materialien, acht Rezepte, Bibliothek und Handel in beiden Welten |
 | Meilenstein 0 | Regelgrundlage für den ersten Handelsablauf festgelegt; endgültige Balance bleibt offen |
 | Meilenstein 1 Umsetzung | Grundprojekt und Windows-Testbuild 0.1.0 umgesetzt und abgenommen; Prüfstand in der Entwicklungsanleitung |
 | Meilenstein 2 Regelgrundlage | Weltwahl und gemeinsamer Fähigkeits- und Rezeptstand bestätigt; Aufgaben und Abnahme konkretisiert |
 | Meilenstein 2 Umsetzung | Tagesablauf, zwei Welten und Spielstände in 0.2.0 umgesetzt und abgenommen; Prüfstand in der Entwicklungsanleitung |
 | Meilenstein 3 Umsetzung | Handelsablauf seit 0.3.0, Rohstoffverkauf und erweiterter Tagesbericht seit 0.7.1. In 0.9.0 folgen der direkte Ladenbesuch, das Geschäftsbuch und der kompakte Tagesbericht. Seit 0.13.0 zeigt das Werkstattbuch frühere Messungen analysierter Möbel. |
-| Meilenstein 4 Umsetzung | Die Versionen 0.4.0 bis 0.6.0 führen Chaos, Gewöhnung, Ereignisse, Dumping und erste Gespräche ein. Version 0.9.0 ergänzt sechs Händlerpersönlichkeiten, Gesprächsverzweigungen und sichtbare Unruhe. Mit 0.10.0 folgen Erholung des Ansehens und Entscheidungen bei Aufträgen. Seit 0.11.0 folgen Stadtgeschehen, Stammgäste und Kundenreaktionen. Seit 0.12.0 gibt es eine Preisangleichung durch Gewöhnung, Jahreszeiten, Rabattaktionen und Bitten um Holz. |
-| Meilenstein 5 Umsetzung | Wochenmarkt, Einzelstücke, eigener Stand und Aufträge sind seit 0.10.0 spielbar. |
+| Meilenstein 4 Umsetzung | Die Versionen 0.4.0 bis 0.6.0 führen Chaos, Gewöhnung, Ereignisse, Dumping und erste Gespräche ein. Version 0.9.0 ergänzt sechs Händlerpersönlichkeiten, Gesprächsverzweigungen und sichtbare Unruhe. Mit 0.10.0 folgen Erholung des Ansehens und Entscheidungen bei Aufträgen. Seit 0.11.0 folgen Stadtgeschehen, Stammgäste und Kundenreaktionen. Seit 0.12.0 gibt es eine Preisangleichung durch Gewöhnung, Jahreszeiten, Rabattaktionen und Bitten um Holz. Seit 0.14.0 entwickelt die Konkurrenz eigene Modelle. |
+| Meilenstein 5 Umsetzung | Wochenmarkt, Einzelstücke, eigener Stand und Aufträge sind seit 0.10.0 spielbar. Seit 0.14.0 gibt es Feste mit Wettbewerben. |
 | Meilenstein 6 Umsetzung | Chaosende seit 0.7.0. Erbe, Schwierigkeitswahl, lokale Abrechnungen, freiwilliger Teilerfolg und Schuldenenden seit 0.8.0. Seit 0.9.0 lässt sich der Brief nachlesen. Das Geschäftsbuch weist Zahlungen an die Gläubiger aus. Seit 0.13.0 ergänzen zwei Geschichten und eine persönliche Schlussseite Omas Erbe. |
-| Meilenstein 7 Umsetzung | 112 automatische Kampagnen sind geprüft. Die lokale Web-Beta steht für weitere Tests bereit. Rückmeldungen von Spielern und die Abnahme auf dem vorgesehenen Webserver stehen aus. |
+| Meilenstein 7 Umsetzung | Die [Balanceprüfung](gewinnobergrenze.md) dokumentiert die automatischen Kampagnen. Die lokale Web-Beta enthält eine Wochenaufgabe. Rückmeldungen von Spielern und die Abnahme auf dem vorgesehenen Webserver stehen aus. |
 
 **Vorschlag für die nächsten Schritte.** Den Warenstart 20 bis 30 Runden lang mit mehreren Weltwechseln spielen. Dabei prüfen, ob Stadtbild und Gespräche die Folgen der Preis- und Warenwahl verständlich machen. Beide Wege in den Laden vergleichen und bei gemischten Zutaten die Buchungen mit beiden Kassen abgleichen. Für die Schlussphase die beiden Reihenfolgen der Abrechnung, die freiwillige Aufgabe und das Weiterspielen bis zum guten Ende prüfen.
 

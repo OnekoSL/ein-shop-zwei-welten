@@ -1,6 +1,6 @@
 # Omas Werkstattbuch
 
-**Stand 0.13.0** · Das Buch begleitet die Tischlerei in beiden Welten. Unter **Erinnerungen** findest du Omas Notizen und die Gespräche im Laden. Die **Warenanalyse** zeigt die Entwicklung deiner untersuchten Möbel. Lesen kostet keinen Tag.
+**Stand 0.14.0** · Das Buch begleitet die Tischlerei in beiden Welten. Unter **Erinnerungen** findest du Omas Notizen und die Gespräche im Laden. Die **Warenanalyse** zeigt die Entwicklung deiner untersuchten Möbel. Lesen kostet keinen Tag.
 
 ## Die ersten Seiten
 
@@ -29,6 +29,10 @@ Du kannst die Frage auch offenlassen und den Tag beenden. Steht später wieder e
 
 Nach einer Antwort kommt der Gast beim nächsten Besuch im selben Laden wieder, auch wenn das Möbel inzwischen weg ist. Einkäufe, Markttage und Besuche der anderen Welt lassen diesen Moment offen. Beide Geschichten können in beliebiger Reihenfolge beginnen. Wenn du beide Gäste wiedergesehen hast, verrät eine gemeinsame Seite, wie Oskars Schlagwerk und Yunas Laterne zusammengehören.
 
+## Ein Licht für den Heimweg
+
+Sobald du beide Gäste wiedergesehen hast, zeigt **Andenken** in den Läden den Weg zu [Omas Messingschwalbe](handwerksfeste.md#omas-messingschwalbe). Baue mit Oskar das Schlagwerk und bette mit Yuna das Irrlicht in Feenseide. Die Reihenfolge bestimmst du. Sind beide Teile fertig, kannst du die Laterne in einer der beiden Werkstätten aufhängen. Für jeden Schritt füllt sich eine Seite. Die letzte Erinnerung begleitet dich bis zum Spielende.
+
 ## Warenanalyse
 
 Nach dem Erlernen der Analyse in der Fantasybibliothek kannst du ein eigenes Möbel untersuchen. Von der Auslage führt ein direkter Weg zum passenden Eintrag. Gleiche Rezepte mit denselben Materialien und derselben Qualität werden gemeinsam betrachtet. Für jede Welt zeigt das Buch Anfangswert, heutigen Wert, den letzten erfassten Wert und die tatsächlich verkauften Stückzahlen. Die jüngsten fünf Angebote stehen mit Ort, Welttag, Preis und Absatz auf der Seite. Auch ein Angebot ohne Verkauf bleibt sichtbar.
@@ -41,12 +45,12 @@ Nach der ersten Abrechnung steht im Buch, welche Werkstatt du behalten oder verl
 
 ## Speichern und prüfen
 
-Format 11 hält die abgeschlossenen Besuche als Verweise auf das Geschäftsbuch fest. Die Seiten werden mit dem Tagesabschluss gespeichert. Ältere Spielstände beginnen mit leeren Erinnerungen. Der bisherige Handelsverlauf bleibt erhalten. Das Buch ergänzt keine nachträglich geschätzten Werte.
+Seit Format 11 hält das Buch die abgeschlossenen Besuche als Verweise auf das Geschäftsbuch fest. Die Seiten werden mit dem Tagesabschluss gespeichert. Spielstände bis Format 10 beginnen mit leeren Erinnerungen. Format 12 übernimmt die Seiten aus 0.13.0. Damit kannst du eine begonnene Geschichte fortsetzen und die Laterne reparieren. Der bisherige Handelsverlauf bleibt erhalten. Das Buch ergänzt keine nachträglich geschätzten Werte.
 
-[qa_journal.gd](../tools/qa_journal.gd) spielt drei Wege mit je 27 Besuchen, beiden Geschichten, Speichern und Laden. Die Prüfungen umfassen auch den Wochenmarkt vor dem ersten Verkauf, eine persönliche Lieferung, aufgeschobene Antworten, einen simulierten Speicherfehler und den Wechsel von Format 10. Die Schlussseiten und ungültigen Einträge prüft das Skript an getrennten Zustandskopien. Für den Lauf werden ein importiertes Godot-Projekt und ein separates Ausgabeverzeichnis benötigt.
+[qa_journal.gd](../tools/qa_journal.gd) spielt drei Wege mit je 27 Besuchen, beiden Geschichten, Speichern und Laden. Die Prüfungen umfassen auch den Wochenmarkt vor dem ersten Verkauf, eine persönliche Lieferung, aufgeschobene Antworten, einen simulierten Speicherfehler und den Wechsel von Format 10 und 11 sowie den Einkauf und die Verarbeitung der vier Zutaten für die Laterne. Die Schlussseiten und ungültigen Einträge prüft das Skript an getrennten Zustandskopien. Für den Lauf werden ein importiertes Godot-Projekt und ein separates Ausgabeverzeichnis benötigt.
 
 ```powershell
 $godot = (Resolve-Path .\.tools\godot-4.7.2\Godot_v4.7.2-stable_win64_console.exe).Path
 $test = (Resolve-Path .\tools\qa_journal.gd).Path
-& $godot --headless --path game --script $test -- (Join-Path (Get-Location) 'build\qa\journal-0.13.0')
+& $godot --headless --path game --script $test -- (Join-Path (Get-Location) 'build\qa\journal-0.14.0')
 ```

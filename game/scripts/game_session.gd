@@ -189,6 +189,9 @@ func end_round() -> bool:
 	var rival := RivalRules.close_day(_pending, world_id)
 	if not rival.is_empty():
 		report.rival = rival
+	var chance := ChanceRules.close_day(_pending, world_id)
+	if not chance.is_empty():
+		report.chance = chance
 	var regular := RegularCustomers.close_day(_pending, world_id)
 	if not regular.is_empty():
 		report.regular = regular
@@ -339,8 +342,10 @@ func buy_recipe(id: String) -> bool:
 func craft(recipe_id: String, material_ids: Array) -> bool:
 	if not _at("shop") or not recipe_id in state.data.recipes or not GameCatalog.materials_match(recipe_id, material_ids):
 		return _reject("Wähle ein bekanntes Rezept und ein passendes Material je Gruppe.")
+	if state.data.skills.carpentry < GameCatalog.RECIPES[recipe_id].get("min_skill", 1):
+		return _reject("Für den Schreibtisch brauchst du Tischlern auf Stufe 2.")
 	for id in material_ids:
-		if state.data.inventory.materials.get(id, 0) < 1:
+		if state.data.inventory.materials.get(id, 0) < GameCatalog.amount(recipe_id, GameCatalog.material(id).group):
 			return _reject("Im Lager fehlt: " + GameCatalog.name_for(id))
 	var order: int = state.data.next_prototype_id
 	while state.data.prototypes.has("p%06d" % order):
@@ -349,7 +354,7 @@ func craft(recipe_id: String, material_ids: Array) -> bool:
 		return _reject("Der Exemplar-Zähler ist ausgeschöpft.")
 	var id := "p%06d" % order
 	for material_id in material_ids:
-		_use_material(material_id, 1)
+		_use_material(material_id, GameCatalog.amount(recipe_id, GameCatalog.material(material_id).group))
 	state.data.prototypes[id] = {"recipe_id": recipe_id, "material_ids": material_ids.duplicate(),
 		"quality": TradeRules.quality(material_ids, state.data.skills.carpentry), "created_order": order, "analyzed": false}
 	state.data.inventory.prototype_ids.append(id)
@@ -536,6 +541,43 @@ func deliver_regular(id: String) -> bool:
 	var label: String = guest.name + " · " + GameCatalog.name_for(guest.recipe_id)
 	_transactions.append({"kind": "regular_delivery", "label": label, "currency": GameCatalog.currency(world_id), "amount": amount})
 	return _accept("%s hat dir %s bezahlt." % [guest.name, UiHelpers.money(amount, world_id == "fantasy")])
+
+
+func festival_entry(id: String) -> bool:
+	if not _at("weekly") or not FestivalRules.submit(state, world_id, id):
+		return _reject("Du brauchst ein eigenes Möbel im Lager und eine offene Anmeldung.")
+	var local: Dictionary = state.data.worlds[world_id]
+	return _accept(FestivalRules.podium(local.festival.entries[str(local.day)]))
+
+
+func festival_trophy(key: String) -> bool:
+	if not _at("shop") or not FestivalRules.display(state, world_id, key):
+		return _reject("Diesen Pokal kannst du hier nicht aufstellen.")
+	return _accept("Pokal verstaut." if key.is_empty() else "Der Pokal steht in der Auslage.")
+
+
+func lantern_step(step: String) -> bool:
+	if not _at("shop") or step.is_empty() or step != JournalRules.lantern_task(state, world_id):
+		return _reject("Dieser Arbeitsschritt ist noch nicht möglich.")
+	if step != "lantern":
+		var parts: Array = JournalRules.SUPPLIES[world_id]
+		for id in parts:
+			if not state.data.inventory.materials.has(id):
+				return _reject("Im Lager fehlt " + GameCatalog.name_for(id) + ".")
+		for id in parts:
+			_use_material(id, 1)
+	state.data.journal._step = step
+	return _accept("Die Messingschwalbe leuchtet!" if step == "lantern" else "Bauteil fertig. Heute Abend wartet eine neue Seite auf dich.")
+
+
+func answer_chance(choice: String) -> bool:
+	if not (_at("shop") or _at("weekly")) or not ChanceRules.answer(state, world_id, choice):
+		return _reject("Diese Antwort ist jetzt nicht möglich.")
+	var encounter := ChanceRules.encounter(state, world_id)
+	if encounter.get("cost", 0) > 0:
+		_transactions.append({"kind": "chance_purchase", "label": encounter.label,
+			"currency": GameCatalog.currency(world_id), "amount": encounter.cost})
+	return _accept(encounter.get("title", "Entscheidung") + " · Antwort gegeben.")
 
 
 func answer_story(choice: String) -> bool:

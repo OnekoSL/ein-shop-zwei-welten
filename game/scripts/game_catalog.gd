@@ -39,16 +39,24 @@ const RECIPES := {
 	"kitchen_chair": {"name": "Küchenstuhl", "groups": ["wood", "nails"], "category": "chairs", "basis": 100, "real_value": 200, "fantasy_value": 150, "real_price": 0, "fantasy_price": 0},
 	"side_table": {"name": "Beistelltisch", "groups": ["wood", "nails"], "category": "tables", "basis": 80, "real_value": 250, "fantasy_value": 200, "real_price": 1500, "fantasy_price": 1200},
 	"wooden_chest": {"name": "Holztruhe", "groups": ["wood", "nails"], "category": "chests", "basis": 60, "real_value": 300, "fantasy_value": 250, "real_price": 2500, "fantasy_price": 2000},
-	"padded_chair": {"name": "Polsterstuhl", "groups": ["wood", "nails", "fabric"], "category": "chairs", "basis": 80, "real_value": 350, "fantasy_value": 300, "real_price": 3500, "fantasy_price": 3000}
+	"padded_chair": {"name": "Polsterstuhl", "groups": ["wood", "nails", "fabric"], "category": "chairs", "basis": 80, "real_value": 350, "fantasy_value": 300, "real_price": 3500, "fantasy_price": 3000},
+	"bookshelf": {"name": "Bücherregal", "groups": ["wood", "nails"], "amounts": {"wood": 2}, "category": "chests", "basis": 64, "real_value": 340, "fantasy_value": 265, "real_price": 3000, "fantasy_price": 2500},
+	"desk": {"name": "Schreibtisch", "groups": ["wood", "nails"], "min_skill": 2, "category": "tables", "basis": 60, "real_value": 390, "fantasy_value": 295, "real_price": 4500, "fantasy_price": 3800},
+	"canopy_bed": {"name": "Himmelbett", "groups": ["wood", "nails", "fabric"], "amounts": {"fabric": 2}, "category": "chests", "basis": 44, "real_value": 495, "fantasy_value": 400, "real_price": 8000, "fantasy_price": 6500},
+	"rocking_chair": {"name": "Schaukelstuhl", "groups": ["wood", "nails", "fabric"], "category": "chairs", "basis": 66, "real_value": 420, "fantasy_value": 340, "real_price": 5500, "fantasy_price": 4500}
 }
 const GROUP_NAMES := {"wood": "Holz", "nails": "Nägel und Beschläge", "fabric": "Stoff"}
-const CATEGORY_NAMES := {"chairs": "Stühle", "tables": "Tische", "chests": "Truhen"}
+const CATEGORY_NAMES := {"chairs": "Stühle", "tables": "Tische", "chests": "Wohnmöbel"}
 const MARKET := {
 	"chairs": {"buyers": [12, 12, 8], "real": [2500, 6000, 16000], "fantasy": [2000, 5000, 12000], "recipe": "kitchen_chair"},
 	"tables": {"buyers": [8, 8, 4], "real": [3000, 8000, 20000], "fantasy": [2500, 7000, 16000], "recipe": "side_table"},
 	"chests": {"buyers": [6, 6, 4], "real": [4000, 10000, 24000], "fantasy": [3000, 9000, 20000], "recipe": "wooden_chest"}
 }
 const PRICE_CYCLES := {"sawmill": [110, 90, 100], "smith": [90, 100, 110], "tailor": [100, 110, 90]}
+
+static func amount(recipe_id: String, group: String) -> int:
+	# One choice per material group. Quantity affects stock and costs only.
+	return RECIPES[recipe_id].get("amounts", {}).get(group, 1)
 
 static func material(id: String) -> Dictionary:
 	for row in ALL_MATERIAL_ROWS:

@@ -84,12 +84,14 @@ for (const [name, recipe] of Object.entries(recipes)) {
   const result = {name, best: 0, upToMid: 0, maxScoreAboveThreshold: 0}
   for (const set of localSets(recipe.groups)) {
     assert(set.every(item => risks[item[0]][1] === 0))
-    const cost = set.reduce((sum, item) => sum + minCost(item), 0)
+    // Double stock still represents one choice and one quality contribution.
+    // A rocking chair made from local materials cannot earn the mixed bonus.
+    const cost = set.reduce((sum, item) => sum + minCost(item) * (recipe.amounts?.[item[4]] ?? 1), 0)
     const average = Math.round(set.reduce((sum, item) => sum + item[6], 0) / set.length)
-    for (let level = 1; level <= 10; level++) {
+    for (let level = recipe.min_skill ?? 1; level <= 10; level++) {
       variants++
       const quality = average + 2 * (level - 1)
-      const limit = Math.floor(recipe.basis / quality)
+      const limit = Math.max(1, Math.floor(recipe.basis / quality))
       const value = quality * recipe.fantasy_value
       for (let price = 1; price <= high; price++) {
         prices++
@@ -150,7 +152,7 @@ for (const recipe of Object.values(recipes)) {
     uniqueCeiling = Math.max(uniqueCeiling, ...markets[recipe.category].fantasy)
   }
 }
-assert.equal(uniqueSets, 86)
+assert.equal(uniqueSets, 214)
 assert(uniqueCeiling <= threshold)
 assert(materials.every(item => minCost(item) >= item[5] / 2))
 
@@ -182,6 +184,22 @@ const commissions = constant("regular_customers", "BASE_PRICES").fantasy
 const premium = constant("regular_customers", "WOOD_BONUS").fantasy
 const regulars = 3 * commissions.reduce((total, price) => total + price + premium, 0)
 assert.deepEqual([draws, windfall, regulars], [26, 520000, 50400])
+// Grant a special lot on every possible event date. The daily production
+// price never uses the special rate. A lot can only save the price of one
+// physical ingredient, even if a bookshelf needs two. No subsidized ironwood.
+const chancePeriod = constant("chance_rules", "PERIOD")
+const chanceFirst = constant("chance_rules", "FIRST")
+const lotPercent = constant("chance_rules", "PRICE_PERCENT")
+const lots = constant("chance_rules", "LOTS").fantasy
+const lotCount = Math.floor(days / chancePeriod) + Number(days % chancePeriod >= chanceFirst)
+const saving = Math.max(...lots.map(id => {
+  const row = materials.find(item => item[0] === id && item[2] === "fantasy")
+  const price = Math.round(row[5] * lotPercent / 100)
+  assert(price >= row[5] / 2 && id !== "ironwood")
+  return minCost(row) - price
+}))
+const lotSaving = lotCount * saving
+assert.deepEqual([lotCount, saving, lotSaving], [13, 150, 1950])
 // Hilfe für die örtliche Konkurrenz. Erlaube bei jedem Gesuch den höchsten
 // regulären Wochenpreis plus Bonus nach Einkauf in der günstigsten Woche.
 const helpPeriod = constant("rival_rules", "PERIOD")
@@ -203,20 +221,23 @@ assert(woodId === "ironwood" && wood[3] === "sawmill" && !exotic.some(row => row
 assert(!fs.readFileSync("game/scripts/inheritance_rules.gd", "utf8").includes('"' + woodId + '"'))
 assert(marketDays < days && help < daily)
 const bound = (visits, helped) => (days - visits - Number(helped)) * daily + visits * market
-  + gift + windfall + regulars + (helped ? help : 0)
+  + gift + windfall + regulars + lotSaving + (helped ? help : 0)
 const maxima = [false, true].map(helped => Math.max(...Array.from({length: marketDays + 1},
   (_, visits) => bound(visits, helped))))
 const total = Math.max(...maxima)
-assert.deepEqual([variants, prices], [540, 7560000])
+assert.deepEqual([variants, prices], [1251, 19296000])
 assert.deepEqual([topChair, topTwoSales, topTable, threshold], [27450, 22020, 21710, 20050])
-assert.deepEqual([daily, gift, ...maxima], [69210, 1440, 25833490, 25792490])
-const hard = constant("inheritance_rules", "LEVELS").hard.fantasy
-assert(total < hard)
+assert.deepEqual([daily, gift, ...maxima], [69210, 1440, 25835440, 25794440])
+const levels = constant("inheritance_rules", "LEVELS")
+const hard = levels.hard.fantasy
+const impossible = levels.impossible.fantasy
+assert(total < hard && hard < impossible)
 const minimumImports = Math.ceil((hard - total) / topBudget)
-assert.equal(minimumImports, 9)
+const minimumImpossible = Math.ceil((impossible - total) / topBudget)
+assert.deepEqual([minimumImports, minimumImpossible], [9, 339])
 console.log({variants, prices, topChair, topTwoSales, topTable, threshold, daily, gift,
   uniqueSets, uniqueCeiling, stallSlot, order, rent, market, marketDays, windfall, regulars,
-  maxDiscount, premiumWeight, helpCount, helpProfit, help,
+  maxDiscount, premiumWeight, helpCount, helpProfit, help, lotCount, lotSaving, minimumImpossible,
   withoutSawmillDayGM: (maxima[0] + help) / 10000, withAidGM: maxima[1] / 10000,
   everyMarketGM: bound(marketDays, false) / 10000, minimumImports,
   totalPfennig: total, totalGM: total / 10000, shortfallGM: (hard - total) / 10000})

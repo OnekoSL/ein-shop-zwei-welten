@@ -12,6 +12,12 @@
   const retry = byID('retry');
   const fullscreen = byID('fullscreen');
   const back = byID('back');
+  const weekly = byID('weekly');
+  const week = byID('week');
+  const startWeek = byID('week-new');
+  let activeSlot = 0;
+  let onWeek;
+  let weekSeed;
   let unfinished = false;
   let persistent = true;
   let saving = false;
@@ -105,27 +111,73 @@
     };
     try { input.click(); } catch { done('', 'Die Dateiauswahl ist nicht verfügbar.'); }
   }
+
+  // ISO weeks start on Monday. Thursday identifies the ISO year even on
+  // December 31 or January 1. UTC gives every participant the same boundary.
+  function weeklyPlan(date) {
+    const thursday = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
+    thursday.setUTCDate(thursday.getUTCDate() + 4 - (thursday.getUTCDay() || 7));
+    const year = thursday.getUTCFullYear();
+    const number = 1 + Math.floor((thursday - Date.UTC(year, 0, 1)) / 604800000);
+    const goals = [
+      'Stuhlwoche · Verkaufe in beiden Welten ausschließlich Küchenstühle.',
+      'Heimisches Holz · Verwende in beiden Läden nur Rohstoffe aus der jeweiligen Welt.',
+      'Marktbesuch · Besuche am siebten Tag in jeder Welt den Wochenmarkt.',
+      'Meisterstück · Fertige in jeder Welt mindestens ein Möbelstück selbst an.',
+    ];
+    const seed = year * 100 + number;
+    return {year, number, seed, goal: goals[seed % goals.length]};
+  }
+  function setMenu(slot, callback) {
+    activeSlot = slot;
+    onWeek = callback;
+    weekly.hidden = false;
+  }
+  weekly.addEventListener('click', () => {
+    const plan = weeklyPlan(new Date());
+    weekSeed = plan.seed;
+    byID('week-date').textContent = 'KW ' + plan.number + ' · ' + plan.year + ' · Wechsel montags um 0 Uhr UTC';
+    byID('week-goal').textContent = plan.goal;
+    byID('week-key').textContent = 'Startwert ' + plan.seed + ' · ' + document.querySelector('.brand small').textContent;
+    byID('week-help').hidden = Boolean(activeSlot);
+    startWeek.hidden = !activeSlot;
+    startWeek.textContent = 'Auf Platz ' + activeSlot + ' beginnen …';
+    week.showModal();
+  });
+  byID('week-close').addEventListener('click', () => week.close());
+  week.addEventListener('close', () => canvas.focus());
+  startWeek.addEventListener('click', () => {
+    week.close();
+    if (activeSlot) onWeek(weekSeed, activeSlot);
+  });
   window.ShopWeb = Object.freeze({
     setUnfinished(value) { unfinished = Boolean(value); },
-    setPersistent, saved, back: goBack, pickSave,
+    setPersistent, saved, back: goBack, pickSave, setMenu,
   });
 
-  if (document.fullscreenEnabled) {
+  const inFullscreen = () => document.fullscreenElement || document.webkitFullscreenElement;
+  if (document.fullscreenEnabled || document.webkitFullscreenEnabled) {
     fullscreen.hidden = false;
     fullscreen.addEventListener('click', async () => {
       try {
-        if (document.fullscreenElement) await document.exitFullscreen();
-        else await document.documentElement.requestFullscreen();
+        if (inFullscreen()) {
+          await (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+        } else {
+          const element = document.documentElement;
+          await (element.requestFullscreen || element.webkitRequestFullscreen).call(element);
+        }
         canvas.focus();
       } catch {
         if (persistent) showWarning('Vollbild ist in diesem Browserfenster nicht verfügbar.');
       }
     });
-    document.addEventListener('fullscreenchange', () => {
-      const label = document.fullscreenElement ? 'Vollbild verlassen' : 'Vollbild';
+    function updateFullscreen() {
+      const label = inFullscreen() ? 'Vollbild verlassen' : 'Vollbild';
       fullscreen.querySelector('span').textContent = label;
       fullscreen.setAttribute('aria-label', label);
-    });
+    }
+    document.addEventListener('fullscreenchange', updateFullscreen);
+    document.addEventListener('webkitfullscreenchange', updateFullscreen);
   }
 
   function stop(message) {
@@ -145,16 +197,25 @@
     resetTimeout();
     if (total <= 0) return progress.removeAttribute('value');
     progress.value = Math.min(100, Math.floor(current * 100 / total));
-    state.textContent = progress.value === 100 ? 'Die Werkstätten öffnen …' : 'Spiel wird geladen · ' + progress.value + ' %';
+    state.textContent = progress.value === 100 ? '3 / 3 · Die Werkstätten öffnen …' : '2 / 3 · Spiel wird geladen · ' + progress.value + ' %';
   }
   function log(...args) {
     if (/IndexedDB not available|Failed to save IDB file system/i.test(args.join(' '))) setPersistent(false);
   }
   async function start() {
     resetTimeout();
+    state.textContent = '1 / 3 · Spiel und Grafik werden vorbereitet …';
+    // Only the tab holding the lock starts these requests. Let the browser
+    // fetch both payloads while loading the engine and checking storage.
+    for (const asset of Object.keys(config.fileSizes)) {
+      const preload = document.createElement('link');
+      Object.assign(preload, {rel: 'preload', as: 'fetch', href: asset, crossOrigin: 'anonymous'});
+      document.head.append(preload);
+    }
     await new Promise((resolve, reject) => {
       const script = document.createElement('script');
       script.src = config.executable + '.js';
+      script.fetchPriority = 'high';
       script.onload = resolve;
       script.onerror = reject;
       document.head.append(script);
@@ -169,6 +230,7 @@
     } catch { setPersistent(false); }
     const engine = new Engine({
       ...config, canvas, canvasResizePolicy: 0,
+      experimentalVK: navigator.maxTouchPoints > 0,
       // Keep Godot's standard /userfs mount. Scope this game's JSON within it.
       args: ['--', '--save-dir=user://ein-shop-zwei-welten'],
       ...(persistent ? {} : {persistentPaths: []}),
@@ -191,10 +253,12 @@
   async function run() {
     if (!window.isSecureContext) return stop('Öffne das Spiel über HTTPS oder einen lokalen Testserver.');
     if (!navigator.locks) return stop('Dein Browser unterstützt den Schutz vor mehreren offenen Spielständen nicht. Bitte nutze einen aktuellen Browser.');
-    await navigator.locks.request('onekoswork-ein-shop-zwei-welten', {ifAvailable: true}, async lock => {
-      if (!lock) return stop('Das Spiel ist in einem anderen Tab geöffnet. Schließe ihn zuerst, damit beide Tabs nicht denselben Spielstand ändern.');
-      await start();
-    });
+    const acquire = () => navigator.locks.request('onekoswork-ein-shop-zwei-welten', {ifAvailable: true}, lock => lock ? start() : false);
+    // On a rapid reload the old document may still be releasing its lock.
+    if (await acquire() === false) {
+      await new Promise(resolve => setTimeout(resolve, 750));
+      if (await acquire() === false) stop('Das Spiel ist in einem anderen Tab geöffnet. Schließe ihn zuerst, damit beide Tabs nicht denselben Spielstand ändern.');
+    }
   }
   window.addEventListener('unhandledrejection', event => {
     if (!loader.hidden && retry.hidden) failed(event.reason);

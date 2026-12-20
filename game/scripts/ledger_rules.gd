@@ -138,9 +138,11 @@ static func validate(data: Dictionary, source_version: int = GameState.FORMAT_VE
 			return "Die Angebote dieses Tages fehlen im Geschäftsbuch."
 		if (row[PLACE] != "shop" and (row[SALES] or row[EURO_COSTS] or row[SILVER_COSTS])) \
 			or (row[PLACE] != "library" and row[RECIPES]) \
-			or (row[PLACE] in ["shop", "library"] and row[PURCHASES]) \
+			or ((row[PLACE] == "library" or (source_version < 12 and row[PLACE] == "shop")) and row[PURCHASES]) \
 			or (row[RESALE] and row[PLACE] == "library"):
 			return "Die Buchung passt nicht zum besuchten Ort."
+		if row[PLACE] == "shop" and row[PURCHASES] and not ChanceRules.valid_purchase(data.event_seed, row[WORLD], row[DAY], row[PURCHASES]):
+			return "Dieser Restposten gehört nicht zum Besuch."
 		if row[RESALE] and row[PLACE] in ["shop", "weekly"]:
 			if source_version < 10 or not RivalRules.valid_payment(data.event_seed, row[WORLD], row[DAY], row[RESALE]):
 				return "Die Holzlieferung passt nicht zur Bitte der Konkurrenz."

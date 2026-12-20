@@ -97,6 +97,12 @@ try {
         }
         $data = $data -replace '(?m)^compress/mode=\d+', 'compress/mode=1'
         $data = $data -replace '(?m)^compress/lossy_quality=[\d.]+', 'compress/lossy_quality=0.85'
+        # The web canvas uses an 856 px wide shop pane at the design size.
+        # Keep a generous margin for full screen. Portrait atlases retain
+        # their original dimensions so their cells remain pixel aligned.
+        if ($image.Name -match '^(fest-|wochenmarkt-|stadt-|werkstatt\.)') {
+            $data = $data -replace '(?m)^process/size_limit=\d+', 'process/size_limit=1200'
+        }
         Set-Content -LiteralPath $path -Value $data -Encoding utf8NoBOM -NoNewline
     }
     Write-Host "$($images.Count) PNG-Importe in Webkopie angepasst."

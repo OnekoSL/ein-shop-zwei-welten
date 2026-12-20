@@ -33,7 +33,8 @@ static func comparison_cost(prototype: Dictionary, state: GameState, world: Stri
 	var total := 0
 	for material_id in prototype.material_ids:
 		var id := local_equivalent(material_id, world)
-		total += GameCatalog.material(id).base_price if GameCatalog.is_exotic(id) else regular[id]
+		var unit: int = GameCatalog.material(id).base_price if GameCatalog.is_exotic(id) else regular[id]
+		total += unit * GameCatalog.amount(prototype.recipe_id, GameCatalog.material(material_id).group)
 	return total
 
 static func assessment(prototype: Dictionary, price: int, state: GameState, world: String) -> Dictionary:

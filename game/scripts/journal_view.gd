@@ -219,6 +219,8 @@ func _note(body: Control, note: Dictionary, index: int) -> void:
 	text.size_flags_horizontal = SIZE_EXPAND_FILL
 	if note.person_id.is_empty() and note.id != "epilogue":
 		_hand(body, "Deine Oma", 28).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		if note.id == "swallow" and not state.data.journal.pages.has("lantern"):
+			UiHelpers.label(body, "Im Laden kannst du unter „Andenken“ mit Oskar und Yuna die Laterne reparieren.", 17, true)
 		var picture := TextureRect.new()
 		picture.texture = CityMap.texture_for(note.world_id, note.day)
 		picture.texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS

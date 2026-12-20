@@ -266,7 +266,60 @@ func _play(choice: String) -> bool:
 		"money": s.state.data.money, "stories": s.state.data.journal.stories})
 	_endings(s.state, choice)
 	_invalid(s.state)
-	return true
+	return _lamp(s, choice)
+
+
+func _lamp(original: GameSession, choice: String) -> bool:
+	# Continue a separate copy of the real route. The web fixture must stay at day 14.
+	var s := GameSession.new(SaveService.new(directory.path_join("lantern-" + choice)))
+	var old := original.state.data.duplicate(true)
+	old.format_version = 11
+	for local in old.worlds.values():
+		local.erase("festival")
+		local.erase("chance")
+	var loaded := GameState.decode(JSON.parse_string(JSON.stringify(old)))
+	if not _check(loaded.state != null and loaded.state.data.format_version == 12 and loaded.state.data.journal == original.state.data.journal,
+			"Continue 0.13 journal " + choice):
+		return false
+	if not s.saves.save_game(loaded.state).is_empty() or not s.continue_game().is_empty():
+		return false
+	var order := ["fantasy", "real"] if choice == "withdraw" else ["real", "fantasy"]
+	for world in order:
+		var step: String = JournalRules.PARTS[world]
+		var rare: String = JournalRules.SUPPLIES[world][0]
+		var normal: String = JournalRules.SUPPLIES[world][1]
+		if not _enter(s, world):
+			return false
+		var stock: Dictionary = s.state.data.inventory.materials.duplicate()
+		if not _check(not s.lantern_step(step) and not s.lantern_step("lantern") and s.state.data.inventory.materials == stock and _next(s),
+				"Missing parts cost nothing " + step):
+			return false
+		if not _enter(s, world, GameCatalog.material(normal).merchant) or not s.buy_material(normal, 1) or not _next(s):
+			return false
+		while not s.state.data.inventory.materials.has(rare):
+			if s.state.data.worlds[world].day >= 50:
+				return false
+			if WeeklyMarket.is_open(s.state.data.worlds[world].day):
+				if not _enter(s, world, "weekly"):
+					return false
+				for offer in WeeklyMarket.offers(s.state, world):
+					if offer.id == rare and not s.buy_weekly(rare, 1):
+						return false
+			elif not _enter(s, world, "library"):
+				return false
+			if not _next(s):
+				return false
+		if not _enter(s, world) or not s.lantern_step(step) or s.lantern_step(step) or s.lantern_step("lantern"):
+			return false
+		if not _check(not s.state.data.inventory.materials.has(rare) and not s.state.data.inventory.materials.has(normal) and _next(s) and _reload(s) \
+				and s.state.data.journal.pages.has(step), "Just one part and both materials " + step):
+			return false
+	if not _enter(s, order.front()) or not s.lantern_step("lantern") or not _next(s) or not _reload(s):
+		return false
+	var bad := s.state.data.duplicate(true)
+	bad.journal.pages.erase("clockwork")
+	return _check(not JournalRules.validate(bad).is_empty() and JournalRules.pages(s.state).back().id == "lantern" \
+			and _enter(s, order.back()) and not s.lantern_step("lantern"), "Restore once, prerequisites enforced " + choice)
 
 
 func _endings(state: GameState, choice: String) -> void:

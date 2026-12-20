@@ -4,6 +4,7 @@ extends RefCounted
 
 const FAMILIARITY_ENABLED := true
 const MAX_IMPORT_DECAY_PERCENT := 10
+const ROCKING_CHAIR_BONUS := 800
 
 static func is_unique(prototype: Dictionary) -> bool:
 	for id in prototype.get("material_ids", []):
@@ -26,11 +27,17 @@ static func value(prototype: Dictionary, world: String, state: GameState = null)
 	var recipe: Dictionary = GameCatalog.RECIPES[prototype.recipe_id]
 	var amount: float = prototype.quality * recipe[world + "_value"]
 	var base := roundi(amount)
+	var imported := 0
 	for id in prototype.material_ids:
 		var item := GameCatalog.material(id)
 		if item.world != world:
+			imported += 1
 			var tier: int = int(item.quality) / 10
 			amount += tier * 500 if world == "fantasy" else (tier - 1) * 1000
+	# The design bonus belongs to the chair and does not wear off with exposure.
+	if prototype.recipe_id == "rocking_chair" and imported > 0 and imported < prototype.material_ids.size():
+		amount += ROCKING_CHAIR_BONUS
+		base += ROCKING_CHAIR_BONUS
 	# Keep legacy fractional qualities and the original rounding order intact.
 	var initial := roundi(amount)
 	var premium := initial - base
@@ -66,7 +73,7 @@ static func costs(prototype: Dictionary, state: GameState) -> Dictionary:
 		return result # The only copy was built and paid for before display.
 	for id in prototype.material_ids:
 		var item := GameCatalog.material(id)
-		result[GameCatalog.currency(item.world)] += state.data.worlds[item.world].prices[id]
+		result[GameCatalog.currency(item.world)] += state.data.worlds[item.world].prices[id] * GameCatalog.amount(prototype.recipe_id, item.group)
 	return result
 
 static func settle(state: GameState, world: String, demand_override: Dictionary = {}) -> Dictionary:

@@ -15,6 +15,11 @@ const QUANTITY := 5
 const MAX_BONUS := 800
 const MATERIAL := {"real": "oak", "fantasy": "ironwood"}
 const STORES := ["Alltagsmöbel", "Feine Möbel"]
+const MODEL_NAMES := {
+	"real": [["Schulhof", "Gartenlaube", "Landhaus"], ["Rosengarten", "Sonntag", "Morgenrot"]],
+	"fantasy": [["Bergwacht", "Feuerstein", "Erzader"], ["Mondsichel", "Abendstern", "Himmelsbogen"]]
+}
+const LAUNCH := {"": 8, "share": 6, "guard": 14}
 const PEOPLE := {
 	"real": [
 		{
@@ -96,7 +101,7 @@ static func relationship(value: int) -> String:
 	return ["Verärgert", "Kühl", "Neutral", "Freundlich", "Herzlich"][clampi(value + 2, 0, 4)]
 
 
-static func _change(book: Dictionary, index: int, delta: int) -> void:
+static func change_relation(book: Dictionary, index: int, delta: int) -> void:
 	book.relations[index] = clampi(book.relations[index] + delta, -2, 2)
 
 
@@ -108,7 +113,7 @@ static func talk(state: GameState, world: String, index: int) -> bool:
 	if not WeeklyMarket.is_open(local.day) or book.talked[index] == local.day:
 		return false
 	book.talked[index] = local.day
-	_change(book, index, 1)
+	change_relation(book, index, 1)
 	return true
 
 
@@ -143,8 +148,7 @@ static func promotion(state: GameState, world: String) -> Dictionary:
 	var sale := _bestseller(state, world, day)
 	if sale.is_empty():
 		return {}
-	@warning_ignore("integer_division")
-	var index := ((day - FIRST_SALE) / PERIOD) % 2
+	var index := observer(day)
 	sale.index = index
 	sale.name = PEOPLE[world][index].name
 	sale.percent = clampi(BASE_DISCOUNT - int(local.rivals.relations[index]), 1, MAX_DISCOUNT)
@@ -153,7 +157,67 @@ static func promotion(state: GameState, world: String) -> Dictionary:
 	return sale
 
 
+static func observer(start: int) -> int:
+	@warning_ignore("integer_division")
+	return ((start - FIRST_SALE) / PERIOD) % 2
+
+
+static func launch_day(model: Dictionary) -> int:
+	return int(model.start) + int(LAUNCH[model.choice])
+
+
+static func model_name(world: String, model: Dictionary) -> String:
+	var category: String = GameCatalog.RECIPES[model.recipe_id].category
+	var line: String = MODEL_NAMES[world][observer(model.start)][["chairs", "tables", "chests"].find(category)]
+	return line + (" Duo" if model.choice == "share" else "")
+
+
+## Each workshop keeps its most recent design until the next is ready.
+## A design replaces one piece within its category and price segment.
+static func develop(state: GameState, world: String) -> void:
+	var local: Dictionary = state.data.worlds[world]
+	var plans: Dictionary = local.chance
+	var sale := promotion(state, world)
+	if not sale.is_empty():
+		plans.study = {"start": sale.start, "recipe_id": sale.recipe_id, "choice": ""}
+	if not plans.study.is_empty() and local.day + 1 >= launch_day(plans.study):
+		plans.models[observer(plans.study.start)] = plans.study
+		plans.study = {}
+
+
+static func development(state: GameState, world: String, index: int) -> String:
+	var plans: Dictionary = state.data.worlds[world].chance
+	var model: Dictionary = plans.study
+	if not model.is_empty() and observer(model.start) == index:
+		return "In Arbeit · %s „%s“ ab Tag %d" % [GameCatalog.name_for(model.recipe_id), model_name(world, model), launch_day(model)]
+	model = plans.models[index]
+	if model.is_empty():
+		return ""
+	return "Seit Tag %d · %s" % [launch_day(model), "Gemeinsamer Entwurf" if model.choice == "share" else "Nach deinem Verkaufserfolg"]
+
+
+static func preview(state: GameState, world: String, index: int) -> Dictionary:
+	var plans: Dictionary = state.data.worlds[world].chance
+	var model: Dictionary = plans.study
+	if model.is_empty() or observer(model.start) != index:
+		model = plans.models[index]
+	if model.is_empty():
+		return {}
+	var materials: Array[String] = []
+	var quality := 10 if index == 0 else 30
+	for row in GameCatalog.MATERIAL_ROWS:
+		if row[2] == world and row[4] in GameCatalog.RECIPES[model.recipe_id].groups and row[6] == quality:
+			materials.append(row[0])
+	return {"recipe_id": model.recipe_id, "material_ids": materials}
+
+
 static func adjust(state: GameState, world: String, category: String, offers: Array) -> void:
+	var plans: Dictionary = state.data.worlds[world].chance
+	for index in 2:
+		var model: Dictionary = plans.models[index]
+		if not model.is_empty() and GameCatalog.RECIPES[model.recipe_id].category == category:
+			offers[index].recipe_id = model.recipe_id
+			offers[index].model_name = model_name(world, model)
 	# MarketRules constructs a fresh pair of offers for every call. Always
 	# derive the discount from today's base price, never from a saved discount.
 	var sale := promotion(state, world)
@@ -221,7 +285,7 @@ static func answer(state: GameState, world: String, choice: String) -> bool:
 		state.data.money[currency] += payment
 	var book: Dictionary = state.data.worlds[world].rivals
 	book.choice = choice
-	_change(book, request.index, {"fair": 2, "premium": -1, "decline": -2}[choice])
+	change_relation(book, request.index, {"fair": 2, "premium": -1, "decline": -2}[choice])
 	return true
 
 

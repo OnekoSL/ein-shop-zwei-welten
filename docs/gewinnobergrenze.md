@@ -1,14 +1,14 @@
 # Wie weit reichen rein lokale Waren in der Fantasywelt?
 
-**Stand 0.13.0 vom 20. Dezember 2026.** Vor Tag 366 kann die Fantasykasse mit heimischen Rohstoffen höchstens **2.583,349 Goldmark (GM)** enthalten. Heimisch heißt hier, dass die im Fantasyladen verkauften Möbel nur Materialien aus der Fantasywelt enthalten. Dazu gehören auch Drachenholz, Mithrilbeschläge, Phönixseide und Sternenkristall. Die Rechnung berücksichtigt den Wochenmarkt, alle drei Standplätze, verhandelte Aufträge, Stammgäste, saisonale Ereignisse sowie Rabatte und Hilfsgesuche der Konkurrenz. Omas Werkstattbuch bringt weder eine neue Einnahmequelle noch zusätzliche Käufer. Wer ein Stück zurücknimmt, gibt den Auslagenplatz vor der Abrechnung frei. Die Obergrenze gilt daher weiterhin.
+**Stand 0.14.0 vom 20. Dezember 2026.** Vor Tag 366 kann die Fantasykasse mit heimischen Rohstoffen höchstens **2.583,544 Goldmark (GM)** enthalten. Heimisch heißt hier, dass die im Fantasyladen verkauften Möbel nur Materialien aus der Fantasywelt enthalten. Dazu gehören auch Drachenholz, Mithrilbeschläge, Phönixseide und Sternenkristall. Die Rechnung berücksichtigt den Wochenmarkt, alle drei Standplätze, verhandelte Aufträge, Stammgäste, saisonale Ereignisse sowie Rabatte, Hilfsgesuche und Restposten. Omas Werkstattbuch bringt weder eine neue Einnahmequelle noch zusätzliche Käufer. Wer ein Stück zurücknimmt, gibt den Auslagenplatz vor der Abrechnung frei. Die Wettbewerbspreise der Stadtfeste bestehen aus Plänen und Pokalen. Die Rechnung gewährt ohnehin alle Rezepte kostenlos.
 
 Die Obergrenze ist bewusst großzügig. Die Rechnung schenkt dem Spieler sämtliche Rezepte und Lernstufen, die niedrigsten Einkaufspreise und 365 Tage für Laden oder Markt. Nur bei Hilfe für die Konkurrenz wird ein einziger Einkaufstag abgezogen.
 
-Für die Forderung von **2.600 Goldmark** fehlen damit selbst im günstigsten Fall 16,651 Goldmark. Im Fantasyladen müssen Waren mit mindestens einem Bestandteil aus unserer Welt tatsächlich verkauft werden. Ein fremdes Schaufensterstück allein reicht nicht. Ein Stück kostet höchstens 200 Silbergroschen, wenn noch jemand kaufen soll. Die Lücke entspricht damit mindestens neun verkauften Stücken mit fremdem Material. Ein einzelner dauerhaft ausgestellter Prototyp kann viele Verkäufe erzeugen.
+Für **Schwer** mit 2.600 Goldmark fehlen selbst im günstigsten Fall 16,456 GM. Auf **Unmöglich** fehlen zur Forderung von 3.260 GM mindestens 676,456 GM. Im Fantasyladen müssen Möbel mit mindestens einem Bestandteil aus unserer Welt tatsächlich verkauft werden. Ein fremdes Schaufensterstück allein reicht nicht. Mehr als 200 Silbergroschen (2 GM) bezahlt kein Käufer. Die Lücken erfordern damit mindestens **neun** verkaufte Stücke mit fremdem Material auf Schwer und **339** auf Unmöglich. Ein einzelner dauerhaft ausgestellter Prototyp kann viele Verkäufe erzeugen.
 
-## Ergebnis der Prüfung von 0.13.0
+## Ergebnis der Prüfung von 0.14.0
 
-Am 20. Dezember 2026 liefen die 82 bisherigen Kampagnen und 30 zusätzliche Partien zu Omas Werkstattbuch durch. Für alle 82 bisherigen Partien stimmen die aufgezeichneten Ergebnisse mit den Berichten von 0.12.0 überein. Alle 111 auf beide Zahlungen ausgelegten Partien erreichten das gute Ende. Die rein heimische Kontrollpartie auf Schwer endete wie erwartet mit einem Teilerfolg.
+Am 20. Dezember 2026 liefen die bisherigen 112 Kampagnen, acht zusätzliche Partien auf Unmöglich und vier mit allen [Handwerksfesten](handwerksfeste.md) durch. Die aufgezeichneten Ergebnisse der bisherigen Partien stimmen mit 0.13.0 überein. 120 Partien erreichten das gute Ende. Die rein heimische Kontrollpartie auf Schwer endete mit einem Teilerfolg. Drei Vergleichspartien auf Unmöglich verfehlten beide Forderungen.
 
 | Testreihe | Partien | Tageszüge | Bestandene Prüfungen |
 | --- | ---: | ---: | ---: |
@@ -16,11 +16,13 @@ Am 20. Dezember 2026 liefen die 82 bisherigen Kampagnen und 30 zusätzliche Part
 | Standpreise und Zufallsstarts | 60 | 43.800 | 1.152 |
 | Entscheidungen zur Konkurrenz | 12 | 8.760 | 228 |
 | Oskar und Yuna | 30 | 21.900 | 600 |
-| **Gesamt** | **112** | **81.760** | **2.161** |
+| Unmöglich | 8 | 5.840 | 150 |
+| Alle acht Feste und fünf Begegnungsarten | 4 | 2.920 | 76 |
+| **Gesamt** | **124** | **90.520** | **2.387** |
 
 ## Zehn Referenzpartien
 
-[qa_balance.gd](../tools/qa_balance.gd) spielt die drei Schwierigkeitsstufen jeweils ohne Markt, mit Markt sowie mit Markt und allen persönlichen Aufträgen. Die zehnte Partie prüft auf Schwer, wie weit heimische Rohstoffe mit drei belegten Standplätzen reichen. Jede Partie beginnt mit Omas Erbe und leeren Kassen. Sie umfasst je 365 reguläre Tage in beiden Welten und beide Gläubigerabrechnungen. Der Zufallsstartwert 1010 macht die Läufe vergleichbar.
+[qa_balance.gd](../tools/qa_balance.gd) spielt die drei bisherigen Schwierigkeitsstufen Leicht, Normal und Schwer jeweils ohne Markt, mit Markt sowie mit Markt und allen persönlichen Aufträgen. Die zehnte Partie prüft auf Schwer, wie weit heimische Rohstoffe mit drei belegten Standplätzen reichen. Jede Partie beginnt mit Omas Erbe und leeren Kassen. Sie umfasst je 365 reguläre Tage in beiden Welten und beide Gläubigerabrechnungen. Der Zufallsstartwert 1010 macht die Läufe vergleichbar.
 
 | Stufe | Rohstoffe | Zusätzliche Aktivitäten | Beide Summen erstmals vorhanden | Euro vor Zahlung | GM vor Zahlung | Ende |
 | --- | --- | --- | ---: | ---: | ---: | --- |
@@ -156,6 +158,56 @@ Nach der Antwort speichert der Test und lädt den Stand wieder. Beim nächsten L
 
 Die Stückzahlen gelten nur für die zwei neuen Angebote an Tag 22. Vorführen schafft Vertrauen, Ausweichen wahrt das Geheimnis. Ohne Rücknahme stimmen Absatz, Zeitpunkt der ersten Deckung und beide Kassenstände mit der unbeantworteten Kontrolle überein. Die Rücknahme verschiebt die Bilanz ausschließlich über die entfallenden Verkäufe und Produktionskosten. Auf Schwer bringt der Verkauf der drei Stühle beispielsweise 240 € Umsatz und kostet 15 € für Kiefer sowie 30 S für magische Nägel. Wer den Stuhl zurücknimmt, hat danach 225 € weniger und 0,30 GM mehr. Die kleinste Reserve in diesen zehn schweren Partien beträgt **111,2760 GM**.
 
+## Was kostet die Teilnahme an allen acht Festen?
+
+Vier Partien mit Startwert 1010 besuchen jedes Fest, jeweils ohne Mietstand. Die Läden bleiben an den Festtagen geschlossen. Für die Jury werden in jeder Welt vier Stücke aus örtlichen Rohstoffen gebaut. Im Frühling tritt ein Küchenstuhl an, im Sommer ein Schreibtisch, im Herbst ein Bücherregal und im Winter ein Himmelbett. Alle acht Preise gehen an die eigene Tischlerei. In unserer Welt gibt es im Frühling den Schreibtischplan. In der Fantasywelt folgt darauf das Bücherregal. Auch die Baupläne für den Winter sind rechtzeitig bekannt.
+
+Der Test erledigt den Holz- und Nägeleinkauf an den Tagen 25 und 26 und besorgt den Stoff an Tag 299. Der Bau am Tag vor dem Wettbewerb erlaubt Verkäufe im Laden. Auf Leicht kommen je Welt vier Tage zum Lernen hinzu. Bei freiwilligen Begegnungen teilt die Werkstatt ihren Entwurf, überlässt den Restposten den Lehrlingen, verschickt Hochzeitsgrüße, beschreibt die Probe und sichert die Seile vor dem Unwetter.
+
+| Schwierigkeit | Handel im Laden | Beide Summen erstmals vorhanden | Euro vor Zahlung | GM vor Zahlung | Ende |
+| --- | --- | ---: | ---: | ---: | --- |
+| Leicht | heimisch | Tag 318 | 24.120,55 | 138,9276 | Gut |
+| Normal | heimisch | Tag 280 | 105.916,70 | 810,0322 | Gut |
+| Schwer | gemischt | Tag 358 | 222.720,17 | 2.660,0520 | Gut |
+| Unmöglich | gemischt | nie | 286.947,36 | 3.207,1500 | Beide Zahlungen verfehlt |
+
+Auf Schwer genügte der Puffer trotz der zusätzlichen Wege. Auf Unmöglich fehlten 4.052,64 € und 52,85 GM. Dieser Vergleich prüft eine konkrete Kombination aus Teilnahme, Vorbereitung und Verkäufen. Eine andere Strategie kann anders abschneiden.
+
+## Wie knapp ist Unmöglich?
+
+Die Gläubiger verlangen **291.000 € und 3.260 GM**. Frist, leere Kassen und Erbstücke sind dieselben wie auf den anderen Stufen. Die erfolgreiche Strategie nutzt zwei Bücherregale und öffnet ab Tag 19 täglich. Sie kommt ohne Marktbesuche, Festpreise, Restposten oder persönliche Aufträge aus. Am Ende stehen 359 Öffnungen in unserer Welt und 356 in der Fantasywelt.
+
+### Ablauf zum Nachspielen
+
+1. Wie auf Schwer an den ersten fünf Tagen in beiden Welten die Küchenstühle für 20 € und 15 S verkaufen. Danach sind 296 € und 120 S verfügbar.
+2. In unserer Welt an den Tagen 6 bis 8 die Vorräte kaufen. Benötigt werden 6 × Kiefer, 1 × Eiche, 2 × Buche, 2 × Eisennägel, 2 × Stahlnägel, 2 × Edelstahlnägel und 2 × Leinen. Von Tag 9 bis 11 den Laden öffnen.
+3. In der Fantasywelt an Tag 6 das Truhenrezept kaufen. An Tag 7 den Stuhl durch eine Buchentruhe mit Edelstahlnägeln zu 135 S ersetzen. An Tag 8 einen Posten Runennägel kaufen. An Tag 9 Analyse lernen, an Tag 10 die Rezepte für Bücherregal, Polsterstuhl und Beistelltisch erwerben. Von Tag 10 bis 14 täglich Tischlern lernen.
+4. In unserer Welt an Tag 12 Tischlerstufe 7 erreichen. Zuerst hier an Tag 13 und dann in der Fantasywelt an Tag 15 das bisherige Angebot durch das jeweilige Bücherregal ersetzen. Beide Regale brauchen je zwei Posten Kiefer. Ihre Qualität von 32 erlaubt gerade noch zwei Nachbauten pro Öffnung.
+5. In unserer Welt an Tag 14 Tischlerstufe 8 lernen, an Tag 15 den Beistelltisch ausstellen, an Tag 16 Stufe 9 erreichen. Jetzt die beiden Polsterstühle bauen, zuerst in unserer Welt an Tag 17, danach in der Fantasywelt an Tag 16.
+6. In der Fantasywelt an Tag 17 Stufe 10 lernen und am Folgetag den letzten Tisch ausstellen. Auch in unserer Welt an Tag 18 öffnen. Danach die Läden abwechselnd öffnen, jeweils einen pro Runde. Mit unserer Welt beginnen und weiterspielen, bis beide Kalender Tag 366 erreichen.
+
+| Stufe beim Bau | Unsere Welt | Preis | Fantasywelt | Preis |
+| ---: | --- | ---: | --- | ---: |
+| 7 | Bücherregal, Kiefer und Runennägel | 180 € | Bücherregal, Kiefer und Edelstahlnägel | 149 S |
+| 8 | Beistelltisch, Buche und Stahlnägel | 168 € | – | – |
+| 9 | Polsterstuhl, Kiefer, Eisennägel und Leinen | 118 € | Polsterstuhl, Kiefer, Eisennägel und Leinen | 120 S |
+| 10 | – | – | Beistelltisch, Eiche und Stahlnägel | 160 S |
+
+### Sechs Zufallsstarts und zwei Gegenproben
+
+| Spielplan | Zufallsstart | Beide Summen erstmals vorhanden | Euro vor Zahlung | GM vor Zahlung |
+| --- | ---: | ---: | ---: | ---: |
+| Bücherregale | 1010 | Tag 364 | 292.988,86 | 3.272,4340 |
+| Bücherregale | 101 | Tag 364 | 293.030,90 | 3.271,8900 |
+| Bücherregale | 202 | Tag 364 | 293.370,90 | 3.274,4680 |
+| Bücherregale | 303 | Tag 364 | 292.599,34 | 3.269,9600 |
+| Bücherregale | 404 | Tag 364 | 292.543,20 | 3.275,9020 |
+| Bücherregale | 505 | Tag 364 | 293.115,98 | 3.269,9240 |
+| Bücherregale, drei zusätzliche Schließtage je Welt | 1010 | nie | 290.481,46 | 3.244,2820 |
+| Truhen und Preise wie auf Schwer, täglich geöffnet | 1010 | nie | 265.016,57 | 3.167,9600 |
+
+In den sechs erfolgreichen Partien lagen beide Beträge erst am vorletzten regulären Tag vor. Die Reserven nach Zahlung betrugen 1.543,20 bis 2.370,90 € und 9,9240 bis 15,9020 GM. Bei demselben Zufallsstart 1010 genügten drei Bibliotheksbesuche an den Tagen 360 bis 362 in jeder Welt, um beide Forderungen zu verfehlen. Auch der bisherige Plan für Schwer reichte bei täglicher Öffnung nach dem Aufbau nicht aus. Das belegt, wie knapp der getestete Weg ist. Andere Sortimente können andere Ergebnisse erzielen.
+
 ## Prüfungen wiederholen
 
 Die Befehle laufen vom Projektstamm aus. Die Rechnung benötigt Node.js ohne Zusatzpakete. Für die Spieltests muss das Godot-Projekt bereits importiert sein.
@@ -164,7 +216,7 @@ Die Befehle laufen vom Projektstamm aus. Die Rechnung benötigt Node.js ohne Zus
 node .\tools\qa_fantasy_bound.cjs
 $godot = (Resolve-Path .\.tools\godot-4.7.2\Godot_v4.7.2-stable_win64_console.exe).Path
 $test = (Resolve-Path .\tools\qa_balance.gd).Path
-$ausgabe = Join-Path (Get-Location) 'build\qa\balance-0.13.0'
+$ausgabe = Join-Path (Get-Location) 'build\qa\balance-0.14.0'
 # Zehn Referenzpartien
 & $godot --headless --path game --script $test -- $ausgabe
 # 60 zusätzliche Partien mit zwei Standpreisen und fünf Zufallsstarts
@@ -173,19 +225,23 @@ $ausgabe = Join-Path (Get-Location) 'build\qa\balance-0.13.0'
 & $godot --headless --path game --script $test -- $ausgabe --rivals
 # 27 Antwortkombinationen und drei Kontrollen ohne Antwort
 & $godot --headless --path game --script $test -- $ausgabe --stories
+# Sechs erfolgreiche Partien auf Unmöglich und zwei Gegenproben
+& $godot --headless --path game --script $test -- $ausgabe --impossible
+# Alle acht Feste auf jedem der vier Schwierigkeitsgrade
+& $godot --headless --path game --script $test -- $ausgabe --festivals
 
 # Früherer Handelsplan auf Schwer mit den aktuell geladenen Spielregeln
 & $godot --headless --path game --script $test -- $ausgabe --legacy
 & $godot --headless --path game --script $test -- $ausgabe --legacy-sensitivity
 ```
 
-Der Spieltest nutzt reguläre Spielaktionen. Er prüft beide Kassen nach jedem Tag und gleicht vor der Abrechnung das Geschäftsbuch ab. Gewöhnliche Tage bleiben im Arbeitsspeicher. An ausgewählten Markttagen, bei der ersten Lieferung, an beiden Tagen der Begegnungen, am letzten Spieltag und bei beiden Abrechnungen speichert er über den regulären Speicherdienst in einem eigenen Testverzeichnis. Jeder Aufruf legt ein eigenes Verzeichnis mit `report.json` an. Bei den beiden Sensitivitätsproben enthält der Abschnitt `sensitivity` zusätzlich die Erfolgszahlen und Spannen in Cent und Pfennig. Die historischen Vergleichsläufe sind in der obigen Summe von 112 Partien nicht enthalten. Sie prüfen dieselben Spielaktionen. Dort darf auch der frühere Handelsplan auf Schwer die Forderung verfehlen. Die Option `--legacy` ändert nur den Plan. Die Werte für den früheren Plan unter 0.11.0 stammen aus dem damaligen Testbericht. Der neue Plan wurde zusätzlich in einer Kopie von 0.11.0 geprüft.
+Der Spieltest nutzt reguläre Spielaktionen. Er prüft beide Kassen nach jedem Tag und gleicht vor der Abrechnung das Geschäftsbuch ab. Gewöhnliche Tage bleiben im Arbeitsspeicher. An ausgewählten Markttagen, bei der ersten Lieferung, an beiden Tagen der Begegnungen, am letzten Spieltag und bei beiden Abrechnungen speichert er über den regulären Speicherdienst in einem eigenen Testverzeichnis. Jeder Aufruf legt ein eigenes Verzeichnis mit `report.json` an. Bei den beiden Sensitivitätsproben enthält der Abschnitt `sensitivity` zusätzlich die Erfolgszahlen und Spannen in Cent und Pfennig. Die historischen Vergleichsläufe sind in der obigen Summe von 124 Partien nicht enthalten. Sie prüfen dieselben Spielaktionen. Dort darf auch der frühere Handelsplan auf Schwer die Forderung verfehlen. Die Option `--legacy` ändert nur den Plan. Die Werte für den früheren Plan unter 0.11.0 stammen aus dem damaligen Testbericht. Der neue Plan wurde zusätzlich in einer Kopie von 0.11.0 geprüft.
 
-Das Skript [qa_fantasy_bound.cjs](../tools/qa_fantasy_bound.cjs) liest Waren, Rezepte, Preiszyklen, lokale Risikowerte, Kundengruppen, Marktgrenzen, Konkurrenzrabatte, Hilfsgesuche, saisonale Ereignisse und Schuldenwerte aus den Godot-Skripten. Es bildet die Rechenregeln aus `trade_rules.gd` und `market_rules.gd` nach. Die Beschränkung auf einen Ortsbesuch, die Anzahl der Plätze, die einmalige Auftragsannahme und die Trennung von Einzelstücken und Dauerangeboten sind Voraussetzungen der Herleitung. Änderungen an diesen Regeln oder neue Einnahmequellen erfordern eine erneute Prüfung.
+Das Skript [qa_fantasy_bound.cjs](../tools/qa_fantasy_bound.cjs) liest Waren, Rezepte, Preiszyklen, lokale Risikowerte, Kundengruppen, Marktgrenzen, Konkurrenzrabatte, Hilfsgesuche, Sonderpreise für Restposten, saisonale Ereignisse und Schuldenwerte aus den Godot-Skripten. Es bildet die Rechenregeln aus `trade_rules.gd` und `market_rules.gd` nach. Die Beschränkung auf einen Ortsbesuch, die Anzahl der Plätze, die einmalige Auftragsannahme und die Trennung von Einzelstücken und Dauerangeboten sind Voraussetzungen der Herleitung. Änderungen an diesen Regeln oder neue Einnahmequellen erfordern eine erneute Prüfung.
 
 ## Reguläre Waren und Preisstufen
 
-Für Küchenstuhl, Beistelltisch und Holztruhe gibt es je neun lokale Materialkombinationen. Beim Polsterstuhl sind es 27. Mit zehn Tischlerstufen entstehen 540 Fälle. Pro Fall prüft das Skript den Stückpreis in jedem Pfennigschritt von 1 bis zum größten Kundenbudget. Höhere Preise haben keine Käufer. Das ergibt **7.560.000 Prüfungen**. Ausgaben und Beiträge stehen im Test in Pfennig.
+Küchenstuhl, Beistelltisch, Holztruhe, Bücherregal und Schreibtisch erlauben je neun heimische Materialkombinationen. Mit Stoff kommen bei Polsterstuhl, Himmelbett und Schaukelstuhl jeweils 27 Kombinationen dazu. Das sind 126 reguläre Kombinationen. Bei zehn Tischlerstufen und dem Schreibtisch erst ab Stufe 2 entstehen 1.251 Fälle. Pro Fall prüft das Skript jeden Stückpreis in Pfennigschritten von 1 bis zum größten Kundenbudget. Höhere Preise haben keine Käufer. Das ergibt **19.296.000 Prüfungen**.
 
 | Produkt | Obergrenze je Platz und Tag | Bei Preisen bis zum mittleren Kundenbudget |
 | --- | ---: | ---: |
@@ -193,12 +249,18 @@ Für Küchenstuhl, Beistelltisch und Holztruhe gibt es je neun lokale Materialko
 | Beistelltisch | 217,10 S | 188,40 S |
 | Holztruhe | 192,66 S | 192,66 S |
 | Polsterstuhl | 274,50 S | 200,50 S |
+| Bücherregal | 194,73 S | 194,73 S |
+| Schreibtisch | 196,40 S | 188,40 S |
+| Himmelbett | 197,37 S | 197,37 S |
+| Schaukelstuhl | 220,20 S | 195,25 S |
 
-Jeder Beitrag zählt den Umsatz abzüglich der geringstmöglichen Materialkosten je verkauftem Stück. Bei zusätzlicher Produktion stehen die Kosten am Verkaufstag an. Beim Verkauf des letzten Prototyps sind sie schon beim ursprünglichen Materialkauf angefallen. Für die Obergrenze werden sie in beiden Fällen genau einmal erfasst. Unverkaufte Exemplare kosten in der Rechnung nichts. Bereits bezahlte Rohstoffe zum halben Basispreis zurückzugeben kann bei Einkaufspreisen ab 90 % keinen Gewinn bringen. Vorfinanzierung, Teilverkäufe, Aufschläge, Dumping, Reihenfolge und negative Ereignisse können die Schranke nur senken. Ein Neugierbonus ist für rein lokale Produkte ausgeschlossen. Die Gewöhnung senkt nur den Wert bestimmter Importe. Sie ändert den Wert heimischer Ware nicht.
+Beim Bücherregal zählen zwei Posten Holz zu den Kosten, beim Himmelbett zwei Posten Stoff. Für die Qualität zählt jede gewählte Materialgruppe gleich viel. Beim Schaukelstuhl gibt es den zusätzlichen Wert von 8 € bzw. 8 S nur für Material aus beiden Welten. Er entfällt daher bei allen rein heimischen Angeboten.
+
+Jeder Beitrag zählt den Umsatz abzüglich der geringstmöglichen Materialkosten je verkauftem Stück. Bei zusätzlicher Produktion stehen die Kosten am Verkaufstag an. Beim Verkauf des letzten Prototyps sind sie schon beim ursprünglichen Materialkauf angefallen. Für die Obergrenze werden sie in beiden Fällen genau einmal erfasst. Unverkaufte Exemplare kosten in der Rechnung nichts. Bereits bezahlte Rohstoffe zum halben Basispreis zurückzugeben kann bei Einkaufspreisen ab 75 % keinen Gewinn bringen. Vorfinanzierung, Teilverkäufe, Aufschläge, Dumping, Reihenfolge und negative Ereignisse können die Schranke nur senken. Ein Neugierbonus ist für rein lokale Produkte ausgeschlossen. Die Gewöhnung senkt nur den Wert bestimmter Importe. Sie ändert den Wert heimischer Ware nicht.
 
 ## Einzelstücke im Laden
 
-Mit den vier zusätzlichen heimischen Marktmaterialien kommen **86 weitere Materialkombinationen** hinzu. Mindestens eine Zutat ist exotisch. Jeder daraus gebaute Gegenstand belegt einen Auslagenplatz, hat eigene Sammlernachfrage und kann genau einmal verkauft werden. Er lockt keine zusätzlichen Käufer zu regulären Angeboten.
+Mit den vier zusätzlichen heimischen Marktmaterialien kommen **214 weitere Materialkombinationen** hinzu. Mindestens eine Zutat ist exotisch. Jeder daraus gebaute Gegenstand belegt einen Auslagenplatz, hat eigene Sammlernachfrage und kann genau einmal verkauft werden. Er lockt keine zusätzlichen Käufer zu regulären Angeboten.
 
 Selbst bei maximaler Qualität, Wertbonus und geschenkten Zutaten erhält der Spieler höchstens das größte Kundenbudget von **200 Silbergroschen (S)**. Jede dieser Kombinationen bleibt deshalb unter der nachfolgend verwendeten Schwelle von 200,50 S pro Platz. Für diese Einzelstücke genügt die Prüfung des Budgets für jede Kategorie.
 
@@ -208,9 +270,9 @@ Die Rechnung erlaubt beliebige Kopien, Qualitäten, Preise und auch preiswerte L
 
 - Ein Stuhlplatz verkauft zwei oder drei Stücke. Bei zwei Stücken sind es höchstens 220,20 S. Die Attraktivität dieser Angebote liegt unter 2,22.
 - Ein Tischplatz verkauft zwei Stücke. Seine Attraktivität liegt unter 1,55.
-- Eine Truhe bleibt immer unter der Schwelle.
+- Holztruhe, Bücherregal, Schreibtisch und Himmelbett bleiben immer unter der Schwelle.
 
-Küchenstühle und Polsterstühle teilen acht vermögende Interessenten. Das stärkste eigene Angebot bestimmt den Ladenanteil, danach teilen sich die eigenen Angebote diese Käufer. Bei einer stärksten Attraktivität bis 2,22 bekommt der Laden höchstens vier der acht Käufer. Zwei Plätze über der Schwelle können also nur je zwei Stück verkaufen.
+Küchenstühle, Polsterstühle und Schaukelstühle teilen acht vermögende Interessenten. Das stärkste eigene Angebot bestimmt den Ladenanteil, danach teilen sich die eigenen Angebote diese Käufer. Bei einer stärksten Attraktivität bis 2,22 bekommt der Laden höchstens vier der acht Käufer. Zwei Plätze über der Schwelle können also nur je zwei Stück verkaufen.
 
 Ein noch attraktiverer dritter Stuhl kann den Ladenanteil erhöhen, bindet aber selbst Käufer. Bei fünf oder sechs Käufern entfallen mindestens ein bzw. zwei auf diesen Platz. Ab sieben Käufern muss seine Attraktivität über 6,75 liegen. Damit erhält er bei sieben oder acht Käufern mindestens vier davon, denn `7 × 6,75 / (6,75 + 2 × 2,22) > 4`. Für die beiden anderen Plätze bleiben immer höchstens vier. Das gilt auch, wenn der stärkste Platz seine Käufer mangels Finanzierung oder wegen seines Tageslimits nicht bedienen kann. Sie wechseln dann nicht zu anderen Angeboten.
 
@@ -225,17 +287,22 @@ Zwei starke Stuhlplätze erreichen zusammen höchstens `2 × 220,20 = 440,40 S`.
 | Gutschrift für den geerbten Fantasy-Stuhl und die losen Rohstoffe, zweimal Fichte und Eisennägel zu je 90 % des Basispreises | 14,40 S |
 | Drei Stammgäste mit je drei erfüllten Holzwünschen, 3 × (36 + 54 + 78) | 504,00 S |
 | 26 Stadtereignisse, jedes mit einem zusätzlichen Käufer zum höchsten Budget | 5.200,00 S |
-| Höchstmöglicher lokaler Beitrag bei leerer Startkasse | **258.334,90 S = 2.583,349 GM** |
+| Bis zu 13 Restposten mit höchstens 1,50 S Ersparnis | 19,50 S |
+| Höchstmöglicher lokaler Beitrag bei leerer Startkasse | **258.354,40 S = 2.583,544 GM** |
 
 Die Gutschrift gleicht die rechnerischen Materialkosten der kostenlosen Erbstücke aus. Es gibt keine zusätzliche Auszahlung im Spiel.
 
-Für die Stammgäste rechnet der Test mit dem höchsten Preis je Kapitel und schenkt sämtliche Materialien. Ein abgeschlossenes Kapitel zahlt kein zweites Mal. Jedes Stadtereignis verändert erst nach der normalen Verteilung die Nachfrage auf höchstens einem passenden Platz um eine Person. Ein Angebot ohne Interessenten bleibt unverkäuflich. Pro 14 örtlichen Tagen findet ein Ereignis zwischen dem sechsten und zwölften Tag statt. Damit gibt es in 365 Tagen genau 26 Chancen. Die Obergrenze behandelt auch negative Ereignisse, geschlossene Tage und bereits erreichte Produktionslimits wie einen zusätzlichen Verkauf zu 200 S ohne Kosten. Die jahreszeitlichen Aufschläge erhöhen einzelne Einkaufspreise, die Untergrenze von 90 % bleibt erhalten.
+Für die Stammgäste rechnet der Test mit dem höchsten Preis je Kapitel und schenkt sämtliche Materialien. Ein abgeschlossenes Kapitel zahlt kein zweites Mal. Jedes Stadtereignis verändert erst nach der normalen Verteilung die Nachfrage auf höchstens einem passenden Platz um eine Person. Ein Angebot ohne Interessenten bleibt unverkäuflich. Pro 14 örtlichen Tagen findet ein Ereignis zwischen dem sechsten und zwölften Tag statt. Damit gibt es in 365 Tagen genau 26 Chancen. Die Obergrenze behandelt auch negative Ereignisse, geschlossene Tage und bereits erreichte Produktionslimits wie einen zusätzlichen Verkauf zu 200 S ohne Kosten. Die jahreszeitlichen Aufschläge erhöhen einzelne Einkaufspreise, die Untergrenze für reguläre Einkäufe von 90 % bleibt erhalten.
+
+**Restposten.** Pro 28-Tage-Abschnitt ist höchstens ein Sonderkauf möglich. Das erste Zeitfenster beginnt an Tag 5. Daher kommen in 365 Tagen höchstens 13 Käufe zustande. Ein Posten Fichte oder magische Nägel kostet nur 75 % des Basispreises. Gegenüber den bereits unterstellten 90 % spart das höchstens `10 S × 15 % = 1,50 S` je Kauf. Die Sonderpreise gelten ausschließlich für einzelne Lagerposten. Die Nachproduktion wird weiter zu den Tagespreisen bezahlt. Der Rückkauf zu 50 % kann auch mit Restposten keinen Gewinn bringen.
+
+**Weitere Begegnungen.** Die Beiträge zum Stadtfest, das Hochzeitsgeschenk und die Untersuchung fremder Materialien zahlen kein Geld aus. Kopien der Konkurrenz verwenden andere Modelle, behalten aber die Preis- und Qualitätsklassen. Die Rechnung lässt alle erreichbaren Rabatte zu.
 
 ## Hilfe für die Konkurrenz
 
 Pro 28 örtlichen Tagen ist höchstens eine Lieferung von fünf Posten Eisenholz möglich. Da die ersten vier Tage jedes Zeitraums frei bleiben, gibt es bis Tag 365 höchstens 13 Gelegenheiten. Der Test erlaubt Einkauf zum günstigsten Preis von 12,60 S und Bezahlung zum höchsten Wochenpreis von 15,40 S. Die Konkurrenz zahlt auf Wunsch zusätzlich 10 %, höchstens 8 S. Saisonale und persönliche Aufschläge erhöhen die Zahlung nicht.
 
-Eine Lieferung bringt damit höchstens `5 × (15,40 − 12,60) + 7,70 = 21,70 S` Gewinn, alle zusammen **282,10 S**. Selbst ohne Einkaufszeit bliebe die Rechnung mit 2.586,17 GM unter der Forderung. Eisenholz fehlt aber im Erbe und am Wochenmarkt. Bereits die erste Lieferung erfordert deshalb mindestens einen örtlichen Besuch im Sägewerk. Dieser kostet rechnerisch 692,10 S möglichen Ladenbeitrag. Mit Hilfe liegt die Obergrenze somit bei **2.579,249 GM**. Alle weiteren Einkäufe dürfen in dieser Rechnung ohne Zeitaufwand erfolgen.
+Eine Lieferung bringt damit höchstens `5 × (15,40 − 12,60) + 7,70 = 21,70 S` Gewinn, alle zusammen **282,10 S**. Selbst ohne Einkaufszeit bliebe die Rechnung mit 2.586,365 GM unter der Forderung. Eisenholz fehlt aber im Erbe und am Wochenmarkt. Bereits die erste Lieferung erfordert deshalb mindestens einen örtlichen Besuch im Sägewerk. Dieser kostet rechnerisch 692,10 S möglichen Ladenbeitrag. Mit Hilfe liegt die Obergrenze somit bei **2.579,444 GM**. Alle weiteren Einkäufe dürfen in dieser Rechnung ohne Zeitaufwand erfolgen.
 
 ## Was ein Markttag höchstens beiträgt
 
@@ -250,9 +317,9 @@ Ein Marktbesuch beansprucht den Tag. Der Laden bleibt geschlossen. An einem Stan
 
 Die Rechnung ordnet den gesamten Auftrag dem Tag der Annahme zu. Der Vorschuss von 18 S und die Restzahlung von 54 S zählen zusammen einmal. Dadurch sind auch Lieferungen an Tagen mit vollem Ladenumsatz und behaltene Vorschüsse bei versäumten Fristen abgedeckt. Am letzten Markt erlaubt die Rechnung sogar einen zusätzlichen Auftrag, für den im Spiel die Frist fehlt. Ohne gemieteten Stand gibt es keine neuen Aufträge oder Standverkäufe.
 
-Bei `m` Marktbesuchen und `h = 1` mit mindestens einer Hilfslieferung bzw. `h = 0` ohne Hilfe ergibt das in Silbergroschen höchstens `(365 − m − h) × 692,10 + m × 632 + 14,40 + 504 + 5.200 + h × 282,10`. Das Skript prüft alle 106 Kombinationen von 0 bis 52 Besuchen mit und ohne Hilfe. Die größte Schranke liegt bei **2.583,349 GM**. Wer alle 52 Märkte besucht, erreicht rechnerisch höchstens **2.552,097 GM**. Die Partien mit Wochenmarkt können trotzdem höhere Einnahmen als die Vergleichspartien erzielen. In ihrem Wochenplan ersetzen die Marktbesuche überwiegend Bibliothekstage. Die Obergrenze vergleicht dagegen jeden Besuch mit einem rechnerisch optimalen Öffnungstag.
+Bei `m` Marktbesuchen und `h = 1` mit mindestens einer Hilfslieferung bzw. `h = 0` ohne Hilfe ergibt das in Silbergroschen höchstens `(365 − m − h) × 692,10 + m × 632 + 14,40 + 504 + 5.200 + 19,50 + h × 282,10`. Das Skript prüft alle 106 Kombinationen von 0 bis 52 Besuchen mit und ohne Hilfe. Die größte Schranke liegt bei **2.583,544 GM**. Wer alle 52 Märkte besucht, erreicht rechnerisch höchstens **2.552,292 GM**. Die Partien mit Wochenmarkt können trotzdem höhere Einnahmen als die Vergleichspartien erzielen. In ihrem Wochenplan ersetzen die Marktbesuche überwiegend Bibliothekstage. Die Obergrenze vergleicht dagegen jeden Besuch mit einem rechnerisch optimalen Öffnungstag.
 
-Die Rechnung deckt sogar Standstücke und Aufträge mit fremden Materialien ab, weil sie alle ihre Zutaten verschenkt. Einnahmen aus unserer Welt bleiben in Euro. Ausgaben dort in Fantasywährung können nur Guthaben kosten. Ein guter Ausgang auf Schwer erfordert deshalb Verkäufe mit fremdem Material im Fantasyladen.
+Die Rechnung deckt sogar Standstücke und Aufträge mit fremden Materialien ab, weil sie alle ihre Zutaten verschenkt. Einnahmen aus unserer Welt bleiben in Euro. Ausgaben dort in Fantasywährung können nur Guthaben kosten. Ein guter Ausgang auf Schwer oder Unmöglich erfordert deshalb Verkäufe mit fremdem Material im Fantasyladen.
 
 ## Mathematische Grundlage des Tests
 

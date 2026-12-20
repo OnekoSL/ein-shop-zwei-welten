@@ -1,18 +1,20 @@
 # Ein Shop, zwei Welten
 
-Ein Handelsspiel für Windows und als Web-Beta für Desktop und Notebook. Du führst Omas Tischlerei in zwei Welten und kannst durch eine magische Tür im Lager zwischen ihnen wechseln.
+Ein Handelsspiel für Windows und als Web-Beta für Desktop, Notebook und Tablet im Querformat. Du führst Omas Tischlerei in zwei Welten und kannst durch eine magische Tür im Lager zwischen ihnen wechseln.
 
 Öffentliches Repository: [OnekoSL/ein-shop-zwei-welten](https://github.com/OnekoSL/ein-shop-zwei-welten), Hauptbranch `main`.
 
 **Stand 20. Dezember 2026**
 
-**Version 0.13.0** mit [Omas Werkstattbuch](docs/werkstattbuch.md) und einer [lokal spielbaren Web-Beta](docs/web-beta.md)
+**Version 0.14.0 · [Das Fest der Handwerker](docs/handwerksfeste.md)** mit acht Stadtfesten, vier neuen Möbeln, Omas Laterne und der Stufe „Unmöglich“. Die [Web-Beta](docs/web-beta.md) ist lokal spielbar.
 
 **Titel:** „Ein Shop, zwei Welten“ beschreibt die Grundidee. Ein Spieltitel ist noch offen.
 
 ## Einblicke ins Spiel
 
 Du erbst zwei Läden, zwei Küchenstühle und Omas Schulden. Du hast in jeder Welt 365 Tage Zeit, um deinen Laden zu retten. Wähle ein Sortiment, lege Verkaufspreise fest und probiere aus, welche Waren du durch die Tür im Lager mitnehmen kannst.
+
+[![Frühlingsmesse in unserer Welt](docs/bilder/31-festjury.png)](docs/bilder/31-festjury.png)
 
 [![Die erste Münze in Omas Werkstattbuch](docs/bilder/27-werkstattbuch.png)](docs/bilder/27-werkstattbuch.png)
 
@@ -30,7 +32,7 @@ Du erbst zwei Läden, zwei Küchenstühle und Omas Schulden. Du hast in jeder We
 
 | Schwierigkeit wählen | Omas Brief lesen |
 | --- | --- |
-| [![Schulden je Schwierigkeitsstufe](docs/bilder/08-schwierigkeit.png)](docs/bilder/08-schwierigkeit.png) | [![Omas Brief nennt die Preise für die ersten Stühle](docs/bilder/09-omas-brief.png)](docs/bilder/09-omas-brief.png) |
+| [![Schulden je Schwierigkeitsstufe](docs/bilder/34-schwierigkeit.png)](docs/bilder/34-schwierigkeit.png) | [![Omas Brief nennt die Preise für die ersten Stühle](docs/bilder/09-omas-brief.png)](docs/bilder/09-omas-brief.png) |
 
 | Welt wählen | Geschäftsbuch lesen |
 | --- | --- |
@@ -49,15 +51,30 @@ Du erbst zwei Läden, zwei Küchenstühle und Omas Schulden. Du hast in jeder We
 
 ## Prototyp starten
 
-- **Windows** · Nach dem [Build](docs/entwicklung.md#windows-build-erstellen) die portable ZIP unter `build/windows/EinShopZweiWelten-0.13.0-windows-x64.zip` vollständig entpacken und `EinShopZweiWelten.exe` starten.
+- **Windows** · Nach dem [Build](docs/entwicklung.md#windows-build-erstellen) die portable ZIP unter `build/windows/EinShopZweiWelten-0.14.0-windows-x64.zip` vollständig entpacken und `EinShopZweiWelten.exe` starten.
 - **Browser** · Die [Web-Beta](docs/web-beta.md) mit `pwsh -File tools/build_web.ps1` erstellen. Mit `node tools/serve_web.mjs` den lokalen Server starten und die [Spielseite](http://127.0.0.1:8080/spiele/ein-shop-zwei-welten/) im Browser öffnen.
-- **Spielstand übertragen** · Im Hauptmenü **Exportieren** wählen. Über **Spielstand importieren** dieselbe JSON-Datei in der anderen Fassung öffnen. Ein neues Spiel und ein Import ersetzen die bisherige Partie nach Bestätigung. Es gibt keine automatische Synchronisierung.
+- **Drei Speicherplätze** · Die bisherige Partie liegt auf Platz 1. Wähle einen freien Platz, um eine zweite Partie zu starten. Jeder Platz hat eine eigene Sicherung.
+- **Spielstand übertragen** · Im Hauptmenü **Exportieren** wählen. Über **Spielstand importieren** dieselbe JSON-Datei in der anderen Fassung öffnen. Ein neues Spiel und ein Import ersetzen nach Bestätigung die Partie auf dem gewählten Platz. Es gibt keine automatische Synchronisierung.
 
-Die Formate 1 bis 10 bleiben lesbar. Die ersten fünf bleiben im freien Spiel. Ab Format 6 bleiben auch die Erbschaftsdaten erhalten, ab Format 7 das Geschäftsbuch. Frühere Umsätze werden nicht nachträglich geschätzt. Offene Marktaufträge aus 0.10.0 bleiben erhalten. Auch die Bekanntschaften, persönlichen Aufträge und Preisverläufe aus 0.11.0 bleiben erhalten. Die Konkurrenz und die Gewöhnung aus 0.12.0 bleiben bestehen. Das Werkstattbuch beginnt mit neuen Erlebnissen. Erst das nächste erfolgreiche Speichern schreibt Format 11.
+Die Formate 1 bis 11 bleiben lesbar. Die ersten fünf bleiben im freien Spiel. Ab Format 6 bleiben auch die Erbschaftsdaten erhalten, ab Format 7 das Geschäftsbuch. Frühere Umsätze werden nicht nachträglich geschätzt. Offene Marktaufträge aus 0.10.0 bleiben erhalten. Auch die Bekanntschaften, persönlichen Aufträge und Preisverläufe aus 0.11.0 bleiben erhalten. Die Konkurrenz und die Gewöhnung aus 0.12.0 bleiben bestehen. Das Werkstattbuch aus 0.13.0 bleibt erhalten. Erst das nächste erfolgreiche Speichern schreibt Format 12.
 
 Der Prototyp enthält zwei Stadtkarten, sechs Materialhändler, Bibliotheken, Herstellung, drei Auslagenplätze je Laden, berechnete Verkäufe und automatische Spielstände. Die [Handelsregeln](docs/handelsprototyp-0.3.md), [Chaosregeln](docs/chaoswert.md) und [Händlerreaktionen](docs/reputation-und-gespraeche.md) erklären die Zusammenhänge. Bei Weltchaos 100 in einer der Welten folgt auf den letzten gespeicherten Tagesbericht das Game Over.
 
-### Neu in 0.13.0
+### Neu in 0.14.0
+
+- **[Acht Stadtfeste](docs/handwerksfeste.md)** · Der Kalender kündigt den nächsten Festtag zwei Wochen vorher an. Jede Stadt feiert an ihren Tagen 28, 119, 210 und 301.
+- **Handwerkswettbewerbe** · Zeig der Jury ein eigenes Möbel aus dem Lager. Du kannst einen Pokal und einen Bauplan gewinnen, auch ohne einen Stand zu mieten.
+- **Vier neue Möbel** · Probiere Bücherregal, Schreibtisch, Himmelbett und Schaukelstuhl aus. Alle Baupläne sind auch in der Bibliothek zu haben.
+- **[Konkurrenz und Begegnungen](docs/konkurrenz.md)** · Wie reagierst du, wenn die Konkurrenz deinen Bestseller nachbauen will? Entscheide auch über ein Hochzeitsgeschenk, Restposten, eine Materialprobe und die Vorbereitung auf ein Unwetter.
+- **Omas Messingschwalbe** · Nach den Geschichten von Oskar und Yuna kannst du die Laterne in drei Schritten reparieren. Danach leuchtet sie in beiden Werkstätten.
+
+| Sternenlichtfest | Omas Laterne |
+| --- | --- |
+| [![Wettbewerb im Winter](docs/bilder/32-sternenlichtfest.png)](docs/bilder/32-sternenlichtfest.png) | [![Die Messingschwalbe leuchtet](docs/bilder/33-messingschwalbe.png)](docs/bilder/33-messingschwalbe.png) |
+
+**Unmöglich** verlangt 291.000 € und 3.260 GM. Die [Balanceprüfung](docs/gewinnobergrenze.md) umfasst 124 vollständige Partien. Leicht und Normal bleiben mit heimischen Rohstoffen gewinnbar. Schwer und Unmöglich erfordern Handel zwischen den Welten. Die [Web-Beta](docs/web-beta.md) bietet außerdem eine freiwillige Wochenaufgabe mit gleichem Startwert für alle.
+
+### Seit 0.13.0
 
 - **[Omas Werkstattbuch](docs/werkstattbuch.md)** sammelt Erinnerungen an deinen ersten Verkauf, die eigene Herstellung und den Wochenmarkt. Lesen kostet keinen Tag. Auch mit rein heimischen Materialien kannst du Omas Geschichte entdecken.
 - **Zwei Spuren** führen zu Oskar und Yuna. Oskar hört in unserer Welt einen Stuhl mit magischen Nägeln summen. Yuna sucht in der Fantasywelt nach dem Zauber auf einer Holztruhe mit Edelstahlnägeln.
@@ -69,7 +86,7 @@ Der Prototyp enthält zwei Stadtkarten, sechs Materialhändler, Bibliotheken, He
 | --- | --- |
 | [![Oskar fragt nach dem Stuhl](docs/bilder/28-oskar.png)](docs/bilder/28-oskar.png) | [![Warenanalyse für die beiden Werkstätten](docs/bilder/29-warenanalyse.png)](docs/bilder/29-warenanalyse.png) |
 
-Die [Balanceprüfung](docs/gewinnobergrenze.md) umfasst 112 vollständige Partien. Leicht und Normal sind mit örtlichen Waren zu schaffen. Auf Schwer braucht die Fantasywerkstatt Verkäufe mit fremdem Material. Omas Forderungen bleiben unverändert.
+Die [Balanceprüfung](docs/gewinnobergrenze.md) umfasste in 0.13.0 112 vollständige Partien. Leicht und Normal sind mit örtlichen Waren zu schaffen. Auf Schwer braucht die Fantasywerkstatt Verkäufe mit fremdem Material. Omas Forderungen bleiben unverändert.
 
 ### Seit 0.12.0
 
@@ -119,8 +136,8 @@ Die [Balanceprüfung](docs/gewinnobergrenze.md) umfasst 112 vollständige Partie
 
 ### Seit 0.8.0
 
-- **Omas Erbe.** Alle drei Stufen beginnen mit leeren Kassen, einem Kiefern- und einem Fichtenstuhl sowie den Rohstoffen für zwei weitere Stühle. Für den ersten Verkauf im eigenen Laden **Auslage** öffnen und den Preis selbst festlegen.
-- **Schwierigkeit.** Auf Leicht und Normal reichen heimische Rohstoffe für beide Forderungen aus. Auf Schwer erfordert das gute Ende den Handel zwischen beiden Welten. Die [Beträge und ihre Berechnung](docs/spielstart-und-geschichte.md) stehen vor dem ersten Zug fest.
+- **Omas Erbe.** Alle vier Stufen beginnen mit leeren Kassen, einem Kiefern- und einem Fichtenstuhl sowie den Rohstoffen für zwei weitere Stühle. Für den ersten Verkauf im eigenen Laden **Auslage** öffnen und den Preis selbst festlegen.
+- **Schwierigkeit.** Auf Leicht und Normal reichen heimische Rohstoffe für beide Forderungen aus. Auf Schwer und Unmöglich erfordert das gute Ende den Handel zwischen beiden Welten. Die [Beträge und ihre Berechnung](docs/spielstart-und-geschichte.md) stehen vor dem ersten Zug fest.
 - **Abrechnung.** In jeder Welt erscheinen am Abend von Tag 1 die Gläubiger. Zu Beginn des jeweiligen Tages 366 wird automatisch abgerechnet. Nur die aktive Welt zählt weiter.
 - **Teilerfolg.** Nach der ersten bezahlten Schuld kannst du [für immer in dieser Welt bleiben](docs/bilder/10-teilerfolg.png) oder den zweiten Laden retten. Solange die andere Forderung offen ist, führt **Zurückkehren** wieder zur Entscheidung. [Alle vier Spielenden](docs/spielenden.md) bleiben nach einem Neustart abrufbar.
 
@@ -215,4 +232,4 @@ Für den aktuellen Entwurf sind keine laufenden Betriebskosten vorgesehen (Vorsc
 
 Das PDF ergänzt Berufe, Weiterbildung, Produktakzeptanz, Kundenerwartungen und weitere Optionen. Die Schuldenfristen sind inzwischen konkretisiert: Erster Gläubigerbesuch an Welttag 1, Rückkehr 365 Tage später an Tag 366. Die Varianten zu Startmagie, Tagesaktionen, Ereignissen und Ladenpaaren stehen im [PDF Abgleich](docs/pdf-abgleich.md); eine unveränderte Quellenkopie liegt in `docs/quellen/`.
 
-**F-18** ist geklärt: ein Ortsbesuch pro Tag, Ereignis nach dem Beenden der Runde, Tagesabschluss zuletzt. **F-37** beschreibt Rezepte und Materialverbrauch; **F-25** den Transfer über das Lager. **F-26** hält die Vorfinanzierung in den Einkaufswährungen sowie den Prototypverkauf bei fehlendem Geld fest. Nachfrage- und Wertformeln, Qualität, drei Auslagenplätze, Preisperioden und Analyse sind für 0.3.0 in den [Handelsregeln](docs/handelsprototyp-0.3.md) festgelegt. Chaos und erste wirksame Ereignisse sind seit 0.4.0 umgesetzt. Dumping und erste Rohstoffreaktionen sind seit 0.5.0 umgesetzt. Seit 0.12.0 verändern Gewöhnung, Jahreszeiten und Konkurrenz das Geschäft. Für die weitere Abstimmung sammeln wir Rückmeldungen zu den drei Schwierigkeitsgraden. Weitere Fragen stehen in [Offene Fragen](docs/offene-fragen.md).
+**F-18** ist geklärt: ein Ortsbesuch pro Tag, Ereignis nach dem Beenden der Runde, Tagesabschluss zuletzt. **F-37** beschreibt Rezepte und Materialverbrauch; **F-25** den Transfer über das Lager. **F-26** hält die Vorfinanzierung in den Einkaufswährungen sowie den Prototypverkauf bei fehlendem Geld fest. Nachfrage- und Wertformeln, Qualität, drei Auslagenplätze, Preisperioden und Analyse sind für 0.3.0 in den [Handelsregeln](docs/handelsprototyp-0.3.md) festgelegt. Chaos und erste wirksame Ereignisse sind seit 0.4.0 umgesetzt. Dumping und erste Rohstoffreaktionen sind seit 0.5.0 umgesetzt. Seit 0.12.0 verändern Gewöhnung, Jahreszeiten und Konkurrenz das Geschäft. Für die weitere Abstimmung sammeln wir Rückmeldungen zu den vier Schwierigkeitsgraden. Weitere Fragen stehen in [Offene Fragen](docs/offene-fragen.md).

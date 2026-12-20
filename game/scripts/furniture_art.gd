@@ -93,6 +93,18 @@ func _draw() -> void:
 	elif recipe == "wooden_chest":
 		bounds = Vector2(238, 198)
 		_origin = Vector2(14, 156)
+	elif recipe == "bookshelf":
+		bounds = Vector2(206, 276)
+		_origin = Vector2(16, 236)
+	elif recipe == "desk":
+		bounds = Vector2(260, 231)
+		_origin = Vector2(17, 185)
+	elif recipe == "canopy_bed":
+		bounds = Vector2(276, 294)
+		_origin = Vector2(20, 254)
+	elif recipe == "rocking_chair":
+		bounds = Vector2(260, 264)
+		_origin = Vector2(34, 215)
 	var factor := minf(size.x / bounds.x, size.y / bounds.y)
 	draw_set_transform((size - bounds * factor) * 0.5, 0, Vector2.ONE * factor)
 	_plane = Transform2D.IDENTITY
@@ -100,6 +112,10 @@ func _draw() -> void:
 		"kitchen_chair", "padded_chair": _chair(recipe == "padded_chair")
 		"side_table": _table()
 		"wooden_chest": _chest()
+		"bookshelf": _bookshelf()
+		"desk": _desk()
+		"canopy_bed": _canopy_bed()
+		"rocking_chair": _chair(true, true)
 	if TradeRules.is_unique(prototype):
 		_plane = Transform2D.IDENTITY
 		_glint(Vector2(24, 55), 12)
@@ -271,11 +287,16 @@ func _board(x: float, z: float, height: float, w: float, d: float, thickness: fl
 	_line([Vector2(3, d - 5), Vector2(3, 4), Vector2(w - 6, 4)], _light, 2.2)
 
 
-func _chair(padded: bool) -> void:
+func _chair(padded: bool, rocking := false) -> void:
 	_shadow(120, 94)
+	if rocking:
+		_runner(10)
+		_runner(110)
 	for z in [80, 12]:
 		_leg(108, z, 82, 17, 4)
 		_leg(12, z, 82, 17, -4)
+	if rocking:
+		_armrest(6)
 	_face(12, 12, 36)
 	_panel(Rect2(0, 0, 96, 7), 2, _wood, 1.6, _shade)
 	_face(108, 12, 38, BACK)
@@ -340,10 +361,46 @@ func _chair(padded: bool) -> void:
 		for x in [25, 60, 95]:
 			_oval(Vector2(x, 39), 7, 7, _fold, 0, _silk)
 			_oval(Vector2(x, 39), 4, 4, _silk, 1, _fabric)
+		if rocking:
+			_armrest(114)
 	else:
 		_top(0, 0, 88)
 		for x in [11, 109]:
 			_pin(Vector2(x, 12), 3.8)
+
+
+func _runner(x: float) -> void:
+	# Both chair legs sit on a single bowed rail, with a bright edge above it.
+	_face(x, 0, 0, BACK)
+	var rail := PackedVector2Array()
+	for z in range(-48, 153, 5):
+		var rise := 0.0034 * (z - 49) ** 2
+		rail.append(Vector2(z, -rise + 3))
+	var bevel := rail.duplicate()
+	for i in bevel.size():
+		bevel[i].y += 8
+	bevel.reverse()
+	_shape(rail + bevel, _light, 2.4, _shade)
+	_line(rail, _ink, 3.5)
+	for i in rail.size():
+		rail[i].y += 2
+	_line(rail, _light, 1.8)
+	for end in [rail[0], rail[-1]]:
+		_oval(end, 6, 5, _light, 1.8, _wood)
+
+
+func _armrest(x: float) -> void:
+	_face(x, 9, 127)
+	_panel(Rect2(-5, 0, 10, 42), 4, _light, 2.1, _shade)
+	for h in [9, 32]:
+		_oval(Vector2(0, h), 7, 3, _wood, 1.4, _shade)
+	_face(x, 0, 131, BACK)
+	_shape([Vector2(-12, 0), Vector2(8, -2), Vector2(46, 3), Vector2(82, 0), Vector2(82, 8),
+		Vector2(45, 11), Vector2(9, 8), Vector2(-13, 11)], _light, 2.3, _shade)
+	_line([Vector2(-11, 3), Vector2(7, 1), Vector2(44, 6), Vector2(78, 3)], _light, 2)
+	_face(x, -12, 128)
+	_oval(Vector2.ZERO, 9, 8, _light, 2, _wood)
+	_pin(Vector2.ZERO, 4)
 
 
 func _table() -> void:
@@ -442,3 +499,221 @@ func _chest() -> void:
 	_oval(Vector2(75, 24), 11, 11, GLINT, 1.6, GOLD)
 	_oval(Vector2(75, 22), 4, 4, _ink)
 	_shape([Vector2(74, 21), Vector2(76, 21), Vector2(79, 31), Vector2(71, 31)], _ink, 0)
+
+
+func _drawer(x: float, z: float, h: float, w: float, d: float) -> void:
+	_face(x, z, h)
+	_panel(Rect2(0, 0, w, d), 2, _wood, 2, _shade)
+	_panel(Rect2(3, 3, w - 6, d - 6), 2, _light, 1.2, _wood)
+	_grain(Rect2(4, 3, w - 8, d - 6), 3)
+	var center := Vector2(w / 2, d / 2)
+	_oval(center, 8, 4, GLINT, 1.4, BRONZE)
+	_oval(center + Vector2.DOWN * 2, 4.5, 4, BRONZE, 1.3, _ink)
+	_pin(center, 3.2)
+
+
+func _volumes(x: float, y: float, count: int, tilt: float) -> void:
+	# Foil, leather and cloth spines inside the shadow of the shelf above.
+	var covers := [Color("914058"), Color("285567"), Color("ce8942"), Color("526d53"), Color("a0452d")]
+	for i in count:
+		var height := 24 + posmod(i * 7 + int(x), 12)
+		var base := Vector2(x, y)
+		var top := base + Vector2(tilt, -height)
+		var right := Vector2(9, 0)
+		var cover: Color = covers[(i + int(y)) % covers.size()]
+		_shape([base, top, top + right, base + right], cover.lightened(0.2), 1.4, cover.darkened(0.44))
+		_line([base + Vector2.RIGHT * 2, top + Vector2.RIGHT * 2], Color(GLINT, 0.4), 1)
+		for offset in [0.12, 0.73, 0.86]:
+			var band := base.lerp(top, offset)
+			_line([band + Vector2.RIGHT, band + right - Vector2.RIGHT], GOLD, 1.5)
+		x += 10
+
+
+func _bookshelf() -> void:
+	_shadow(140, 48)
+	for x in [10, 130]:
+		for z in [8, 40]:
+			_leg(x, z, 22, 16, 0)
+	_face(140, 0, 196, BACK)
+	_panel(Rect2(0, 0, 48, 177), 2, _wood, 2.4, _shade)
+	_panel(Rect2(7, 10, 34, 157), 3, _shade, 1.7, _wood)
+	_line([Vector2(11, 161), Vector2(11, 15), Vector2(38, 15)], _light, 2)
+	_face(0, 0, 194)
+	_panel(Rect2(0, 0, 140, 174), 2, _ink, 2.4, _shade)
+	for y in [6, 51, 96]:
+		_panel(Rect2(12, y, 116, 41), 2, _ink, 1.2, _shade)
+		_shape([Vector2(11, y + 41), Vector2(25, y + 34), Vector2(129, y + 34), Vector2(129, y + 41)], _wood, 0)
+		_panel(Rect2(7, y + 41, 126, 6), 1, _light, 1.5, _shade)
+	_volumes(15, 46, 7, 0)
+	_volumes(96, 46, 3, -9)
+	_volumes(54, 91, 4, 6)
+	_volumes(97, 91, 3, 0)
+	_volumes(16, 136, 4, 0)
+	_volumes(65, 136, 3, -8)
+	# A pile of slim journals and a brass-bound keepsake.
+	for i in 3:
+		var x := 17 + 3 * (i % 2)
+		_panel(Rect2(x, 83 - i * 8, 32, 8), 1, Color("4a736d") if i == 1 else Color("97384a"), 1.1)
+		_panel(Rect2(x + 2, 85 - i * 8, 28, 4), 1, GLINT, 0)
+	_panel(Rect2(98, 116, 27, 20), 4, _light, 1.6, _shade)
+	_line([Vector2(98, 124), Vector2(125, 124)], _ink, 2)
+	_pin(Vector2(111, 124), 3.8)
+	for x in [0, 128]:
+		_panel(Rect2(x, 1, 12, 172), 3, _light, 2.1, _wood)
+		_line([Vector2(x + 4, 8), Vector2(x + 4, 164)], _light, 2)
+		for y in [13, 144]:
+			_pin(Vector2(x + 6, y))
+	_drawer(12, 0, 50, 57, 27)
+	_drawer(71, 0, 50, 57, 27)
+	_face(-4, -2, 24)
+	_panel(Rect2(0, 0, 148, 10), 2, _light, 2.3, _shade)
+	_face(144, -2, 24, BACK)
+	_panel(Rect2(0, 0, 52, 10), 2, _wood, 1.8, _shade)
+	_board(-6, -4, 204, 152, 55, 14)
+	_face(0, -4, 195)
+	_shape([Vector2(8, 1), Vector2(33, -5), Vector2(70, -18), Vector2(107, -5), Vector2(132, 1),
+		Vector2(110, 5), Vector2(70, 4), Vector2(30, 5)], _light, 1.8, _wood)
+	_rosette(Vector2(70, -7), 12)
+
+
+func _desk() -> void:
+	_shadow(172, 82)
+	for z in [72, 10]:
+		_leg(12, z, 92, 16, -2)
+		for x in [120, 160]:
+			_leg(x, z, 21, 14, 0)
+	_face(12, 70, 90)
+	_panel(Rect2(0, 0, 105, 35), 2, _wood, 1.6, _shade)
+	_grain(Rect2(0, 0, 105, 35), 5)
+	_face(168, 4, 91, BACK)
+	_panel(Rect2(0, 0, 74, 77), 2, _wood, 2.1, _shade)
+	_panel(Rect2(6, 7, 62, 63), 3, _shade, 1.6, _wood)
+	_grain(Rect2(9, 10, 55, 57), 8)
+	_face(109, 4, 92)
+	_panel(Rect2(0, 0, 59, 78), 2, _shade, 2.1)
+	for i in 3:
+		_drawer(112, 3, 89 - i * 24, 53, 23)
+	_drawer(6, 4, 90, 101, 22)
+	_board(-5, -4, 102, 182, 91, 13, 3)
+	# Writing pad, letter and ink stand.
+	_top(0, 0, 103)
+	_panel(Rect2(18, 5, 103, 53), 4, Color("244b51"), 2, Color("4f7868"))
+	_panel(Rect2(23, 9, 93, 45), 3, Color("304f4d"), 1)
+	_shape([Vector2(36, 11), Vector2(102, 15), Vector2(95, 55), Vector2(31, 51)], GLINT, 1.1, Color("fff7dc"))
+	for i in 5:
+		var start := Vector2(42 - i, 19 + i * 6)
+		_line([start, start + Vector2(44 if i > 0 else 21, 3)], Color("846556"), 1.1)
+	_oval(Vector2(91, 21), 6, 6, Color("9f3140"), 1.1)
+	# Slotted organizer on the back of the writing surface.
+	_face(0, 59, 132)
+	_panel(Rect2(0, 0, 172, 30), 2, _shade, 2, _ink)
+	for x in [7, 133]:
+		_drawer(x, 58, 130, 32, 26)
+	_face(0, 59, 132)
+	for x in [42, 71, 100, 129]:
+		_panel(Rect2(x, 1, 3, 29), 1, _wood, 1)
+	for x in [46, 75, 104]:
+		_shape([Vector2(x, 28), Vector2(x + 1, 15), Vector2(x + 23, 12), Vector2(x + 23, 28)], GLINT, 1.1, _light)
+		_line([Vector2(x + 1, 16), Vector2(x + 13, 23), Vector2(x + 23, 13)], _shade, 1.3)
+	_face(172, 59, 132, BACK)
+	_panel(Rect2(0, 0, 24, 30), 1, _shade, 2.1)
+	_board(-2, 58, 137, 176, 27, 7)
+	_face(144, 21, 105)
+	_oval(Vector2(0, 0), 16, 4, _ink)
+	_panel(Rect2(-11, -16, 22, 17), 5, Color("5e86a2"), 1.9, Color("141935"))
+	_panel(Rect2(-8, -20, 16, 6), 2, GLINT, 1.4, BRONZE)
+	_pin(Vector2(0, -8))
+	_plane = Transform2D.IDENTITY
+	var tip := _at(144, 21, 125)
+	_shape([tip + Vector2(4, -7), tip + Vector2(3, -28), tip + Vector2(7, -39), tip + Vector2(24, -57),
+		tip + Vector2(23, -38), tip + Vector2(18, -28), tip + Vector2(13, -25), tip + Vector2(17, -25),
+		tip + Vector2(10, -13)], Color("fff8e6"), 1.7, Color("92abbf"))
+	_line([tip, tip + Vector2(12, -30), tip + Vector2(21, -48)], _shade, 1.6)
+
+
+func _bedpost(x: float, z: float, direction: int) -> void:
+	_face(x, z, 172)
+	_panel(Rect2(-5, 0, 10, 170), 3, _light, 2.2, _shade)
+	_line([Vector2(-2, 1), Vector2(-2, 162)], _light, 1.9)
+	for y in [12, 144, 164]:
+		_oval(Vector2(0, y), 7, 4, _wood, 1.4, _shade)
+	_oval(Vector2(0, -6), 7, 8, GLINT, 1.7, BRONZE)
+	_pin(Vector2(0, -7), 4.5)
+	# A gathered curtain, with alternating folds below a brass tie.
+	_face(x, z, 166)
+	_plane.x *= direction
+	_shape([Vector2(-5, 0), Vector2(31, 0), Vector2(27, 24), Vector2(21, 44),
+		Vector2(9, 69), Vector2(8, 77), Vector2(24, 132), Vector2(19, 137), Vector2(12, 135),
+		Vector2(5, 141), Vector2(-3, 137), Vector2(-9, 139), Vector2(-4, 79)], _silk, 2.2, _fold)
+	_shape([Vector2(12, 0), Vector2(27, 0), Vector2(16, 43), Vector2(5, 70)],
+		_fabric.lightened(0.25), 0, _fold)
+	_shape([Vector2(5, 80), Vector2(18, 135), Vector2(12, 133), Vector2(6, 138)], _fabric, 0, _fold)
+	_line([Vector2(4, 7), Vector2(2, 43), Vector2(0, 68), Vector2(-3, 131)], _silk, 2.5)
+	_line([Vector2(19, 9), Vector2(4, 74), Vector2(13, 125)], _fold, 1.2)
+	_panel(Rect2(-7, 70, 18, 8), 3, GLINT, 1.6, BRONZE)
+	_line([Vector2(9, 74), Vector2(14, 81), Vector2(15, 97)], GOLD, 2)
+	_oval(Vector2(15, 96), 3.2, 6, GLINT, 1, GOLD)
+	_pin(Vector2(5, 73), 4)
+
+
+func _valance(width: float, count: int) -> void:
+	var step := width / count
+	for i in count:
+		var start := Vector2(i * step, 0)
+		var pts := PackedVector2Array()
+		var trim := PackedVector2Array()
+		for j in 17:
+			var t := j / 16.0
+			var p := start + Vector2(step * t, 9 + sin(t * PI) * 18)
+			pts.append(p)
+			trim.append(p + Vector2.UP * 4)
+		_shape(pts + PackedVector2Array([start + Vector2(step, 0), start]), _silk, 1.9, _fold)
+		_line(trim, GLINT, 1.7)
+		_pin(start + Vector2(step * 0.5, 13), 3.4)
+
+
+func _canopy_bed() -> void:
+	_shadow(114, 180)
+	_face(0, 178, 101)
+	_panel(Rect2(0, 0, 114, 80), 12, _light, 2, _shade)
+	_panel(Rect2(8, 7, 98, 68), 10, _silk, 1.6, _fold)
+	for x in [30, 57, 84]:
+		_pin(Vector2(x, 20))
+	for x in [0, 114]:
+		_bedpost(x, 180, 1 if x == 0 else -1)
+	_board(0, 0, 39, 114, 180, 16, 4)
+	_face(114, 0, 58, BACK)
+	_panel(Rect2(0, 0, 180, 20), 5, _silk, 1.7, _fold)
+	_panel(Rect2(3, 0, 122, 34), 4, _fabric, 2, _fold)
+	_line([Vector2(6, 28), Vector2(120, 28)], GLINT, 2)
+	_top(0, 0, 58)
+	_panel(Rect2(0, 0, 114, 180), 8, _silk, 2.2, _fabric)
+	for x in [7, 58]:
+		_panel(Rect2(x, 130, 48, 41), 8, _fold, 1.6)
+		_panel(Rect2(x + 1, 134, 46, 37), 9, Color.WHITE, 1.8, _silk)
+		_panel(Rect2(x + 6, 139, 36, 27), 8, _silk, 1.1, Color.WHITE)
+	_panel(Rect2(-2, 1, 118, 127), 5, _fabric.lightened(0.2), 1.7, _fold)
+	for z in [12, 101]:
+		_line([Vector2(0, z), Vector2(115, z)], GLINT, 2)
+	for x in [8, 34, 60, 86]:
+		for z in [17, 44, 71]:
+			var center := Vector2(x + 10, z + 10)
+			_line([center + Vector2.LEFT * 11, center + Vector2.UP * 12, center + Vector2.RIGHT * 11,
+				center + Vector2.DOWN * 12, center + Vector2.LEFT * 11], GLINT if _embroidered else Color(_silk, 0.66), 1.6)
+			_oval(center, 2.5, 3, GLINT if _embroidered else _silk)
+	_panel(Rect2(-3, 109, 120, 18), 4, _silk, 2.0, _fabric)
+	_face(0, 0, 61)
+	_panel(Rect2(-1, 0, 116, 35), 4, _light, 2.3, _wood)
+	_panel(Rect2(6, 5, 102, 24), 4, _wood, 1.5, _shade)
+	_grain(Rect2(8, 6, 98, 24), 4)
+	_rosette(Vector2(57, 17), 12)
+	for x in [0, 114]:
+		_bedpost(x, 0, 1 if x == 0 else -1)
+	_top(-4, -4, 172)
+	_panel(Rect2(0, 0, 122, 188), 4, _silk, 2.2, _fabric)
+	_panel(Rect2(8, 9, 106, 170), 5, _fabric, 1.3, _fold)
+	_rosette(Vector2(61, 93), 28)
+	_face(118, -4, 172, BACK)
+	_valance(188, 3)
+	_face(-4, -4, 172)
+	_valance(122, 2)

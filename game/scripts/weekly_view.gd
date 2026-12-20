@@ -19,6 +19,7 @@ func _populate() -> void:
 	UiHelpers.label(navigation, "Dein Laden bleibt heute zu.", 17, true)
 	match memory.tab:
 		"Marktgasse": _offers()
+		"Stadtfest": FestivalView.fair(self)
 		"Mein Stand": _stall()
 		"Auftrag": _commission()
 		"Markt": _market()
@@ -26,7 +27,10 @@ func _populate() -> void:
 
 
 func _offers() -> void:
-	var panorama := MarketCalendar.banner(_body, world_id, 200)
+	var index := FestivalRules.scheduled(state.data.worlds[world_id].day)
+	var panorama := MarketCalendar.banner(_body, world_id, 200, index)
+	if index >= 0:
+		UiHelpers.small_button(_body, FestivalRules.NAMES[world_id][index] + "   ·   Zum Wettbewerb", "OpenFestival", _change_tab.bind("Stadtfest"), false)
 	CustomerView.invite(self, panorama)
 	var cards := _row(_body)
 	var sheet := load(PORTRAITS[world_id]) as Texture2D

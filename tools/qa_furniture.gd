@@ -55,16 +55,17 @@ func _frame() -> Image:
 
 func _materials() -> void:
 	var grid := Control.new()
-	surface.size = Vector2i(1080, 900)
+	var checks := GameCatalog.RECIPES.keys() + ["nails"]
+	surface.size = Vector2i(1080, 180 * checks.size())
 	surface.add_child(grid)
-	var checks := ["kitchen_chair", "side_table", "wooden_chest", "padded_chair", "nails"]
 	for row in checks.size():
-		var group := "wood" if row < 3 else ("fabric" if row == 3 else "nails")
+		var recipe: String = "wooden_chest" if checks[row] == "nails" else checks[row]
+		var fabric: bool = "fabric" in GameCatalog.RECIPES[recipe].groups
+		var group := "nails" if checks[row] == "nails" else ("fabric" if fabric else "wood")
 		var materials := GameCatalog.MATERIAL_ROWS.filter(func(item: Array) -> bool: return item[4] == group)
 		check(materials.size() == 6, "Six choices / " + checks[row])
 		for column in materials.size():
-			var recipe: String = checks[row] if row != 4 else "wooden_chest"
-			var ids := ["oak", "real_iron_nails", "linen"] if row == 3 else ["oak", "real_iron_nails"]
+			var ids := ["oak", "real_iron_nails", "linen"] if fabric else ["oak", "real_iron_nails"]
 			ids[GameCatalog.RECIPES[recipe].groups.find(group)] = materials[column][0]
 			var art := FurnitureArt.new()
 			art.position = Vector2(column * 180, row * 180)
@@ -73,6 +74,7 @@ func _materials() -> void:
 			grid.add_child(art)
 	var image := await _frame()
 	check(image.save_png(output.path_join("materials.png")) == OK, "Save material atlas")
+	var silhouettes: Array[PackedByteArray] = []
 	for row in checks.size():
 		var variants: Array[PackedByteArray] = []
 		for column in 6:
@@ -82,6 +84,9 @@ func _materials() -> void:
 			var pixels := item.get_data()
 			check(not variants.has(pixels), "Distinct material / %s %d" % [checks[row], column])
 			variants.append(pixels)
+			if column == 0 and checks[row] != "nails":
+				check(not silhouettes.has(pixels), "Distinct recipe / " + checks[row])
+				silhouettes.append(pixels)
 	grid.free()
 	surface.size = Vector2i(80, 80)
 	var preview := FurnitureArt.new()

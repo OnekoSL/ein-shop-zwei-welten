@@ -86,26 +86,35 @@ layout_mode = 2
 theme_type_variation = &"SecondaryButton"
 text = "Beenden"
 
-[node name="RestoreButton" type="Button" parent="Margin/Layout/Hero/Copy/Buttons"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"SecondaryButton"
-text = "Sicherung wiederherstellen"
-
 [node name="SaveStatus" type="Label" parent="Margin/Layout/Hero/Copy"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"SmallLabel"
 autowrap_mode = 2
 
-[node name="Illustration" type="TextureRect" parent="Margin/Layout/Hero"]
+[node name="Journey" type="VBoxContainer" parent="Margin/Layout/Hero"]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_stretch_ratio = 1.18
+theme_override_constants/separation = 12
+
+[node name="Illustration" type="TextureRect" parent="Margin/Layout/Hero/Journey"]
+layout_mode = 2
+size_flags_vertical = 3
 mouse_filter = 2
 texture = ExtResource("2_art")
 expand_mode = 1
 stretch_mode = 5
+
+[node name="SlotTitle" type="Label" parent="Margin/Layout/Hero/Journey"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SmallLabel"
+
+[node name="Slots" type="HBoxContainer" parent="Margin/Layout/Hero/Journey"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 10
 
 [node name="Footer" type="HBoxContainer" parent="Margin/Layout"]
 layout_mode = 2
@@ -115,6 +124,13 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"SmallLabel"
 text = "Unsere Welt  /  Fantasywelt"
+
+[node name="RestoreButton" type="Button" parent="Margin/Layout/Footer"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"
+text = "Sicherung laden"
 
 [node name="VersionLabel" type="Label" parent="Margin/Layout/Footer"]
 unique_name_in_owner = true

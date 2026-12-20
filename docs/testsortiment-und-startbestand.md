@@ -1,10 +1,11 @@
 # Testsortiment und Startbestand für die Tischlerei
 
-**Stand:** 19. Dezember 2026  
+**Stand 20. Dezember 2026 · Version 0.14.0**
+
 **Bestätigt:** Schmied, Sägewerk und Schneider als Materialhändler; je drei verschiedene Waren im ersten Test. Eine Bibliothek bietet Wertverbesserungen und neue Rezepte. Bei einem Bibliotheksbesuch kann der Spieler einmal lernen und zusätzlich Rezepte kaufen (E-063 bis E-066). Fähigkeiten und gekaufte Rezepte gelten gemeinsam in beiden Welten (E-068).
 **Umgesetzt in 0.3.0:** Die folgenden Materialnamen, Anfangspreise, Rezepte und Startwerte sind bestätigte Testdaten. Für neue Partien gilt seit 0.8.0 der unten beschriebene Warenstart. Formeln und Lernregeln: [Handelsregeln 0.3.0](handelsprototyp-0.3.md).
 
-Für den Tischler liefern das Sägewerk Holz, der Schmied Nägel und der Schneider Stoffe für gepolsterte Möbel. Als Testaufbau erhält jede Welt diese drei Händler und eine Bibliothek neben dem eigenen Laden. Die drei Waren je Händler ergeben neun Materialsorten pro Welt und achtzehn insgesamt. Der Wochenmarkt folgt weiterhin in einem späteren Meilenstein.
+Für den Tischler liefern das Sägewerk Holz, der Schmied Nägel und der Schneider Stoffe für gepolsterte Möbel. Als Testaufbau erhält jede Welt diese drei Händler und eine Bibliothek neben dem eigenen Laden. Die drei Waren je Händler ergeben neun Materialsorten pro Welt und achtzehn insgesamt. Auf dem [Wochenmarkt](wochenmarkt.md) findest du außerdem seltene Waren.
 
 ## Händlerangebot in unserer Welt
 
@@ -48,19 +49,23 @@ Materialbeiträge zur Qualität, besondere Eigenschaften, Wert je Welt und Chaos
 
 Die Bibliothek ist ein eigener Ortsbesuch. **Bestätigt durch E-066:** Einmal lernen und zusätzlich Rezepte kaufen sind im selben Besuch möglich. Der eigene Laden verkauft an diesem Tag nicht. Fähigkeiten und Rezepte gelten gemeinsam in beiden Welten (E-068). Tischlern steigt kostenlos um eine Stufe bis 10. Analyse wird einmalig in der Fantasybibliothek statt Tischlern gelernt und ist anschließend in beiden eigenen Läden kostenlos nutzbar.
 
-**Bestätigte Testrezepte:** Der Küchenstuhl mit Holz und Nägeln ist zu Beginn bekannt. Die Bibliotheken bieten drei weitere Rezepte an; diese Auswahl ist zusätzlich zu den drei Materialwaren der Händler umgesetzt.
+**Bestätigte Testrezepte:** Der Küchenstuhl mit Holz und Nägeln ist zu Beginn bekannt. Die Bibliotheken bieten sieben weitere Rezepte an. Die letzten vier sind seit 0.14.0 auch als Preise der [Handwerksfeste](handwerksfeste.md) erhältlich.
 
 | Rezept | Materialgruppen | Kaufpreis in unserer Welt | Kaufpreis in der Fantasywelt |
 | --- | --- | --- | --- |
 | Beistelltisch | Holz + Nägel | 15 € | 12 S |
 | Holztruhe | Holz + Nägel | 25 € | 20 S |
 | Polsterstuhl | Holz + Nägel + Stoff | 35 € | 30 S |
+| Bücherregal | 2 × Holz + Nägel | 30 € | 25 S |
+| Schreibtisch | Holz + Nägel, ab Tischlerstufe 2 | 45 € | 38 S |
+| Himmelbett | Holz + Nägel + 2 × Stoff | 80 € | 65 S |
+| Schaukelstuhl | Holz + Nägel + Stoff | 55 € | 45 S |
 
-Die Angaben nennen Materialgruppen ohne Kilogramm oder einzelne Zutatenstückzahlen. Der Polsterstuhl ermöglicht es, auch die Waren des Schneiders im Test zu verwenden. Rezeptkäufe sind eigene Ausgaben und werden nicht als Materialkosten pro verkauftem Möbelstück wiederholt. Ein gekauftes Rezept gilt in beiden Welten und benötigt dort keine zweite Freischaltung (E-068). Es ist unmittelbar nach dem Kauf bekannt und beim nächsten eigenen Ladenbesuch nutzbar.
+Jede Materialgruppe steht für einen Posten, beim Regal und beim Bett sind es zwei Posten derselben Holz- bzw. Stoffsorte. Der Polsterstuhl ermöglicht es, auch die Waren des Schneiders im Test zu verwenden. Rezeptkäufe sind eigene Ausgaben und werden nicht als Materialkosten pro verkauftem Möbelstück wiederholt. Ein gekauftes Rezept gilt in beiden Welten und benötigt dort keine zweite Freischaltung (E-068). Es ist unmittelbar nach dem Kauf bekannt und beim nächsten eigenen Ladenbesuch nutzbar.
 
-## Omas Erbe in 0.8.0
+## Omas Erbe seit 0.8.0
 
-Neue Partien beginnen auf allen drei Schwierigkeitsstufen mit **0 € und 0 Silbergroschen**. Beide Auslagen sind leer. Im gemeinsamen Lager liegen zwei fertige Küchenstühle und die folgenden zusätzlichen Materialposten (E-094).
+Neue Partien beginnen auf allen vier Schwierigkeitsstufen mit **0 € und 0 Silbergroschen**. Beide Auslagen sind leer. Im gemeinsamen Lager liegen zwei fertige Küchenstühle und die folgenden zusätzlichen Materialposten (E-094).
 
 | Herkunft | Fertiger Küchenstuhl | Lose Rohstoffe im Lager | Omas letzter Preis pro Stuhl |
 | --- | --- | --- | ---: |

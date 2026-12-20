@@ -28,11 +28,13 @@ func check(ok: bool, label: String) -> void:
 
 func _run() -> void:
 	_catalog()
+	_recipes()
 	_exception_cases()
 	_chest()
 	_shop()
 	_journal_variants()
 	for world in GameState.WORLDS:
+		_library(world)
 		_progress(world)
 		_demand(world)
 		_stall(world)
@@ -68,9 +70,15 @@ func _learn(state: GameState, piece: Dictionary, world: String, streak: int = 0)
 
 
 func _legacy(piece: Dictionary, world: String, include_import: bool) -> int:
-	# Independent 0.11.0 reference including the old collector cap.
+	# Independent value formula including the collector cap and mixed rocking chairs.
 	var recipe: Dictionary = GameCatalog.RECIPES[piece.recipe_id]
 	var worth: float = piece.quality * recipe[world + "_value"]
+	if piece.recipe_id == "rocking_chair":
+		var origins := {}
+		for id in piece.material_ids:
+			origins[GameCatalog.material(id).world] = true
+		if origins.size() == 2:
+			worth += 800
 	if include_import:
 		for id in piece.material_ids:
 			var material := GameCatalog.material(id)
@@ -102,7 +110,7 @@ func _catalog() -> void:
 							check(false, "Price or gap outside bounds: " + JSON.stringify(piece))
 							return
 	samples.catalog = {"pairs": total, "reduced": changed}
-	check(total == 8800 and changed.real > 0 and changed.fantasy > 0, "Every recipe, material combination and skill in both worlds")
+	check(total == 23200 and changed.real > 0 and changed.fantasy > 0, "Every recipe, material combination and skill in both worlds")
 
 
 func _valid_pair(state: GameState, piece: Dictionary, changed: Dictionary) -> bool:
@@ -121,6 +129,77 @@ func _valid_pair(state: GameState, piece: Dictionary, changed: Dictionary) -> bo
 	var gap: int = trends.real.initial - trends.fantasy.initial
 	var after: int = trends.real.current - trends.fantasy.current
 	return after >= mini(gap, 0) and after <= maxi(gap, 0)
+
+
+func _recipes() -> void:
+	var state := GameState.new()
+	var shelf := _piece(["spruce", "steel_nails"], "bookshelf")
+	check(shelf.quality == 15 and TradeRules.limit(shelf) == 4 and TradeRules.costs(shelf, state) == \
+		{"eur_cent": 600, "fantasy_pfennig": 800}, "Two spruce lots, one nail lot, equal quality weights")
+	check(ReputationRules.comparison_cost(shelf, state, "real") == 1600, "A local bookshelf comparison also includes double wood")
+	var bed := _piece(["pine", "magic_nails", "wool"], "canopy_bed")
+	check(bed.quality == 13 and TradeRules.limit(bed) == 3 and TradeRules.costs(bed, state) == \
+		{"eur_cent": 500, "fantasy_pfennig": 1600}, "Canopy bed needs two cloth lots in their own currency")
+	check(ReputationRules.comparison_cost(bed, state, "real") == 1900, "Canopy bed dumping threshold counts both cloth lots")
+	var special := _piece(["moonwood", "rune_nails", "phoenix_silk"], "canopy_bed", 10)
+	check(TradeRules.limit(special) == 1 and TradeRules.costs(special, state) == {"eur_cent": 0, "fantasy_pfennig": 0},
+		"A unique canopy bed cannot be reproduced or charged twice")
+	var luxury := _piece(["moonwood", "rune_nails", "fairy_silk"], "canopy_bed", 10)
+	check(luxury.quality == 48 and TradeRules.limit(luxury) == 1 and TradeRules.value(luxury, "fantasy") == 19200,
+		"A bed above its production base remains sellable once a day")
+	var mixed := _piece(["pine", "real_iron_nails", "wool"], "rocking_chair")
+	var local := _piece(["pine", "real_iron_nails", "linen"], "rocking_chair")
+	check(TradeRules.value(mixed, "real") == 5000 and TradeRules.value(mixed, "fantasy") == 5200,
+		"A mixed rocking chair earns exactly one design premium on both price labels")
+	check(TradeRules.value(local, "real") == 4200 and TradeRules.value(local, "fantasy") == 4900,
+		"An entirely imported rocking chair has no mixed design premium")
+	# Snapshot production funding before any sales. The second shelf is too expensive.
+	state.data.prototypes.p1 = shelf
+	state.data.worlds.real.display[0] = {"prototype_id": "p1", "price_minor": 8000}
+	state.data.money.fantasy_pfennig = 1599
+	var day := TradeRules.settle(state, "real", {"p1": 4})
+	check(day.rows[0].sold == 1 and day.costs == {"eur_cent": 600, "fantasy_pfennig": 800} \
+		and day.state.data.money.fantasy_pfennig == 799, "Repeated production finances whole shelves only")
+
+
+func _library(world: String) -> void:
+	var service := SaveService.new(directory.path_join("plans-" + world))
+	var s := GameSession.new(service)
+	var state := GameState.new()
+	var currency := GameCatalog.currency(world)
+	state.data.money[currency] = 50000
+	state.data.inventory.materials = {"pine": 1, "steel_nails": 4, "linen": 1}
+	if not service.save_game(state).is_empty() or not s.continue_game().is_empty() or not s.choose_world(world) or not s.visit("library"):
+		check(false, "Cannot enter library in " + world)
+		return
+	var plans := ["bookshelf", "desk", "canopy_bed", "rocking_chair"]
+	var fees := [3000, 4500, 8000, 5500] if world == "real" else [2500, 3800, 6500, 4500]
+	for i in plans.size():
+		var before: int = s.state.data.money[currency]
+		check(s.buy_recipe(plans[i]) and not s.buy_recipe(plans[i]) and before - s.state.data.money[currency] == fees[i],
+			"Pay exactly once in %s for %s" % [world, plans[i]])
+	var other := InheritanceRules.other(world)
+	if not s.end_round() or not s.finish_event() or not s.continue_game().is_empty() or not s.choose_world(other) or not s.visit("shop"):
+		check(false, "Cannot reopen plans in " + other)
+		return
+	var pair := ["pine", "steel_nails"]
+	var triple := pair + ["linen"]
+	var stock: Dictionary = s.state.data.inventory.duplicate(true)
+	check(not s.craft("desk", pair) and not s.craft("bookshelf", pair) and not s.craft("canopy_bed", triple) \
+		and s.state.data.inventory == stock, "No ingredients consumed below skill level or with only one lot in " + other)
+	if not s.end_round() or not s.finish_event() or not s.next_round() or not s.choose_world("real") \
+			or not s.visit("library") or not s.learn("carpentry") or not s.end_round() or not s.finish_event() or not s.next_round():
+		check(false, "Cannot learn desk construction")
+		return
+	for purchase in [["sawmill", "pine", 4], ["tailor", "linen", 2]]:
+		if not s.choose_world("real") or not s.visit(purchase[0]) or not s.buy_material(purchase[1], purchase[2]) \
+				or not s.end_round() or not s.finish_event() or not s.next_round():
+			check(false, "Cannot complete second stock purchase")
+			return
+	check(s.choose_world(other) and s.visit("shop") and s.craft("bookshelf", pair) and s.craft("desk", pair) \
+		and s.craft("canopy_bed", triple) and s.craft("rocking_chair", triple) and s.end_round() and s.finish_event() \
+		and s.continue_game().is_empty() and s.state.data.inventory.materials.is_empty() and s.state.data.prototypes.size() == 4,
+		"All plans work across worlds, consume five wood, four nails, three cloth and persist in " + other)
 
 
 func _exception_cases() -> void:

@@ -64,4 +64,19 @@ for (const name of readdirSync(webroot)) {
   }
 }
 writeFileSync(join(target, 'build.json'), JSON.stringify({version, bundle, windows, bytes: sizes}, null, 2));
+writeFileSync(join(target, 'vorschau.mjs'), readFileSync(join(root, 'tools', 'serve_web.mjs')));
+writeFileSync(join(target, 'VORSCHAU.txt'), [
+  'Ein Shop, zwei Welten · Web-Beta ' + version,
+  '',
+  '1. ZIP vollständig entpacken. Eine aktuelle Node.js-Installation wird benötigt.',
+  '2. Im entpackten Ordner ein Terminal öffnen und node vorschau.mjs ausführen.',
+  '3. Im Browser http://127.0.0.1:8080/de.html#spiele öffnen und „Im Browser spielen“ wählen.',
+  '4. Mit Strg+C im Terminal beenden. Spielstände bleiben im selben Browserprofil unter derselben Adresse.',
+  '',
+  'Falls Port 8080 belegt ist, mit node vorschau.mjs 8081 einen anderen wählen.',
+  'Für den optionalen Windows-Download die separate Datei ' + windows + ' neben vorschau.mjs legen.',
+  'Das Startskript lauscht nur auf diesem Computer. Es dient ausschließlich der lokalen Vorschau.',
+  'Die Website verwendet die Inhalte aus spiele/ und die Einbindungsfragmente in karten/.',
+  'Auf einem Webserver die komprimierten Varianten mit passendem Content-Encoding ausliefern.',
+].join('\r\n') + '\r\n');
 console.log('Web:', bundle, sizes);

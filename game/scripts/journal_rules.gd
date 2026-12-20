@@ -10,9 +10,15 @@ const TITLES := {
 	"sale": "Die erste Münze", "market": "Eine Handvoll Kirschen",
 	"oskar": "Ein Stuhl summt", "yuna": "Ein Tropfen Wasser",
 	"oskar_return": "Oskars Schlagwerk", "yuna_return": "Yunas Laterne",
-	"swallow": "Die Messingschwalbe"
+	"swallow": "Die Messingschwalbe", "clockwork": "Oskars kleine Feder",
+	"starlight": "Das Irrlicht", "lantern": "Ein Licht für den Heimweg"
 }
+const PARTS := {"real": "clockwork", "fantasy": "starlight"}
+const SUPPLIES := {"real": ["amber", "stainless_nails"], "fantasy": ["star_crystal", "fairy_silk"]}
 const NOTES := {
+	"clockwork": "Oskar hat die Feder in meiner alten Uhr versteckt. Dreh sie nur so weit, bis die Schwalbe den Kopf hebt. Hörst du das leise Klicken? Jetzt fehlt dem Schlagwerk kein Zahn mehr.",
+	"starlight": "Yuna hat mir beigebracht, wie man ein Irrlicht in Feenseide bettet. Lass ihm zwischen den Fäden ein Fenster zum Sternenkristall. Es schläft lieber, wenn es den Himmel sieht.",
+	"lantern": "Als du klein warst, hast du mich gefragt, warum die Schwalbe zum Feierabend läutet. Damit ich die Arbeit aus der Hand lege, mein Schatz. Und damit du auch von der anderen Seite der Tür den Weg zu mir findest.",
 	"sale": "Meine erste Münze sollte für immer in der Schublade bleiben. Am nächsten Morgen brauchte ich Nägel. Jetzt liegt dort ein kleiner runder Zettel, auf den ich die Münze abgezeichnet habe.\n\nVon den Edelstahlnägeln für meine Holztruhe wollte ich Yuna einen mitbringen. Ob sie wohl herausfindet, warum die so blank bleiben?",
 	"craft": "Meinen ersten krummen Nagel trage ich noch in der Schürzentasche. Oskar hört gleich, wenn ich magische Nägel in einen Stuhl schlage. Dann hält er die Taschenuhr ans Holz und lauscht.",
 	"market": "Am ersten Markttag habe ich drei Stunden mit meiner Nachbarin geplaudert. Verkauft haben wir beide wenig. Auf dem Heimweg haben wir ihre letzten Kirschen geteilt.",
@@ -133,6 +139,15 @@ static func answer(state: GameState, world: String, choice: String) -> bool:
 
 ## Called immediately after crafting. The piece can be sold or delivered
 ## before closing, so looking at the warehouse at night would miss it.
+static func lantern_task(state: GameState, world: String) -> String:
+	var book: Dictionary = state.data.journal
+	if not book.pages.has("swallow") or book.pages.has("lantern") or book.has("_step"):
+		return ""
+	if not book.pages.has(PARTS[world]):
+		return PARTS[world]
+	return "lantern" if book.pages.has(PARTS[InheritanceRules.other(world)]) else ""
+
+
 static func record_craft(state: GameState, world: String) -> void:
 	var book: Dictionary = state.data.journal
 	if book.pages.has("local"):
@@ -159,6 +174,9 @@ static func close_day(state: GameState, report: Dictionary) -> Array[String]:
 	var book: Dictionary = state.data.journal
 	var found: Array[String] = []
 	var world: String = report.world_id
+	if book.has("_step"):
+		found.append(book._step)
+		book.erase("_step")
 	if book.erase("_crafted"):
 		found.append("craft")
 	if book.erase("_local"):
@@ -265,7 +283,9 @@ static func epilogue(state: GameState) -> String:
 				if ending.is_empty():
 					lines.append(place + " steht die Abrechnung noch aus.")
 		lines.append_array(_remembered(state, world))
-	if not ending.is_empty() and state.data.journal.pages.has("swallow"):
+	if not ending.is_empty() and state.data.journal.pages.has("lantern"):
+		lines.append("Die Messingschwalbe läutet. Du nimmst die Laterne vom Haken. Ihr Licht fällt über Omas Handschrift und wärmt deine Finger.")
+	elif not ending.is_empty() and state.data.journal.pages.has("swallow"):
 		lines.append("Zwischen den letzten beiden Seiten findest du eine kleine Messingschwalbe. In ihren Flügel hat Oma deinen Namen geritzt.")
 	elif ending == "good":
 		lines.append("Du legst beide Schlüssel in Omas Schublade. Zum ersten Mal seit einem Jahr schläfst du aus.")
@@ -326,6 +346,10 @@ static func validate(data: Dictionary) -> String:
 			return "Der Ort einer Erinnerung stimmt nicht."
 		if id in ["oskar", "oskar_return", "yuna", "yuna_return"] and not id.begins_with(PEOPLE[world]):
 			return "Die Begegnung gehört in die andere Welt."
+		if id in PARTS.values() and (id != PARTS[world] or book.pages.get("swallow", entries.size()) >= visit):
+			return "Dieses Bauteil passt nicht zu Omas Laterne."
+		if id == "lantern" and maxi(book.pages.get("clockwork", entries.size()), book.pages.get("starlight", entries.size())) >= visit:
+			return "Omas Laterne fehlen noch Teile."
 	if book.pages.has("local") and book.pages.get("craft", entries.size()) > book.pages.local:
 		return "Der erste eigene Bau fehlt im Werkstattbuch."
 	for world in GameState.WORLDS:

@@ -7,7 +7,8 @@ const Phase := GameSession.Phase
 const CLAIMS := {
 	"easy": {"real": 2_000_000, "fantasy": 1_200_000},
 	"normal": {"real": 8_000_000, "fantasy": 6_000_000},
-	"hard": {"real": 18_000_000, "fantasy": 26_000_000}
+	"hard": {"real": 18_000_000, "fantasy": 26_000_000},
+	"impossible": {"real": 29_100_000, "fantasy": 32_600_000}
 }
 
 var passed: Array[String] = []
@@ -41,7 +42,8 @@ func check(ok: bool, label: String) -> void:
 
 
 func _run() -> void:
-	check(GameState.FORMAT_VERSION == 11 and InheritanceRules.DUE_DAY == 366, "Format eleven, due on day 366")
+	check(GameState.FORMAT_VERSION == 12 and InheritanceRules.DUE_DAY == 366, "Format twelve, due on day 366")
+	check(InheritanceRules.LEVELS == CLAIMS and InheritanceRules.NAMES.impossible == "Unmöglich", "All four advertised debt pairs")
 	for level in CLAIMS:
 		_test_start(level)
 	for first in GameState.WORLDS:

@@ -22,7 +22,7 @@ const TRANSACTION_NAMES := {
 	"material_sale": "Rohstoffverkauf", "weekly_purchase": "Markteinkauf",
 	"stall_rent": "Standmiete", "stall_sale": "Standverkauf",
 	"order_advance": "Vorschuss", "order_delivery": "Restzahlung",
-	"regular_delivery": "Stammkundschaft", "rival_supply": "Aushilfe"
+	"regular_delivery": "Stammkundschaft", "rival_supply": "Aushilfe", "chance_purchase": "Restposten"
 }
 
 
@@ -84,7 +84,7 @@ static func collector(state: GameState, world: String) -> bool:
 
 
 static func preference(state: GameState, world: String) -> String:
-	return ["Einzelstücke", "Stühle", "Tische und Truhen"][_customer_index(state, world)]
+	return ["Einzelstücke", "Stühle", "Tische und Wohnmöbel"][_customer_index(state, world)]
 
 
 static func prefers(state: GameState, world: String, piece: Dictionary) -> bool:
@@ -234,7 +234,7 @@ static func _valid_bookings(report: Dictionary, data: Dictionary, expected: Dict
 		elif kind == "stall_sale":
 			if sales.is_empty() or sales.pop_front() != transaction.amount:
 				return false
-		elif not kind in ["regular_delivery", "rival_supply"] and (kind == "weekly_purchase") != visit_market:
+		elif not kind in ["regular_delivery", "rival_supply", "chance_purchase"] and (kind == "weekly_purchase") != visit_market:
 			return false
 		balance[transaction.currency] += transaction.amount if is_credit(kind) else -transaction.amount
 		if balance[transaction.currency] < 0 or balance[transaction.currency] > GameState.MAX_VALUE:

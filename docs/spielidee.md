@@ -1,6 +1,6 @@
 # Spielidee
 
-**Stand 0.8.0.** Neue Partien beginnen mit Omas Erbe. Die Tischlerei, drei Schwierigkeitsstufen, zwei lokale Schuldenfristen und alle vier Endtypen sind spielbar.
+**Stand 0.14.0.** Neue Partien beginnen mit Omas Erbe. Die Tischlerei, vier Schwierigkeitsstufen, zwei lokale Schuldenfristen und alle vier Endtypen sind spielbar.
 
 ## Grundgedanke
 
