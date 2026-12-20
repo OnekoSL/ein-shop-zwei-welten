@@ -222,6 +222,15 @@ func _world_selection() -> void:
 					_funding_bar(card, funds, contract.amounts[id], id == "fantasy")
 					note = "Es fehlen noch " + UiHelpers.money(missing, id == "fantasy") + "." if missing > 0 else "Die Summe liegt bereit."
 		UiHelpers.label(card, note, 20, true)
+		if result == "open" and (contract.is_empty() or day < InheritanceRules.DUE_DAY):
+			var news := TownEvents.today(state, id)
+			if not news.is_empty():
+				var headline := UiHelpers.label(card, TownEvents.headline(news, id), 18)
+				headline.name = "News_" + id
+				headline.tooltip_text = TownEvents.description(news, id)
+			var regular: Dictionary = state.data.worlds[id].regulars.order
+			if not regular.is_empty():
+				UiHelpers.label(card, "Stammgast   ·   %s bis Tag %d" % [GameCatalog.name_for(regular.recipe_id), regular.due], 18)
 		var actions := HBoxContainer.new()
 		actions.add_theme_constant_override("separation", 12)
 		card.add_child(actions)
@@ -280,6 +289,10 @@ func _city_map() -> void:
 	var columns := _reading_columns()
 	var today: int = state.data.worlds[world_id].day
 	UiHelpers.label(columns.sidebar, "Tag %d" % today, 22, true)
+	var news := TownEvents.today(state, world_id)
+	if not news.is_empty():
+		UiHelpers.label(columns.body, TownEvents.headline(news, world_id), 21)
+		UiHelpers.label(columns.body, TownEvents.description(news, world_id), 18, true)
 	_selection_label = UiHelpers.label(columns.sidebar, "Wähle einen Ort für deinen heutigen Besuch.", 20, true)
 	var map := CityMap.new()
 	map.name = "CityMap"
@@ -349,7 +362,7 @@ func _reading_columns() -> Dictionary:
 	var sidebar := VBoxContainer.new()
 	sidebar.name = "VisitSidebar"
 	sidebar.custom_minimum_size.x = 300
-	sidebar.add_theme_constant_override("separation", 12)
+	sidebar.add_theme_constant_override("separation", 8)
 	split.add_child(sidebar)
 	%ProgressLabel.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	%ProgressLabel.reparent(sidebar)
@@ -403,9 +416,13 @@ func _event() -> void:
 		UiHelpers.label(body, reply, 20, true)
 	if last_chance:
 		UiHelpers.label(body, "Die Lieferfrist ist verstrichen. Der nicht erfüllte Auftrag schadet deinem Ansehen.", 21)
-	if not rented or event_id != "quiet":
+	if (not rented and TownEvents.today(state, world_id).is_empty()) or event_id != "quiet":
 		UiHelpers.label(body, event.title, 21 if first_visit or rented else 30)
 		UiHelpers.label(body, event[world_id], 19 if first_visit or rented else 22, true)
+	elif not rented:
+		var news := TownEvents.today(state, world_id)
+		UiHelpers.label(body, TownEvents.headline(news, world_id), 24)
+		UiHelpers.label(body, TownEvents.description(news, world_id), 21, true)
 	if location_id != "shop" and event_id != "quiet":
 		UiHelpers.label(body, "Dein Laden war heute geschlossen. Interessenten konnten deshalb nichts kaufen." if event_id == "curiosity" else "Dein Laden war heute geschlossen. Die Unruhe bleibt dennoch in der Stadt spürbar.", 18, true)
 	UiHelpers.button(%Content, "Weiter zum Tagesabschluss", "FinishEventButton", func() -> void: finish_requested.emit())
@@ -502,7 +519,13 @@ func _weekly_overview(body: Control, last: Dictionary) -> void:
 		for slot in market.results:
 			if slot.sold:
 				sold += 1
-		UiHelpers.label(body, "Marktstand · %d von %d Möbeln verkauft" % [sold, market.results.size()] if not market.results.is_empty() else "Der gemietete Stand blieb leer.", 21)
+		var row := HBoxContainer.new()
+		body.add_child(row)
+		if sold > 0:
+			row.add_child(ShopEffect.new())
+		var market_line := UiHelpers.label(row, "Marktstand · %d von %d Möbeln verkauft" % [sold, market.results.size()] if not market.results.is_empty() else "Der gemietete Stand blieb leer.", 21)
+		market_line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		market_line.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		for slot in market.results:
 			if not slot.sold:
 				UiHelpers.label(body, "Platz %d · %s geht zurück ins Lager." % [slot.slot, GameCatalog.name_for(slot.recipe_id)], 18, true)
@@ -535,10 +558,24 @@ func _summary() -> void:
 		_sales_overview(body, last)
 	if last.has("weekly"):
 		_weekly_overview(body, last)
+	if last.has("regular"):
+		var guest: Dictionary = last.regular
+		var status: String = {"accepted": "Bestellung bis Tag %d" % guest.due, "declined": "Bitte abgelehnt",
+			"delivered": "Geliefert für " + UiHelpers.money(guest.amount, last.world_id == "fantasy"), "expired": "Frist verpasst"}[guest.status]
+		UiHelpers.label(body, "%s   ·   %s   ·   %s" % [guest.name, GameCatalog.name_for(guest.recipe_id), status], 20)
+		UiHelpers.label(body, guest.story, 18, true)
+	if last.has("reaction"):
+		var feedback: Dictionary = last.reaction
+		var quote := UiHelpers.label(body, "%s zu Platz %d   %s" % [feedback.speaker, feedback.slot, feedback.text], 19, true)
+		quote.name = "CustomerReaction"
 	_daily_balance(body, last)
 	if not state.data.inheritance.is_empty() and last.day == 1:
 		UiHelpers.label(body, "Omas Schulden · %s fällig an Tag 366 vor Ladenöffnung" % UiHelpers.debt(state.data.inheritance.amounts, last.world_id), 20)
-	if last.has("event_id"):
+	if last.has("town"):
+		var news: String = last.town.id
+		UiHelpers.label(body, TownEvents.title(news, last.world_id) + "   ·   " + TownEvents.description(news, last.world_id), 20)
+		UiHelpers.label(body, TownEvents.outcome(news, last.town.slot, last.location_id), 18, true)
+	if last.has("event_id") and (last.event_id != "quiet" or not last.has("town")):
 		UiHelpers.label(body, "Ereignis: " + ChaosRules.EVENTS[last.event_id].title, 20)
 		if last.location_id == "shop" and last.event_id != "quiet":
 			UiHelpers.label(body, "Die heutige Nachfrage berücksichtigt die Reaktion der Kundschaft.", 18, true)
@@ -557,7 +594,7 @@ func _summary() -> void:
 	if last.location_id != "shop":
 		UiHelpers.label(body, "Dein eigener Laden war heute geschlossen.", 18, true)
 	elif sales.is_empty():
-		UiHelpers.label(body, "Die Auslage war leer. Heute gab es keine Verkäufe.", 20, true)
+		UiHelpers.label(body, "Die Auslage war heute leer.", 20, true)
 	var details := UiHelpers.column(body, 12)
 	if GameSession.is_quiet_report(state, last) and (not transactions.is_empty() or not sales.is_empty()):
 		details.hide()

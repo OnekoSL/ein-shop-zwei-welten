@@ -14,11 +14,16 @@ var state: GameState
 static func banner(parent: Control, world: String, height: int) -> TextureRect:
 	var result := TextureRect.new()
 	result.texture = load(BANNERS[world])
+	result.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	result.custom_minimum_size.y = height
 	result.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	result.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	result.mouse_filter = MOUSE_FILTER_IGNORE
 	parent.add_child(result)
+	if height >= 125:
+		var flags := MarketFlags.new()
+		flags.magic = world == "fantasy"
+		result.add_child(flags)
 	return result
 
 
@@ -58,7 +63,8 @@ func _world(parent: Control, id: String) -> void:
 	var accent := PURPLE if fantasy else GREEN
 	var column := UiHelpers.panel(parent)
 	column.add_theme_constant_override("separation", 10)
-	banner(column, id, 125)
+	var personal: Dictionary = world.regulars.order
+	banner(column, id, 125 if personal.is_empty() else 84)
 	var heading := UiHelpers.label(column, UiHelpers.WORLD_NAMES[id] + "   ·   Tag %d" % today, 25)
 	heading.add_theme_color_override("font_color", accent)
 	if not state.ending().is_empty() or (not contract.is_empty() and today >= InheritanceRules.DUE_DAY):
@@ -81,7 +87,7 @@ func _world(parent: Control, id: String) -> void:
 		cell.set_corner_radius_all(7)
 		var past := day < today
 		var closed := not contract.is_empty() and day >= InheritanceRules.DUE_DAY
-		var due: bool = not world.order.is_empty() and world.order.due == day
+		var due: bool = (not world.order.is_empty() and world.order.due == day) or (not personal.is_empty() and personal.due == day)
 		var tag := "Heute" if day == today else ""
 		if WeeklyMarket.is_open(day):
 			tag = "Markt"
@@ -103,11 +109,15 @@ func _world(parent: Control, id: String) -> void:
 			label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			label.add_theme_color_override("font_color", PAPER if day == today else (Color("787770") if past else accent))
 	UiHelpers.label(column, upcoming(state, id), 19)
+	if not personal.is_empty():
+		var piece := order_text(personal) if personal.personal else GameCatalog.name_for(personal.recipe_id)
+		UiHelpers.label(column, "%s   ·   %s bis Tag %d" % [personal.name, piece, personal.due], 18)
+		UiHelpers.label(column, "Abgabe über „Stammgäste“ im Laden oder am gemieteten Stand.", 16, true)
 	var order: Dictionary = world.order
 	if not order.is_empty():
 		UiHelpers.label(column, order_text(order) + "   ·   Restzahlung " + UiHelpers.money(order.total - order.advance, fantasy), 19)
 		UiHelpers.label(column, "Abgabe über „Auftrag“ im Laden oder am Markt. Bei Verzug leidet dein Ansehen.", 17, true)
-	else:
+	elif personal.is_empty():
 		UiHelpers.label(column, "Kein offener Auftrag. Auf dem Wochenmarkt kannst du einen Stand mit drei Plätzen mieten.", 18, true)
 	if not contract.is_empty():
 		UiHelpers.label(column, "Tag 366   ·   " + UiHelpers.debt(contract.amounts, id) + " fällig", 18, true)

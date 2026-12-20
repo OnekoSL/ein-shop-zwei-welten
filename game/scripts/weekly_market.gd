@@ -21,7 +21,8 @@ const CUSTOMERS := {
 const TRANSACTION_NAMES := {
 	"material_sale": "Rohstoffverkauf", "weekly_purchase": "Markteinkauf",
 	"stall_rent": "Standmiete", "stall_sale": "Standverkauf",
-	"order_advance": "Vorschuss", "order_delivery": "Restzahlung"
+	"order_advance": "Vorschuss", "order_delivery": "Restzahlung",
+	"regular_delivery": "Stammkundschaft"
 }
 
 
@@ -34,7 +35,7 @@ static func rent(world: String) -> int:
 
 
 static func is_credit(kind: String) -> bool:
-	return kind in ["material_sale", "stall_sale", "order_advance", "order_delivery"]
+	return kind in ["material_sale", "stall_sale", "order_advance", "order_delivery", "regular_delivery"]
 
 
 static func visit() -> Dictionary:
@@ -78,16 +79,24 @@ static func customer(state: GameState, world: String) -> String:
 	return CUSTOMERS[world][_customer_index(state, world)]
 
 
+static func collector(state: GameState, world: String) -> bool:
+	return _customer_index(state, world) == 0
+
+
 static func preference(state: GameState, world: String) -> String:
 	return ["Einzelstücke", "Stühle", "Tische und Truhen"][_customer_index(state, world)]
+
+
+static func prefers(state: GameState, world: String, piece: Dictionary) -> bool:
+	var chairs: bool = GameCatalog.RECIPES[piece.recipe_id].category == "chairs"
+	return [TradeRules.is_unique(piece), chairs, not chairs][_customer_index(state, world)]
 
 
 static func limit(state: GameState, world: String, prototype_id: String) -> int:
 	if not state.data.prototypes.has(prototype_id):
 		return 0
 	var piece: Dictionary = state.data.prototypes[prototype_id]
-	var chairs: bool = GameCatalog.RECIPES[piece.recipe_id].category == "chairs"
-	var preferred: bool = [TradeRules.is_unique(piece), chairs, not chairs][_customer_index(state, world)]
+	var preferred := prefers(state, world, piece)
 	var worth := TradeRules.value(piece, world)
 	return mini(REAL_LIMIT if world == "real" else FANTASY_LIMIT, worth * 6 / 5 if preferred else worth)
 
@@ -225,7 +234,7 @@ static func _valid_bookings(report: Dictionary, data: Dictionary, expected: Dict
 		elif kind == "stall_sale":
 			if sales.is_empty() or sales.pop_front() != transaction.amount:
 				return false
-		elif (kind == "weekly_purchase") != visit_market:
+		elif kind != "regular_delivery" and (kind == "weekly_purchase") != visit_market:
 			return false
 		balance[transaction.currency] += transaction.amount if is_credit(kind) else -transaction.amount
 		if balance[transaction.currency] < 0 or balance[transaction.currency] > GameState.MAX_VALUE:

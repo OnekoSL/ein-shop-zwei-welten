@@ -6,7 +6,7 @@ Ein Handelsspiel für Windows. Du führst Omas Tischlerei in zwei Welten und kan
 
 **Stand 20. Dezember 2026**
 
-**Windows-Testbuild 0.10.0** mit Wochenmarkt, Einzelstücken und Aufträgen
+**Windows-Testbuild 0.11.0** mit Stammgästen, Zufallsereignissen und Preisvergleich
 
 **Titel:** „Ein Shop, zwei Welten“ beschreibt die Grundidee. Ein Spieltitel ist noch offen.
 
@@ -14,9 +14,9 @@ Ein Handelsspiel für Windows. Du führst Omas Tischlerei in zwei Welten und kan
 
 Du erbst zwei Läden, zwei Küchenstühle und Omas Schulden. Du hast in jeder Welt 365 Tage Zeit, um deinen Laden zu retten. Wähle ein Sortiment, lege Verkaufspreise fest und probiere aus, welche Waren du durch die Tür im Lager mitnehmen kannst.
 
-[![Drei Händler auf dem Wochenmarkt der Fantasywelt](docs/bilder/15-wochenmarkt-magie.png)](docs/bilder/15-wochenmarkt-magie.png)
+[![Nela besucht die Tischlerei in der Fantasywelt](docs/bilder/19-nela.png)](docs/bilder/19-nela.png)
 
-[![Die Auslage in der Fantasywelt mit Polsterstuhl, Holztruhe und Beistelltisch](docs/bilder/11-werkstatt.png)](docs/bilder/11-werkstatt.png)
+[![Drei Händler auf dem Wochenmarkt der Fantasywelt](docs/bilder/15-wochenmarkt-magie.png)](docs/bilder/15-wochenmarkt-magie.png)
 
 | Unsere Welt | Fantasywelt |
 | --- | --- |
@@ -43,19 +43,33 @@ Du erbst zwei Läden, zwei Küchenstühle und Omas Schulden. Du hast in jeder We
 
 ## Prototyp starten
 
-Nach dem [Build](docs/entwicklung.md#windows-build-erstellen) die portable ZIP unter `build/windows/EinShopZweiWelten-0.10.0-windows-x64.zip` vollständig entpacken und `EinShopZweiWelten.exe` starten. Ein neues Spiel ersetzt den bisherigen Stand nach Bestätigung.
+Nach dem [Build](docs/entwicklung.md#windows-build-erstellen) die portable ZIP unter `build/windows/EinShopZweiWelten-0.11.0-windows-x64.zip` vollständig entpacken und `EinShopZweiWelten.exe` starten. Ein neues Spiel ersetzt den bisherigen Stand nach Bestätigung.
 
-Die Formate 1 bis 7 bleiben lesbar. Die ersten fünf bleiben im freien Spiel. Ab Format 6 bleiben auch die Erbschaftsdaten erhalten, ab Format 7 das Geschäftsbuch. Frühere Umsätze werden nicht nachträglich geschätzt. Erst das nächste erfolgreiche Speichern schreibt Format 8.
+Die Formate 1 bis 8 bleiben lesbar. Die ersten fünf bleiben im freien Spiel. Ab Format 6 bleiben auch die Erbschaftsdaten erhalten, ab Format 7 das Geschäftsbuch. Frühere Umsätze werden nicht nachträglich geschätzt. Offene Marktaufträge aus 0.10.0 bleiben erhalten. Erst das nächste erfolgreiche Speichern schreibt Format 9.
 
 Der Prototyp enthält zwei Stadtkarten, sechs Materialhändler, Bibliotheken, Herstellung, drei Auslagenplätze je Laden, berechnete Verkäufe und automatische Spielstände. Die [Handelsregeln](docs/handelsprototyp-0.3.md), [Chaosregeln](docs/chaoswert.md) und [Händlerreaktionen](docs/reputation-und-gespraeche.md) erklären die Zusammenhänge. Bei Weltchaos 100 in einer der Welten folgt auf den letzten gespeicherten Tagesbericht das Game Over.
 
-### Neu in 0.10.0
+### Neu in 0.11.0
+
+- **[Stammgäste](docs/spielablauf.md#freiwilliger-besuch-von-stammgästen)** besuchen dich am dritten und siebten Tag jeder örtlichen Woche. Klicke im Laden auf die Figur oder öffne **Stammgäste**. Am Markttag kannst du sie auch am gemieteten Stand treffen. Jede der sechs Figuren hat drei Kapitel und [eigene Porträts](docs/bildgestaltung-stammgaeste.md).
+- **Persönliche Bitten** kannst du mit freier Holzwahl annehmen, mit einem bestimmten Holz für mehr Geld und Vertrauen erfüllen oder ablehnen. Der Kalender zeigt die Lieferfrist neben der eines möglichen Marktauftrags.
+- **[Stadtereignisse](docs/spielablauf.md#stadtgeschehen-und-kundenstimmen)** verändern die Nachfrage im Laden. Schon vor der Ortswahl erfährst du etwa von einer Hochzeit oder einem Runenturnier. Eine Kundenstimme kann im Tagesbericht Hinweise zum Preis oder zum Material geben.
+- **Geschäftsbuch** mit Preisvergleich und Absatz pro Produkt über 7 oder 28 örtliche Tage oder die ganze aufgezeichnete Partie. Das Tagesziel zeigt, wie viel Geld bis zur Abrechnung im Schnitt noch pro Welttag fehlen würde.
+- Die **[Balanceprüfung](docs/gewinnobergrenze.md)** umfasst zehn Referenzpartien und 60 Varianten mit unterschiedlichen Zufallsstarts, Standpreisen und Aufträgen. Die Schulden bleiben unverändert.
+
+| Kunos Bitte am Stand | Eine Hochzeit verändert die Nachfrage |
+| --- | --- |
+| [![Kuno braucht einen Küchenstuhl](docs/bilder/20-kuno.png)](docs/bilder/20-kuno.png) | [![Die Stadtkarte kündigt eine Hochzeit an](docs/bilder/21-hochzeit.png)](docs/bilder/21-hochzeit.png) |
+
+[![Preisvergleich und Absatz je Welt](docs/bilder/22-absatz.png)](docs/bilder/22-absatz.png)
+
+### Seit 0.10.0
 
 - **[Wochenmarkt](docs/wochenmarkt.md)** an jedem siebten Tag je Welt. Die Weltwahl kündigt den nächsten Markt an. Auf der Stadtkarte links **Wochenmarkt** auswählen und **Betreten** drücken.
 - **Acht seltene Rohstoffe** von zwölf wechselnden Händlern. Schon ein exotischer Posten macht ein Möbelstück zum Einzelstück. Es wird nur einmal verkauft.
 - **Eigener Stand** mit drei Plätzen für 50 € oder 40 S. Die Miete geht sofort ab. Unverkaufte Möbel kehren in das Lager zurück. Du kannst im selben Besuch einkaufen.
 - **Aufträge** mit Vorschuss, verhandelter Lieferfrist und Folgen für das Ansehen. Der [Kalender](docs/bilder/17-kalender.png) zeigt beide Welten. Über **Auftrag** kannst du bestehende Bestellungen ab dem Folgetag im Laden oder am Markt ausliefern.
-- **[Balanceprüfung](docs/gewinnobergrenze.md)** mit sieben Referenzpartien und 30 zusätzlichen Durchläufen. Die bisherigen Schuldenbeträge bleiben bestehen. Auf Leicht und Normal reichen heimische Materialien aus. Auf Schwer braucht die Fantasywelt Importe.
+- **[Balanceprüfung](docs/gewinnobergrenze.md)** für den Wochenmarkt. Auf Leicht und Normal reichen heimische Materialien aus. Auf Schwer braucht die Fantasywelt Importe.
 
 | [Wochenmarkt in unserer Welt](docs/bilder/16-wochenmarkt-alltag.png) | [Anfrage in der Fantasywelt](docs/bilder/18-marktauftrag.png) |
 | --- | --- |

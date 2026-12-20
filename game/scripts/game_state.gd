@@ -2,7 +2,7 @@ class_name GameState
 extends RefCounted
 ## Serializable domain data. UI nodes and the unfinished day never enter a save.
 
-const FORMAT_VERSION := 8
+const FORMAT_VERSION := 9
 const WORLDS := ["real", "fantasy"]
 const LOCATIONS := ["shop", "smith", "sawmill", "tailor", "library"]
 const MAX_VALUE := 1_000_000_000_000
@@ -31,6 +31,7 @@ func _init() -> void:
 	for world in data.worlds.values():
 		world.order = {}
 		world.fair_days = 0
+		world.regulars = RegularCustomers.initial()
 
 
 func copy() -> GameState:
@@ -187,6 +188,10 @@ static func validate(value: Variant, source_version: int = FORMAT_VERSION) -> St
 				return "Ein gespeicherter Wochenmarktauftrag ist ungültig."
 			if not world.order.is_empty() and not world.order.recipe_id in value.recipes:
 				return "Das Rezept für den gespeicherten Auftrag fehlt."
+			if source_version >= 9:
+				var invalid := RegularCustomers.validate(world, world_id, not value.inheritance.is_empty(), value.recipes)
+				if not invalid.is_empty():
+					return invalid
 	var summary: Dictionary = value.last_summary
 	if not summary.is_empty():
 		var weekly: bool = source_version >= 8 and summary.get("location_id") == "weekly"
@@ -194,6 +199,8 @@ static func validate(value: Variant, source_version: int = FORMAT_VERSION) -> St
 			return "Der letzte Tagesabschluss ist ungültig."
 		if summary.day != value.worlds[summary.world_id].day - 1:
 			return "Tageszähler und letzter Tagesabschluss stimmen nicht überein."
+		if source_version >= 9 and not _valid_visitors(summary, value.event_seed):
+			return "Kundenbericht oder Stadtnachrichten sind ungültig."
 		if summary.has("transactions"):
 			var report_error := _validate_report(summary, source_version)
 			if not report_error.is_empty():
@@ -240,6 +247,34 @@ static func validate(value: Variant, source_version: int = FORMAT_VERSION) -> St
 	return ""
 
 
+static func _valid_visitors(report: Dictionary, event_seed: int) -> bool:
+	if report.has("town"):
+		var town: Variant = report.town
+		if not town is Dictionary or not town.get("id") in TownEvents.NEWS or not is_integer(town.get("slot")) or town.slot > 3 \
+				or town.id != TownEvents.draw(event_seed, report.world_id, report.day) or (town.slot > 0 and report.location_id != "shop"):
+			return false
+	if report.has("reaction"):
+		var reaction: Variant = report.reaction
+		if not reaction is Dictionary or not is_integer(reaction.get("slot"), 1) or reaction.slot > 3 \
+				or not reaction.get("recipe_id") in GameCatalog.RECIPES or not _id(reaction.get("speaker")) or not _id(reaction.get("text")):
+			return false
+	var payment := 0
+	if report.get("transactions") is Array:
+		for entry in report.transactions:
+			if entry is Dictionary and entry.get("kind") == "regular_delivery":
+				if payment > 0 or not is_integer(entry.get("amount"), 1):
+					return false
+				payment = entry.amount
+	if not report.has("regular"):
+		return payment == 0
+	var guest: Variant = report.regular
+	if not guest is Dictionary or not guest.get("status") in ["accepted", "declined", "delivered", "expired"] \
+			or not _id(guest.get("name")) or not _id(guest.get("story")) or not guest.get("recipe_id") in GameCatalog.RECIPES \
+			or not is_integer(guest.get("amount")) or not is_integer(guest.get("due")) or not guest.get("personal") is bool:
+		return false
+	return (payment > 0 and guest.amount == payment) if guest.status == "delivered" else payment == 0
+
+
 static func _validate_chaos(world: Dictionary, world_id: String, source_version: int) -> String:
 	if not is_integer(world.get("chaos")) or not world.get("familiarity") is Dictionary:
 		return "Chaos oder Gewöhnung fehlt: " + world_id
@@ -281,6 +316,9 @@ static func _validate_report(report: Dictionary, source_version: int) -> String:
 			if entry.kind == "material_sale":
 				if not report.location_id in ["sawmill", "smith", "tailor"]:
 					return "Ein Rohstoffverkauf im Handelsbericht ist ungültig."
+			elif entry.kind == "regular_delivery":
+				if source_version < 9 or not report.location_id in ["shop", "weekly"]:
+					return "Die persönliche Lieferung ist ungültig."
 			elif source_version < 8 or not entry.kind in WeeklyMarket.TRANSACTION_NAMES or not report.has("weekly"):
 				return "Eine Marktbuchung im Handelsbericht ist ungültig."
 	for entry in report.sales:
@@ -366,6 +404,10 @@ static func decode(value: Variant) -> Dictionary:
 		for world in migrated.worlds.values():
 			world["order"] = {}
 			world["fair_days"] = 0
+	if source_version < 9:
+		migrated.format_version = FORMAT_VERSION
+		for world in migrated.worlds.values():
+			world["regulars"] = RegularCustomers.initial()
 	error = validate(migrated)
 	if not error.is_empty():
 		return {"state": null, "error": error}

@@ -138,14 +138,25 @@ const market = 3 * stallSlot + order - rent
 assert.deepEqual([stallSlot, order, rent, market], [20000, 7200, 4000, 63200])
 assert(market < daily)
 const marketDays = Math.floor(days / 7)
-const bound = visits => (days - visits) * daily + visits * market + gift
+// Höchstens ein zusätzlicher Interessent je Ereignis. Auch bei voller
+// Finanzierung ist der Erlös durch das höchste Kundenbudget begrenzt.
+const period = constant("town_events", "PERIOD")
+const first = constant("town_events", "FIRST")
+const draws = Math.floor(days / period) + Number(days % period >= first)
+const topBudget = Math.max(...Object.values(markets).flatMap(m => m.fantasy))
+const windfall = draws * topBudget
+const commissions = constant("regular_customers", "BASE_PRICES").fantasy
+const premium = constant("regular_customers", "WOOD_BONUS").fantasy
+const regulars = 3 * commissions.reduce((total, price) => total + price + premium, 0)
+assert.deepEqual([draws, windfall, regulars], [26, 520000, 50400])
+const bound = visits => (days - visits) * daily + visits * market + gift + windfall + regulars
 const total = Math.max(...Array.from({length: marketDays + 1}, (_, visits) => bound(visits)))
 assert.deepEqual([variants, prices], [540, 7560000])
 assert.deepEqual([topChair, topTwoSales, topTable, threshold], [27450, 22020, 21710, 20050])
-assert.deepEqual([daily, gift, total], [69210, 1440, 25263090])
+assert.deepEqual([daily, gift, total], [69210, 1440, 25833490])
 const hard = constant("inheritance_rules", "LEVELS").hard.fantasy
 assert(total < hard)
 console.log({variants, prices, topChair, topTwoSales, topTable, threshold, daily, gift,
-  uniqueSets, uniqueCeiling, stallSlot, order, rent, market, marketDays,
+  uniqueSets, uniqueCeiling, stallSlot, order, rent, market, marketDays, windfall, regulars,
   everyMarketGM: bound(marketDays) / 10000,
   totalPfennig: total, totalGM: total / 10000, shortfallGM: (hard - total) / 10000})

@@ -1,8 +1,8 @@
 # Spielablauf
 
-**Stand 20. Dezember 2026 · Version 0.10.0**
+**Stand 20. Dezember 2026 · Version 0.11.0**
 
-Die Weltwahl führt zu einem Ortsbesuch pro Tag. Bei bestehender Auslage ist der direkte Weg in den eigenen Laden möglich. An jedem siebten Tag der aktiven Welt öffnet zusätzlich der Wochenmarkt. Der Kalender hilft, Markttage und Auftragsfristen in beiden Welten zu planen.
+Die Weltwahl führt zu einem Ortsbesuch pro Tag. Bei bestehender Auslage ist der direkte Weg in den eigenen Laden möglich. An jedem siebten Tag der aktiven Welt öffnet zusätzlich der Wochenmarkt. Der Kalender zeigt Markttage und Lieferfristen beider Welten. Vor der Ortswahl gibt die Stadt gelegentlich einen Hinweis darauf, welche Möbel heute stärker oder schwächer gefragt sind.
 
 ## Spielerrolle und Handlungsmöglichkeiten
 
@@ -16,7 +16,7 @@ Beide Geschäfte haben denselben Grundriss und nutzen ein gemeinsames magisches 
 | Aufgabe | Durch Handel Geld für die Gläubigerbesuche an Welttag 366 erwirtschaften; vorher keine Tilgung. Omas Warnung vor Chaos beachten. |
 | Handlungen | Material einkaufen, reguläre Rohstoffe zurückverkaufen und Gespräche führen. Im eigenen Laden Möbel bauen und verkaufen. Auf dem Wochenmarkt einen Stand mieten, Lagerstücke anbieten und Aufträge vereinbaren. |
 | Grenzen | Weltchaos 100 beendet die Partie. Wiederholte Dumpingpreise schaden dem Ansehen und können den Materialeinkauf verteuern. |
-| Rückmeldung | Ereignisse, Stadtbild und Gespräche geben Hinweise auf Unruhe. An der Reaktion der Materialhändler erkennt der Spieler sein örtliches Ansehen. Die Zahlen bleiben verborgen. |
+| Rückmeldung | Ereignisse, Stadtbild und Gespräche geben Hinweise auf Unruhe und Ansehen. Eine Kundenstimme im Tagesbericht kann den Preis, die Nachfrage oder eine fremde Zutat auf einem konkreten Platz ansprechen. |
 | Fortschritt | Offen: Was verändert sich durch wiederholtes Spielen? |
 
 ## Bestätigter Spielbeginn
@@ -52,8 +52,8 @@ Im eigenen Laden sind Werkbank, Regale, die magische Tür und alle drei Auslagen
 | Besuch als Aktion | Tätigkeiten am Ort |
 | --- | --- |
 | Anderer Laden | Waren und Preise ansehen, einkaufen und Rohstoffe zurückverkaufen. Gespräche können indirekte Hinweise auf Misstrauen liefern. |
-| Wochenmarkt | Marktmaterialien einkaufen, Aufträge liefern und bei Interesse einen Stand mieten. Am Stand Preise setzen und über ein mögliches Auftragsangebot entscheiden. |
-| Eigenes Geschäft | Möbel bauen, aus dem Lager in die Auslage stellen, Preise festlegen und Aufträge liefern. |
+| Wochenmarkt | Marktmaterialien einkaufen, Marktaufträge liefern und bei Interesse einen Stand mieten. Am Stand Preise setzen, ein Auftragsangebot beantworten und auf Wunsch Stammgäste empfangen. |
+| Eigenes Geschäft | Möbel bauen, aus dem Lager in die Auslage stellen, Preise festlegen, Stammgäste empfangen und Aufträge liefern. |
 | Bibliothek | Einmal lernen und zusätzlich neue Rezepte kaufen; der Besuch beansprucht den Tag und der eigene Laden verkauft nicht (E-064 und E-066). |
 
 Pro Tagesrunde wählt der Spieler einen Ort für seine Tagesgeschäfte. Die dort vorgesehenen Tätigkeiten gehören zu diesem einen Besuch (E-032). Seit 0.7.1 kaufen Schmied, Sägewerk und Schneider jeweils ihre eigenen unverarbeiteten Rohstoffe für die Hälfte des Basispreises zurück. Der [Rohstoffverkauf](handel-und-waehrungen.md#rohstoffe-verkaufen) benötigt keinen zusätzlichen Tag. Weitere Verkaufsarten bei fremden Geschäften bleiben offen (I-072). Je drei Materialwaren und vorgeschlagene Testpreise stehen im [Testsortiment](testsortiment-und-startbestand.md).
@@ -64,10 +64,10 @@ Pro Tagesrunde wählt der Spieler einen Ort für seine Tagesgeschäfte. Die dort
 
 1. **Welt wählen:** Zu Beginn des Zugs entscheidet der Spieler kostenlos, in welcher Welt er den Tag verbringt. Die Wahl benötigt keinen vorherigen Ladenbesuch und bleibt für die gesamte Runde fest (E-067).
 2. **Ort wählen.** Der Spieler wählt auf der Stadtkarte ein Gebäude. Ist bereits mindestens ein Auslagenplatz belegt, kann er in der Weltwahl über **Direkt zum Laden** die Karte überspringen. Das zählt als heutiger Ortsbesuch. Die Auslage lässt sich vor dem Verkauf noch ändern. Es wird nichts automatisch verkauft oder abgerechnet (E-102).
-3. **Tagesgeschäfte erledigen.** Der gewählte Ort bestimmt die Möglichkeiten. Auf dem Wochenmarkt kann der Spieler auch ohne Stand einkaufen. Mietet er einen Stand, muss er vor Rundenende über einen angebotenen Auftrag entscheiden.
+3. **Tagesgeschäfte erledigen.** Der gewählte Ort bestimmt die Möglichkeiten. Auf dem Wochenmarkt kann der Spieler auch ohne Stand einkaufen. Mietet er einen Stand, muss er vor Rundenende über einen angebotenen Marktauftrag entscheiden. Die zusätzliche Bitte eines Stammgasts ist freiwillig.
 4. **Runde beenden:** Wenn der Spieler seine Tätigkeiten abgeschlossen hat, beendet er die Runde selbst.
 5. **Ereignis auswerten.** Nach jedem regulären Besuch folgt ein Ereignis. Am ersten Tag jeder Welt mit Omas Erbe kommt die Forderung der Gläubiger hinzu. Ein ruhiger Abend kann direkt im Tagesbericht erscheinen. Bei Gläubigerbesuch, Dumping, Chaosende, Standmiete, Auftragslieferung oder versäumter Frist bleibt die Ereignisansicht erhalten (E-103 und E-108).
-6. **Tagesabschluss ansehen.** Nach erfolgreichem Speichern erscheint der kompakte Tagesbericht. Er nennt auch den ruhigen Abend. Einzelheiten zur Abrechnung lassen sich aufklappen.
+6. **Tagesabschluss ansehen.** Nach erfolgreichem Speichern erscheint der Tagesbericht. Er zeigt gegebenenfalls das Stadtgeschehen, die Antwort eines Stammgasts und eine Kundenstimme zu einem Angebot. An ruhigen Tagen lassen sich Einzelheiten zur Abrechnung aufklappen.
 
 Auch beim direkten Ladenbesuch bleiben die Fristen verbindlich. An Tag 366 einer Partie mit Omas Erbe wird vor jedem Geschäft abgerechnet. In einer abgerechneten Welt ist kein Ladenbesuch mehr möglich (E-096). Nur in der gewählten aktiven Welt vergeht ein Tag. Der Wechsel selbst kostet weder Geld noch einen zusätzlichen Tageszug. Ein Weltwechsel während des Ortsbesuchs, des Ereignisses oder des Tagesabschlusses ist ausgeschlossen; die nächste Wahl erfolgt zu Beginn der nächsten Runde (E-067). F-19 ist damit geklärt.
 
@@ -87,6 +87,18 @@ Normale Verkäufe zusätzlicher Produkte verbrauchen den Prototyp nicht. Nachfra
 
 **Bestätigte Chaosursache, E-024:** Bereits das Angebot einer Risikoware erhöht den Chaoswert der betroffenen Welt. Die Ware ist dort zu merkwürdig oder macht andere Waren wertlos. Tatsächliche Verkäufe sind bisher keine Voraussetzung. Ogerfleisch in unserer Welt kann durch Geschmack und Aussehen Verdacht auslösen; wird dieser untersucht, ist eine DNA-Analyse problematisch. Eine Uhr in der Fantasywelt ist ein weiteres Risikobeispiel (E-025). Stärke, Mengenwirkung und konkrete Folgeereignisse bleiben offen; siehe [Chaoswert](chaoswert.md).
 
+### Freiwilliger Besuch von Stammgästen
+
+Am dritten und siebten Tag jeder örtlichen Woche kann im eigenen Laden ein Stammgast vorbeischauen. Am siebten Tag ist das auch am gemieteten Marktstand möglich. Unter **Stammgäste** lässt sich die Bitte lesen, ablehnen oder annehmen. Bei **Holz frei wählbar** genügt das passende Möbel aus einem beliebigen Holz. Wer das gewünschte Holz zusagt und liefert, erhält mehr Geld und gewinnt mehr Vertrauen. Der Besuch kostet keinen zusätzlichen Tag. Eine offene Bitte bleibt auch an anderen Tagen bis zur Frist erreichbar.
+
+Ein passendes Stück lässt sich sofort oder an einem der sieben örtlichen Folgetage aus dem Lager liefern. Bezahlt wird bei Übergabe. In jeder Welt können ein Marktauftrag und eine Bitte aus der Stammkundschaft gleichzeitig offen sein. Der **Kalender** zeigt beide Termine. Am [Wochenmarkt](wochenmarkt.md#stammgäste-am-stand) gelten für die Abgabe je nach Auftrag unterschiedliche Bedingungen.
+
+### Stadtgeschehen und Kundenstimmen
+
+In jedem Block von 14 örtlichen Tagen fällt eine Nachricht zufällig auf den sechsten bis zwölften Tag. Die Weltwahl, die Stadtkarte und der Laden zeigen sie an. Weltwechsel und erneutes Laden ändern die Ziehung nicht. Ein Spieleabend kann etwa die Nachfrage nach Tischen erhöhen, ein Platzregen sie senken. Erst wird die Nachfrage nach Preis, Konkurrenz und Chaosereignis berechnet. Das Stadtereignis verändert anschließend auf dem ersten passenden Auslagenplatz mit positiver Nachfrage die Zahl der Interessenten um eins. Bei einer Untersuchung mit vollständig ausbleibender Nachfrage bleibt es bei null. Tageslimit und Vorfinanzierung gelten weiterhin. Bleibt der Laden geschlossen, hat die Nachricht keine Verkaufswirkung.
+
+Nach der Abrechnung erscheint höchstens eine kurze Kundenstimme mit Platznummer. Ist ein Angebot für alle Käufergruppen zu teuer, kann eine Kundin den Preis bemängeln. Übersteigt die Nachfrage die Zahl der verkauften Stücke, fragt vielleicht jemand nach Nachschub. Auch ein fremdes Material kann auffallen. Verliert ein Platz seinen letzten Interessenten durch das Stadtgeschehen, erklärt der Bericht diesen Effekt und lässt den Kommentar zu diesem Platz weg. Die Stimmen ändern keine Verkäufe und verraten weder Qualitäts- noch Chaoswerte.
+
 ### Lernen durch Ereignisse und Gespräche
 
 **Bestätigte Klärungen, E-020 und E-021:** Die Chaoswerte bleiben geheim. Der Spieler erkennt Auswirkungen indirekt anhand der Ereignisse am Rundenende und kann beim Besuch fremder Geschäfte durch Gespräche zunehmendes Misstrauen bemerken. Er findet selbst heraus, welche Folgen sein Handeln hat, und nutzt Erfahrungen für weitere Entscheidungen.
@@ -105,13 +117,13 @@ Auch eine Niederlage ohne gesonderte Vorabwarnung gehört zum gewünschten Spiel
 
 ## Geschäftsbuch
 
-Das **Geschäftsbuch** fasst die abgeschlossenen Tage der Partie zusammen. Die Übersicht zeigt für Euro und Silbergroschen jeweils Einnahmen, Ausgaben und den Verlauf des bisherigen Gewinns. Über **Buchungen** lassen sich einzelne Besuche nachlesen. Der Spieler kann alle Besuche oder nur die einer Welt betrachten (E-104).
+Das **Geschäftsbuch** fasst die abgeschlossenen Tage der Partie zusammen. Die Übersicht zeigt für Euro und Silbergroschen jeweils Einnahmen, Ausgaben und den Verlauf des bisherigen Gewinns. **Produkte** hilft beim Vergleich der angebotenen Varianten. Über **Buchungen** lassen sich einzelne Besuche nachlesen. Die Filter gelten für eine oder beide Welten und wahlweise für alle erfassten Besuche oder die letzten 7 bzw. 28 abgeschlossenen Tage je Welt.
 
-- Einnahmen umfassen Ladenverkäufe, den Rückverkauf regulärer Rohstoffe, Standverkäufe sowie Vorschüsse und Restzahlungen für Aufträge.
+- Einnahmen umfassen Ladenverkäufe, den Rückverkauf regulärer Rohstoffe, Standverkäufe, Vorschüsse und Restzahlungen für Marktaufträge sowie Zahlungen der Stammgäste.
 - Ausgaben umfassen Materialeinkäufe bei Händlern und auf dem Markt, Standmieten, Rezeptkäufe und die Kosten der laufenden Produktion. Ein Verkauf mit gemischten Zutaten kann in beiden Währungen Kosten verursachen. Auch beim Filtern nach besuchter Welt bleiben die Beträge getrennt.
 - Das **Betriebsergebnis** einer Währung ergibt sich aus Einnahmen abzüglich Ausgaben. Zahlungen an die Gläubiger mindern den Kassenbestand und werden gesondert ausgewiesen.
 
-Die Buchung wird mit dem Tagesabschluss gespeichert. Ein erneuter Speicherversuch erzeugt keinen zweiten Eintrag (E-081). Format 8 erhält bestehende Buchungen. Bei älteren Spielständen ohne Geschäftsbuch beginnt die Aufzeichnung mit dem ersten neu abgeschlossenen Tag (E-105 und E-111). Kalender, Geschäftsbuch und in Partien mit Omas Erbe auch **Omas Brief** lassen sich ohne Tagesverbrauch öffnen.
+Die Buchung wird mit dem Tagesabschluss gespeichert. Ein erneuter Speicherversuch erzeugt keinen zweiten Eintrag (E-081). Format 9 erhält bestehende Buchungen. Die Produktansicht erfasst Angebote ab dem Update. Bei älteren Spielständen ohne Geschäftsbuch beginnt die Aufzeichnung mit dem ersten neu abgeschlossenen Tag (E-105 und E-111). Kalender, Geschäftsbuch und in Partien mit Omas Erbe auch **Omas Brief** lassen sich ohne Tagesverbrauch öffnen.
 
 ## Abschluss der Partie
 
@@ -142,7 +154,7 @@ Das PDF ergänzt ein oder zwei Startberufe und Lernfortschritt. Arzt, Tischler, 
 
 **Stand.** Für 50 € oder 40 S kann der Spieler an diesem Tag bis zu drei fertige Möbel aus dem Lager zu eigenen Preisen anbieten. Der anwesende Kunde zahlt für bevorzugte Waren bis zu 20 % mehr als den örtlichen Wert, höchstens 240 € oder 200 S. Jedes Stück kann einmal verkauft werden. Unverkaufte Möbel kehren ins Lager zurück. Der eigene Laden verkauft an diesem Tag nichts. Für das Angebotschaos zählen alle belegten Laden- und Standplätze der aktiven Welt, auch bei ausbleibendem Verkauf (E-107 und E-110).
 
-**Auftrag.** Beim Mieten spricht ein Kunde den Spieler an. Pro Welt kann ein Auftrag offen sein. Gewünscht ist ein Küchenstuhl oder, bei bekanntem Rezept und passendem Kundentyp, ein Beistelltisch oder eine Holztruhe. Am ersten Markttag ist Eiche oder Fichte gefragt, an jedem zweiten Ebenholz oder Drachenholz. Das benötigte exotische Holz ist an diesem Tag auch erhältlich. Die Beschläge sind frei wählbar. Wer annimmt, erhält ein Viertel des Gesamtpreises als Vorschuss und sieben örtliche Tage Zeit. Nachverhandeln erhöht den Gesamtpreis und verkürzt die Frist auf drei Tage. Ablehnen ist ebenfalls möglich (E-108).
+**Auftrag.** Beim Mieten spricht ein Kunde den Spieler an. Pro Welt kann ein Marktauftrag offen sein. Gewünscht ist ein Küchenstuhl oder, bei bekanntem Rezept und passendem Kundentyp, ein Beistelltisch oder eine Holztruhe. Am ersten Markttag ist Eiche oder Fichte gefragt, an jedem zweiten Ebenholz oder Drachenholz. Das benötigte exotische Holz ist an diesem Tag auch erhältlich. Die Beschläge sind frei wählbar. Wer annimmt, erhält ein Viertel des Gesamtpreises als Vorschuss und sieben örtliche Tage Zeit. Nachverhandeln erhöht den Gesamtpreis und verkürzt die Frist auf drei Tage. Ablehnen ist ebenfalls möglich (E-108).
 
 **Lieferung.** Ab dem nächsten örtlichen Tag bis einschließlich des Fälligkeitstags kann der Spieler ein passendes Lagerstück im eigenen Laden oder auf dem Wochenmarkt der Auftragswelt abgeben. Dafür erhält er die Restzahlung. Die Lieferung auf dem Markt kostet keine Standmiete. Nach der Abgabe auf dem Markt gibt es am selben Tag keinen weiteren Auftrag. Ein am Tag 7 angenommener regulärer Auftrag lässt sich also bis Tag 14 auch noch am nächsten Markt erfüllen. Bei nachverhandeltem Preis endet die Frist an Tag 10. Tage in der anderen Welt verbrauchen keine Lieferzeit. Wer die Frist versäumt, behält den Vorschuss und verliert den Anspruch auf die Restzahlung sowie fünf örtliche Ansehenspunkte. Je drei faire Öffnungstage bringen einen Punkt zurück (E-108 und E-110).
 

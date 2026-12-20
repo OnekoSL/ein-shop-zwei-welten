@@ -21,10 +21,12 @@ func _populate() -> void:
 		"Marktgasse": _offers()
 		"Mein Stand": _stall()
 		"Auftrag": _commission()
+		"Stammgäste": CustomerView.show_guests(self)
 
 
 func _offers() -> void:
-	MarketCalendar.banner(_body, world_id, 200)
+	var panorama := MarketCalendar.banner(_body, world_id, 200)
+	CustomerView.invite(self, panorama)
 	var cards := _row(_body)
 	var sheet := load(PORTRAITS[world_id]) as Texture2D
 	var cell := sheet.get_size() / Vector2(3, 2)
@@ -69,7 +71,8 @@ func _offers() -> void:
 
 func _stall() -> void:
 	var market: Dictionary = state.data.weekly
-	MarketCalendar.banner(_body, world_id, 126 if market.rented else 205)
+	var panorama := MarketCalendar.banner(_body, world_id, 126 if market.rented else 205)
+	CustomerView.invite(self, panorama)
 	var visitor := WeeklyMarket.customer(state, world_id)
 	var preference := WeeklyMarket.preference(state, world_id)
 	var welcome := _card(visitor + " sucht " + preference)

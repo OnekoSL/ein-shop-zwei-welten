@@ -157,9 +157,13 @@ func end_round() -> bool:
 		return _reject("Entscheide dich am Stand noch für oder gegen den Auftrag.")
 	var effects := ChaosRules.prepare_day(state, world_id)
 	event_id = effects.event_id
+	var news := TownEvents.today(state, world_id)
+	var affected_slot := 0
 	var settled := {"state": effects.state, "rows": [], "costs": {"eur_cent": 0, "fantasy_pfennig": 0}, "income": {"eur_cent": 0, "fantasy_pfennig": 0}}
 	if location_id == "shop":
-		settled = TradeRules.settle(effects.state, world_id, ChaosRules.affected_demand(state, world_id, event_id))
+		var demand := ChaosRules.affected_demand(state, world_id, event_id)
+		affected_slot = TownEvents.apply(news, state, world_id, demand)
+		settled = TradeRules.settle(effects.state, world_id, demand)
 	_pending = settled.state
 	# Observe today's offered prices, including a prototype sold in this settlement.
 	# Supplier responses affect future price publication, never today's financing.
@@ -174,7 +178,16 @@ func end_round() -> bool:
 		"event_id": event_id, "chaos": effects.diagnostics, "dumping": dumping}
 	if not weekly.is_empty():
 		_pending.data.last_summary.weekly = weekly
-	_pending.data.ledger.entries.append(LedgerRules.entry(_pending.data.last_summary))
+	var report: Dictionary = _pending.data.last_summary
+	if not news.is_empty():
+		report.town = {"id": news, "slot": affected_slot}
+	var regular := RegularCustomers.close_day(_pending, world_id)
+	if not regular.is_empty():
+		report.regular = regular
+	var reaction := CustomerReactions.for_report(state, report)
+	if not reaction.is_empty():
+		report.reaction = reaction
+	_pending.data.ledger.entries.append(LedgerRules.entry(report, state.data.prototypes))
 	_pending.data.worlds[world_id].day += 1
 	phase = Phase.EVENT
 	changed.emit()
@@ -491,3 +504,25 @@ func deliver_order(id: String) -> bool:
 	if location_id == "weekly":
 		state.data.weekly.choice = "delivered"
 	return _accept("Auftrag erfüllt. Du erhältst noch " + UiHelpers.money(payment, world_id == "fantasy") + ".")
+
+
+func answer_regular(choice: String) -> bool:
+	if not (_at("shop") or _at("weekly")):
+		return false
+	if choice == "decline" and RegularCustomers.decline(state, world_id, location_id):
+		return _accept("Du hast die Bitte abgelehnt.")
+	if choice in ["accept", "personal"] and RegularCustomers.accept(state, world_id, location_id, choice == "personal"):
+		return _accept("Zugesagt. Den Liefertermin findest du im Kalender.")
+	return _reject("Diese Bitte ist nicht mehr offen.")
+
+
+func deliver_regular(id: String) -> bool:
+	if not (_at("shop") or _at("weekly")):
+		return false
+	var guest := RegularCustomers.visit(state, world_id, location_id)
+	var amount := RegularCustomers.deliver(state, world_id, location_id, id)
+	if amount <= 0:
+		return _reject("Wähle ein passendes Möbelstück aus deinem Lager.")
+	var label: String = guest.name + " · " + GameCatalog.name_for(guest.recipe_id)
+	_transactions.append({"kind": "regular_delivery", "label": label, "currency": GameCatalog.currency(world_id), "amount": amount})
+	return _accept("%s hat dir %s bezahlt." % [guest.name, UiHelpers.money(amount, world_id == "fantasy")])

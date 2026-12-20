@@ -6,22 +6,88 @@ extends RefCounted
 
 enum { WORLD, DAY, PLACE, SALES, RESALE, PURCHASES, RECIPES, EURO_COSTS, SILVER_COSTS, RENT, STALL, ORDERS, MARKET_WIDTH }
 const WIDTH := RENT # Keep ordinary days and format-7 history compact.
+enum { VARIANT, PRICE, UNITS, OFFER_WIDTH }
 
 
-static func entry(report: Dictionary) -> Array:
+static func entry(report: Dictionary, prototypes: Variant = null) -> Array:
 	var local := GameCatalog.currency(report.world_id)
 	var row := [report.world_id, report.day, report.location_id, report.income[local],
 		0, 0, 0, report.costs.eur_cent, report.costs.fantasy_pfennig]
-	if report.location_id == "weekly" or not report.get("weekly", {}).get("delivered", {}).is_empty():
+	var at_market: bool = report.location_id == "weekly"
+	if at_market:
 		row.append_array([0, 0, 0])
 	for transaction in report.transactions:
 		match transaction.get("kind", ""):
 			"material_sale": row[RESALE] += transaction.amount
 			"stall_rent": row[RENT] += transaction.amount
 			"stall_sale": row[STALL] += transaction.amount
-			"order_advance", "order_delivery": row[ORDERS] += transaction.amount
+			"order_advance", "order_delivery", "regular_delivery":
+				if row.size() == WIDTH:
+					row.append_array([0, 0, 0])
+				row[ORDERS] += transaction.amount
 			_: row[RECIPES if report.location_id == "library" else PURCHASES] += transaction.amount
+	# Snapshot the offered variant before a sold prototype disappears. Zero
+	# units means an unsuccessful offer. No extra column means older history.
+	if prototypes != null and (report.location_id == "shop" or (at_market and row[RENT] > 0)):
+		var offers := []
+		for sale in (report.weekly.results if at_market else report.sales):
+			var variant := ChaosRules.variant_key(prototypes[sale.prototype_id])
+			offers.append([variant, sale.price_minor, _units(sale, at_market)])
+		row.append(offers)
 	return row
+
+
+static func _units(sale: Dictionary, at_market: bool) -> int:
+	if at_market:
+		return 1 if sale.sold else 0
+	return 1 if sale.prototype_sold else int(sale.sold)
+
+
+static func has_offers(row: Array) -> bool:
+	return row.size() in [WIDTH + 1, MARKET_WIDTH + 1]
+
+
+static func _valid_offers(row: Array, variants: Dictionary) -> bool:
+	var at_market: bool = row[PLACE] == "weekly"
+	if not (row[PLACE] == "shop" or (at_market and row[RENT] > 0)):
+		return false
+	var offers: Variant = row.back()
+	if not offers is Array or offers.size() > 3:
+		return false
+	var revenue := 0
+	for offer in offers:
+		if not offer is Array or offer.size() != OFFER_WIDTH or not offer[VARIANT] is String \
+			or not GameState.is_integer(offer[PRICE], 1) or not GameState.is_integer(offer[UNITS]):
+			return false
+		var key: String = offer[VARIANT]
+		if not variants.has(key):
+			var prototype := ChaosRules.prototype_from_key(key)
+			if prototype.is_empty():
+				return false
+			variants[key] = 1 if TradeRules.is_unique(prototype) else GameCatalog.RECIPES[prototype.recipe_id].basis
+		if offer[UNITS] > (1 if at_market else variants[key]):
+			return false
+		revenue += int(offer[PRICE]) * int(offer[UNITS])
+	return revenue == row[STALL if at_market else SALES]
+
+
+static func _matches_last_offers(row: Array, data: Dictionary) -> bool:
+	var at_market: bool = row[PLACE] == "weekly"
+	var report: Dictionary = data.last_summary
+	var sales: Array = report.weekly.results if at_market else report.sales
+	var offers: Array = row.back()
+	if offers.size() != sales.size():
+		return false
+	for i in offers.size():
+		var sale: Dictionary = sales[i]
+		var offer: Array = offers[i]
+		if not offer[VARIANT].begins_with(sale.recipe_id + ":") or offer[PRICE] != sale.price_minor \
+			or offer[UNITS] != _units(sale, at_market):
+			return false
+		var prototype: Dictionary = data.prototypes.get(sale.get("prototype_id", ""), {})
+		if not prototype.is_empty() and offer[VARIANT] != ChaosRules.variant_key(prototype):
+			return false
+	return true
 
 
 static func validate(data: Dictionary, source_version: int = GameState.FORMAT_VERSION) -> String:
@@ -29,16 +95,19 @@ static func validate(data: Dictionary, source_version: int = GameState.FORMAT_VE
 	if not ledger is Dictionary or not ledger.get("entries") is Array or not ledger.get("migrated") is bool:
 		return "Das Geschäftsbuch ist unvollständig."
 	var previous := {"real": 0, "fantasy": 0}
+	var variants := {}
+	var tracking := false
 	for row in ledger.entries:
-		if not row is Array or not row.size() in [WIDTH, MARKET_WIDTH] or not row[WORLD] in GameState.WORLDS:
+		if not row is Array or not row.size() in [WIDTH, WIDTH + 1, MARKET_WIDTH, MARKET_WIDTH + 1] or not row[WORLD] in GameState.WORLDS:
 			return "Eine Buchung im Geschäftsbuch ist ungültig."
 		if not GameState.is_integer(row[DAY], 1) or row[DAY] <= previous[row[WORLD]] or row[DAY] >= data.worlds[row[WORLD]].day:
 			return "Die Welttage im Geschäftsbuch sind ungültig."
 		previous[row[WORLD]] = row[DAY]
-		for i in range(SALES, row.size()):
+		var width: int = MARKET_WIDTH if row.size() >= MARKET_WIDTH else WIDTH
+		for i in range(SALES, width):
 			if not GameState.is_integer(row[i]):
 				return "Ein Betrag im Geschäftsbuch ist ungültig."
-		if row.size() == MARKET_WIDTH:
+		if width == MARKET_WIDTH:
 			if source_version < 8 or not row[PLACE] in ["weekly", "shop"]:
 				return "Die Marktbuchung passt nicht zum besuchten Ort."
 			if row[PLACE] == "weekly":
@@ -48,6 +117,12 @@ static func validate(data: Dictionary, source_version: int = GameState.FORMAT_VE
 				return "Die Auftragslieferung ist ungültig."
 		elif not row[PLACE] in GameState.LOCATIONS:
 			return "Der Ort im Geschäftsbuch ist ungültig."
+		if has_offers(row):
+			if source_version < 9 or not _valid_offers(row, variants):
+				return "Preise oder Stückzahlen im Geschäftsbuch sind ungültig."
+			tracking = true
+		elif tracking and (row[PLACE] == "shop" or (row[PLACE] == "weekly" and row[RENT])):
+			return "Die Angebote dieses Tages fehlen im Geschäftsbuch."
 		if (row[PLACE] != "shop" and (row[SALES] or row[EURO_COSTS] or row[SILVER_COSTS])) \
 			or (row[PLACE] != "library" and row[RECIPES]) \
 			or (row[PLACE] in ["shop", "library"] and (row[PURCHASES] or row[RESALE])):
@@ -61,11 +136,13 @@ static func validate(data: Dictionary, source_version: int = GameState.FORMAT_VE
 		# Compare numbers individually. JSON parses integral values as floats.
 		var expected := entry(data.last_summary)
 		var actual: Array = ledger.entries.back()
-		if actual.size() != expected.size():
+		if actual.size() != expected.size() + int(has_offers(actual)):
 			return "Geschäftsbuch und letzter Tagesbericht stimmen nicht überein."
 		for i in expected.size():
 			if actual[i] != expected[i]:
 				return "Geschäftsbuch und letzter Tagesbericht stimmen nicht überein."
+		if has_offers(actual) and not _matches_last_offers(actual, data):
+			return "Die Angebote stimmen nicht mit dem letzten Tagesbericht überein."
 	return ""
 
 
@@ -74,10 +151,16 @@ static func _account() -> Dictionary:
 		"income": 0, "expenses": 0, "profit": 0, "history": []}
 
 
-static func summarize(entries: Array, world: String = "") -> Dictionary:
+static func summarize(entries: Array, world: String = "", days: int = 0) -> Dictionary:
 	var result := {"entries": [], "eur_cent": _account(), "fantasy_pfennig": _account()}
+	var last_day := {"real": 0, "fantasy": 0}
+	if days > 0:
+		for row in entries:
+			last_day[row[WORLD]] = row[DAY]
 	for row in entries:
 		if not world.is_empty() and row[WORLD] != world:
+			continue
+		if days > 0 and row[DAY] <= last_day[row[WORLD]] - days:
 			continue
 		result.entries.append(row)
 		var local: Dictionary = result[GameCatalog.currency(row[WORLD])]
@@ -85,7 +168,7 @@ static func summarize(entries: Array, world: String = "") -> Dictionary:
 		local.resale += row[RESALE]
 		local.purchases += row[PURCHASES]
 		local.recipes += row[RECIPES]
-		if row.size() == MARKET_WIDTH:
+		if row.size() >= MARKET_WIDTH:
 			local.rent += row[RENT]
 			local.stall += row[STALL]
 			local.orders += row[ORDERS]
@@ -97,3 +180,61 @@ static func summarize(entries: Array, world: String = "") -> Dictionary:
 			account.profit = account.income - account.expenses
 			account.history.append(account.profit)
 	return result
+
+
+## Demand and production limits are intentionally absent. Only actual sales
+## count, and a price paid at a stall is kept apart from the same shop price.
+static func products(entries: Array, world: String) -> Dictionary:
+	var variants := {}
+	var result := {"items": [], "units": 0, "offers": 0, "revenue": 0, "missing": 0}
+	for row in entries:
+		if row[WORLD] != world:
+			continue
+		if not has_offers(row):
+			if row[PLACE] == "shop" or (row[PLACE] == "weekly" and row[RENT] > 0):
+				result.missing += 1
+			continue
+		for offer in row.back():
+			var key: String = offer[VARIANT]
+			var price: int = offer[PRICE]
+			var units: int = offer[UNITS]
+			var revenue := units * price
+			if not variants.has(key):
+				variants[key] = {"key": key, "prototype": ChaosRules.prototype_from_key(key),
+					"offers": 0, "units": 0, "revenue": 0, "prices": {}}
+			var item: Dictionary = variants[key]
+			var price_key := "%s/%d" % [row[PLACE], price]
+			if not item.prices.has(price_key):
+				item.prices[price_key] = {"price": price, "place": row[PLACE], "offers": 0,
+					"units": 0, "revenue": 0, "first": row[DAY], "last": row[DAY]}
+			var point: Dictionary = item.prices[price_key]
+			point.last = row[DAY]
+			for stats in [result, item, point]:
+				stats.offers += 1
+				stats.units += units
+				stats.revenue += revenue
+	for item in variants.values():
+		item.prices = item.prices.values()
+		item.prices.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+			if a.last != b.last:
+				return a.last > b.last
+			return a.price < b.price)
+		result.items.append(item)
+	result.items.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		if a.units != b.units:
+			return a.units > b.units
+		return a.key < b.key)
+	return result
+
+
+## This projection uses the actual wallet and active local days, independent
+## of the selected history window. Today counts until its visit is committed.
+static func daily_target(state: GameState, world: String) -> Dictionary:
+	var contract: Dictionary = state.data.inheritance
+	if contract.is_empty() or contract.results[world] != "open" or not state.ending().is_empty():
+		return {}
+	var remaining := maxi(0, InheritanceRules.DUE_DAY - int(state.data.worlds[world].day))
+	var shortfall := maxi(0, contract.amounts[world] - state.data.money[GameCatalog.currency(world)])
+	@warning_ignore("integer_division")
+	var daily := (shortfall + remaining - 1) / remaining if remaining > 0 else 0
+	return {"days": remaining, "shortfall": shortfall, "daily": daily}

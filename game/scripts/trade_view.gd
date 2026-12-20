@@ -30,6 +30,9 @@ func _ready() -> void:
 		var sections := ["Herstellen", "Lager", "Auslage", "Markt"] if location_id == "shop" else ["Marktgasse", "Mein Stand"]
 		if location_id == "weekly" or not local.order.is_empty():
 			sections.append("Auftrag")
+		var guest := RegularCustomers.visit(state, world_id, location_id)
+		if location_id == "shop" or state.data.weekly.rented:
+			sections.append("Stammgäste")
 		if not memory.get("tab") in sections:
 			memory.tab = sections.front()
 		var tabs := VBoxContainer.new()
@@ -39,16 +42,18 @@ func _ready() -> void:
 			var caption: String = "Konkurrenz" if tab == "Markt" else tab
 			if tab == "Auftrag" and not local.order.is_empty():
 				caption += " · bis Tag %d" % local.order.due
+			if tab == "Stammgäste" and not guest.is_empty():
+				caption += " · " + (("Tag %d" % guest.due) if guest.status == "active" else guest.name)
 			var button := UiHelpers.button(tabs, caption, "Tab_" + tab, _change_tab.bind(tab), memory.tab != tab)
 			button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			button.add_theme_font_size_override("font_size", 20)
 			button.custom_minimum_size.y = 48
-			if sections.size() == 5:
-				button.custom_minimum_size.y = 38
+			if sections.size() >= 4:
+				button.custom_minimum_size.y = 36
 				for key in ["normal", "hover", "pressed"]:
 					var frame := button.get_theme_stylebox(key).duplicate() as StyleBoxFlat
-					frame.content_margin_top = 8
-					frame.content_margin_bottom = 8
+					frame.content_margin_top = 6
+					frame.content_margin_bottom = 6
 					button.add_theme_stylebox_override(key, frame)
 	if not notice.is_empty():
 		var line := _row(self)
@@ -70,6 +75,10 @@ func _ready() -> void:
 	add_child(_scroll)
 	_body = UiHelpers.column(_scroll, 12)
 	_body.name = "TradeBody"
+	var news := TownEvents.today(state, world_id)
+	if location_id == "shop" and not news.is_empty():
+		var line := UiHelpers.label(_body, TownEvents.headline(news, world_id), 20)
+		line.tooltip_text = TownEvents.description(news, world_id)
 	_populate()
 	restore_view.call_deferred()
 
@@ -83,6 +92,7 @@ func _populate() -> void:
 				"Auslage": _display()
 				"Markt": _market()
 				"Auftrag": _order()
+				"Stammgäste": CustomerView.show_guests(self)
 		_: _merchant()
 
 func _change_tab(tab: String) -> void:
@@ -430,6 +440,7 @@ func _display() -> void:
 	studio.state = state
 	studio.world_id = world_id
 	_body.add_child(studio)
+	CustomerView.invite(self, studio)
 	studio.slot_selected.connect(_edit_slot)
 	UiHelpers.label(_body, "Platz 1 erhält zuerst Produktionsgeld. Einnahmen werden erst nach allen Plätzen gutgeschrieben.", 18, true)
 	for index in range(3):

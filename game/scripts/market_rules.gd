@@ -19,6 +19,22 @@ static func attractiveness(offer: Dictionary, group: int, budget: int) -> float:
 	var score := maxf(0.0, 2.0 * perceived / offer.price - 1.0)
 	return score * score if group == 0 else score
 
+
+static func _offer(prototype: Dictionary, world: String, price: int) -> Dictionary:
+	return {"category": GameCatalog.RECIPES[prototype.recipe_id].category,
+		"quality": prototype.quality, "value": TradeRules.value(prototype, world), "price": price}
+
+
+static func can_attract(prototype: Dictionary, world: String, price: int) -> bool:
+	# A zero allocation alone does not mean the price ruled out every buyer.
+	var offer := _offer(prototype, world, price)
+	var budgets: Array = GameCatalog.MARKET[offer.category][world]
+	for group in budgets.size():
+		if attractiveness(offer, group, budgets[group]) > 0.0:
+			return true
+	return false
+
+
 static func allocate(count: int, weights: Array) -> Array[int]:
 	var total := 0.0
 	for weight in weights:
@@ -48,9 +64,9 @@ static func demand(state: GameState, world: String) -> Dictionary:
 			continue
 		var prototype: Dictionary = state.data.prototypes[slot.prototype_id]
 		result[slot.prototype_id] = 0
-		var offer := {"id": slot.prototype_id, "order": prototype.created_order,
-			"category": GameCatalog.RECIPES[prototype.recipe_id].category, "quality": prototype.quality,
-			"value": TradeRules.value(prototype, world), "price": slot.price_minor}
+		var offer := _offer(prototype, world, slot.price_minor)
+		offer.id = slot.prototype_id
+		offer.order = prototype.created_order
 		if TradeRules.is_unique(prototype):
 			# Collectors assess a single piece separately. A cheap one-off cannot
 			# attract extra buyers to the shop's repeatable furniture lines.

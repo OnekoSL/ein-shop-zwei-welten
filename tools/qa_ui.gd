@@ -132,6 +132,11 @@ func _run() -> void:
 	root.add_child(app)
 	session = app.get("session")
 	await _settle()
+	if "--guests-only" in OS.get_cmdline_user_args():
+		await _guest_flow()
+		_save_report()
+		quit(0 if failures.is_empty() else 1)
+		return
 	if "--weekly-only" in OS.get_cmdline_user_args():
 		await _weekly_flow()
 		_save_report()
@@ -373,6 +378,7 @@ func _run() -> void:
 		await _press("NextRoundButton")
 		_check(session.state.data.worlds[world].day == 2 and session.state.data.ledger.entries.size() == (1 if world == "real" else 2), "Each quick visit consumes one day")
 	await _weekly_flow()
+	await _guest_flow()
 	await _chaos_events()
 	await _merchant_conversations()
 	await _dumping_flow()
@@ -902,6 +908,93 @@ func _trade_flow() -> void:
 			await _press("DialogAccept")
 			await _press("ContinueButton")
 	await _press("BackButton")
+
+func _guest_flow() -> void:
+	for world in GameState.WORLDS:
+		var magic: bool = world == "fantasy"
+		await _resize(Vector2i(1280, 720) if magic else Vector2i(960, 540))
+		var fixture := InheritanceRules.start("normal")
+		fixture.data.inheritance.letter_read = true
+		fixture.data.worlds[world].day = 7
+		for value in 1000:
+			if TownEvents.draw(value, world, 7) == "feast":
+				fixture.data.event_seed = value
+				break
+		fixture.data.money = {"eur_cent": 34000, "fantasy_pfennig": 28500}
+		_check(saves.save_game(fixture).is_empty(), "Save guest fixture")
+		app.call("_show_main_menu")
+		await _settle()
+		await _press("ContinueButton")
+		_check(app.find_child("News_" + world, true, false) != null, "News before entering")
+		_layout("guest-worlds-" + world)
+		await _press("FantasyWorldButton" if magic else "RealWorldButton")
+		await _press("Map_weekly")
+		_layout("guest-city-" + world)
+		await _capture("guest-city-" + world)
+		await _press("EnterButton")
+		await _press("Tab_Mein Stand")
+		await _press("RentStall")
+		await _press("Order_accept")
+		await _press("Tab_Mein Stand")
+		await _capture("guest-stall-" + world)
+		await _press("GreetRegular")
+		await create_timer(0.35).timeout
+		_layout("guest-stall-dialogue-" + world)
+		await _capture("guest-offer-" + world)
+		await _press("Regular_accept")
+		await _press("CalendarButton")
+		_layout("two-deadlines-" + world)
+		await _capture("guest-deadlines-" + world)
+		await _press("CloseReading")
+		await _finish_day()
+		await _enter(world, "shop")
+		await create_timer(0.35).timeout
+		_layout("guest-shop-" + world)
+		await _capture("guest-shop-" + world)
+		await _press("ShopVisitor")
+		_layout("guest-delivery-" + world)
+		await _press("DeliverRegular")
+		await _capture("guest-thanks-" + world)
+		_check(session.state.data.worlds[world].regulars.chapters[1] == 1, "First guest chapter delivered")
+		await _press("Tab_Auslage")
+		await _set_text("SlotPrice_0", "999")
+		await _press("Exhibit_0")
+		await _show_daily_report()
+		_check(app.find_child("CustomerReaction", true, false) != null, "Customer reacts to overpriced chair")
+		_layout("guest-report-" + world)
+		await _capture("guest-report-" + world)
+		await _press("NextRoundButton")
+		await _press("BackButton")
+		# Check all six figures with three occupied slots and both shop themes.
+		await _resize(Vector2i(1280, 720))
+		for date in [3, 7, 10]:
+			var shop := InheritanceRules.start("normal")
+			shop.data.inheritance.letter_read = true
+			shop.data.worlds[world].day = date
+			shop.data.money = {"eur_cent": 34000, "fantasy_pfennig": 28500}
+			shop.data.recipes.append_array(["padded_chair", "wooden_chest", "side_table"])
+			shop.data.prototypes = {
+				"a": {"recipe_id": "padded_chair", "material_ids": ["oak", "magic_nails", "cotton"], "quality": 20, "created_order": 1, "analyzed": false},
+				"b": {"recipe_id": "wooden_chest", "material_ids": ["moonwood", "rune_nails"], "quality": 20, "created_order": 2, "analyzed": false},
+				"c": {"recipe_id": "side_table", "material_ids": ["spruce", "fantasy_iron_nails"], "quality": 10, "created_order": 3, "analyzed": false}}
+			shop.data.next_prototype_id = 4
+			shop.data.inventory.prototype_ids = []
+			shop.data.worlds[world].display = [{"prototype_id": "a", "price_minor": 8500}, {"prototype_id": "b", "price_minor": 12900}, {"prototype_id": "c", "price_minor": 3000}]
+			_check(saves.save_game(shop).is_empty(), "Save furnished guest visit")
+			app.call("_show_main_menu")
+			await _settle()
+			await _press("ContinueButton")
+			await _press("QuickShop_" + world)
+			await create_timer(0.35).timeout
+			var visitor := RegularCustomers.visit(shop, world, "shop")
+			_layout(visitor.id)
+			await _capture("visit-" + visitor.id)
+			await _press("ShopVisitor")
+			await _press("Regular_decline")
+			_check(_texts().contains(RegularCustomers.visit(session.state, world, "shop").story), "Declined " + visitor.name)
+			await _finish_day()
+			await _press("BackButton")
+
 
 func _weekly_flow() -> void:
 	for world in GameState.WORLDS:

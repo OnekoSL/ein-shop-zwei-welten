@@ -1,4 +1,4 @@
-Ein Shop, zwei Welten — Prototyp 0.10.0
+Ein Shop, zwei Welten — Prototyp 0.11.0
 
 Entpacke die komplette ZIP-Datei und starte EinShopZweiWelten.exe.
 Lass die EXE, die PCK-Datei und die Begleitdateien im selben Ordner.
@@ -112,7 +112,8 @@ Auftrag
 Werkstatt und Auslage
 ---------------------
 Im eigenen Laden findest du „Herstellen“, „Lager“, „Auslage“ und
-„Konkurrenz“. Bei einer offenen Bestellung kommt „Auftrag“ hinzu.
+„Konkurrenz“ sowie „Stammgäste“. Bei einer offenen Marktbestellung
+kommt „Auftrag“ hinzu.
 Unter „Konkurrenz“ siehst du die anderen Möbelangebote der Stadt.
 
 Wähle ein Rezept und passende Materialien. Die Vorschau zeigt dir,
@@ -132,6 +133,27 @@ der Auslage. Fehlt bei Nachfrage das Geld für ein weiteres Stück, wird
 der Prototyp selbst verkauft. Ein Einzelstück wird bei einem Verkauf
 immer aus der Auslage entfernt. Du erhältst den vollen Preis, denn
 die Materialien hast du bereits bezahlt.
+
+Stammgäste und Stadtereignisse
+------------------------------
+Am dritten und siebten Tag jeder örtlichen Woche kann dich ein Gast
+im Laden oder am gemieteten Stand besuchen. Öffne „Stammgäste“.
+In jeder Welt lernst du drei Stammgäste mit je drei Kapiteln kennen.
+
+Bei „Holz frei wählbar“ bestimmst du die Holzart selbst. Erfüllst du den
+Holzwunsch, erhältst du mehr Geld und gewinnst mehr Vertrauen.
+Du kannst die Bitte auch ablehnen. Der Kalender zeigt die Lieferfrist.
+Eine persönliche Bitte und ein Marktauftrag können nebeneinander laufen.
+
+Wähle bis einschließlich des siebten Folgetags in der Auftragswelt
+unter „Stammgäste“ ein passendes Möbel und „Aus dem Lager liefern“.
+Die volle Bezahlung bekommst du bei der Übergabe. Auf dem Wochenmarkt
+brauchst du für die Übergabe an einen Stammgast einen gemieteten Stand.
+
+Weltwahl und Stadtkarte zeigen, welche Möbel heute besonders gefragt
+sind oder weniger Käufer finden. Im Laden bekommt das erste passende
+Angebot mit Nachfrage einen Interessenten mehr oder weniger. Im
+Tagesbericht siehst du die Wirkung des Stadtereignisses.
 
 Ansehen und Unruhe
 ------------------
@@ -160,11 +182,23 @@ Tagesabschluss und Geschäftsbuch
 Kosten und Erlöse. Besondere Ereignisse bestätigst du mit „Weiter zum
 Tagesabschluss“. Danach führt „Nächste Runde“ zur Weltwahl.
 
-Das Geschäftsbuch zeigt Einnahmen, Ausgaben und Gewinn pro Währung.
-Die Filter beziehen sich auf die besuchte Welt. Herstellungskosten
-können aus beiden Kassen stammen. Standverkäufe, Aufträge und Miete
-sind getrennt ausgewiesen. Unter „Buchungen“ findest du einzelne Tage.
-Schuldenzahlungen stehen getrennt vom Betriebsergebnis.
+Wähle im Geschäftsbuch eine Welt oder „Beide Welten“. „7 Tage“ und
+„28 Tage“ zählen die zuletzt abgeschlossenen Tage pro Welt. „Gesamt“
+zeigt alle aufgezeichneten Besuche.
+
+„Übersicht“ zeigt Einnahmen, Ausgaben und Gewinn je Währung. Auch
+bei einer einzelnen Welt können Herstellungskosten aus beiden Kassen
+stammen. Unter „Aufträge“ findest du auch persönliche Lieferungen.
+
+„Produkte“ ordnet Möbel mit gleichen Materialien nach der verkauften
+Stückzahl. Vergleiche die Preise im Laden und am Stand. Auch Angebote
+ohne Verkauf bleiben sichtbar. Ø zeigt die Stückzahl pro Angebot.
+Bei unterschiedlichen Ergebnissen siehst du, welche Varianten sich
+am stärksten und am schwächsten verkauft haben.
+
+Unter „Buchungen“ findest du die einzelnen Tage und Angebotspreise.
+Für Omas Erbe siehst du, wie viel Gewinn dir pro verbleibendem Tag
+noch fehlt. Schuldenzahlungen stehen getrennt vom Betriebsergebnis.
 
 Bedienung
 ---------
@@ -197,8 +231,9 @@ dieses Tages zurück.
 Spielstände aus 0.2.0 bis 0.7.1 bleiben im freien Spiel ohne Schulden.
 Ab 0.8.0 bleiben auch Erbe, Fristen und Abrechnungen erhalten.
 Bei Partien vor 0.9.0 beginnt das Geschäftsbuch mit dem nächsten
-abgeschlossenen Tag. Vorhandene Buchungen aus 0.9.0 bleiben erhalten.
-Der nächste erfolgreiche Speichervorgang stellt auf Format 8 um.
+abgeschlossenen Tag. Buchungen aus 0.9.0 und 0.10.0 bleiben erhalten.
+Der Preisvergleich beginnt mit den ersten Angeboten ab 0.11.0.
+Der nächste erfolgreiche Speichervorgang stellt auf Format 9 um.
 Die Sicherung enthält dann noch die vorherige Version deiner Partie.
 
 Godot 4.7.2 Standard, Windows x86_64, Compatibility-Renderer.

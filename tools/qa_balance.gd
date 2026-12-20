@@ -59,10 +59,12 @@ func _run(sensitivity: bool) -> void:
 	for level in ["easy", "normal", "hard"]:
 		if sensitivity:
 			for percent in [100, 110]:
-				summaries.append(_sample(level, percent))
+				for guests in [false, true]:
+					summaries.append(_sample(level, percent, guests))
 		else:
 			_campaign(level, false)
 			_campaign(level, true)
+			_campaign(level, true, false, 1010, 0, true)
 	if not sensitivity:
 		# Counterexample check, not the proof. Only local ingredients on hard.
 		_campaign("hard", true, true)
@@ -77,13 +79,13 @@ func _run(sensitivity: bool) -> void:
 	quit(0 if failed.is_empty() else 1)
 
 
-func _sample(level: String, percent: int) -> Dictionary:
+func _sample(level: String, percent: int, guests: bool) -> Dictionary:
 	var euro: Array[int] = []
 	var fantasy: Array[int] = []
 	var unsold: Array[int] = []
 	var good := 0
 	for initial in SAMPLE_SEEDS:
-		_campaign(level, true, false, initial, percent)
+		_campaign(level, true, false, initial, percent, guests)
 		if not run.has("ending"):
 			continue # An incomplete test is a QA failure, never a successful campaign.
 		if run.ending == "good":
@@ -92,7 +94,7 @@ func _sample(level: String, percent: int) -> Dictionary:
 		fantasy.append(run.before_payment.fantasy_pfennig)
 		unsold.append(run.unsold)
 	_check(euro.size() == SAMPLE_SEEDS.size(), "All sensitivity campaigns reached settlement")
-	var summary := {"level": level, "price_percent": percent, "attempts": SAMPLE_SEEDS.size(),
+	var summary := {"level": level, "price_percent": percent, "guests": guests, "attempts": SAMPLE_SEEDS.size(),
 		"completed": euro.size(), "good": good, "eur_cent": [euro.min(), euro.max()],
 		"fantasy_pfennig": [fantasy.min(), fantasy.max()], "unsold": [unsold.min(), unsold.max()]}
 	print("SENSITIVITY ", JSON.stringify(summary))
@@ -109,9 +111,11 @@ func _check(ok: bool, label: String) -> bool:
 	return ok
 
 
-func _campaign(level: String, market: bool, domestic_control: bool = false, initial: int = 1010, percent: int = 0) -> void:
+func _campaign(level: String, market: bool, domestic_control: bool = false, initial: int = 1010, percent: int = 0, guests: bool = false) -> void:
 	seed(initial) # Same initial RNG state for each pair, no edits to the game state.
 	var strategy := level + ("-weekly" if market else "-shops") + ("-local" if domestic_control else "")
+	if guests:
+		strategy += "-regulars"
 	if percent > 0:
 		strategy += "-%d-%d" % [percent, initial]
 	next_stall = {}
@@ -119,6 +123,7 @@ func _campaign(level: String, market: bool, domestic_control: bool = false, init
 	returned.clear()
 	run = {"level": level, "turns": 0, "shop_days": {"real": 0, "fantasy": 0}, "first_funded_day": 0,
 		"seed": initial, "price_percent": percent, "unsold": 0,
+		"guests": guests, "personal": 0, "news": 0, "extra_buyers": 0, "fewer_buyers": 0,
 		"strategy": strategy, "market_days": 0, "stall_sales": 0, "orders": 0, "delivered": 0,
 		"order_recipes": {},
 		"stall_slots": 3 if domestic_control else (1 if market else 0),
@@ -155,6 +160,8 @@ func _campaign(level: String, market: bool, domestic_control: bool = false, init
 			run.first_funded_day = day
 	if not _check(run.turns == 730 and session.state.data.worlds.real.day == 366 and session.state.data.worlds.fantasy.day == 366, "365 ordinary days in each world"):
 		return
+	if not _check(run.news == 52 and run.personal == (18 if guests else 0), "All event days and intended guest deliveries recorded"):
+		return
 	if not _check((run.import_days > 0) == run.imports_allowed, "Foreign production costs only in the two import campaigns"):
 		return
 	var visits := 96 if market else 0
@@ -188,9 +195,12 @@ func _play_day(world: String, day: int, first: int, market: bool) -> bool:
 		# 47 chairs for the stall and 47 orders, 24 of them using ordinary wood.
 		# The local control adds two padded chairs to each of the 47 sales days.
 		var extra: int = 47 * (run.stall_slots - 1)
-		if extra > 0 and day == FIRST_MARKET - 3:
+		var padding := 1 if run.guests and PADDED in session.state.data.recipes else 0
+		if extra + padding > 0 and day == FIRST_MARKET - 3:
 			var fabric := "linen" if world == REAL else "wool"
-			return _buy(world, "tailor", {fabric: extra})
+			return _buy(world, "tailor", {fabric: extra + padding})
+		if run.guests:
+			extra += 9
 		if day == FIRST_MARKET - 2:
 			return _buy(world, "sawmill", {"pine": 47 + extra, "oak": 24} if world == REAL else {"spruce": 71 + extra})
 		if day == FIRST_MARKET - 1:
@@ -207,6 +217,15 @@ func _play_day(world: String, day: int, first: int, market: bool) -> bool:
 			return false
 	if fittings.has(world) and not _fill_order(world):
 		return false
+	if run.guests and day > FIRST_MARKET and place == "shop":
+		var guest := RegularCustomers.visit(session.state, world, place)
+		if guest.get("status") == "offer":
+			var materials := _materials(world)
+			if guest.recipe_id == PADDED:
+				materials.append("linen" if world == REAL else "wool")
+			if not session.answer_regular("accept") or not _craft(guest.recipe_id, materials) \
+					or not session.deliver_regular(session.state.data.inventory.prototype_ids.back()):
+				return false
 	return _finish()
 
 
@@ -276,6 +295,13 @@ func _finish() -> bool:
 	if session.phase != GameSession.Phase.WORLD_SELECTION or not report.dumping.offers.is_empty():
 		return false
 	run.turns += 1
+	if report.has("town"):
+		run.news += 1
+		if report.town.slot > 0:
+			if TownEvents.NEWS[report.town.id][1] > 0:
+				run.extra_buyers += 1
+			else:
+				run.fewer_buyers += 1
 	if report.location_id == "shop":
 		run.shop_days[report.world_id] += 1
 	elif report.location_id == "weekly":
@@ -298,8 +324,9 @@ func _finish() -> bool:
 			"stall_sale": run.stall_sales += 1
 			"order_advance": run.orders += 1
 			"order_delivery": run.delivered += 1
+			"regular_delivery": run.personal += 1
 			"weekly_purchase": run.exotic_purchases += 1
-		var credit: bool = entry.get("kind", "") in ["stall_sale", "order_advance", "order_delivery"]
+		var credit: bool = entry.get("kind", "") in ["stall_sale", "order_advance", "order_delivery", "regular_delivery"]
 		expected[entry.currency] += entry.amount if credit else -entry.amount
 	for currency in CURRENCIES:
 		expected[currency] += report.income[currency] - report.costs[currency]
