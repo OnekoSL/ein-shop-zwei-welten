@@ -6,13 +6,15 @@ Ein Handelsspiel für Windows und als Web-Beta für Desktop, Notebook und Tablet
 
 **Stand 20. Dezember 2026**
 
-**Version 0.15.0 · [Die Sprache der anderen Welt](docs/gaeste-der-anderen-welt.md)** mit vier neuen Gästen, Maßanfertigungen und Lumis Erinnerung an deinen ersten Besuch. Die [Web-Beta](docs/web-beta.md) lässt sich nach der ersten Einrichtung auch offline spielen.
+**Version 0.16.0 · [Die kleine Tür unter der Theke](docs/restaurierungen.md)** bringt Reparaturmagie, eine eigene Werkbank und Josts Trödelstand. Nach Lumis Besuch wartet eine illustrierte Erinnerung in Omas Werkstattbuch. Die [Web-Beta](docs/web-beta.md) bietet eine Testseite und elf Wochenaufgaben.
 
 **Titel:** „Ein Shop, zwei Welten“ beschreibt die Grundidee. Ein Spieltitel ist noch offen.
 
 ## Einblicke ins Spiel
 
 Du erbst zwei Läden, zwei Küchenstühle und Omas Schulden. Du hast in jeder Welt 365 Tage Zeit, um deinen Laden zu retten. Wähle ein Sortiment, lege Verkaufspreise fest und probiere aus, welche Waren du durch die Tür im Lager mitnehmen kannst.
+
+[![Oskars Schreibtisch auf der Werkbank](docs/bilder/41-werkbank.png)](docs/bilder/41-werkbank.png)
 
 [![Lumi besucht den Laden in der Winterzeit](docs/bilder/35-winterlicht.png)](docs/bilder/35-winterlicht.png)
 
@@ -53,16 +55,30 @@ Du erbst zwei Läden, zwei Küchenstühle und Omas Schulden. Du hast in jeder We
 
 ## Prototyp starten
 
-- **Windows** · Nach dem [Build](docs/entwicklung.md#windows-build-erstellen) die portable ZIP unter `build/windows/EinShopZweiWelten-0.15.0-windows-x64.zip` vollständig entpacken und `EinShopZweiWelten.exe` starten.
+- **Windows** · Nach dem [Build](docs/entwicklung.md#windows-build-erstellen) die portable ZIP unter `build/windows/EinShopZweiWelten-0.16.0-windows-x64.zip` vollständig entpacken und `EinShopZweiWelten.exe` starten.
 - **Browser** · Die [Web-Beta](docs/web-beta.md) mit `pwsh -File tools/build_web.ps1` erstellen. Mit `node tools/serve_web.mjs` den lokalen Server starten und die [Spielseite](http://127.0.0.1:8080/spiele/ein-shop-zwei-welten/) im Browser öffnen.
 - **Drei Speicherplätze** · Die bisherige Partie liegt auf Platz 1. Wähle einen freien Platz, um eine zweite Partie zu starten. Jeder Platz hat eine eigene Sicherung.
 - **Spielstand übertragen** · Im Hauptmenü **Exportieren** wählen. Über **Spielstand importieren** dieselbe JSON-Datei in der anderen Fassung öffnen. Ein neues Spiel und ein Import ersetzen nach Bestätigung die Partie auf dem gewählten Platz. Es gibt keine automatische Synchronisierung.
 
-Die Formate 1 bis 12 bleiben lesbar. Die ersten fünf bleiben im freien Spiel. Ab Format 6 bleiben auch die Erbschaftsdaten erhalten, ab Format 7 das Geschäftsbuch. Frühere Umsätze werden nicht nachträglich geschätzt. Offene Marktaufträge aus 0.10.0 bleiben erhalten. Auch die Bekanntschaften, persönlichen Aufträge und Preisverläufe aus 0.11.0 bleiben erhalten. Die Konkurrenz und die Gewöhnung aus 0.12.0 bleiben bestehen. Das Werkstattbuch aus 0.13.0 bleibt erhalten. Pokale, Baupläne und die Laterne aus 0.14.0 bleiben erhalten. Erst das nächste erfolgreiche Speichern schreibt Format 13.
+Die Formate 1 bis 13 bleiben lesbar. Die ersten fünf bleiben im freien Spiel. Ab Format 6 bleiben auch die Erbschaftsdaten erhalten, ab Format 7 das Geschäftsbuch. Frühere Umsätze werden nicht nachträglich geschätzt. Offene Marktaufträge aus 0.10.0 bleiben erhalten. Auch die Bekanntschaften, persönlichen Aufträge und Preisverläufe aus 0.11.0 bleiben erhalten. Die Konkurrenz und die Gewöhnung aus 0.12.0 bleiben bestehen. Das Werkstattbuch aus 0.13.0 bleibt erhalten. Pokale, Baupläne und die Laterne aus 0.14.0 bleiben erhalten. Die Gespräche, Maßanfertigungen und Lumis Erinnerung aus 0.15.0 bleiben erhalten. Erst das nächste erfolgreiche Speichern schreibt Format 14.
 
 Der Prototyp enthält zwei Stadtkarten, sechs Materialhändler, Bibliotheken, Herstellung, drei Auslagenplätze je Laden, berechnete Verkäufe und automatische Spielstände. Die [Handelsregeln](docs/handelsprototyp-0.3.md), [Chaosregeln](docs/chaoswert.md) und [Händlerreaktionen](docs/reputation-und-gespraeche.md) erklären die Zusammenhänge. Bei Weltchaos 100 in einer der Welten folgt auf den letzten gespeicherten Tagesbericht das Game Over.
 
-### Neu in 0.15.0
+### Neu in 0.16.0
+
+- Lerne **Reparatur** in der Fantasybibliothek. In beiden Läden kannst du nun Holzschäden und alte Handwerkszeichen untersuchen. Für eine Restaurierung brauchst du einen Materialposten und einen freien Arbeitsplatz.
+- **Oskar, Tarek, Borin und Nela** bringen persönliche Erinnerungsstücke. Welche Spuren bewahrst du beim Reparieren? Deine Wahl verändert die Geschichten im [Werkstattbuch](docs/werkstattbuch.md).
+- **Jost** verkauft auf dem Wochenmarkt fünf Arten beschädigter Möbel. Manchmal steckt ein Bauplan im Schreibtisch, manchmal hat der Holzwurm ganze Arbeit geleistet. Der erste Besuch ist an Tag 7.
+- An der **Werkbank** kannst du Vorher und Nachher vergleichen. Für die eigenen Fundstücke gibt es zwei Dekorationsplätze pro Laden. Auf dem Wochenmarkt kannst du sie als Einzelstücke verkaufen.
+- Nach **Der erste Besucher** führt dich Lumi zur kleinen Tür unter der Theke. Klopfe dreimal an.
+
+| Jost am Brunnen | Ein restaurierter Spiegel |
+| --- | --- |
+| [![Jost auf dem Wochenmarkt](docs/bilder/40-troedel.png)](docs/bilder/40-troedel.png) | [![Spiegel mit Mondholzrahmen](docs/bilder/42-wandspiegel.png)](docs/bilder/42-wandspiegel.png) |
+
+Die [Balanceprüfung](docs/gewinnobergrenze.md#was-kosten-die-restaurierungen) umfasst 136 Partien. Mit vier persönlichen Restaurierungen und einem Trödelverkauf waren beide Schulden auf Unmöglich erst an Tag 365 gedeckt. Die Beträge aller vier Stufen bleiben unverändert.
+
+### Seit 0.15.0
 
 - **Kommunikation** · In der Bibliothek der Fantasywelt kannst du die neue Magie lernen. Der Unterricht kostet einen Besuch. Am selben Tag kannst du zusätzlich Baupläne kaufen.
 - **[Vier neue Gäste](docs/gaeste-der-anderen-welt.md)** · Fenja, Borin, Aelira und Lumi besuchen deinen Fantasyladen am zweiten und fünften Tag jeder örtlichen Woche. Du erreichst sie über **Gäste** oder direkt über die Figur in der Auslage.

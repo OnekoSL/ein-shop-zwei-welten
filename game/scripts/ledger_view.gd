@@ -320,6 +320,8 @@ func _cell(grid: GridContainer, text: String, first: bool, color: Color = TEXT) 
 
 
 func _materials(prototype: Dictionary) -> String:
+	if RestorationRules.is_find(prototype.recipe_id):
+		return "Restauriert · " + GameCatalog.name_for(prototype.material_ids[0])
 	var names: Array[String] = []
 	for group in GameCatalog.RECIPES[prototype.recipe_id].groups:
 		for id in prototype.material_ids:

@@ -96,6 +96,8 @@ static func prices(world: String, week: int) -> Dictionary:
 	return result
 
 static func name_for(id: String) -> String:
+	if RestorationRules.is_find(id):
+		return RestorationRules.GOODS[id.trim_prefix("restored_")][0]
 	if RECIPES.has(id):
 		return RECIPES[id].name
 	var item := material(id)

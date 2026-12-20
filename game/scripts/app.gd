@@ -73,6 +73,7 @@ func _web_week(state: GameState) -> void:
 	var result := {"seed": data.event_seed, "slot": saves.slot, "real": data.money.eur_cent,
 		"fantasy": data.money.fantasy_pfennig, "days": [data.worlds.real.day - 1, data.worlds.fantasy.day - 1]}
 	if result.days == [7, 7] and data.ledger.entries.size() == 14:
+		result.repair = {"learned": data.skills.repair == 1, "count": RestorationRules.completed(state)}
 		result.stats = []
 		for world in GameState.WORLDS:
 			var stats := {"market": false, "recipe": false, "purchase": false, "sales": 0,
@@ -311,7 +312,8 @@ func _trade_action(action: String, arguments: Array) -> void:
 			"buy_weekly", "rent_stall", "stall_exhibit", "stall_withdraw", "stall_price", "answer_order", "deliver_order",
 			"answer_regular", "deliver_regular", "answer_rival", "talk_rival", "answer_story",
 			"answer_chance", "festival_entry", "festival_trophy", "lantern_step",
-			"offer_custom", "deliver_custom", "answer_spirit"]:
+			"offer_custom", "deliver_custom", "answer_spirit",
+			"buy_find", "inspect_piece", "restore_piece", "decorate"]:
 		if action == "answer_story" and arguments[0] == "withdraw":
 			var story := JournalRules.encounter(session.state, session.world_id)
 			if story.get("status") == "question":

@@ -19,6 +19,7 @@ func _populate() -> void:
 	UiHelpers.label(navigation, "Dein Laden bleibt heute zu.", 17, true)
 	match memory.tab:
 		"Marktgasse": _offers()
+		"Trödel": RestorationView.dealer(self)
 		"Stadtfest": FestivalView.fair(self)
 		"Mein Stand": _stall()
 		"Auftrag": _commission()
@@ -32,6 +33,8 @@ func _offers() -> void:
 	if index >= 0:
 		UiHelpers.small_button(_body, FestivalRules.NAMES[world_id][index] + "   ·   Zum Wettbewerb", "OpenFestival", _change_tab.bind("Stadtfest"), false)
 	CustomerView.invite(self, panorama)
+	if not RestorationRules.offer(state, world_id).is_empty():
+		UiHelpers.small_button(_body, "Heute am Brunnen  ·  Zum Trödelhändler", "VisitDealer", _change_tab.bind("Trödel"), false)
 	var cards := _row(_body)
 	var sheet := load(PORTRAITS[world_id]) as Texture2D
 	var cell := sheet.get_size() / Vector2(3, 2)
@@ -107,7 +110,7 @@ func _stall_slot(index: int, slot: Variant) -> void:
 	var card := _card("Standplatz %d" % (index + 1))
 	var key := "StallPrice_%d" % index
 	if slot == null:
-		var choices: Array = state.data.inventory.prototype_ids
+		var choices: Array = state.data.inventory.prototype_ids + RestorationRules.for_sale(state)
 		if choices.is_empty():
 			UiHelpers.label(card, "Keine weiteren Möbel im Lager.", 18, true)
 			return
@@ -120,7 +123,7 @@ func _stall_slot(index: int, slot: Variant) -> void:
 		UiHelpers.button(row, "Anbieten", "StallOffer_%d" % index, func() -> void:
 			command_requested.emit("stall_exhibit", [selector.get_selected_metadata(), index, parse_price(edit.text)]))
 		return
-	var piece: Dictionary = state.data.prototypes[slot.prototype_id]
+	var piece := WeeklyMarket.piece(state, slot.prototype_id)
 	var header := _row(card)
 	var icon := FurnitureArt.new()
 	icon.prototype = piece
@@ -132,6 +135,8 @@ func _stall_slot(index: int, slot: Variant) -> void:
 	UiHelpers.label(info, "Aktueller Preis " + _amount(slot.price_minor), 20)
 	if piece.analyzed:
 		_analysis(info, slot.prototype_id)
+	elif state.data.skills.analysis and RestorationRules.is_find(piece.recipe_id):
+		UiHelpers.label(info, "Analyse · Marktwert " + _amount(WeeklyMarket.limit(state, world_id, slot.prototype_id)), 18, true)
 	var row := _row(card)
 	var edit := _price_input(row, key, _price_text(slot.price_minor))
 	UiHelpers.button(row, "Preis setzen", "StallSet_%d" % index, func() -> void:

@@ -12,7 +12,12 @@ const TITLES := {
 	"oskar_return": "Oskars Schlagwerk", "yuna_return": "Yunas Laterne",
 	"swallow": "Die Messingschwalbe", "clockwork": "Oskars kleine Feder",
 	"starlight": "Das Irrlicht", "lantern": "Ein Licht für den Heimweg",
-	"first_visitor": "Der erste Besucher"
+	"first_visitor": "Der erste Besucher",
+	"restored_oskar": RestorationStories.JOBS.oskar.title,
+	"restored_tarek": RestorationStories.JOBS.tarek.title,
+	"restored_borin": RestorationStories.JOBS.borin.title,
+	"restored_nela": RestorationStories.JOBS.nela.title,
+	"restored_door": "Die kleine Tür unter der Theke"
 }
 const PARTS := {"real": "clockwork", "fantasy": "starlight"}
 const SUPPLIES := {"real": ["amber", "stainless_nails"], "fantasy": ["star_crystal", "fairy_silk"]}
@@ -192,6 +197,11 @@ static func close_day(state: GameState, report: Dictionary) -> Array[String]:
 		found.append("market")
 	if report.get("spirit", {}).get("choice") in SpiritGuests.SECRET:
 		found.append("first_visitor")
+	if report.location_id == "shop":
+		for person in state.data.restoration.jobs:
+			var job: Dictionary = state.data.restoration.jobs[person]
+			if job.route >= 0 and job.day == report.day and RestorationStories.JOBS[person].world == world:
+				found.append("restored_" + person)
 	var trace: Dictionary = book.stories[world]
 	if report.location_id == "shop" and not trace.is_empty():
 		if trace.day == report.day:
@@ -211,6 +221,8 @@ static func close_day(state: GameState, report: Dictionary) -> Array[String]:
 
 static func _text(state: GameState, world: String, id: String) -> String:
 	var book: Dictionary = state.data.journal
+	if id.begins_with("restored_"):
+		return RestorationStories.note(state, id.trim_prefix("restored_"))
 	if id == "first_visitor":
 		for turn in state.data.spirits.lumi.log:
 			if turn.choice in FIRST_VISITOR:
@@ -241,6 +253,8 @@ static func pages(state: GameState) -> Array[Dictionary]:
 		var row: Array = state.data.ledger.entries[book.pages[id]]
 		var world: String = row[LedgerRules.WORLD]
 		var person: String = PEOPLE[world] if id.begins_with(PEOPLE[world]) else ""
+		if id.begins_with("restored_") and id != "restored_door":
+			person = id.trim_prefix("restored_")
 		result.append({"id": id, "title": TITLES[id], "text": _text(state, world, id),
 			"world_id": world, "day": row[LedgerRules.DAY], "person_id": "lumi" if id == "first_visitor" else person})
 	var last := epilogue(state)
@@ -297,7 +311,9 @@ static func epilogue(state: GameState) -> String:
 				if ending.is_empty():
 					lines.append(place + " steht die Abrechnung noch aus.")
 		lines.append_array(_remembered(state, world))
-	if not ending.is_empty() and state.data.journal.pages.has("first_visitor"):
+	if not ending.is_empty() and state.data.journal.pages.has("restored_door"):
+		lines.append(RestorationStories.farewell(state))
+	elif not ending.is_empty() and state.data.journal.pages.has("first_visitor"):
 		lines.append("Im Licht der Messingschwalbe findest du die kleine Tür unter der Theke wieder. Deine Finger klopfen dreimal gegen das Holz. Drüben antwortet Lumi.")
 	elif not ending.is_empty() and state.data.journal.pages.has("lantern"):
 		lines.append("Die Messingschwalbe läutet. Du nimmst die Laterne vom Haken. Ihr Licht fällt über Omas Handschrift und wärmt deine Finger.")
@@ -339,6 +355,36 @@ static func _has_payment(row: Array) -> bool:
 		or GameState.is_integer(row[LedgerRules.ORDERS], 1))
 
 
+## A page belongs to the workshop visit that finished the repair, never to
+## the day the player examined the item. Older books have no repair jobs.
+static func _valid_repairs(data: Dictionary, pages_found: Dictionary, entries: Array) -> bool:
+	var jobs := {}
+	if data.get("format_version", 0) >= 14:
+		if not data.get("restoration") is Dictionary or not data.restoration.get("jobs") is Dictionary:
+			return false
+		jobs = data.restoration.jobs
+	for person in RestorationStories.JOBS:
+		var id := "restored_" + String(person)
+		var job: Variant = jobs.get(person, {})
+		if not job is Dictionary or pages_found.has(id) != (job.get("route") == 0 or job.get("route") == 1):
+			return false
+		if person == "door" and jobs.has(person):
+			if not pages_found.has("first_visitor") or not GameState.is_integer(job.get("day"), 1):
+				return false
+			var first: Array = entries[pages_found.first_visitor]
+			if not GameState.is_integer(first[LedgerRules.DAY], 1) or first[LedgerRules.DAY] >= job.day:
+				return false
+		if not pages_found.has(id):
+			continue
+		var visit: int = pages_found[id]
+		var row: Array = entries[visit]
+		if row[LedgerRules.WORLD] != RestorationStories.JOBS[person].world or row[LedgerRules.DAY] != job.get("day"):
+			return false
+		if person == "door" and pages_found.get("first_visitor", entries.size()) >= visit:
+			return false
+	return true
+
+
 static func validate(data: Dictionary) -> String:
 	var book: Variant = data.get("journal")
 	if not book is Dictionary or book.size() != 2 or not book.get("pages") is Dictionary \
@@ -369,6 +415,8 @@ static func validate(data: Dictionary) -> String:
 		if id == "first_visitor" and (data.get("format_version", 0) < 13 or world != "fantasy" \
 				or not GameState.is_integer(book.pages.get("lantern")) or book.pages.lantern >= visit):
 			return "Lumis Erinnerung setzt die reparierte Messingschwalbe voraus."
+	if not _valid_repairs(data, book.pages, entries):
+		return "Eine Seite im Werkstattbuch passt nicht zu deinen Restaurierungen."
 	if book.pages.has("local") and book.pages.get("craft", entries.size()) > book.pages.local:
 		return "Der erste eigene Bau fehlt im Werkstattbuch."
 	for world in GameState.WORLDS:

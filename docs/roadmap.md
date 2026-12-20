@@ -3,13 +3,19 @@
 **Stand 20. Dezember 2026**
 
 **Bestätigt:** Godot als Engine, zunächst ein PC-Spiel (E-046); erster Build mit Godot 4.7.2 Standard, GDScript und Windows x86_64 (E-069).  
-**Stand 0.15.0.** Die Meilensteine 1 bis 6 sind spielbar. In der Fantasybibliothek kannst du jetzt Kommunikation lernen. Es gibt acht Möbelrezepte, Wettbewerbe auf den Handwerksfesten und vier Schwierigkeitsgrade. Neben der Windows-Fassung liegt eine lokale Web-Beta vor. Für Meilenstein 7 stehen Spielerrückmeldungen und die Abnahme auf dem vorgesehenen Webserver aus. Der [Prüfstand](entwicklung.md) beschreibt die bisherigen Tests.
+**Stand 0.16.0.** Die Meilensteine 1 bis 6 sind spielbar. In der Fantasybibliothek kannst du Analyse, Kommunikation und Reparatur lernen. Es gibt acht Möbelrezepte, Wettbewerbe auf den Handwerksfesten und vier Schwierigkeitsgrade. Neben der Windows-Fassung liegt eine lokale Web-Beta vor. Für Meilenstein 7 stehen Spielerrückmeldungen und die Abnahme auf dem vorgesehenen Webserver aus. Der [Prüfstand](entwicklung.md) beschreibt die bisherigen Tests.
 
 Das erste Ziel ist eine spielbare Fassung, in der der Spieler in beiden Welten Materialien beschafft, Produkte herstellt, Angebote vorbereitet und die wirtschaftlichen sowie gesellschaftlichen Folgen erlebt. Dafür wird zunächst eine Tischlerei umgesetzt. Das bereits ausgearbeitete Beispiel „Stuhl = Holz + Nägel“ erlaubt es, Materialwahl, Qualität, Preis, Tagesabsatz und Chaos gemeinsam zu prüfen. Der Einstieg und die Spielenden wurden vorgezogen. Wochenmarkt und Einzelstücke sind seit 0.10.0 spielbar.
 
 Die bestätigten Regeln aus [Entscheidungen](entscheidungen.md) gelten als Grundlage. Offene Regeln werden vor dem jeweils abhängigen Arbeitsschritt konkretisiert. Vorläufige Formeln und Testwerte bleiben als solche gekennzeichnet und werden erst nach Bestätigung als verbindliche Festlegungen übernommen.
 
-## Neu in 0.15.0
+## Neu in 0.16.0
+
+- Die [Werkbank](restaurierungen.md) verbindet die neue Reparaturmagie mit vier Erinnerungsstücken, Josts Trödelmarkt, animierten Arbeitsschritten und zwei Dekorationsplätzen pro Laden.
+- [Omas Geschichte](werkstattbuch.md#die-kleine-tür-unter-der-theke) erzählt, wie sie den Weg in die andere Welt fand. Die Wahl des Holzes verändert die Erinnerung und die Schlussseite.
+- Die [Web-Beta](web-beta.md) hat eine Testseite, neue Wochenaufgaben und bessere Bedienung auf kleinen Bildschirmen. Die Veröffentlichung auf onekoswork.com und der Test auf echten Geräten stehen aus.
+
+## Seit 0.15.0
 
 - [Kommunikation](gaeste-der-anderen-welt.md) ergänzt die Magie Analyse. Fenja, Borin, Aelira und Lumi haben jeweils zwei persönliche Gespräche mit unterschiedlichen Folgen. Nach der Reparatur der Laterne führt Lumi die Geschichte aus dem [Werkstattbuch](werkstattbuch.md) fort.
 - [Maßanfertigungen](massanfertigungen.md) verbinden die persönlichen Gespräche mit freier Preiswahl, Terminen und der Qualität eines selbst gebauten Stücks. Die [Balanceprüfung](gewinnobergrenze.md) schließt alle vier Stufen ein.
@@ -259,7 +265,7 @@ Menüs lassen sich mit Control-Nodes und Containern aufbauen. Das Speichersystem
 | Punkt | Stand |
 | --- | --- |
 | Engine und Plattformfamilie | Godot 4.7.2 Standard, Windows x86_64 und Web-Beta ohne Threads, GDScript, Compatibility |
-| Roadmap | Stand 0.14.0 |
+| Roadmap | Stand 0.16.0 |
 | Umfang und technische Aufteilung | 18 reguläre und acht exotische Materialien, acht Rezepte, Bibliothek und Handel in beiden Welten |
 | Meilenstein 0 | Regelgrundlage für den ersten Handelsablauf festgelegt; endgültige Balance bleibt offen |
 | Meilenstein 1 Umsetzung | Grundprojekt und Windows-Testbuild 0.1.0 umgesetzt und abgenommen; Prüfstand in der Entwicklungsanleitung |

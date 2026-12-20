@@ -54,6 +54,8 @@ static func prototype_from_key(key: String) -> Dictionary:
 	if parts.size() != 2:
 		return {}
 	var ids: Array = Array(parts[1].split(","))
+	if RestorationRules.is_find(parts[0]) and ids.size() == 1 and ids[0] in ["pine", "spruce", "moonwood", "oak"]:
+		return {"recipe_id": parts[0], "material_ids": ids}
 	if not GameCatalog.materials_match(parts[0], ids):
 		return {}
 	var prototype := {"recipe_id": parts[0], "material_ids": ids}
@@ -81,7 +83,7 @@ static func active_variants(state: GameState, world: String) -> Dictionary:
 	var result: Dictionary = {}
 	for slot in _visible_slots(state, world):
 		if slot != null:
-			var prototype: Dictionary = state.data.prototypes[slot.prototype_id]
+			var prototype := WeeklyMarket.piece(state, slot.prototype_id)
 			result[variant_key(prototype)] = prototype
 	return result
 
@@ -90,7 +92,7 @@ static func offer_risk(state: GameState, world: String) -> int:
 	for slot in _visible_slots(state, world):
 		if slot == null:
 			continue
-		var prototype: Dictionary = state.data.prototypes[slot.prototype_id]
+		var prototype := WeeklyMarket.piece(state, slot.prototype_id)
 		total += product_risk(state, world, prototype)
 	return mini(MAX_CHAOS, total)
 

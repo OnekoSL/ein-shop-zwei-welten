@@ -29,6 +29,8 @@ footer { color: #d3ddd3; font-size: 13px; padding-block: 4px }
 #app-open .long { margin-left: .25em }
 .light { background: #e6c27c; width: 9px; height: 9px; border-radius: 100%; margin-right: 7px }
 [data-offline=ready] .light { background: #a4e8bd }
+[data-offline=update] { border-color: #efc071; color: #ffdfa2 }
+[data-offline=update] .light { box-shadow: 0 0 0 4px #f4cc8826 }
 [data-offline=unavailable] .light { background: #e69983 }
 #rotate { display: none; text-align: center; padding-inline: 16px; color: #f2ce90 }
 a, button { touch-action: manipulation }
@@ -90,6 +92,22 @@ canvas {
   padding: 14px;
   background-image: linear-gradient(#0b241fee, transparent 30%);
 }
+/* The small gold rectangle shows the part of the 16:9 board in view. */
+#lens { display: grid; grid-template-columns: auto 98px auto; align-items: center; gap: 5px 9px }
+#lens .control { font-size: 22px; padding: 0; min-width: 44px; justify-content: center }
+#pan {
+  position: relative; width: 100%; aspect-ratio: 16/9; padding: 0; overflow: hidden;
+  background: #0e2824; border: 1px solid #90ab9e; border-radius: 6px;
+  touch-action: none; user-select: none; cursor: grab;
+}
+#pan:active { cursor: grabbing }
+#frame {
+  position: absolute; border: 2px solid #ffdc99; border-radius: 3px; background: #d3a75855;
+  pointer-events: none;
+}
+#pan-tip { grid-column: 1 / -1; font-size: 12px; line-height: 1.1; color: #f7d49f; text-align: center }
+.magnified footer { justify-content: center }
+.magnified #storage, .magnified #weekly, .magnified footer a, .magnified #rotate { display: none }
 #loader {
   position: absolute;
   inset: 0;
@@ -130,12 +148,14 @@ dialog {
 }
 dialog::backdrop { background: #061915c9 }
 dialog small { color: #805a24 }
+dialog .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px }
 dialog h2 { font: bold 32px/1.2 Georgia, serif; margin: 4px 0 16px }
 dialog .control:hover { background: #eae3ce }
 dialog .primary { background: #24574a; color: #fff }
 dialog .primary:hover { background: #153a34 }
 dialog :focus-visible { outline: 3px solid #9c691a; outline-offset: 2px }
 #offline { background: #e4ecdf; border-radius: 8px; padding: 14px }
+#update-status { color: #6a4b1f }
 #week-goal { font-weight: 650 }
 #week-key { padding-block: 10px; border-block: 1px solid #d5c9ad }
 details { margin-top: 20px; border-top: 1px solid #d5c9ad }
@@ -169,6 +189,7 @@ summary { font-weight: 650; cursor: pointer; padding: 14px 0 4px }
   #storage { text-align: center; width: 100%; font-size: 12px }
   header .control { padding-inline: 9px; font-size: 13px }
   .long, footer a { display: none }
+  .magnified #lens { flex-basis: 100%; justify-content: center; grid-template-columns: auto min(45vw, 165px) auto }
 }
 @media (any-pointer: coarse) and (max-width: 899px) and (orientation: portrait) {
   footer { flex-wrap: wrap; justify-content: center }
@@ -197,8 +218,21 @@ summary { font-weight: 650; cursor: pointer; padding: 14px 0 4px }
   #app-open { grid-row: 5 }
   #fullscreen { grid-row: 6 }
   #back { grid-row: 7 }
+  .magnified #app-open, .magnified #fullscreen, .magnified #back { display: none }
+  .magnified #lens {
+    grid-row: 4 / -1; grid-column: 2;
+    grid-template-columns: 1fr 1fr; grid-template-rows: auto auto minmax(44px, 1fr);
+    gap: 5px 3px; padding: 3px; max-height: 100%; align-self: stretch;
+  }
+  #pan { grid-column: 1 / -1; grid-row: 1 }
+  #pan-tip { grid-row: 2; padding-inline: 5px }
+  #lens .control { grid-column: auto; margin: 0; height: 100%; max-height: 68px }
   .towns { display: none }
   .copy { padding: 14px }
   #tip { min-height: 0; margin: 12px 0 }
   .actions { margin-top: 12px }
+  dialog { padding: 14px 20px }
+  dialog h2 { font-size: 26px; margin-bottom: 6px }
+  dialog p { margin-block: 10px }
+  #offline { padding: 10px }
 }

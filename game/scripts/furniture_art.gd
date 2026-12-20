@@ -62,7 +62,9 @@ func _init() -> void:
 
 func _draw() -> void:
 	var recipe: String = prototype.get("recipe_id", "")
-	if not recipe in GameCatalog.RECIPES or size.x <= 0 or size.y <= 0:
+	if RestorationRules.is_find(recipe):
+		recipe = RestorationRules.GOODS[recipe.trim_prefix("restored_")][1]
+	if (not recipe in GameCatalog.RECIPES and recipe not in ["door", "mirror", "cabinet"]) or size.x <= 0 or size.y <= 0:
 		return
 	var timber := "pine"
 	var fabric := "linen"
@@ -87,7 +89,10 @@ func _draw() -> void:
 	_embroidered = GameCatalog.is_exotic(fabric)
 	var bounds := Vector2(208, 244)
 	_origin = Vector2(14, 213)
-	if recipe == "side_table":
+	if recipe in ["cabinet", "mirror", "door"]:
+		bounds = Vector2(220, 268)
+		_origin = Vector2(20, 224)
+	elif recipe == "side_table":
 		bounds = Vector2(224, 206)
 		_origin = Vector2(16, 164)
 	elif recipe == "wooden_chest":
@@ -116,11 +121,59 @@ func _draw() -> void:
 		"desk": _desk()
 		"canopy_bed": _canopy_bed()
 		"rocking_chair": _chair(true, true)
-	if TradeRules.is_unique(prototype):
+		"cabinet", "mirror", "door": _antique(recipe)
+	if prototype.get("damage", false):
+		_plane = Transform2D.IDENTITY
+		var at := bounds * Vector2(0.47, 0.53)
+		var crack := PackedVector2Array([at + Vector2(-14, -30), at + Vector2(6, -8), at + Vector2(-6, -5), at + Vector2(12, 21), at + Vector2(8, 24), at + Vector2(22, 38)])
+		_line(crack, _light, 6)
+		_line(crack, _ink, 3.8)
+		for p in [Vector2(12, -6), Vector2(-5, 6), Vector2(7, 18)]:
+			_oval(at + p, 2.4, 2, _ink)
+	elif TradeRules.is_unique(prototype) or RestorationRules.is_find(prototype.get("recipe_id")):
 		_plane = Transform2D.IDENTITY
 		_glint(Vector2(24, 55), 12)
 		_glint(Vector2(38, 38), 5)
 		_glint(Vector2(bounds.x - 19, 62), 8)
+
+
+func _antique(recipe: String) -> void:
+	var deep := 62 if recipe == "cabinet" else 14
+	_shadow(134, deep)
+	_board(1, 0, 15, 140, deep, 11)
+	_face(138, 0, 202, BACK)
+	_panel(Rect2(0, 0, deep, 189), 3, _shade, 2, _wood)
+	if deep > 20:
+		_panel(Rect2(6, 12, deep - 14, 158), 4, _wood, 2, _shade)
+	_face(5, 0, 202)
+	_panel(Rect2(0, 0, 133, 188), 4, _wood, 2, _shade)
+	_grain(Rect2(4, 4, 125, 179), 16, true)
+	if recipe == "mirror":
+		_oval(Vector2(66, 94), 59, 85, GOLD, 2, BRONZE)
+		_oval(Vector2(66, 94), 52, 78, Color("253362"), 2, Color("87eceb"))
+		_oval(Vector2(67, 93), 46, 72, Color("66b0d7"), 1, Color("f5e6f4"))
+		for i in 3:
+			_glint(Vector2(39 + 22 * i, 75 + 18 * sin(i * 4.0)), 4 + 2 * i)
+		_line([Vector2(34, 123), Vector2(85, 37)], Color("aaffffff"), 4)
+		_line([Vector2(42, 131), Vector2(91, 48)], Color("99ffffff"), 2)
+	elif recipe == "door":
+		_panel(Rect2(8, 7, 117, 171), 9, _shade, 3, _wood)
+		for i in 5:
+			_panel(Rect2(12 + 22 * i, 12, 21, 161), 2, Color("236169"), 1.2, Color("153847"))
+		_rosette(Vector2(66, 45), 20)
+		for y in [34, 138]:
+			_panel(Rect2(3, y, 34, 9), 3, GOLD, 1.7, BRONZE)
+		_oval(Vector2(96, 95), 9, 9, GLINT, 2, BRONZE)
+		_glint(Vector2(66, 45), 11)
+	else:
+		for i in 2:
+			var x := 4 + i * 64
+			_panel(Rect2(x, 6, 60, 176), 5, _light, 2, _wood)
+			_panel(Rect2(x + 5, 12, 50, 164), 5, _wood, 1.6, _shade)
+			_grain(Rect2(x + 8, 16, 44, 153), 15)
+			_rosette(Vector2(x + 30, 50), 13)
+			_oval(Vector2(57 + i * 18, 94), 4, 6, GLINT, 2, GOLD)
+	_board(-1, -3, 214, 145, deep + 5, 12)
 
 
 func _glint(center: Vector2, radius: float) -> void:

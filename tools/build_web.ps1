@@ -42,9 +42,11 @@ function Assert-WebBuildPath {
 function New-ShopThumbnails {
     param([string]$GameDir, [string]$Export)
     Add-Type -AssemblyName System.Drawing
-    foreach ($world in @('alltag', 'magie')) {
-        $source = [Drawing.Image]::FromFile((Join-Path $gameDir "assets/stadt-$world.png"))
-        $thumb = [Drawing.Bitmap]::new(480, 320)
+    foreach ($world in @('alltag', 'magie', 'titel')) {
+        $image = if ($world -eq 'titel') { 'titel' } else { "stadt-$world" }
+        $width = if ($world -eq 'titel') { 1080 } else { 480 }
+        $source = [Drawing.Image]::FromFile((Join-Path $gameDir "assets/$image.png"))
+        $thumb = [Drawing.Bitmap]::new($width, [int]($width * $source.Height / $source.Width))
         $graphics = [Drawing.Graphics]::FromImage($thumb)
         try {
             $graphics.InterpolationMode = [Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
@@ -100,9 +102,9 @@ try {
         # The web canvas uses an 856 px wide shop pane at the design size.
         # Keep a generous margin for full screen. Portrait atlases retain
         # their original dimensions so their cells remain pixel aligned.
-        if ($image.Name -match '^(fest-|wochenmarkt-|stadt-|werkstatt[.-])') {
+        if ($image.Name -match '^(fest-|wochenmarkt-|stadt-|werkstatt[.-]|omas-erinnerung\.|werkbank\.)') {
             $data = $data -replace '(?m)^process/size_limit=\d+', 'process/size_limit=1200'
-        } elseif ($image.Name -match '^guest-.*\.png$') {
+        } elseif ($image.Name -match '^(guest-.*|troedler)\.png$') {
             $data = $data -replace '(?m)^process/size_limit=\d+', 'process/size_limit=720'
         }
         Set-Content -LiteralPath $path -Value $data -Encoding utf8NoBOM -NoNewline

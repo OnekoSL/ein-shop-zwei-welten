@@ -1,6 +1,6 @@
 # Omas Werkstattbuch
 
-**Stand 0.15.0** · Das Buch begleitet die Tischlerei in beiden Welten. Unter **Erinnerungen** findest du Omas Notizen und die Gespräche im Laden. Die **Warenanalyse** zeigt die Entwicklung deiner untersuchten Möbel. Lesen kostet keinen Tag.
+**Stand 0.16.0** · Das Buch begleitet die Tischlerei in beiden Welten. Unter **Erinnerungen** findest du Omas Notizen, die Gespräche im Laden und die Geschichten der restaurierten Möbel. Die **Warenanalyse** zeigt die Entwicklung deiner untersuchten Möbel. Lesen kostet keinen Tag.
 
 ## Die ersten Seiten
 
@@ -48,6 +48,53 @@ Unter **Gäste** kannst du nach deiner fehlenden Erinnerung oder nach Omas Schwe
 
 </details>
 
+## Vier Erinnerungsstücke
+
+Lerne in der Fantasybibliothek **Reparatur**. An der **Werkbank** im jeweiligen Laden kannst du dir die Stücke deiner Gäste ansehen. Lies nach der Untersuchung den Hinweis am Möbel. Eine Kerbe kann verraten, was einem Menschen an einem wackligen Schreibtisch liegt.
+
+| Gast | Werkstatt | Erinnerungsstück | Ursprünglicher Werkstoff | Alternative |
+| --- | --- | --- | --- | --- |
+| Oskar | Unsere Welt | Schreibtisch | Buche | Mondholz |
+| Tarek | Unsere Welt | Polsterstuhl im Café | Leinen | Feenseide |
+| Borin | Fantasywelt | Großvaters Werkzeugtruhe | Eisennägel aus der Fantasywelt | Edelstahlnägel |
+| Nela | Fantasywelt | Tragbarer Kartentisch | Eisenholz | Kiefer |
+
+Die Gäste lassen dir Zeit. Du kannst einen Gegenstand heute untersuchen und das Material später besorgen. Für die Restaurierung verbrauchst du eine Einheit des gewählten Rohstoffs. Pro Ladenbesuch kannst du ein Stück fertigstellen. Bei Tagesabschluss bekommst du jeweils eine neue Seite mit der Reaktion auf deine Arbeit. Bei späteren Besuchen erzählen die Gäste, wie es dem Möbel inzwischen ergangen ist.
+
+## Die kleine Tür unter der Theke
+
+<details>
+<summary>Die illustrierte Erinnerung ansehen</summary>
+
+[![Omas erste Begegnung mit Lumi](bilder/45-die-erinnerung.png)](bilder/45-die-erinnerung.png)
+
+</details>
+
+Sobald **Der erste Besucher** im Buch steht, verrät dir die Seite, wo es weitergeht. Beide Antworten an Lumi führen dich zur Werkbank im Fantasyladen. Für diese Erinnerung brauchst du die Fähigkeit **Reparatur**. Die vier Erinnerungsstücke kannst du unabhängig von der Tür restaurieren.
+
+Nach der Reparatur erscheint beim Tagesabschluss eine illustrierte Seite. Omas Worte greifen deine frühere Frage an Lumi und deine Materialwahl auf. Bis zur Schlussseite bleibt eine Spur deiner Entscheidung erhalten.
+
+<details>
+<summary>Vorschau der Erinnerung und Weg zum Testspielstand</summary>
+
+![Die junge Tischlerin entdeckt Lumi im Lichtspalt unter einer hohen Tür.](../game/assets/omas-erinnerung.png)
+
+Der lokale Testspielstand `EinShopZweiWelten-0.16.0-Tuer.json` setzt den Lumi-Spielstand aus 0.15.0 fort. Der folgende Weg verwendet nur reguläre Spielzüge. Beende nach jedem Besuch den Tag.
+
+| Welt | Örtlicher Tag | Handlung |
+| --- | --- | --- |
+| Fantasywelt | 40 | Im eigenen Laden unter **Gäste** Lumi fragen, warum du dich nicht erinnerst. |
+| Fantasywelt | 41 | In der Bibliothek Reparatur lernen. |
+| Unsere Welt | 40 | Beim Schneider einmal Leinen kaufen. |
+| Fantasywelt | 42 | Beim Schneider einmal Feenseide kaufen. |
+| Unsere Welt | 41 | Beim Sägewerk einmal Kiefernholz kaufen. |
+| Fantasywelt | 43 | Beim Schmied einmal Eisennägel kaufen. |
+| Fantasywelt | 44 | Die kleine Tür an der Werkbank untersuchen. Die Materialwahl offenlassen. |
+
+In der Fantasywelt ist jetzt Tag 45, in unserer Welt Tag 42. Das Lager enthält alle Zutaten für beide Varianten der fünf Geschichten. Gehe im Fantasyladen zur **Werkbank**, wähle für **Die kleine Tür** Eiche oder Mondholz und lies nach dem Tagesabschluss Omas Werkstattbuch.
+
+</details>
+
 ## Warenanalyse
 
 Nach dem Erlernen der Analyse in der Fantasybibliothek kannst du ein eigenes Möbel untersuchen. Von der Auslage führt ein direkter Weg zum passenden Eintrag. Gleiche Rezepte mit denselben Materialien und derselben Qualität werden gemeinsam betrachtet. Für jede Welt zeigt das Buch Anfangswert, heutigen Wert, den letzten erfassten Wert und die tatsächlich verkauften Stückzahlen. Die jüngsten fünf Angebote stehen mit Ort, Welttag, Preis und Absatz auf der Seite. Auch ein Angebot ohne Verkauf bleibt sichtbar.
@@ -64,10 +111,21 @@ Seit Format 11 hält das Buch die abgeschlossenen Besuche als Verweise auf das G
 
 Format 13 übernimmt auch die reparierte Messingschwalbe. Wer Lumi noch nie begegnet ist, kann die neue Seite nach dem Erlernen von Kommunikation entdecken. Die [Gästeprüfung](gaeste-der-anderen-welt.md#speichern-und-prüfen) spielt beide Antworten mit einer Kopie des Laternenstands durch.
 
+Format 14 behält Lumis Antwort und alle bisherigen Seiten. Die fünf neuen Erinnerungen verweisen jeweils auf den Ladenbesuch, bei dem das Stück fertig wurde. Eine Untersuchung allein füllt noch keine Seite.
+
 [qa_journal.gd](../tools/qa_journal.gd) spielt drei Wege mit je 27 Besuchen, beiden Geschichten, Speichern und Laden. Die Prüfungen umfassen auch den Wochenmarkt vor dem ersten Verkauf, eine persönliche Lieferung, aufgeschobene Antworten, einen simulierten Speicherfehler und den Wechsel von Format 10 und 11 sowie den Einkauf und die Verarbeitung der vier Zutaten für die Laterne. Die Schlussseiten und ungültigen Einträge prüft das Skript an getrennten Zustandskopien. Für den Lauf werden ein importiertes Godot-Projekt und ein separates Ausgabeverzeichnis benötigt.
+
+[qa_stories.gd](../tools/qa_stories.gd) spielt beide Materialentscheidungen für alle vier Gäste und alle vier Kombinationen aus Lumis Gespräch und der Türreparatur. Das Skript liest dazu eine Kopie des Laternenstands. Liegt der frühere Lumi-Spielstand vor, legt es zusätzlich unter `door-demo/savegame.json` im Ausgabeverzeichnis des Laufs die oben beschriebene Fortsetzung an.
 
 ```powershell
 $godot = (Resolve-Path .\.tools\godot-4.7.2\Godot_v4.7.2-stable_win64_console.exe).Path
 $test = (Resolve-Path .\tools\qa_journal.gd).Path
-& $godot --headless --path game --script $test -- (Join-Path (Get-Location) 'build\qa\journal-0.15.0')
+$stories = (Resolve-Path .\tools\qa_stories.gd).Path
+$out = Join-Path (Get-Location) 'build\qa\journal-0.16.0'
+& $godot --headless --path game --script $test -- $out
+$save = Get-ChildItem "$out\run-*\lantern-show\savegame.json" | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+$inputs = @((Join-Path $out 'stories'), $save.FullName)
+$lumi = Join-Path (Get-Location) 'build\qa\EinShopZweiWelten-0.15.0-Lumi.json'
+if (Test-Path -LiteralPath $lumi) { $inputs += $lumi }
+& $godot --headless --path game --script $stories -- @inputs
 ```

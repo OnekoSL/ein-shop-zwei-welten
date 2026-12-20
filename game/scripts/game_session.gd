@@ -324,6 +324,10 @@ func learn(skill: String) -> bool:
 		if world_id != "fantasy" or state.data.skills.analysis > 0:
 			return _reject("Analyse ist hier nicht mehr erlernbar.")
 		state.data.skills.analysis = 1
+	elif skill == "repair":
+		if world_id != "fantasy" or state.data.skills.repair > 0:
+			return _reject("Reparatur ist hier nicht mehr erlernbar.")
+		state.data.skills.repair = 1
 	elif skill == "communication":
 		if world_id != "fantasy" or state.data.skills.communication > 0:
 			return _reject("Kommunikation ist hier nicht mehr erlernbar.")
@@ -331,6 +335,8 @@ func learn(skill: String) -> bool:
 	else:
 		return _reject("Diese Fähigkeit ist nicht verfügbar.")
 	learned_today = true
+	if skill == "repair":
+		return _accept("Reparatur erlernt. In beiden Läden wartet die Werkbank auf dich.")
 	if skill == "communication":
 		return _accept("Kommunikation erlernt. Im Fantasyladen verstehst du jetzt die Gäste.")
 	return _accept("Analyse erlernt. Du kannst eigene Exemplare in beiden Läden untersuchen." if skill == "analysis" else "Tischlern verbessert. Neue Exemplare verwenden deine neue Stufe.")
@@ -451,6 +457,40 @@ func buy_weekly(id: String, quantity: int) -> bool:
 	return _reject("Dieser Rohstoff wird heute nicht angeboten.")
 
 
+func buy_find(id: String) -> bool:
+	if not _at("weekly"):
+		return false
+	var lot := RestorationRules.offer(state, world_id)
+	if lot.is_empty() or lot.id != id:
+		return _reject("Dieses Fundstück gibt es heute nicht.")
+	var label: String = "Trödel · " + RestorationRules.GOODS[lot.kind][0]
+	if not _market_payment("weekly_purchase", label, lot.price):
+		return false
+	state.data.restoration.finds[id] = RestorationRules.purchase(lot)
+	return _accept("Gekauft. Untersuche das Fundstück im Laden an der Werkbank.")
+
+
+func inspect_piece(id: String) -> bool:
+	if not _at("shop") or not RestorationRules.inspect(state, world_id, id):
+		return _reject("Dieses Stück kannst du gerade nicht untersuchen.")
+	return _accept("Untersuchung abgeschlossen.")
+
+
+func restore_piece(id: String, route: int) -> bool:
+	if not _at("shop"):
+		return false
+	var reason := RestorationRules.restore(state, world_id, id, route)
+	if not reason.is_empty():
+		return _reject(reason)
+	return _accept("Restaurierung abgeschlossen. Die Werkbank ist beim nächsten Besuch wieder frei.")
+
+
+func decorate(id: String, index: int) -> bool:
+	if not _at("shop") or not RestorationRules.decorate(state, world_id, id, index):
+		return _reject("Wähle ein freies Fundstück für diesen Laden.")
+	return _accept("Dekoration verstaut." if id == "" else "Das Fundstück schmückt jetzt deinen Laden.")
+
+
 func rent_stall() -> bool:
 	if not _at("weekly") or state.data.weekly.rented:
 		return false
@@ -472,7 +512,8 @@ func _stall(index: int) -> bool:
 
 
 func stall_exhibit(id: String, index: int, price: int) -> bool:
-	if not _stall(index) or state.data.weekly.slots[index] != null or not id in state.data.inventory.prototype_ids:
+	if not _stall(index) or state.data.weekly.slots[index] != null \
+			or (not id in state.data.inventory.prototype_ids and id not in RestorationRules.for_sale(state)):
 		return _reject("Wähle ein Exemplar aus dem Lager und einen freien Standplatz.")
 	if price < 1 or price > GameState.MAX_VALUE:
 		return _reject("Gib einen positiven Preis mit höchstens zwei Nachkommastellen ein.")
@@ -484,7 +525,9 @@ func stall_exhibit(id: String, index: int, price: int) -> bool:
 func stall_withdraw(index: int) -> bool:
 	if not _stall(index) or state.data.weekly.slots[index] == null:
 		return false
-	state.data.inventory.prototype_ids.append(state.data.weekly.slots[index].prototype_id)
+	var id: String = state.data.weekly.slots[index].prototype_id
+	if id not in state.data.restoration.finds:
+		state.data.inventory.prototype_ids.append(id)
 	state.data.weekly.slots[index] = null
 	return _accept("Das Stück liegt wieder im Lager.")
 

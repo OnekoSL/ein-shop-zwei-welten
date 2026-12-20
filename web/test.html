@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#153a34">
+  <title>Ein Shop, zwei Welten · Web-Beta testen · Oneko’s Work</title>
+  <meta name="description" content="Rette Omas Tischlereien in zwei Welten. Teste die deutsche Handelssimulation direkt in deinem Browser.">
+  <link rel="icon" href="__BUNDLE__.icon.png">
+  <link rel="stylesheet" href="__BUNDLE__.test.css">
+  <script defer src="__BUNDLE__.test.js"></script>
+</head>
+<body>
+  <header>
+    <nav aria-label="Oneko’s Work">
+      <a href="/de.html#spiele"><img src="__BUNDLE__.192.png" width="36" height="36" alt="">Oneko’s Work</a>
+      <a href="#feedback">Rückmeldung</a>
+    </nav>
+  </header>
+  <main>
+    <section class="intro" aria-labelledby="title">
+      <div class="wrap">
+        <div>
+          <small>Web-Beta · <span id="version">__VERSION__</span></small>
+          <h1 id="title">Ein Shop,<br><em>zwei Welten</em></h1>
+          <p>Oma hat dir ihre Tischlerei vererbt. Hinter der Lagertür wartet eine zweite. Kannst du beide Läden in je 365 Tagen retten?</p>
+          <a class="play" href="./?start=test">Im Browser spielen <span aria-hidden="true">→</span></a>
+          <p class="meta">Deutsch · Ohne Konto · Spieldaten ab __SIZE__ MB</p>
+        </div>
+        <img src="__BUNDLE__.titel.jpg" alt="Eine Tischlerin öffnet die Werkstatttür zur Stadt in der Fantasywelt." width="1080" height="1080">
+      </div>
+    </section>
+    <section class="wrap notes" aria-labelledby="desk">
+      <small>Zum Ausprobieren</small>
+      <h2 id="desk">Oskars Schreibtisch</h2>
+      <ol>
+        <li><h3>Das erste Geld</h3><p>Stell in unserer Welt den Kiefernstuhl für 20 € aus. Mit dem Erlös kannst du beim Sägewerk Buchenholz kaufen.</p></li>
+        <li><h3>Die Lektion</h3><p>Wechsle in die Fantasywelt. In der Bibliothek kannst du Reparatur lernen. Die Fähigkeit gilt in beiden Welten.</p></li>
+        <li><h3>Die Werkbank</h3><p>Zurück in unserer Welt wartet Oskars alter Schreibtisch auf dich. Welches Holz passt zu diesem Erinnerungsstück?</p></li>
+      </ol>
+      <details>
+        <summary>Wie spiele ich auf dem Smartphone?</summary>
+        <p>Drehe dein Gerät ins Querformat. Wähle im Spiel <strong>Lupe</strong> und tippe auf die Werkbank. Mit + und − änderst du die Größe. Ziehe den goldenen Rahmen in der kleinen Übersicht, um den Ausschnitt zu verschieben. <strong>Gesamt</strong> zeigt das ganze Spiel.</p>
+      </details>
+      <details>
+        <summary>Wo bleiben meine Spielstände?</summary>
+        <p>Das Spiel speichert abgeschlossene Tage in diesem Browserprofil. Sichere wichtige Partien im Hauptmenü mit <strong>Exportieren</strong>. So kannst du sie auch in der Windows-Fassung fortsetzen.</p>
+        <p>Sobald im Spiel unter <strong>App &amp; Offline</strong> „Offline bereit“ steht, kannst du die <a href="./">direkte Spielseite</a> im selben Browser ohne Verbindung öffnen. Für die Testseite brauchst du eine Verbindung.</p>
+      </details>
+      <details id="feedback">
+        <summary>Rückmeldung vorbereiten</summary>
+        <p>Wie lief dein Test? Erwähne bei einem Fehler bitte das Gerät, den Browser und den letzten Schritt im Spiel. Lass persönliche Daten und Spielstände weg.</p>
+        <label for="report">Deine Beobachtungen</label>
+        <textarea id="report" maxlength="2400" rows="4" placeholder="Als ich die Werkbank geöffnet habe, …"></textarea>
+        <button id="copy" disabled type="button">Bericht mit Versionsnummer kopieren</button>
+        <p role="status" id="status">Die Seite sendet nichts ab. Den kopierten Text kannst du selbst weitergeben.</p>
+      </details>
+    </section>
+  </main>
+  <footer class="wrap">
+    <a href="/de.html#spiele">Zur Spieleübersicht</a>
+    <a href="lizenzen.html">Lizenzen</a>
+  </footer>
+</body>
+</html>

@@ -15,10 +15,9 @@ fs.mkdirSync(out, {recursive: true});
 const file = name => path.join(out, browserName + '-' + name);
 const legacyFile = legacyPath || file('legacy.json');
 if(!legacyPath) {
-  const prior = {...structuredClone(desktop),format_version:12};
-  delete prior.skills.communication;
-  delete prior.spirits;
-  delete prior.worlds.fantasy.custom;
+  const prior = {...structuredClone(desktop),format_version:13};
+  delete prior.skills.repair;
+  delete prior.restoration;
   fs.writeFileSync(legacyFile,JSON.stringify(prior));
 }
 const version = fs.readFileSync('game/project.godot', 'utf8').match(/^config\/version="([\d.]+)"/m)[1];
@@ -50,6 +49,8 @@ async function offline(context,started) {
   assert.deepEqual(manifest.icons.map(icon=>icon.sizes),['192x192','512x512']);
   await page.locator('#app-open[data-offline=ready]').waitFor({timeout:45000});
   await page.locator('#app-open').click();
+  await page.locator('#check').click();
+  await page.getByText('Die neueste Ausgabe ist bereits installiert.').waitFor();
   await shot('offline-ready');
   await page.locator('#app-close').click();
   await page.close();
@@ -105,6 +106,32 @@ async function scores(week) {
   await page.waitForTimeout(1700);
   assert.deepEqual(await download('before-score'),week);
   console.log('Weekly ledger evaluation, opt-in and separate deletion checked');
+
+  // The restored desk and chair must count even in the same shop. A
+  // previously examined chair is not a completed second commission.
+  await page.clock.setSystemTime(new Date('2027-03-22T00:00:00Z'));
+  await page.locator('#weekly').click();
+  assert.match(await page.locator('#week-goal').innerText(),/Doppelauftrag/);
+  goal.event_seed = Number((await page.locator('#week-key').innerText()).match(/Startwert (\d+)/)[1]);
+  await page.locator('#week-close').click();
+  goal.skills.repair = 1;
+  goal.ledger.entries[3] = ['real',4,'shop',0,0,0,0,0,0,[]];
+  goal.ledger.entries[4] = ['real',5,'shop',0,0,0,0,0,0,[]];
+  goal.restoration.jobs = {oskar:{route:0,day:4},tarek:{route:-1,day:5}};
+  goal.journal.pages.restored_oskar = 3;
+  for (const route of [-1,0]) {
+    goal.restoration.jobs.tarek.route = route;
+    if(route === 0) goal.journal.pages.restored_tarek = 4;
+    const sample = file('repairs-'+route+'.json');
+    fs.writeFileSync(sample,JSON.stringify(goal));
+    await upload(sample);
+    await page.locator('#weekly').click();
+    assert.match(await page.locator('#week-progress').innerText(),route < 0 ? /Reparaturen 1\/2/ : /Ziel erreicht/);
+    assert.equal(await page.locator('#record').isVisible(),route === 0);
+    await page.locator('#week-close').click();
+  }
+  await upload(file('week.json'));
+  console.log('Shared workshop and two completed repairs checked');
 }
 async function press(key) { await page.keyboard.press(key); await page.waitForTimeout(370); }
 async function click(x,y,touch=false) {
@@ -197,6 +224,14 @@ async function tablet() {
   await page.locator('#zoom').tap();
   await click(214,475,true);
   assert.equal(await page.locator('#zoom').innerText(),'Gesamt');
+  await page.locator('#larger').tap();
+  assert.match(await page.locator('#pan-tip').innerText(),/200 %/);
+  const corner = await page.locator('#canvas').boundingBox();
+  await page.locator('#pan').tap({position:{x:92,y:4}});
+  const moved = await page.locator('#canvas').boundingBox();
+  assert.ok(moved.x < corner.x && moved.y > corner.y);
+  await page.locator('#pan').tap({position:{x:4,y:45}});
+  await page.locator('#smaller').tap();
   await shot('phone-zoom');
   await click(214,475,true);
   await page.locator('#zoom').tap();
@@ -204,9 +239,41 @@ async function tablet() {
   await shot('phone-letter');
   await page.locator('#escape').tap();
   await page.waitForTimeout(500);
-  assert.equal((await download('tablet',true)).inheritance.difficulty,'impossible');
+  const chair = await download('tablet',true);
+  assert.equal(chair.inheritance.difficulty,'impossible');
+  // Give this isolated mobile test a learned skill and enough beech for
+  // Oskar. Exercise the workshop itself through taps at two zoom levels.
+  chair.inheritance.letter_read = true;
+  chair.skills.repair = 1;
+  chair.inventory.materials.beech = 1;
+  const fixture = file('mobile-start.json');
+  fs.writeFileSync(fixture,JSON.stringify(chair));
+  await upload(fixture);
+  const tap = (x,y) => click(x,y,true);
+  await tap(224,401);
+  await tap(263,573);
+  await tap(557,290);
+  await tap(200,569);
+  await tap(198,270);
+  await shot('phone-bench');
+  await tap(613,311);
+  await page.locator('#zoom').tap();
+  await tap(1010,455);
+  await tap(1010,462);
+  await shot('phone-repair');
+  await page.locator('#zoom').tap();
+  await tap(200,569);
+  await tap(590,590);
+  await page.waitForTimeout(1400);
+  await tap(200,569);
+  await page.locator('#escape').tap();
+  await page.waitForTimeout(1800);
+  const repaired = await download('mobile-repaired',true);
+  assert.deepEqual(repaired.restoration.jobs.oskar,{day:1,route:0});
+  assert.equal(repaired.journal.pages.restored_oskar,0);
+  assert.equal(repaired.inventory.materials.beech,undefined);
   await touch.close();
-  console.log('Tablet and phone, magnified touch selection, Back and export checked');
+  console.log('Tablet and phone, magnified repair, journal, Back and export checked');
 }
 async function test(){
   const launcher = { firefox, webkit }[browserName] || chromium;
@@ -267,7 +334,9 @@ async function test(){
   await upload(legacyFile);
   const old = JSON.parse(fs.readFileSync(legacyFile,'utf8').replace(/^\uFEFF/,''));
   const upgraded = await download('migrated');
-  assert.equal(upgraded.format_version,13);
+  assert.equal(upgraded.format_version,14);
+  assert.equal(upgraded.skills.repair,0);
+  assert.deepEqual(upgraded.restoration.jobs,{});
   assert.deepEqual(upgraded.money,old.money);
   assert.deepEqual(upgraded.ledger,old.ledger);
   console.log('Invalid, cancelled and legacy imports checked');

@@ -28,11 +28,13 @@ func _ready() -> void:
 	var date := "Tag %d" % local.day
 	UiHelpers.label(navigation, subtitle + ("  ·  " if location_id in ["shop", "weekly"] else "\n") + date, 18, true)
 	if location_id in ["shop", "weekly"]:
-		var sections := ["Herstellen", "Lager", "Auslage", "Markt"] if location_id == "shop" else ["Marktgasse", "Mein Stand"]
+		var sections := ["Herstellen", "Werkbank", "Lager", "Auslage", "Markt"] if location_id == "shop" else ["Marktgasse", "Mein Stand"]
 		if location_id == "weekly" or not local.order.is_empty():
 			sections.append("Auftrag")
 		if location_id == "weekly":
 			sections.append("Markt")
+			if not RestorationRules.offer(state, world_id).is_empty() or memory.get("tab") == "Trödel":
+				sections.insert(1, "Trödel")
 		var guest := RegularCustomers.visit(state, world_id, location_id)
 		if location_id == "shop" or state.data.weekly.rented:
 			sections.append("Stammgäste")
@@ -50,6 +52,8 @@ func _ready() -> void:
 		navigation.add_child(tabs)
 		for tab in sections:
 			var caption: String = "Konkurrenz" if tab == "Markt" else tab
+			if tab == "Werkbank" and world_id == "fantasy" and RestorationStories.available(state, "door") and not state.data.journal.pages.has("restored_door"):
+				caption += " · Lumi"
 			if tab == "Andenken" and not JournalRules.lantern_task(state, world_id).is_empty():
 				caption += " · Laterne"
 			if tab == "Markt":
@@ -124,6 +128,7 @@ func _populate() -> void:
 		"shop":
 			match memory.get("tab", "Herstellen"):
 				"Herstellen": _crafting()
+				"Werkbank": RestorationView.show_bench(self)
 				"Andenken": FestivalView.keepsakes(self)
 				"Lager": _warehouse()
 				"Auslage": _display()
@@ -378,8 +383,16 @@ func _library() -> void:
 		var hint := UiHelpers.label(speech_row, "Verstehe die Gäste aus der anderen Welt und vereinbare Maßanfertigungen.", 17, true)
 		hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		var bench_row := _row(learning)
+		var known: bool = state.data.skills.repair > 0
+		var repair := UiHelpers.button(bench_row, "Reparatur erlernt" if known else "Reparatur lernen", "LearnRepair",
+			func() -> void: command_requested.emit("learn", ["repair"]), true)
+		repair.disabled = learned_today or known
+		var note := UiHelpers.label(bench_row, "Untersuche Trödel und rette Erinnerungsstücke an der Werkbank.", 17, true)
+		note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		note.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	else:
-		UiHelpers.label(learning, "Analyse und Kommunikation werden in der Fantasybibliothek gelehrt.", 18, true)
+		UiHelpers.label(learning, "Analyse, Kommunikation und Reparatur werden in der Fantasybibliothek gelehrt.", 18, true)
 	for id in GameCatalog.RECIPES:
 		if id == "kitchen_chair":
 			continue
@@ -491,6 +504,10 @@ func _analysis(parent: Node, id: String) -> void:
 		journal_requested.emit.bind(id)).size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 
 func _warehouse() -> void:
+	if not state.data.restoration.finds.is_empty():
+		UiHelpers.small_button(_body, "Fundstücke an der Werkbank ansehen", "WarehouseFinds", func() -> void:
+			memory.bench_tab = "Fundstücke"
+			_change_tab("Werkbank"))
 	var materials := _card("Gemeinsamer Materialbestand")
 	var lines: Array[String] = []
 	for row in GameCatalog.ALL_MATERIAL_ROWS:
@@ -618,7 +635,9 @@ func _order() -> void:
 
 
 func _piece_name(id: String) -> String:
-	var piece: Dictionary = state.data.prototypes[id]
+	var piece := WeeklyMarket.piece(state, id)
+	if id in state.data.restoration.finds:
+		return RestorationView.label_for(state, id)
 	var parts: Array[String] = [GameCatalog.name_for(piece.recipe_id)]
 	for material_id in piece.material_ids:
 		parts.append(GameCatalog.name_for(material_id))

@@ -5,11 +5,19 @@ window.ShopWeek = (() => {
   const week = el('week');
   const key = 'onekoswork.ein-shop-zwei-welten.weekly.v1';
   const edition = document.querySelector('.brand small').textContent;
+  // Each pair checks the two worlds independently. Optional third predicates
+  // use the shared workshop, so two commissions in one shop also count.
   const goals = [
-    ['Stuhlwoche · Verkaufe in jeder Welt mindestens einen Küchenstuhl und keine anderen Möbel.', s => s.chairs > 0 && s.sales === s.chairs],
+    ['Trödelrunde · Lerne Reparatur in der Fantasybibliothek und besuche in beiden Welten den Wochenmarkt.', s => s.market,
+      r => r?.learned ? '' : 'Reparatur lernen'],
     ['Heimisches Holz · Verkaufe in jeder Welt Möbel und verwende dafür ausschließlich Rohstoffe aus der jeweiligen Welt.', s => s.sales > 0 && s.imports === 0],
+    ['Ein zweites Leben · Restauriere ein Stück an der Werkbank und verkaufe in jeder Welt mindestens ein Möbelstück.', s => s.sales > 0,
+      r => r?.count >= 1 ? '' : 'Eine Reparatur abschließen'],
     ['Marktbesuch · Besuche am siebten Tag in jeder Welt den Wochenmarkt.', s => s.market],
     ['Lesestunde · Kaufe in jeder Welt mindestens ein Rezept in der Bibliothek.', s => s.recipe],
+    ['Doppelauftrag · Restauriere zwei Stücke an der Werkbank. Du kannst beide im selben Laden reparieren.', () => true,
+      r => r?.count >= 2 ? '' : 'Reparaturen ' + (r?.count || 0) + '/2'],
+    ['Stuhlwoche · Verkaufe in jeder Welt mindestens einen Küchenstuhl und keine anderen Möbel.', s => s.chairs > 0 && s.sales === s.chairs],
     ['Durch die Tür · Verkaufe in jeder Welt ein Möbelstück mit mindestens einem Rohstoff aus der anderen Welt.', s => s.imports > 0],
     ['Drei gute Tage · Verkaufe in jeder Welt an mindestens drei verschiedenen Tagen Möbel.', s => s.saleDays >= 3],
     ['Mehr Auswahl · Verkaufe in jeder Welt mindestens zwei verschiedene Möbelmodelle.', s => Object.keys(s.models).length >= 2],
@@ -29,8 +37,8 @@ window.ShopWeek = (() => {
     thursday.setUTCDate(thursday.getUTCDate() + 4 - (thursday.getUTCDay() || 7));
     const year = thursday.getUTCFullYear();
     const number = 1 + Math.floor((thursday - Date.UTC(year, 0, 1)) / 604800000);
-    const [goal, meets] = goals[Math.floor(thursday.getTime() / 604800000) % goals.length];
-    return {year, number, seed: year * 100 + number, goal, meets};
+    const [goal, meets, workshop] = goals[Math.floor(thursday.getTime() / 604800000) % goals.length];
+    return {year, number, seed: year * 100 + number, goal, meets, workshop};
   }
 
   function read() {
@@ -69,7 +77,8 @@ window.ShopWeek = (() => {
     if (result.days.some(n => n > 7)) return 'Die Wertung war nach je sieben Tagen möglich. Diese Partie ist schon weiter.';
     if (!result.stats) return 'Abgeschlossene Tage · Unsere Welt ' + result.days[0] + '/7 · Fantasywelt ' + result.days[1] + '/7';
     const missing = ['Unsere Welt', 'Fantasywelt'].filter((_, i) => !plan.meets(result.stats[i]));
-    if (missing.length) return 'Ziel verfehlt · ' + missing.join(' und ');
+    const task = plan.workshop?.(result.repair);
+    if (task || missing.length) return ['Ziel verfehlt', missing.join(' und '), task].filter(Boolean).join(' · ');
     entry = {slot, real: result.real, fantasy: result.fantasy};
     return 'Ziel erreicht · ' + amount.format(entry.real / 100) + ' € und ' + amount.format(entry.fantasy / 100) + ' S';
   }

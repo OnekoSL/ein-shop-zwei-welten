@@ -233,7 +233,7 @@ func _migration() -> void:
 	file.close()
 	var original := FileAccess.get_file_as_bytes(service.path)
 	var s := GameSession.new(service)
-	check(s.continue_game().is_empty() and s.state.data.format_version == 13 and s.state.data.worlds.real.order.is_empty() and s.state.data.worlds.fantasy.fair_days == 0, "Migrate 7 at deadline")
+	check(s.continue_game().is_empty() and s.state.data.format_version == GameState.FORMAT_VERSION and s.state.data.worlds.real.order.is_empty() and s.state.data.worlds.fantasy.fair_days == 0, "Migrate 7 at deadline")
 	check(s.state.data.ledger == data.ledger and s.state.data.last_summary == data.last_summary, "Existing format-7 history preserved")
 	check(FileAccess.get_file_as_bytes(service.path) == original and s.choose_world("real") and s.phase == GameSession.Phase.SETTLEMENT and s.state.data.money.eur_cent == 0, "Settle once after migration")
 	check(FileAccess.get_file_as_bytes(service.path + ".bak") == original and s.continue_game().is_empty() and s.choose_world("fantasy") and s.visit("weekly") and _finish(s), "Backup and second world intact")

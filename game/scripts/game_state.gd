@@ -2,7 +2,7 @@ class_name GameState
 extends RefCounted
 ## Serializable domain data. UI nodes and the unfinished day never enter a save.
 
-const FORMAT_VERSION := 13
+const FORMAT_VERSION := 14
 const WORLDS := ["real", "fantasy"]
 const LOCATIONS := ["shop", "smith", "sawmill", "tailor", "library"]
 const MAX_VALUE := 1_000_000_000_000
@@ -20,7 +20,8 @@ func _init() -> void:
 		"money": {"eur_cent": 10000, "fantasy_pfennig": 10000},
 		"inventory": {"materials": {}, "prototype_ids": []},
 		"prototypes": {},
-		"skills": {"carpentry": 1, "analysis": 0, "communication": 0},
+		"skills": {"carpentry": 1, "analysis": 0, "communication": 0, "repair": 0},
+		"restoration": RestorationRules.initial(),
 		"spirits": SpiritGuests.initial(),
 		"next_prototype_id": 1,
 		"recipes": ["kitchen_chair"],
@@ -211,6 +212,10 @@ static func validate(value: Variant, source_version: int = FORMAT_VERSION) -> St
 				var festival_error := FestivalRules.validate(world, world_id, value)
 				if not festival_error.is_empty():
 					return festival_error
+	if source_version >= 14:
+		var repair_error := RestorationRules.validate(value)
+		if not repair_error.is_empty():
+			return repair_error
 	if source_version >= 11:
 		var journal_error := JournalRules.validate(value)
 		if not journal_error.is_empty():
@@ -473,6 +478,10 @@ static func decode(value: Variant) -> Dictionary:
 		migrated.skills["communication"] = 0
 		migrated["spirits"] = SpiritGuests.initial()
 		migrated.worlds.fantasy["custom"] = CustomOrders.initial()
+	if source_version < 14:
+		migrated.format_version = FORMAT_VERSION
+		migrated.skills["repair"] = 0
+		migrated["restoration"] = RestorationRules.initial()
 	error = validate(migrated)
 	if not error.is_empty():
 		return {"state": null, "error": error}
@@ -494,6 +503,9 @@ static func _from_validated(value: Dictionary) -> GameState:
 		result.data.inventory.materials[key] = int(result.data.inventory.materials[key])
 	for key in result.data.skills:
 		result.data.skills[key] = int(result.data.skills[key])
+	for section in [result.data.restoration.jobs, result.data.restoration.finds]:
+		for piece in section.values():
+			piece.route = int(piece.route)
 	for world in result.data.worlds.values():
 		world.day = int(world.day)
 		# Relationship levels can also be negative, unlike ordinary money fields.

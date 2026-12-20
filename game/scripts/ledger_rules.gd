@@ -32,7 +32,7 @@ static func entry(report: Dictionary, prototypes: Variant = null, before: GameSt
 	if prototypes != null and (report.location_id == "shop" or (at_market and row[RENT] > 0)):
 		var offers := []
 		for sale in (report.weekly.results if at_market else report.sales):
-			var piece: Dictionary = prototypes[sale.prototype_id]
+			var piece: Dictionary = WeeklyMarket.piece(before, sale.prototype_id) if before != null and at_market else prototypes[sale.prototype_id]
 			var offer := [ChaosRules.variant_key(piece), sale.price_minor, _units(sale, at_market)]
 			# Capture the same price basis that customers saw, before today's learning.
 			if before != null and piece.analyzed:
@@ -71,11 +71,13 @@ static func _valid_offers(row: Array, variants: Dictionary, source_version: int)
 					or not (worth is int or worth is float) or not is_finite(worth) or worth < 0 or worth != floor(worth) or worth > GameState.MAX_VALUE * 1000:
 				return false
 		var key: String = offer[VARIANT]
+		if key.begins_with("restored_") and (not at_market or source_version < 14 or offer.size() != OFFER_WIDTH):
+			return false
 		if not variants.has(key):
 			var prototype := ChaosRules.prototype_from_key(key)
 			if prototype.is_empty():
 				return false
-			variants[key] = 1 if TradeRules.is_unique(prototype) else GameCatalog.RECIPES[prototype.recipe_id].basis
+			variants[key] = 1 if RestorationRules.is_find(prototype.recipe_id) or TradeRules.is_unique(prototype) else GameCatalog.RECIPES[prototype.recipe_id].basis
 		if offer[UNITS] > (1 if at_market else variants[key]):
 			return false
 		revenue += int(offer[PRICE]) * int(offer[UNITS])
@@ -95,6 +97,11 @@ static func _matches_last_offers(row: Array, data: Dictionary) -> bool:
 		if not offer[VARIANT].begins_with(sale.recipe_id + ":") or offer[PRICE] != sale.price_minor \
 			or offer[UNITS] != _units(sale, at_market):
 			return false
+		if RestorationRules.is_find(sale.recipe_id):
+			var lot: Dictionary = data.restoration.finds[sale.prototype_id]
+			if offer[VARIANT] != ChaosRules.variant_key(RestorationRules.market_piece(lot)):
+				return false
+			continue
 		var prototype: Dictionary = data.prototypes.get(sale.get("prototype_id", ""), {})
 		if not prototype.is_empty() and offer[VARIANT] != ChaosRules.variant_key(prototype):
 			return false
@@ -162,6 +169,9 @@ static func validate(data: Dictionary, source_version: int = GameState.FORMAT_VE
 				return "Geschäftsbuch und letzter Tagesbericht stimmen nicht überein."
 		if has_offers(actual) and not _matches_last_offers(actual, data):
 			return "Die Angebote stimmen nicht mit dem letzten Tagesbericht überein."
+	if source_version >= 14 and (not data.restoration.finds.is_empty() or variants.keys().any(RestorationRules.is_variant)) \
+			and not RestorationRules.valid_history(data):
+		return "Kauf, Reparatur und Standverkauf stimmen nicht mit dem Geschäftsbuch überein."
 	return ""
 
 

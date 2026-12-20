@@ -1,4 +1,4 @@
-Ein Shop, zwei Welten — Prototyp 0.15.0
+Ein Shop, zwei Welten — Prototyp 0.16.0
 
 Entpacke die komplette ZIP-Datei und starte EinShopZweiWelten.exe.
 Lass die EXE, die PCK-Datei und die Begleitdateien im selben Ordner.
@@ -61,6 +61,26 @@ Beziehung und dem Ansehen.
 
 Besuche Lumi nach der Reparatur der Messingschwalbe im Fantasyladen.
 Es wartet eine neue Erinnerung im Werkstattbuch.
+
+Die kleine Tür unter der Theke
+------------------------------
+Lerne in der Fantasybibliothek Reparatur. Im Laden öffnest du die
+Werkbank. Wähle einen Auftrag und tippe auf das Möbel. Eine Untersuchung
+verbraucht nichts. Pro Ladenbesuch kannst du ein Stück mit einem
+Materialposten restaurieren. Deine Entscheidung steht abends in Omas
+Werkstattbuch. Für diese persönlichen Gefallen gibt es kein Geld.
+
+Nach Lumis Erinnerung „Der erste Besucher“ wartet im Fantasyladen die
+kleine Tür. Klopfe an der Werkbank dreimal an. Eiche oder Mondholz
+geben der Geschichte einen eigenen Schluss.
+
+Jost bietet an den Markttagen 7 und 35 sicher ein Fundstück an. Danach
+und dazwischen kommt er unregelmäßig. Nach dem Kauf findest du das
+Stück in beiden Läden unter „Werkbank“ und „Fundstücke“. Achtung, bei
+Holzwurmschaden ist dein Geld verloren. Restaurierte Stücke kannst du
+als Dekoration aufstellen oder am eigenen Marktstand einmal verkaufen.
+Verstaue deine Dekoration vorher wieder. Die Standmiete kann den Gewinn
+aufzehren. Mit Analyse siehst du einen Richtwert für den Verkauf.
 
 Omas Erbe
 ---------
@@ -335,7 +355,8 @@ Aus 0.13.0 bleiben Erinnerungen und bisherige Antworten erhalten.
 Frühere Werte untersuchter Waren werden nicht nachträglich geschätzt.
 Pokale und Laterne aus 0.14.0 bleiben erhalten. Die neuen Gespräche
 kannst du auch in einer laufenden Partie beginnen.
-Der nächste erfolgreiche Speichervorgang stellt auf Format 13 um.
+Gespräche, Maßanfertigungen und Lumis Seite aus 0.15.0 bleiben erhalten.
+Der nächste erfolgreiche Speichervorgang stellt auf Format 14 um.
 Die Sicherung enthält dann noch die vorherige Version deiner Partie.
 
 Godot 4.7.2 Standard, Windows x86_64, Compatibility-Renderer.

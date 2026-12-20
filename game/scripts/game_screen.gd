@@ -366,6 +366,8 @@ func _select_location(id: String) -> void:
 		"weekly": "Seltene Waren kaufen oder einen Stand mieten. Dein Laden bleibt heute zu."}
 	if id == "weekly" and FestivalRules.scheduled(state.data.worlds[world_id].day) >= 0:
 		notes.weekly = "Stadtfest mit Wettbewerb und Wochenmarkt. Dein Laden bleibt heute zu."
+	elif id == "weekly" and not RestorationRules.offer(state, world_id).is_empty():
+		notes.weekly = "Jost bietet Trödel an. Dein Laden bleibt heute zu."
 	if id in ["smith", "sawmill", "tailor"]:
 		var stock: Array[String] = []
 		for material in GameCatalog.materials_for(world_id, id):

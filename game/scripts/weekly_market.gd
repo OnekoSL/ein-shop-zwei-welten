@@ -92,7 +92,15 @@ static func prefers(state: GameState, world: String, piece: Dictionary) -> bool:
 	return [TradeRules.is_unique(piece), chairs, not chairs][_customer_index(state, world)]
 
 
+static func piece(state: GameState, id: String) -> Dictionary:
+	if id in state.data.restoration.finds:
+		return RestorationRules.market_piece(state.data.restoration.finds[id])
+	return state.data.prototypes[id]
+
+
 static func limit(state: GameState, world: String, prototype_id: String) -> int:
+	if prototype_id in state.data.restoration.finds:
+		return RestorationRules.price_limit(state, world, prototype_id)
 	if not state.data.prototypes.has(prototype_id):
 		return 0
 	var piece: Dictionary = state.data.prototypes[prototype_id]
@@ -211,8 +219,19 @@ static func _valid_bookings(report: Dictionary, data: Dictionary, expected: Dict
 	for result in report.weekly.results:
 		if not result is Dictionary or not GameState.is_integer(result.get("slot"), 1) or result.slot > 3 or result.slot in slots \
 			or not result.get("prototype_id") is String or result.prototype_id.is_empty() or result.prototype_id in ids \
-			or not GameCatalog.RECIPES.has(result.get("recipe_id")) or not GameState.is_integer(result.get("price_minor"), 1) \
+			or not GameState.is_integer(result.get("price_minor"), 1) \
 			or not result.get("sold") is bool:
+			return false
+		var restored := RestorationRules.is_find(result.get("recipe_id"))
+		if restored:
+			if data.format_version < 14:
+				return false
+			var lot: Dictionary = data.restoration.finds.get(result.prototype_id, {})
+			if lot.is_empty() or lot.route < 0 or result.recipe_id != "restored_" + lot.kind \
+					or (result.sold and (lot.sold != world or lot.sale_day != report.day)) \
+					or (not result.sold and lot.sold != ""):
+				return false
+		elif not GameCatalog.RECIPES.has(result.get("recipe_id")):
 			return false
 		slots.append(result.slot)
 		ids.append(result.prototype_id)
@@ -220,7 +239,7 @@ static func _valid_bookings(report: Dictionary, data: Dictionary, expected: Dict
 			if data.prototypes.has(result.prototype_id) or result.price_minor > (REAL_LIMIT if world == "real" else FANTASY_LIMIT):
 				return false
 			sales.append(result.price_minor)
-		elif not result.prototype_id in data.inventory.prototype_ids or data.prototypes[result.prototype_id].recipe_id != result.recipe_id:
+		elif not restored and (not result.prototype_id in data.inventory.prototype_ids or data.prototypes[result.prototype_id].recipe_id != result.recipe_id):
 			return false
 	# Reconcile the original daily balance, even if a later debt payment has
 	# already changed the current wallets. Market proceeds are transactions.
@@ -267,15 +286,20 @@ static func settle(state: GameState, world: String, transactions: Array, deliver
 		if slot == null:
 			continue
 		var id: String = slot.prototype_id
-		var recipe: String = state.data.prototypes[id].recipe_id
+		var recipe: String = piece(state, id).recipe_id
 		var sold: bool = slot.price_minor <= limit(prices, world, id) and state.data.money[currency] + slot.price_minor <= GameState.MAX_VALUE
 		report.results.append({"slot": index + 1, "prototype_id": id, "recipe_id": recipe, "price_minor": slot.price_minor, "sold": sold})
 		if sold:
 			state.data.money[currency] += slot.price_minor
-			state.data.prototypes.erase(id)
+			if id in state.data.restoration.finds:
+				var lot: Dictionary = state.data.restoration.finds[id]
+				lot.sold = world
+				lot.sale_day = local.day
+			else:
+				state.data.prototypes.erase(id)
 			transactions.append({"kind": "stall_sale", "label": "Platz %d · %s" % [index + 1, GameCatalog.name_for(recipe)],
 				"currency": currency, "amount": slot.price_minor})
-		else:
+		elif id not in state.data.restoration.finds:
 			state.data.inventory.prototype_ids.append(id)
 	state.data.erase("weekly")
 	return report

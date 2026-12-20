@@ -37,6 +37,8 @@ static func _conversation(view: TradeView, guest: Dictionary) -> void:
 	if guest.status != "fragment":
 		who += "  ·  " + _relation(view.state, guest.id)
 	UiHelpers.label(words, who, 18, true)
+	if guest.status != "fragment":
+		RestorationView.revisit(view, words, "door" if guest.id == "lumi" else guest.id)
 	if memory:
 		UiHelpers.label(words, "Im Abendlicht glüht die Messingschwalbe blau auf. Lumi schlüpft unter ihrem Flügel hervor.", 18, true)
 	UiHelpers.label(words, "„%s“" % guest.story, 20).name = "SpiritText"

@@ -140,6 +140,8 @@ func _world(parent: Control, id: String) -> void:
 			label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			label.add_theme_color_override("font_color", PAPER if day == today else (Color("787770") if past else accent))
 	UiHelpers.label(column, upcoming(state, id), 19)
+	if not RestorationRules.offer(state, id).is_empty():
+		UiHelpers.label(column, "Heute am Brunnen · Jost hat ein Fundstück dabei.", 17, true)
 	if not personal.is_empty():
 		var piece := order_text(personal) if personal.personal else GameCatalog.name_for(personal.recipe_id)
 		UiHelpers.label(column, "%s   ·   %s bis Tag %d" % [personal.name, piece, personal.due], 18)

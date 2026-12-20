@@ -140,7 +140,8 @@ func _mode(readings: bool, target := "") -> void:
 	else:
 		for i in _notes.size():
 			var note: Dictionary = _notes[i]
-			_tab(note.id, "%02d    %s" % [i + 1, note.title], "Page_" + note.id)
+			var heading: String = RestorationStories.JOBS.door.title if note.id == "restored_door" else note.title
+			_tab(note.id, "%02d    %s" % [i + 1, heading], "Page_" + note.id).tooltip_text = note.title
 		if not _notes.is_empty():
 			target = _notes.back().id
 	_select(target)
@@ -203,14 +204,25 @@ func _note(body: Control, note: Dictionary, index: int) -> void:
 	if note.day > 0:
 		context = "SEITE %02d   /   %s   ·   TAG %d" % [index + 1, UiHelpers.WORLD_NAMES[note.world_id].to_upper(), note.day]
 	_heading(body, note.title, context)
+	if note.id == "restored_door":
+		var memory := TextureRect.new()
+		memory.name = "GrandmaMemory"
+		memory.texture = load("res://assets/omas-erinnerung.png")
+		memory.texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		memory.expand_mode = TextureRect.EXPAND_FIT_HEIGHT_PROPORTIONAL
+		memory.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		memory.mouse_filter = MOUSE_FILTER_IGNORE
+		body.add_child(memory)
 	var story := HBoxContainer.new()
 	story.add_theme_constant_override("separation", 22)
 	body.add_child(story)
-	if note.person_id == "lumi":
-		SpiritView.portrait(story, "lumi", Vector2(130, 170))
+	if note.person_id in SpiritGuests.IDS:
+		SpiritView.portrait(story, note.person_id, Vector2(130, 170))
 	elif not note.person_id.is_empty():
+		var profiles: Array = RegularCustomers.PROFILES[note.world_id]
+		var guest := profiles.find_custom(func(person): return person.id == note.person_id)
 		var photo := TextureRect.new()
-		photo.texture = CustomerView.portrait(note.world_id, 0 if note.person_id == "oskar" else 2, "happy" if note.id.ends_with("_return") else "neutral")
+		photo.texture = CustomerView.portrait(note.world_id, guest, "happy" if note.id.ends_with("_return") else "neutral")
 		photo.texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		photo.custom_minimum_size = Vector2(122, 122)
 		photo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -221,6 +233,8 @@ func _note(body: Control, note: Dictionary, index: int) -> void:
 	text.size_flags_horizontal = SIZE_EXPAND_FILL
 	if (note.person_id.is_empty() or note.person_id == "lumi") and note.id != "epilogue":
 		_hand(body, "Deine Oma", 28).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		if note.id == "restored_door":
+			return
 		if note.id == "swallow" and not state.data.journal.pages.has("lantern"):
 			UiHelpers.label(body, "Im Laden kannst du unter „Andenken“ mit Oskar und Yuna die Laterne reparieren.", 17, true)
 		if note.id == "lantern" and not state.data.journal.pages.has("first_visitor") and state.ending().is_empty():
@@ -230,6 +244,12 @@ func _note(body: Control, note: Dictionary, index: int) -> void:
 				if state.data.skills.communication == 0:
 					hint += " Lerne in der Fantasybibliothek Kommunikation, um Lumi zu verstehen."
 				UiHelpers.label(body, hint, 17, true)
+		if note.id == "first_visitor" and not state.data.journal.pages.has("restored_door") and state.ending().is_empty() \
+				and (state.data.inheritance.is_empty() or state.data.worlds.fantasy.day < InheritanceRules.DUE_DAY):
+			var hint := "Unter der Theke im Fantasyladen klingt ein Brett hohl."
+			if state.data.skills.repair == 0:
+				hint += " Lerne zuerst Reparatur in der Fantasybibliothek."
+			UiHelpers.label(body, hint + " Untersuche die kleine Tür an der Werkbank.", 17, true).name = "DoorHint"
 		var picture := TextureRect.new()
 		picture.texture = CityMap.texture_for(note.world_id, note.day)
 		picture.texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS

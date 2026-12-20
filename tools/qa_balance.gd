@@ -1,7 +1,7 @@
 extends SceneTree
 ## Play full campaigns from the inheritance through both payments.
 ## Use only public game actions, never seeded balances.
-## Pass -- <output directory> [--sensitivity | --legacy | --legacy-sensitivity | --rivals | --stories | --impossible | --festivals | --custom].
+## Pass -- <output directory> [--sensitivity | --legacy | --legacy-sensitivity | --rivals | --stories | --impossible | --festivals | --custom | --repairs].
 ## Legacy varies the hard-mode strategy only, never the active game rules.
 
 const REAL := "real"
@@ -15,6 +15,10 @@ const CURRENCIES := ["eur_cent", "fantasy_pfennig"]
 const FIRST_MARKET := 35
 const LAST_MARKET := 364
 const SAMPLE_SEEDS := [101, 202, 303, 404, 505]
+const RESTORATIONS := {
+	"real": {"oskar": "beech", "tarek": "linen"},
+	"fantasy": {"borin": "fantasy_iron_nails", "nela": "ironwood"}
+}
 const STORY_DAY := 22
 const STORY_CHOICES := ["show", "evade", "withdraw"]
 
@@ -36,10 +40,13 @@ var control := ""
 var festivals := false
 var exhibits := {}
 var custom := false
+var repairs := false
+var flea_market := false
 
 
 class InMemorySave extends SaveService:
 	var save_story := false
+	var save_repairs := false
 
 	# Keep ordinary turns in memory. Use real files for sample markets, a
 	# delivery, the last day and both settlements, including validation.
@@ -47,6 +54,8 @@ class InMemorySave extends SaveService:
 		var last: Dictionary = state.data.last_summary
 		var sample: bool = last.has("weekly") and last.day in [35, 36, 42, 364]
 		if save_story and last.get("day") in [STORY_DAY, STORY_DAY + 1]:
+			sample = true
+		if save_repairs and last.get("day") in [28, 29, 35, 36, 42]:
 			sample = true
 		if sample or last.has("custom") or (state.data.worlds.real.day == 366 and state.data.worlds.fantasy.day == 366):
 			var error := super.save_game(state, preserve_backup)
@@ -59,8 +68,8 @@ class InMemorySave extends SaveService:
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
 	if args.is_empty() or args[0].is_empty() or args[0].begins_with("--") or args.size() > 2 \
-			or (args.size() == 2 and not args[1] in ["--sensitivity", "--legacy", "--legacy-sensitivity", "--rivals", "--stories", "--impossible", "--festivals", "--custom"]):
-		printerr("Usage: -- <isolated output directory> [--sensitivity | --legacy | --legacy-sensitivity | --rivals | --stories | --impossible | --festivals | --custom]")
+			or (args.size() == 2 and not args[1] in ["--sensitivity", "--legacy", "--legacy-sensitivity", "--rivals", "--stories", "--impossible", "--festivals", "--custom", "--repairs"]):
+		printerr("Usage: -- <isolated output directory> [--sensitivity | --legacy | --legacy-sensitivity | --rivals | --stories | --impossible | --festivals | --custom | --repairs]")
 		quit(1)
 		return
 	directory = args[0].path_join("run-%d-%d" % [OS.get_process_id(), Time.get_ticks_usec()])
@@ -74,6 +83,7 @@ func _initialize() -> void:
 
 func _run(sensitivity: bool) -> void:
 	var summaries: Array[Dictionary] = []
+	var finds := {}
 	var compare := "--rivals" in OS.get_cmdline_user_args()
 	var stories := "--stories" in OS.get_cmdline_user_args()
 	var extreme := "--impossible" in OS.get_cmdline_user_args()
@@ -84,7 +94,17 @@ func _run(sensitivity: bool) -> void:
 		version = "0.13.0"
 	festivals = "--festivals" in OS.get_cmdline_user_args()
 	custom = "--custom" in OS.get_cmdline_user_args()
-	if custom:
+	repairs = "--repairs" in OS.get_cmdline_user_args()
+	if repairs:
+		version = "0.16.0"
+		run = {"strategy": "dealer-calendar"}
+		for world in GameState.WORLDS:
+			finds[world] = _find_distribution(world)
+		for with_find in [false, true]:
+			flea_market = with_find
+			for level in ["easy", "normal", "hard", "impossible"]:
+				_campaign(level, false)
+	elif custom:
 		version = "0.15.0"
 		for level in ["easy", "normal", "hard", "impossible"]:
 			_campaign(level, false)
@@ -109,10 +129,41 @@ func _run(sensitivity: bool) -> void:
 		quit(1)
 		return
 	file.store_string(JSON.stringify({"passed": passed, "failed": failed, "campaigns": runs, "sensitivity": summaries,
-		"strategy_version": version}, "\t"))
+		"finds": finds, "strategy_version": version}, "\t"))
 	file.close()
 	print("BALANCE QA: %d passed, %d failed; %s" % [passed.size(), failed.size(), directory])
 	quit(0 if failed.is_empty() else 1)
+
+
+func _find_distribution(world: String) -> Dictionary:
+	# Independent calendar samples only. No campaign or wallet is modified.
+	var counts := {"offers": 0, "safe": 0, "worm": 0, "rare": 0, "variety": 0, "kinds": {}}
+	for initial in range(1, 1001):
+		seed(initial)
+		var calendar := GameState.new()
+		var seen := {}
+		for day in range(7, 366, 7):
+			calendar.data.worlds[world].day = day
+			var item := RestorationRules.offer(calendar, world)
+			if item.is_empty():
+				continue
+			counts.offers += 1
+			counts.kinds[item.kind] = counts.kinds.get(item.kind, 0) + 1
+			seen[item.kind] = true
+			var condition := RestorationRules.condition(calendar, item)
+			if day in [7, 35] and condition != "worm":
+				counts.safe += 1
+			if condition in ["worm", "rare"]:
+				counts[condition] += 1
+		if seen.size() == RestorationRules.GOODS.size():
+			counts.variety += 1
+	# Broad tolerances catch correlations between the dealer's appearance,
+	# stock and defects. The two guaranteed offers have no risk of damage.
+	_check(counts.safe == 2000 and counts.offers >= 20000 and counts.offers <= 24000, world + " dealer frequency and safe offers")
+	_check(counts.variety >= 900 and counts.kinds.values().all(func(n): return n >= 3700 and n <= 5100), world + " dealer variety")
+	_check(counts.worm >= 3400 and counts.worm <= 4600 and counts.rare >= 5900 and counts.rare <= 7300, world + " dealer defects and rare finds")
+	print("DEALER ", world, " ", JSON.stringify(counts))
+	return counts
 
 
 func _reference(summaries: Array[Dictionary], sensitivity: bool, compare: bool, stories: bool) -> void:
@@ -193,6 +244,8 @@ func _campaign(level: String, market: bool, domestic_control: bool = false, init
 		strategy += "-festivals"
 	if custom:
 		strategy += "-custom"
+	if repairs:
+		strategy += "-repairs-flea" if flea_market else "-repairs"
 	if percent > 0:
 		strategy += "-%d-%d" % [percent, initial]
 	next_stall = {}
@@ -204,7 +257,7 @@ func _campaign(level: String, market: bool, domestic_control: bool = false, init
 		"guests": guests, "personal": 0, "news": 0, "extra_buyers": 0, "fewer_buyers": 0,
 		"strategy": strategy, "market_days": 0, "stall_sales": 0, "orders": 0, "delivered": 0,
 		"order_recipes": {}, "talks": 0, "requests_answered": 0, "promotions": 0,
-		"stall_slots": 3 if domestic_control else (1 if market else 0),
+		"stall_slots": 3 if domestic_control else int(market or flea_market),
 		"exotic_purchases": 0, "rents": 0,
 		"import_days": 0, "imports_allowed": (level in ["hard", "impossible"] and not domestic_control) or not story_choices.is_empty(),
 		"opening_days_per_week": 7 if level == "impossible" else (6 if level == "hard" else 5)}
@@ -219,6 +272,7 @@ func _campaign(level: String, market: bool, domestic_control: bool = false, init
 	runs.append(run)
 	var saves := InMemorySave.new(directory.path_join(strategy))
 	saves.save_story = not story_choices.is_empty()
+	saves.save_repairs = repairs
 	session = GameSession.new(saves)
 	session.save_failed.connect(func(message: String): printerr(message))
 	session.action_failed.connect(func(message: String): printerr(message))
@@ -267,11 +321,17 @@ func _campaign(level: String, market: bool, domestic_control: bool = false, init
 			and session.state.data.worlds.fantasy.custom.size() == 4 and CustomOrders.next_due(session.state) == 0,
 			"Four separate private commissions paid exactly once"):
 		return
-	var visits := 96 if market else 0
+	if repairs:
+		run.repairs = session.state.data.restoration.jobs.size()
+		if not _check(run.repairs == 4 and session.state.data.skills.repair == 1 \
+				and RestorationRules.completed(session.state) == 4 + int(flea_market), "Four personal restorations at the workbench"):
+			return
+	var visits := 96 if market else (8 if festivals else 2 * int(flea_market))
+	var rents := 96 if market else int(flea_market)
 	var commissions := 94 if market else 0
 	run.unsold = returned.size()
-	if not _check(run.market_days == (8 if festivals else visits) and run.rents == visits and run.orders == commissions \
-			and run.delivered == commissions and run.stall_sales + run.unsold == commissions * run.stall_slots \
+	if not _check(run.market_days == visits and run.rents == rents and run.orders == commissions \
+			and run.delivered == commissions and run.stall_sales + run.unsold == commissions * run.stall_slots + int(flea_market) \
 			and (run.unsold > 0) == (percent == 110) \
 			and run.exotic_purchases == (140 if market else 0) and next_stall.is_empty() and fittings.is_empty(),
 			"Market visits, rents, exotic supplies, stall sales and completed orders"):
@@ -363,7 +423,78 @@ func _custom_day(day: int) -> bool:
 	return _finish() and _reload(GameSession.Phase.WORLD_SELECTION)
 
 
+func _restore_day(world: String, day: int) -> bool:
+	var id: String = RESTORATIONS[world].keys()[day - 28]
+	var material: String = RESTORATIONS[world][id]
+	if not _enter(world, "shop") or GameCatalog.material(material).world != world:
+		return false
+	var before: int = session.state.data.inventory.materials.get(material, 0)
+	var money: Dictionary = session.state.data.money.duplicate()
+	if before < 1 or not session.inspect_piece(id) or not session.restore_piece(id, 0):
+		return false
+	if money != session.state.data.money or session.state.data.inventory.materials.get(material, 0) != before - 1:
+		return false
+	if not _finish() or not _reload(GameSession.Phase.WORLD_SELECTION):
+		return false
+	var job: Dictionary = session.state.data.restoration.jobs.get(id, {})
+	return job.get("day") == day and job.get("route") == 0
+
+
+func _find_day(day: int) -> bool:
+	if not _enter(REAL, "shop" if day == 36 else "weekly"):
+		return false
+	var wallet: int = session.state.data.money.eur_cent
+	if day == 35:
+		var offer := RestorationRules.offer(session.state, REAL)
+		if offer.is_empty() or offer.price <= 0 or not session.buy_find(offer.id):
+			return false
+		run.find_id = offer.id
+		run.find_kind = offer.kind
+		run.find_price = offer.price
+		if session.state.data.money.eur_cent != wallet - offer.price:
+			return false
+	elif day == 36:
+		var stock: int = session.state.data.inventory.materials.get("pine", 0)
+		if stock < 1 or not session.inspect_piece(run.find_id) or not session.restore_piece(run.find_id, 0):
+			return false
+		if session.state.data.money.eur_cent != wallet or session.state.data.inventory.materials.get("pine", 0) != stock - 1:
+			return false
+	else:
+		if not session.rent_stall() or not session.answer_order("decline"):
+			return false
+		run.find_rent = WeeklyMarket.REAL_RENT
+		run.find_revenue = WeeklyMarket.limit(session.state, REAL, run.find_id)
+		if run.find_revenue <= 0 or run.find_revenue > WeeklyMarket.REAL_LIMIT or not session.stall_exhibit(run.find_id, 0, run.find_revenue):
+			return false
+	if not _finish() or not _reload(GameSession.Phase.WORLD_SELECTION):
+		return false
+	if day == 42:
+		var expected: int = wallet + run.find_revenue - run.find_rent
+		var sale: Dictionary = session.state.data.restoration.finds[run.find_id]
+		return session.state.data.money.eur_cent == expected and sale.sold == REAL and sale.sale_day == day \
+			and run.find_id not in RestorationRules.for_sale(session.state)
+	return true
+
+
 func _play_day(world: String, day: int, first: int, market: bool) -> bool:
+	if repairs:
+		# Keep all four keepsakes local, even on hard and impossible.
+		if day == 22:
+			if world == FANTASY:
+				return _buy(FANTASY, "sawmill", {"ironwood": 1})
+			if run.level != "impossible":
+				return _buy(REAL, "sawmill", {"beech": 1, "pine": 1} if flea_market else {"beech": 1})
+		if run.level != "impossible":
+			if day == 23:
+				if world == REAL:
+					return _buy(REAL, "tailor", {"linen": 1})
+				return _buy(FANTASY, "smith", {"fantasy_iron_nails": 1})
+			if day == 24 and world == FANTASY:
+				return _library(FANTASY, [], "repair")
+		if day in [28, 29]:
+			return _restore_day(world, day)
+		if flea_market and world == REAL and day in [35, 36, 42]:
+			return _find_day(day)
 	if custom:
 		if run.level != "impossible":
 			if world == REAL:
@@ -660,7 +791,9 @@ func _finish() -> bool:
 			"custom_delivery":
 				run.custom_count += 1
 				run.custom_revenue += entry.amount
-			"weekly_purchase": run.exotic_purchases += 1
+			"weekly_purchase":
+				if not flea_market:
+					run.exotic_purchases += 1
 		var credit: bool = entry.get("kind", "") in ["stall_sale", "order_advance", "order_delivery", "regular_delivery", "custom_delivery", "rival_supply"]
 		expected[entry.currency] += entry.amount if credit else -entry.amount
 	for currency in CURRENCIES:
@@ -697,6 +830,8 @@ func _buy(world: String, merchant: String, items: Dictionary) -> bool:
 	if not _enter(world, merchant):
 		return false
 	for id in items:
+		if flea_market and id == "pine":
+			run.find_material_cost = session.state.data.worlds[world].prices[id]
 		if not session.buy_material(id, items[id]):
 			return false
 	return _finish()
@@ -800,16 +935,23 @@ func _imports(historical: bool) -> bool:
 func _shelves() -> bool:
 	# Stage the expensive chest first to finance the shared recipes and skills.
 	var extra := 1 if custom else 0
-	if not _buy(REAL, "sawmill", {"pine": 6, "oak": 1 + extra * 2, "beech": 2 + extra * 3}) \
+	var smith_stock := {"rune_nails": 1 + extra}
+	var lesson := "communication" if custom else "analysis"
+	if repairs:
+		# Combine three supplies with the usual visits. Only the sawmill
+		# needs an extra business day. No analysis required for fixed prices.
+		smith_stock["fantasy_iron_nails"] = 1
+		lesson = "repair"
+	if not _buy(REAL, "sawmill", {"pine": 6 + int(flea_market), "oak": 1 + extra * 2, "beech": 2 + extra * 3 + int(repairs)}) \
 			or not _buy(REAL, "smith", {"real_iron_nails": 2, "steel_nails": 2, "stainless_nails": 2 + extra * 3}) \
-			or not _buy(REAL, "tailor", {"linen": 2, "velvet": 1} if custom else {"linen": 2}):
+			or not _buy(REAL, "tailor", {"linen": 2, "velvet": 1} if custom else {"linen": 2 + int(repairs)}):
 		return false
 	for day in 3:
 		if not _enter(REAL, "shop") or not _finish():
 			return false
 	if not _library(FANTASY, [CHEST], "") or not _enter(FANTASY, "shop") or not session.withdraw(0) \
 			or not _put(CHEST, ["beech", "stainless_nails"], 0, 13500) or not _finish() \
-			or not _buy(FANTASY, "smith", {"rune_nails": 1 + extra}) or not _library(FANTASY, [], "communication" if custom else "analysis") \
+			or not _buy(FANTASY, "smith", smith_stock) or not _library(FANTASY, [], lesson) \
 			or not _library(FANTASY, [SHELF, PADDED, TABLE]):
 		return false
 	for day in 4:

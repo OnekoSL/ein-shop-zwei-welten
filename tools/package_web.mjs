@@ -18,7 +18,8 @@ const licenses = [
 ];
 const hash = createHash('sha256');
 for (const suffix of files) hash.update(readFileSync(join(source, 'index' + suffix)));
-for (const file of ['shell.html', 'shell.css', 'shell.js', 'app.js', 'weekly.js', 'card.css', 'service-worker.js', 'manifest.webmanifest']) hash.update(read(file));
+for (const file of ['shell.html', 'shell.css', 'shell.js', 'app.js', 'weekly.js', 'card.css', 'service-worker.js', 'manifest.webmanifest', 'test.html', 'test.css', 'test.js']) hash.update(read(file));
+hash.update(readFileSync(join(source, 'index.titel.jpg')));
 for (const [file] of licenses) hash.update(readFileSync(join(root, 'legal', file)));
 hash.update(readFileSync(fileURLToPath(import.meta.url)));
 const bundle = 'spiel-' + version + '-' + hash.digest('hex').slice(0, 12);
@@ -56,22 +57,30 @@ for (const [file, description] of licenses) {
 put('lizenzen.html', '<!doctype html><html lang="de"><meta charset="utf-8"><title>Lizenzen</title><h1>Ein Shop, zwei Welten · Lizenzen</h1>' + links.join('') + '</html>');
 const offline = readdirSync(webroot).filter(name => name !== 'index.html' && !name.endsWith('.card.css')).sort();
 put('service-worker.js', render(read('service-worker.js')).replace('__ASSETS__', JSON.stringify(offline)));
-const sizes = {raw: 0, gzip: 0, brotli: 0};
-for (const name of readdirSync(webroot)) {
+function compressFile(name) {
   const bytes = readFileSync(join(webroot, name));
   const compress = /\.(?:js|pck|wasm|html|css|webmanifest)$/.test(name);
-  const gz = compress ? gzipSync(bytes, {level: 6}) : bytes;
-  const br = compress ? brotliCompressSync(bytes, {params: {[constants.BROTLI_PARAM_QUALITY]: 5}}) : bytes;
-  if (compress) {
-    put(name + '.gz', gz);
-    put(name + '.br', br);
-  }
+  if (!compress) return {raw: bytes.length, gzip: bytes.length, brotli: bytes.length};
+  const gz = gzipSync(bytes, {level: 6});
+  const br = brotliCompressSync(bytes, {params: {[constants.BROTLI_PARAM_QUALITY]: 5}});
+  put(name + '.gz', gz);
+  put(name + '.br', br);
+  return {raw: bytes.length, gzip: gz.length, brotli: br.length};
+}
+const sizes = {raw: 0, gzip: 0, brotli: 0};
+for (const name of readdirSync(webroot)) {
+  const bytes = compressFile(name);
   if (!name.endsWith('.txt') && name !== 'lizenzen.html' && !name.endsWith('.card.css') && !name.endsWith('.offline.html')) {
-    sizes.raw += bytes.length;
-    sizes.gzip += gz.length;
-    sizes.brotli += br.length;
+    for (const key of Object.keys(sizes)) sizes[key] += bytes[key];
   }
 }
+// The optional public test page stays lightweight and loads no game files.
+const sizeMB = (sizes.brotli / 1000000).toLocaleString('de-DE', {maximumFractionDigits: 1});
+put('test.html', render(read('test.html')).replace('__SIZE__', sizeMB));
+put(bundle + '.test.css', read('test.css'));
+put(bundle + '.test.js', read('test.js'));
+put(bundle + '.titel.jpg', readFileSync(join(source, 'index.titel.jpg')));
+for (const name of ['test.html', bundle + '.test.css', bundle + '.test.js']) compressFile(name);
 writeFileSync(join(target, 'build.json'), JSON.stringify({version, bundle, windows, bytes: sizes}, null, 2));
 writeFileSync(join(target, 'vorschau.mjs'), readFileSync(join(root, 'tools', 'serve_web.mjs')));
 writeFileSync(join(target, 'VORSCHAU.txt'), [
@@ -83,6 +92,8 @@ writeFileSync(join(target, 'VORSCHAU.txt'), [
   '4. Mit Strg+C im Terminal beenden. Spielstände bleiben im selben Browserprofil unter derselben Adresse.',
   'Für den Offline-Start im Spiel unter „App“ auf die Bereitschaft warten und die direkte Spieladresse merken.',
   'Diese Adresse lautet http://127.0.0.1:8080/spiele/ein-shop-zwei-welten/ bei Verwendung des Standardports.',
+  'Die Testseite mit Spieleinstieg und lokalem Bericht findest du unter http://127.0.0.1:8080/spiele/ein-shop-zwei-welten/test.html',
+  'Spätere Updates lassen sich im Hauptmenü über „App & Offline“ übernehmen.',
   '',
   'Falls Port 8080 belegt ist, mit node vorschau.mjs 8081 einen anderen wählen.',
   'Für den optionalen Windows-Download die separate Datei ' + windows + ' neben vorschau.mjs legen.',

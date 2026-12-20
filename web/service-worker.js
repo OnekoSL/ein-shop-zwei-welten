@@ -1,7 +1,7 @@
 'use strict';
 
 // Each release gets its own complete snapshot. A worker can take over only
-// after every asset was cached and the previous game windows were closed.
+// after every asset was cached. By default, old windows must close first.
 const prefix = 'onekoswork-ein-shop-zwei-welten:';
 const cacheName = prefix + '__BUNDLE__';
 const baseURL = self.registration.scope;
@@ -13,9 +13,18 @@ self.addEventListener('install', event => {
     const cache = await caches.open(cacheName);
     // The browser has just fetched the larger immutable files for Godot.
     // Reuse its HTTP cache when possible. Cache.addAll commits atomically.
-    const requests = Array.from(assets, url => new Request(url, {cache: 'force-cache'}));
+    // On update retry even a 503 can still be in the browser's HTTP cache.
+    // A replacement snapshot must use a fresh response for every file.
+    const requests = Array.from(assets, url => new Request(url, {
+      cache: !self.registration.active && url.startsWith(baseURL + '__BUNDLE__.') ? 'default' : 'reload',
+    }));
     await cache.addAll(requests);
   })());
+});
+
+self.addEventListener('message', event => {
+  // Only an explicit restart in the main menu skips the normal wait.
+  if (event.data === 'shop-activate') event.waitUntil(self.skipWaiting());
 });
 
 self.addEventListener('activate', event => {

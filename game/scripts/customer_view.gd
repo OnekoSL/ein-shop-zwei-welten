@@ -62,6 +62,7 @@ static func show_guests(view: TradeView) -> void:
 		var words := UiHelpers.column(line, 9)
 		words.alignment = BoxContainer.ALIGNMENT_CENTER
 		UiHelpers.label(words, "%s  ·  %s" % [guest.name, guest.role], 24)
+		RestorationView.revisit(view, words, guest.id)
 		UiHelpers.label(words, "%s   /   Kapitel %d von 3" % [guest.bond, guest.chapter], 17, true)
 		UiHelpers.label(words, guest.story, 21)
 		if guest.status == "offer":

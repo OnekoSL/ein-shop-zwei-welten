@@ -43,6 +43,19 @@ func _ready() -> void:
 		self_modulate = Color("ffedce")
 	elif air.weather == "rain":
 		self_modulate = Color("d6dfff")
+	for index in 2:
+		var id: String = state.data.restoration.decor[world_id][index]
+		if id == "":
+			continue
+		var decor := FurnitureArt.new()
+		decor.name = "Decoration_%d" % index
+		decor.prototype = WeeklyMarket.piece(state, id)
+		add_child(decor)
+		var x := 0.065 if index == 0 else 0.935
+		decor.set_anchor(SIDE_LEFT, x - 0.058)
+		decor.set_anchor(SIDE_RIGHT, x + 0.058)
+		decor.set_anchor(SIDE_TOP, 0.315)
+		decor.set_anchor(SIDE_BOTTOM, 0.555)
 	var blank := StyleBoxEmpty.new()
 	for index in 3:
 		var slot: Variant = state.data.worlds[world_id].display[index]

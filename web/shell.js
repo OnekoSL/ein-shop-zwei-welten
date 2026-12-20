@@ -17,6 +17,8 @@
     'Eine Preisänderung gilt erst, wenn du „Preis setzen“ wählst.',
     'Jede Welt zählt ihre eigenen Tage. Schau vor dem Wechsel in den Kalender.',
     'An jedem siebten Tag öffnet der Wochenmarkt in der jeweiligen Welt.',
+    'Lerne Reparatur in der Fantasybibliothek. Die Werkbank kannst du in beiden Läden nutzen.',
+    'Beim Trödler kann auch ein Fehlkauf dabei sein. Lass etwas Geld für Material übrig.',
     'Im Geschäftsbuch kannst du die Einnahmen beider Läden nachlesen.',
     'Ein Export im Hauptmenü sichert die ausgewählte Partie als Datei.',
     'Eine neue Wochenaufgabe beginnt immer montags. Wähle dafür am besten einen freien Platz.',
@@ -35,7 +37,11 @@
   let selecting = false;
   let saveTimer;
   let loadTimer;
-  if (new URLSearchParams(location.search).get('lang') === 'en') {
+  const query = new URLSearchParams(location.search);
+  if (query.get('start') === 'test') {
+    back.href = 'test.html';
+    back.querySelector('span').textContent = 'Zur Testseite';
+  } else if (query.get('lang') === 'en') {
     back.href = '/en.html#games';
     back.querySelector('span').textContent = 'Back to games';
   }
@@ -226,7 +232,7 @@
     clearInterval(tipTimer);
     loader.hidden = true;
     canvas.focus();
-    ShopApp.start(config.executable);
+    ShopApp.start(config.executable, () => !unfinished && !saving && !selecting && persistent);
     // Stay inside the Web Locks callback for the entire lifetime of this page.
     await new Promise(() => {});
   }

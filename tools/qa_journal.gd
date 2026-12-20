@@ -278,7 +278,7 @@ func _lamp(original: GameSession, choice: String) -> bool:
 		local.erase("festival")
 		local.erase("chance")
 	var loaded := GameState.decode(JSON.parse_string(JSON.stringify(old)))
-	if not _check(loaded.state != null and loaded.state.data.format_version == 13 and loaded.state.data.journal == original.state.data.journal,
+	if not _check(loaded.state != null and loaded.state.data.format_version == GameState.FORMAT_VERSION and loaded.state.data.journal == original.state.data.journal,
 			"Continue 0.13 journal " + choice):
 		return false
 	if not s.saves.save_game(loaded.state).is_empty() or not s.continue_game().is_empty():

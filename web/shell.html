@@ -21,7 +21,7 @@
     </a>
     <div class="brand"><strong>Oneko’s Work</strong><small>Web-Beta · __VERSION__</small></div>
     <button class="control" id="app-open" type="button" aria-haspopup="dialog">
-      <span class="light" aria-hidden="true"></span>App<span class="long"> &amp; Offline</span>
+      <span class="light" aria-hidden="true"></span><span id="app-label">App</span><span class="long"> &amp; Offline</span>
     </button>
     <button class="control" id="fullscreen" type="button" aria-label="Vollbild" hidden>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>
@@ -29,7 +29,7 @@
     </button>
   </header>
   <p id="warning" role="alert" hidden></p>
-  <p id="rotate">Dreh dein Gerät ins Querformat. Mit der Lupe kannst du einen Bereich vergrößern.</p>
+  <p id="rotate">Dreh dein Gerät ins Querformat oder vergrößere die Werkbank mit der Lupe.</p>
   <main>
     <canvas id="canvas" width="1280" height="720" tabindex="0" aria-label="Ein Shop, zwei Welten"></canvas>
     <button id="zoom-pick" type="button" hidden>Tippe auf den Bereich, den du vergrößern möchtest.</button>
@@ -58,36 +58,53 @@
     <span id="storage" role="status">Spielstände bleiben in diesem Browser.</span>
     <button class="control touch" id="escape" type="button" disabled>Zurück</button>
     <button class="control touch" id="zoom" type="button" aria-pressed="false" disabled>Lupe</button>
+    <div id="lens" hidden>
+      <button class="control" id="smaller" type="button" aria-label="Verkleinern">−</button>
+      <button id="pan" type="button" aria-label="Ausschnitt verschieben" aria-describedby="pan-tip">
+        <span id="frame"></span>
+      </button>
+      <button class="control" id="larger" type="button" aria-label="Vergrößern">+</button>
+      <span id="pan-tip">Zum Verschieben den Rahmen ziehen</span>
+    </div>
     <button class="control" id="weekly" type="button" aria-haspopup="dialog" hidden>Woche<span class="long">naufgabe</span></button>
     <a href="lizenzen.html" target="_blank" rel="noopener">Lizenzen</a>
   </footer>
   <dialog id="app-info" aria-labelledby="app-title">
-    <small>Web-Beta · __VERSION__</small>
+    <div class="top">
+      <small>Web-Beta · __VERSION__</small>
+      <button class="control" type="button" id="app-close" autofocus>Schließen</button>
+    </div>
     <h2 id="app-title">Dein Shop als App</h2>
     <p id="offline" role="status">Nach dem Start wird das Spiel für die Offline-Nutzung vorbereitet.</p>
+    <div class="actions">
+      <button class="control" type="button" id="check" hidden>Nach Updates suchen</button>
+      <button class="control primary" type="button" id="apply" hidden>Aktualisieren und neu starten</button>
+    </div>
+    <p id="update-status" role="status" hidden></p>
     <p id="install-help">Wähle im Browsermenü „App installieren“ oder im Teilen-Menü „Zum Home-Bildschirm“.</p>
     <button type="button" id="install" class="control primary" hidden>App installieren</button>
     <p>Öffne offline die App oder direkt <a href="./">diese Spielseite</a>. Die Spieleübersicht und der Windows-Download benötigen eine Verbindung.</p>
     <p>Der Browser kann lokale Daten entfernen. Sichere wichtige Partien im Hauptmenü mit „Exportieren“.</p>
     <div class="actions">
-      <button class="control" type="button" id="app-close" autofocus>Schließen</button>
       <a href="lizenzen.html" target="_blank" rel="noopener">Lizenzen</a>
     </div>
   </dialog>
   <dialog id="week" aria-labelledby="week-title">
-    <small id="week-date"></small>
+    <div class="top">
+      <small id="week-date"></small>
+      <button class="control" type="button" id="week-close" autofocus>Schließen</button>
+    </div>
     <h2 id="week-title">Wochenaufgabe</h2>
     <p id="week-goal"></p>
     <p>Alle beginnen auf „Normal“ mit demselben Startwert. Schließe je sieben Tage ab und kehre für den Vergleich ins Hauptmenü zurück. Danach kannst du weiterspielen.</p>
     <p id="week-key"></p>
     <p id="week-help">Zum Starten im Hauptmenü einen Platz auswählen.</p>
     <div class="actions">
-      <button class="control" type="button" id="week-close" autofocus>Schließen</button>
       <button class="control primary" type="button" id="week-new" hidden></button>
     </div>
     <details id="best">
       <summary>Lokale Bestenliste</summary>
-      <p>Die Prüfung nutzt das Geschäftsbuch. Bei Möbelverkäufen zählen Auslage und Marktstand. Einträge bleiben freiwillig und nur in diesem Browser.</p>
+      <p>Die Prüfung nutzt das Geschäftsbuch und die abgeschlossenen Reparaturen. Bei Möbelverkäufen zählen Auslage und Marktstand. Einträge bleiben freiwillig und nur in diesem Browser.</p>
       <p id="week-progress"></p>
       <button class="control primary" type="button" id="record" hidden>Ziel erfüllt · Ergebnis merken</button>
       <p id="rank-status" role="status"></p>
