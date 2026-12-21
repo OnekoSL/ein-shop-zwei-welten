@@ -454,7 +454,9 @@ Am 20. Dezember 2026 bestanden 15.962 Einzelprüfungen in 28 Godot-Prüfreihen, 
 
 Die Prüfsummen beider ZIPs und die enthaltenen Dateien stimmten mit den Exportordnern überein. Der Spielstandleser übernahm 191 Kopien der Formate 5 bis 15 mit unveränderten Kassen, einschließlich eines Browserexports.
 
-**Windows-Test offen.** Bitdefender blockierte bei der automatisierten Startprüfung eine entpackte Testkopie wegen verdächtigen Verhaltens. Der Codeabschnitt der EXE stimmt mit der offiziellen Godot-Vorlage überein. Der konkrete Auslöser ist ungeklärt. Vor der Weitergabe des Windows-Pakets die Meldung klären.
+**Windows-Prüfung vom 21. Dezember 2026.** Bitdefender blockierte beim automatisierten Starttest mit vielen kurzlebigen Spielinstanzen eine entpackte Testkopie. Der anschließende vollständige Systemscan nach dem Neustart meldete keinen Fund im Spielprojekt oder in den Release-Paketen. Der genaue Auslöser des Verhaltensalarms bleibt ungeklärt.
+
+Der Codeabschnitt der Windows-EXE stimmt mit der offiziellen Godot-Vorlage überein. Gegenüber der veröffentlichten EXE von 0.16.0 unterscheiden sich nur vier Bytes der Versionsangaben. Die separaten Spieldaten enthalten in beiden Fassungen dieselben 57 kompilierten Spielskripte. Alle Dateien in den beiden ZIPs und die SHA-256-Prüfsummen wurden nach dem Scan erneut mit den Exporten abgeglichen.
 
 ## Änderung und Prüfung 0.16.0
 
