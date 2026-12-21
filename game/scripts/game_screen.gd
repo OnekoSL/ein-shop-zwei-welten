@@ -77,6 +77,10 @@ func remember_view() -> void:
 func restore_view() -> void:
 	if is_instance_valid(trade_view):
 		trade_view.restore_view()
+		if view_memory.has("magic_id"):
+			var spell: String = view_memory.magic_id
+			view_memory.erase("magic_id")
+			_open_reading.call_deferred("Verzaubern", spell)
 		if view_memory.has("year_id"):
 			var id: String = view_memory.year_id
 			view_memory.erase("year_id")
@@ -120,7 +124,17 @@ func _open_reading(title: String, piece_id: String = "") -> void:
 		book.name = "JournalView"
 		book.state = state
 		book.piece_id = piece_id
+		book.show_new_pages = phase == GameSession.Phase.SUMMARY and not new_pages.is_empty()
 		page.add_child(book)
+	elif title == "Verzaubern":
+		var magic := EnchantmentView.new()
+		magic.state = state
+		magic.selection = piece_id
+		magic.world = world_id
+		magic.command_requested.connect(func(action: String, args: Array) -> void:
+			view_memory.magic_id = magic.selection
+			trade_requested.emit(action, args))
+		page.add_child(magic)
 	elif title == "Kalender":
 		var link := UiHelpers.button(top, "Jahreschronik", "OpenYear", func() -> void:
 			close_reading()
@@ -447,6 +461,7 @@ func _visit() -> void:
 		view_memory.focus = "Tab_Auftrag"
 	trade_view.memory = view_memory
 	trade_view.navigation = columns.sidebar
+	trade_view.magic_requested.connect(func(id: String) -> void: _open_reading("Verzaubern", id))
 	trade_view.journal_requested.connect(func(id: String) -> void: _open_reading("Omas Werkstattbuch", id))
 	trade_view.command_requested.connect(func(action: String, arguments: Array) -> void: trade_requested.emit(action, arguments))
 	trade_view.refresh_requested.connect(func() -> void: refresh_requested.emit())
@@ -666,6 +681,12 @@ func _summary() -> void:
 		if new_pages.size() > 1:
 			entry += "  (+%d)" % (new_pages.size() - 1)
 		UiHelpers.small_button(body, entry, "ReadNewPages", _open_reading.bind("Omas Werkstattbuch"))
+	if last.location_id == "shop":
+		for key in EnchantmentRules.IDS[last.world_id]:
+			var job: Dictionary = state.data.magic.jobs.get(key, {})
+			if job.get("followup", 0) == last.day:
+				var response: String = EnchantmentRules.JOBS[key]["return"][job.choice]
+				UiHelpers.label(body, "Wiedersehen   ·   " + response, 19).name = "MagicFollowup"
 	if last.has("highlight"):
 		var id: String = last.highlight.id
 		var stage := "Zugesagt" if last.highlight.stage == "start" else "Geholfen"

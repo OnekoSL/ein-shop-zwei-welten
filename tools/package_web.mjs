@@ -21,8 +21,9 @@ const licenses = [
 const hash = createHash('sha256');
 hash.update(JSON.stringify(year));
 for (const suffix of files) hash.update(readFileSync(join(source, 'index' + suffix)));
-for (const file of ['shell.html', 'shell.css', 'shell.js', 'app.js', 'weekly.js', 'year.html', 'year.css', 'year.js', 'card.css', 'service-worker.js', 'manifest.webmanifest', 'test.html', 'test.css', 'test.js']) hash.update(read(file));
+for (const file of ['shell.html', 'shell.css', 'shell.js', 'app.js', 'weekly.js', 'year.html', 'year.css', 'year.js', 'motion.html', 'motion.css', 'motion.js', 'card.css', 'service-worker.js', 'manifest.webmanifest', 'test.html', 'test.css', 'test.js']) hash.update(read(file));
 hash.update(readFileSync(join(source, 'index.titel.jpg')));
+hash.update(readFileSync(join(source, 'index.leselicht.jpg')));
 for (const [file] of licenses) hash.update(readFileSync(join(root, 'legal', file)));
 hash.update(readFileSync(fileURLToPath(import.meta.url)));
 const bundle = 'spiel-' + version + '-' + hash.digest('hex').slice(0, 12);
@@ -30,6 +31,7 @@ const windows = 'EinShopZweiWelten-' + version + '-windows-x64.zip';
 const config = {executable: bundle, fileSizes: {}};
 const render = template => template
   .replaceAll('__YEAR__', read('year.html'))
+  .replaceAll('__MOTION__', read('motion.html'))
   .replaceAll('__BUNDLE__', bundle).replaceAll('__WINDOWS__', windows)
   .replaceAll('__VERSION__', version).replaceAll('__CONFIG__', JSON.stringify(config));
 mkdirSync(webroot, {recursive: true});
@@ -45,6 +47,8 @@ put(bundle + '.app.js', read('app.js'));
 put(bundle + '.weekly.js', read('weekly.js'));
 put(bundle + '.year.js', render(read('year.js')).replace('__YEAR_DATA__', JSON.stringify(year)));
 put(bundle + '.year.css', read('year.css'));
+put(bundle + '.motion.js', read('motion.js'));
+put(bundle + '.motion.css', read('motion.css'));
 put(bundle + '.webmanifest', render(read('manifest.webmanifest')));
 put(bundle + '.css', read('shell.css'));
 put('index.html', render(read('shell.html')));
@@ -86,6 +90,7 @@ put('test.html', render(read('test.html')).replace('__SIZE__', sizeMB));
 put(bundle + '.test.css', read('test.css'));
 put(bundle + '.test.js', read('test.js'));
 put(bundle + '.titel.jpg', readFileSync(join(source, 'index.titel.jpg')));
+put(bundle + '.leselicht.jpg', readFileSync(join(source, 'index.leselicht.jpg')));
 for (const name of ['test.html', bundle + '.test.css', bundle + '.test.js']) compressFile(name);
 writeFileSync(join(target, 'build.json'), JSON.stringify({version, bundle, windows, bytes: sizes}, null, 2));
 writeFileSync(join(target, 'vorschau.mjs'), readFileSync(join(root, 'tools', 'serve_web.mjs')));
@@ -98,6 +103,7 @@ writeFileSync(join(target, 'VORSCHAU.txt'), [
   '4. Mit Strg+C im Terminal beenden. Spielstände bleiben im selben Browserprofil unter derselben Adresse.',
   'Für den Offline-Start im Spiel unter „App“ auf die Bereitschaft warten und die direkte Spieladresse merken.',
   'Unter „Jahreskalender“ bzw. „Jahr“ findest du die Termine der beiden Städte auch offline.',
+  'Unter „App“ stellst du die Zaubereffekte auf „Automatisch“, „Ruhig“ oder „Animiert“.',
   'Diese Adresse lautet http://127.0.0.1:8080/spiele/ein-shop-zwei-welten/ bei Verwendung des Standardports.',
   'Die Testseite mit Spieleinstieg und lokalem Bericht findest du unter http://127.0.0.1:8080/spiele/ein-shop-zwei-welten/test.html',
   'Spätere Updates lassen sich im Hauptmenü über „App & Offline“ übernehmen.',

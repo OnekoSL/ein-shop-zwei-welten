@@ -1,6 +1,6 @@
 # Omas Werkstattbuch
 
-**Stand 0.17.0** · Das Buch begleitet die Tischlerei in beiden Welten. Unter **Erinnerungen** findest du Omas Notizen, die Gespräche im Laden, die Geschichten der restaurierten Möbel und die [Rathausmappe](#die-rathausmappe). Die **Warenanalyse** zeigt die Entwicklung deiner untersuchten Möbel. Lesen kostet keinen Tag.
+**Stand 0.18.0** · Das Buch begleitet die Tischlerei in beiden Welten. Unter **Erinnerungen** findest du Omas Notizen, die Gespräche im Laden, die Geschichten der restaurierten Möbel, die [Rathausmappe](#die-rathausmappe), [verzauberte Einzelstücke](#verzauberte-einzelstücke) und [das silberne Farnblatt](#das-silberne-farnblatt). Die **Warenanalyse** zeigt die Entwicklung deiner untersuchten Möbel. Lesen kostet keinen Tag.
 
 ## Die ersten Seiten
 
@@ -128,6 +128,45 @@ Wer den Weg selbst spielen möchte, baut an Tag 42 im Laden unserer Welt eine Ho
 
 </details>
 
+## Verzauberte Einzelstücke
+
+Lerne **Verzauberung** in der Fantasybibliothek. Unter **Werkbank → Verzaubern** findest du in jedem Laden zwei Aufträge. Auf der Vorschau siehst du vor der Übergabe, was dein Zauber bewirkt. Das Material bringt der Auftraggeber mit. Die Verzauberung verbraucht einen Posten davon. In deiner Auslage kann der Verkauf weiterlaufen.
+
+| Ort | Neue Seite | Was du entscheidest |
+| --- | --- | --- |
+| Unsere Welt | Lottas Kerben | Bewahren die Kerben an Oskars Schreibtisch seine Stimme oder lernen sie Lottas Lied? |
+| Unsere Welt | Licht für die Leseecke | Leuchtet nur das aufgeschlagene Buch oder das ganze Regal im Kinderheim? |
+| Fantasywelt | Aeliras Nachtwache | Hält die Bank einen Platz bis zum Morgen warm oder teilen sich zwei Wachen die Wärme? |
+| Fantasywelt | Lumis Klopfzeichen | Gibt die Truhe drei Schläge zurück oder fügt sie einen eigenen Ton hinzu? |
+
+Nach der Übergabe hält das Buch deine Entscheidung mit einer Illustration fest. Beim nächsten Besuch **im selben Laden** kommt das Wiedersehen auf derselben Seite dazu. Das Datum oben gehört zur Übergabe. Das Datum unter **Wiedersehen** zeigt, wann der Gast zurückkam. In der Zwischenzeit darfst du in der anderen Welt spielen, einkaufen oder den Markt besuchen.
+
+## Das silberne Farnblatt
+
+Auf dem Rathausauftrag liegt ein getrocknetes Farnblatt. In Omas Brief steckt ein zweites. Der Stiel ist noch feucht. Warum raschelt das trockene Blatt, wenn du das frische berührst?
+
+1. Spiele die [Rathausmappe](#die-rathausmappe) bis **Noch ein Platz** oder hole die fehlenden Seiten nach. Die beiden Blätter bleiben in Omas Buch. Du musst sie weder kaufen noch im Lager suchen.
+2. Lerne **Verzauberung** in der Fantasybibliothek. Öffne in unserem Laden **Werkbank → Verzaubern → Omas Farnblatt**. Lege die beiden Blätter an die drei Kerben der Kinderbank. Am Abend kommt die illustrierte Seite **Das silberne Farnblatt** hinzu.
+3. Besuche die Fantasywelt. Im Fantasyladen kannst du unter **Omas Farnblatt** entscheiden, wem der freie Platz gilt. Du kannst dir Zeit lassen. Deine Antwort steht abends auf der Seite **Der freie Platz** und wirkt bis zum Spielende nach.
+
+Die Berührung und die Antwort lassen sich mit einem regulären Zauberauftrag verbinden. Auch wenn du die [kleine Tür](#die-kleine-tür-unter-der-theke) noch nie gesehen hast, kannst du der Spur folgen. Eine bereits reparierte Tür öffnet beim ersten Besuch in der Fantasywelt nach der Berührung die zusätzliche Seite **Unter der Theke**. Reparierst du sie später, erscheint die Seite am Abend der Reparatur. Deine erste Antwort bleibt erhalten.
+
+**Wenn die Fantasywelt schon abgerechnet ist**, kannst du mit bereits gelernter Verzauberung am nächsten Ladentag in unserer Welt antworten. Plane für die Spur nach der letzten Rathausseite zwei Ladenbesuche vor der letzten Abrechnung ein. Im freien Spiel gibt es dafür keine Jahresfrist.
+
+<details>
+<summary>Die beiden Hölzer und die Testspielstände</summary>
+
+![Die Farnblätter auf der Kinderbank](../game/assets/farnblatt.png)
+
+Durch die Eiche hörst du Omas Stimme. Im Mondholz siehst du, wie sich das Kissen eines unsichtbaren Gastes eindrückt. Ob du nach Oma rufst oder den Gast begrüßt, bleibt in beiden Fällen deine Wahl.
+
+Die beiden Spielstände setzen die Partie aus `EinShopZweiWelten-0.17.0-Weihnachten.json` fort. Am Tag 330 hilfst du Isabel mit der Lesenacht, am Tag 331 liest du den Kindern vor. Am Fantasytag 45 lernst du Verzauberung.
+
+* **EinShopZweiWelten-0.18.0-Farnblatt.json** beginnt an Tag 332 in unserer Welt und Tag 46 in der Fantasywelt. Die kleine Tür ist untersucht. Beide Hölzer liegen im Lager. Öffne in unserer Welt **Omas Farnblatt**. Du kannst auch zuerst im Fantasyladen die Tür reparieren.
+* **EinShopZweiWelten-0.18.0-Mondholz.json** beginnt an Tag 333 in unserer Welt und Tag 47 in der Fantasywelt. Die Tür wurde am Fantasytag 46 mit Mondholz repariert. Am Tag 332 hast du die Farnblätter aufgelegt. Besuche jetzt den Fantasyladen. Unter **Omas Farnblatt** wartet deine Entscheidung.
+
+</details>
+
 ## Warenanalyse
 
 Nach dem Erlernen der Analyse in der Fantasybibliothek kannst du ein eigenes Möbel untersuchen. Von der Auslage führt ein direkter Weg zum passenden Eintrag. Gleiche Rezepte mit denselben Materialien und derselben Qualität werden gemeinsam betrachtet. Für jede Welt zeigt das Buch Anfangswert, heutigen Wert, den letzten erfassten Wert und die tatsächlich verkauften Stückzahlen. Die jüngsten fünf Angebote stehen mit Ort, Welttag, Preis und Absatz auf der Seite. Auch ein Angebot ohne Verkauf bleibt sichtbar.
@@ -148,6 +187,10 @@ Format 14 behält Lumis Antwort und alle bisherigen Seiten. Die fünf neuen Erin
 
 Format 15 übernimmt ältere Bücher mit leerer Jahreschronik. Die Rathausmappe verweist auf den Besuch, an dem du geholfen oder die Kopien angefordert hast. Auch ältere Spielstände können die Unterlagen aus verstrichenen Wochen nachholen.
 
+Format 16 übernimmt die Rathausmappe und die bisherige Türreparatur. Wer in einer älteren Partie bereits beide Blätter gefunden hat, kann nach der Lektion direkt an die Werkbank. Eine nachgeholte Türreparatur ergänzt die Buchseiten in der Reihenfolge der tatsächlichen Besuche.
+
+[qa_fern.gd](../tools/qa_fern.gd) prüft beide Antworten, die Zusatzseite beider Hölzer, die spätere Reparatur, eine schon abgerechnete Fantasywelt, das Nachholen im freien Spiel, die vier Auftragsseiten, die Übergabe am selben Tag wie eine Spur und das erneute Speichern nach einem Fehler. Mit dem Weihnachtsstand aus 0.17.0 als zweitem Argument entstehen im Laufordner die Fortsetzungen `farnblatt/savegame.json` und `mondholz/savegame.json`.
+
 [qa_journal.gd](../tools/qa_journal.gd) spielt drei Wege mit je 27 Besuchen, beiden Geschichten, Speichern und Laden. Die Prüfungen umfassen auch den Wochenmarkt vor dem ersten Verkauf, eine persönliche Lieferung, aufgeschobene Antworten, einen simulierten Speicherfehler und den Wechsel von Format 10 und 11 sowie den Einkauf und die Verarbeitung der vier Zutaten für die Laterne. Die Schlussseiten und ungültigen Einträge prüft das Skript an getrennten Zustandskopien. Für den Lauf werden ein importiertes Godot-Projekt und ein separates Ausgabeverzeichnis benötigt.
 
 [qa_stories.gd](../tools/qa_stories.gd) spielt beide Materialentscheidungen für alle vier Gäste und alle vier Kombinationen aus Lumis Gespräch und der Türreparatur. Das Skript liest dazu eine Kopie des Laternenstands. Liegt der frühere Lumi-Spielstand vor, legt es zusätzlich unter `door-demo/savegame.json` im Ausgabeverzeichnis des Laufs die oben beschriebene Fortsetzung an.
@@ -159,7 +202,8 @@ $godot = (Resolve-Path .\.tools\godot-4.7.2\Godot_v4.7.2-stable_win64_console.ex
 $test = (Resolve-Path .\tools\qa_journal.gd).Path
 $stories = (Resolve-Path .\tools\qa_stories.gd).Path
 $archive = (Resolve-Path .\tools\qa_archive.gd).Path
-$out = Join-Path (Get-Location) 'build\qa\journal-0.17.0'
+$fern = (Resolve-Path .\tools\qa_fern.gd).Path
+$out = Join-Path (Get-Location) 'build\qa\journal-0.18.0'
 & $godot --headless --path game --script $test -- $out
 $save = Get-ChildItem "$out\run-*\lantern-show\savegame.json" | Sort-Object LastWriteTime -Descending | Select-Object -First 1
 $inputs = @((Join-Path $out 'stories'), $save.FullName)
@@ -170,4 +214,8 @@ $inputs = @((Join-Path $out 'archive'))
 $door = Join-Path (Get-Location) 'build\qa\EinShopZweiWelten-0.16.0-Tuer.json'
 if (Test-Path -LiteralPath $door) { $inputs += $door }
 & $godot --headless --path game --script $archive -- @inputs
+$inputs = @((Join-Path $out 'fern'))
+$christmas = Join-Path (Get-Location) 'build\qa\EinShopZweiWelten-0.17.0-Weihnachten.json'
+if (Test-Path -LiteralPath $christmas) { $inputs += $christmas }
+& $godot --headless --path game --script $fern -- @inputs
 ```

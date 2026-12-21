@@ -10,9 +10,11 @@
   <link rel="manifest" href="__BUNDLE__.webmanifest">
   <link rel="stylesheet" href="__BUNDLE__.css">
   <link rel="stylesheet" href="__BUNDLE__.year.css">
+  <link rel="stylesheet" href="__BUNDLE__.motion.css">
   <script defer src="__BUNDLE__.app.js"></script>
   <script defer src="__BUNDLE__.weekly.js"></script>
   <script defer src="__BUNDLE__.year.js"></script>
+  <script defer src="__BUNDLE__.motion.js"></script>
   <script defer src="__BUNDLE__.shell.js"></script>
 </head>
 <body>
@@ -91,6 +93,7 @@
       <button class="control primary" type="button" id="apply" hidden>Aktualisieren und neu starten</button>
     </div>
     <p id="update-status" role="status" hidden></p>
+    __MOTION__
     <p id="install-help">Wähle im Browsermenü „App installieren“ oder im Teilen-Menü „Zum Home-Bildschirm“.</p>
     <button type="button" id="install" class="control primary" hidden>App installieren</button>
     <p>Öffne offline die App oder direkt <a href="./">diese Spielseite</a>. Die Spieleübersicht und der Windows-Download benötigen eine Verbindung.</p>
@@ -114,7 +117,7 @@
     </div>
     <details id="best">
       <summary>Lokale Bestenliste</summary>
-      <p>Die Prüfung nutzt das Geschäftsbuch und die abgeschlossenen Reparaturen. Bei Möbelverkäufen zählen Auslage und Marktstand. Einträge bleiben freiwillig und nur in diesem Browser.</p>
+      <p>Es zählen abgeschlossene Tage mit Verkäufen, Reparaturen oder Zauberaufträgen, passend zum Ziel. Einträge bleiben freiwillig und nur in diesem Browser.</p>
       <p id="week-progress"></p>
       <button class="control primary" type="button" id="record" hidden>Ziel erfüllt · Ergebnis merken</button>
       <p id="rank-status" role="status"></p>

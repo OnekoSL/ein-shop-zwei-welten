@@ -1,6 +1,6 @@
 # Entwicklung und Testbuilds für Windows und Web
 
-**Stand 20. Dezember 2026 · Version 0.17.0**
+**Stand 21. Dezember 2026 · Version 0.18.0**
 
 Godot 4.7.2 Standard (`4.7.2.stable.official.ed1daf0bf`), GDScript und Compatibility-Renderer. Windows x86_64 und die [Web-Beta](web-beta.md) verwenden dieselben Spielregeln und dasselbe Speicherformat.
 
@@ -8,7 +8,7 @@ Die beiden Welten haben eigene Kassen, Auslagen und Tageszähler. Lager, Rezepte
 
 ## Spielen
 
-Die portable ZIP unter `build/windows/EinShopZweiWelten-0.17.0-windows-x64.zip` vollständig entpacken und `EinShopZweiWelten.exe` starten. EXE, PCK und Begleitdateien zusammenlassen. Neben der ZIP liegt die SHA-256-Datei.
+Die portable ZIP unter `build/windows/EinShopZweiWelten-0.18.0-windows-x64.zip` vollständig entpacken und `EinShopZweiWelten.exe` starten. EXE, PCK und Begleitdateien zusammenlassen. Neben der ZIP liegt die SHA-256-Datei.
 
 Im Hauptmenü einen der drei Speicherplätze wählen. Die Karten zeigen die Schwierigkeit und beide Welttage in der Reihenfolge **Unsere Welt / Fantasywelt**. Fortsetzen, Neustart, Sicherung, Import und Export beziehen sich jeweils auf den aktiven Platz. Frühere Spielstände liegen auf Platz 1.
 
@@ -85,6 +85,10 @@ Die Spielregeln stehen bei den [Gästen](gaeste-der-anderen-welt.md) und den [Ma
 ### Werkbank und Trödel
 
 Lerne **Reparatur** in der Fantasybibliothek. Unter **Werkbank** kannst du ein Erinnerungsstück untersuchen und einen von zwei Werkstoffen auswählen. Der [Ablauf](restaurierungen.md) erklärt die vier persönlichen Gefallen, die Käufe bei Jost, Untersuchung, Reparatur und Dekoration. Mit der Buchseite **Der erste Besucher** wird im Fantasyladen die kleine Tür verfügbar.
+
+### Verzauberung und Farnblatt
+
+Lerne **Verzauberung** in der Fantasybibliothek. In beiden Läden öffnet **Werkbank → Verzaubern** die [persönlichen Aufträge](verzauberung.md). Vor der Übergabe kannst du beide Varianten ansehen und anhören. Das Wiedersehen zählt beim nächsten Besuch im selben Laden. Für [Omas Farnblatt](werkstattbuch.md#das-silberne-farnblatt) brauchst du die letzte Seite der Rathausmappe.
 
 ### Konkurrenz und Gewöhnung
 
@@ -168,10 +172,10 @@ Das [Web-Buildskript](../tools/build_web.ps1) benötigt zusätzlich Node.js ohne
 
 ```powershell
 pwsh -NoProfile -File .\tools\build_web.ps1
-node .\tools\serve_web.mjs 0.17.0 8080
+node .\tools\serve_web.mjs 0.18.0 8080
 ```
 
-Unter `build/web/` entstehen der Versionsordner, `EinShopZweiWelten-0.17.0-web.zip` und die SHA-256-Datei. Das Paket enthält die Spielseite, komprimierte Dateien, Lizenzen und zwei Sprachkarten für die Website. Der Windows-Download benötigt die separate Windows-ZIP derselben Version. Beide Builds liefern die Schriftlizenz [JOURNAL_FONT.txt](../legal/JOURNAL_FONT.txt) mit. Das Webskript veröffentlicht nichts.
+Unter `build/web/` entstehen der Versionsordner, `EinShopZweiWelten-0.18.0-web.zip` und die SHA-256-Datei. Das Paket enthält die Spielseite, komprimierte Dateien, Lizenzen und zwei Sprachkarten für die Website. Der Windows-Download benötigt die separate Windows-ZIP derselben Version. Beide Builds liefern die Schriftlizenz [JOURNAL_FONT.txt](../legal/JOURNAL_FONT.txt) mit. Das Webskript veröffentlicht nichts.
 
 Für die Offline-Vorschau die ZIP entpacken und im entpackten Verzeichnis `node vorschau.mjs` starten. Die [deutsche Spieleübersicht](http://127.0.0.1:8080/de.html#spiele) öffnet das Spiel erst auf Klick. Die Vorschau läuft auf einem lokalen Webserver. Für spätere Besuche dieselbe Adresse und denselben Port verwenden, damit der Browser seine Spielstände wiederfindet.
 
@@ -205,7 +209,7 @@ Fehlende, beschädigte und inkompatible Spielstände werden unterschieden. Ohne 
 
 **Spielstand importieren** prüft die ausgewählte JSON-Datei mit demselben Leser wie **Fortsetzen**. Die Vorschau zeigt Zielplatz, Spielmodus bzw. Schwierigkeit und beide Welttage. Erst **Importieren** schreibt die neue Hauptdatei. Ein gültiger bisheriger Hauptstand wird zur Sicherung und ersetzt die ältere Sicherung. Bei Abbruch oder ungültigen Daten bleibt die bisherige Partie erhalten. Eine übertragene Datei lässt sich in beiden Fassungen auf einem beliebigen Platz einlesen.
 
-### Umstieg auf Format 15
+### Umstieg auf Format 16
 
 `GameState.decode` prüft zuerst das ursprüngliche Format. Die Umstellung erfolgt im Speicher. Erst der nächste erfolgreiche Speichervorgang ersetzt die Datei und sichert das Original. Tageszähler, Materialbestand, Fähigkeiten, Auslagen, Qualitäten, gespeicherte Berichte und bereits eingetretene Spielenden bleiben erhalten. Abrechnung und gespeicherter Spielmodus gelten unverändert weiter.
 
@@ -220,8 +224,10 @@ Fehlende, beschädigte und inkompatible Spielstände werden unterschieden. Ohne 
 | 0.13.0, Format 11 | Werkstattbuch, Oskars und Yunas Geschichten, erfasste Analysewerte und alle früheren Buchungen bleiben erhalten. |
 | 0.14.0, Format 12 | Die Wettbewerbe, Pokale, Begegnungen und jeder Schritt der Laternenreparatur bleiben erhalten. |
 | 0.15.0, Format 13 | Kommunikation, Antworten, Bindungen, offene Maßanfertigungen und die Seite über Lumis ersten Besuch bleiben erhalten. |
+| 0.16.0, Format 14 | Alle Werkstücke, Restaurierungen, Dekorationen und Erinnerungen bleiben erhalten. |
+| 0.17.0, Format 15 | Die Jahreschronik und die Rathausmappe bleiben erhalten. Mit einer abgeschlossenen Mappe fehlt nur noch die Lektion für Omas Farnblatt. |
 
-Alle bisherigen Formate starten mit einer leeren Jahreschronik. Format 14 aus 0.16.0 behält Werkbank, Trödel, Dekoration und Erinnerungen. Vergangene Ereignisse werden nicht nachträglich als gespielt gewertet.
+Bis einschließlich Format 15 beginnt die Partie ohne erlernte Verzauberung mit leeren Aufträgen und ohne Entscheidung über den freien Platz. Bis einschließlich Format 14 startet die Jahreschronik leer. Vergangene Ereignisse werden nicht nachträglich als gespielt gewertet.
 
 Beim Umstieg aus den Formaten 1 bis 13 sind Werkbank und Dekorationsplätze leer. Reparatur ist noch nicht erlernt.
 
@@ -237,6 +243,7 @@ Vor Format 9 beginnen beide Welten ohne frühere Bekanntschaften. Alte Buchungen
 
 ## Aufbau und Schnittstellen
 
+- **EnchantmentRules** verwaltet die einmaligen Werkstücke, die Wahl und das Wiedersehen. **EnchantmentView** zeigt die Varianten. **SpellArt** zeichnet die Effekte und erzeugt auf Wunsch die Tonfolgen. **FernStory** prüft die Voraussetzungen und ergänzt über **JournalRules** die Erinnerungen an die Kinderbank.
 - **YearEvents** verwaltet die Termine, Projekte und Abschlüsse je Welt. **YearView** zeigt Vorschau und Entscheidungen. **ArchiveStory** ermittelt, welche Seiten beim Tagesabschluss hinzukommen. Die Beziehung ändert sich erst nach dem Verkauf.
 - **RestorationRules** bestimmt Josts Termine, Art, Zustand und Preis mit voneinander getrennten Zufallsziehungen. **RestorationStories** enthält die beiden Materialwege und die späteren Reaktionen. **RestorationView** verbindet Werkbank und Marktbesuch mit den Aktionen der GameSession. **BenchArt** zeichnet das Werkzeug und die Partikel über das Werkstück. Animationen blockieren keine Eingaben.
 
@@ -269,11 +276,13 @@ Vor Format 9 beginnen beide Welten ohne frühere Bekanntschaften. Alte Buchungen
 
 **ReputationRules** erkennt Dumping bei einem Ladenbesuch, wenn ein Angebot mindestens 20 % unter dem örtlichen Produktwert oder unter den lokalen Vergleichskosten liegt. Die Vergleichsrechnung nutzt reguläre Wochenpreise und für Exoten den Basispreis des örtlichen Gegenstücks. Aufschläge betreffen nur benötigte reguläre Rohstoffe der Welt. Nach drei fairen Ladenöffnungen mit belegter Auslage steigt das Ansehen um bis zu einen Punkt und jede Materialwarnung sinkt um eine Stufe. Andere Besuche und leere Auslagen pausieren die Zählung. Dumping und verpasste Lieferfristen für Marktaufträge setzen sie auf null. Die Preise werden bei `choose_world` neu veröffentlicht. Weitere Einzelheiten stehen unter [Reputation und Gespräche](reputation-und-gespraeche.md).
 
-### Speicherformat 15
+### Speicherformat 16
 
 | Feld | Inhalt |
 | --- | --- |
-| `format_version` | Ganzzahl 15. Jeder Speicherplatz enthält eine vollständige Partie. Die Platznummer gehört zur Dateiauswahl. |
+| `format_version` | Ganzzahl 16. Jeder Speicherplatz enthält eine vollständige Partie. Die Platznummer gehört zur Dateiauswahl. |
+| `magic.jobs` | Je übergebenem Werkstück die örtliche Tagesnummer `day`, Variante `choice` (0 oder 1) und Tag des Wiedersehens `followup` (bis dahin 0). Einträge und Wiedersehen müssen zu den Ladenbesuchen im Geschäftsbuch passen. |
+| `magic.fern` | Anfangs leer. Nach der Antwort steht `choice` für den Ruf nach Oma oder den Gruß an den Gast. Die Buchseiten halten die Reihenfolge der Besuche fest. |
 | `year.real`, `year.fantasy` | Je Projekt örtlicher Beginn `start`, Wahl `path`, Abschlusstag `finish` und Hilfe `help`. Bis zum Abschluss stehen die letzten beiden Werte auf 0 und leerem Text. |
 | `last_summary.highlight` | Am Projektbeginn oder Abschluss enthält der Bericht die Projektkennung und die Phase. Beide Termine müssen zur Veranstaltungswoche und zum Geschäftsbuch passen. |
 | `journal.pages` | Jede freigeschaltete Seiten-ID verweist auf den nullbasierten Index eines abgeschlossenen Besuchs in `ledger.entries`. Mehrere Seiten können auf denselben Besuch verweisen. Die Schlussseite ergibt sich aus der Abrechnung und den Erinnerungen. |
@@ -286,7 +295,7 @@ Vor Format 9 beginnen beide Welten ohne frühere Bekanntschaften. Alte Buchungen
 | `inventory` | `materials` ordnet jeder Material-ID eine positive Anzahl zu. `prototype_ids` enthält eindeutige Exemplar-IDs. |
 | `prototypes` | Je Exemplar-ID die Felder `recipe_id`, `material_ids`, gespeicherte `quality`, `created_order` und `analyzed` |
 | `next_prototype_id` | Fortlaufender Zähler für eindeutige IDs und die feste Erstellreihenfolge |
-| `skills`, `recipes` | Gemeinsame Fähigkeitswerte, darunter `communication` und `repair` mit jeweils 0 oder 1, und eindeutige bekannte Rezept-IDs |
+| `skills`, `recipes` | Gemeinsame Fähigkeitswerte, darunter `communication`, `repair` und `enchant` mit jeweils 0 oder 1, und eindeutige bekannte Rezept-IDs |
 | `restoration.jobs` | Auftrag mit `route` −1 nach Untersuchung oder 0 und 1 für die Materialwahl. Mit Abschluss verweist der Eintrag in Omas Buch auf den Reparaturtag. |
 | `restoration.finds` | Herkunft und Kauftag bestimmen das Angebot. Route −2 bezeichnet ununtersuchte Funde. Reparatur und Verkauf haben jeweils Welt und Welttag. Die Prüfung gleicht den zeitlichen Ablauf anhand der Buchungsfolge über beide Welten ab. |
 | `restoration.decor` | Zwei Plätze pro Welt mit leerem Text oder der Kennung eines restaurierten, unverkauften Stücks. |
@@ -322,7 +331,7 @@ Alle Befehle im Projektstamm in PowerShell 7 ausführen. Beim ersten Durchlauf o
 
 ```powershell
 $engine = (Resolve-Path .\.tools\godot-4.7.2\Godot_v4.7.2-stable_win64_console.exe).Path
-$out = Join-Path (Get-Location) 'build\qa\version-0170'
+$out = Join-Path (Get-Location) 'build\qa\version-0180'
 & $engine --headless --path .\game --editor --import
 if ($LASTEXITCODE -ne 0) { throw 'Projektimport fehlgeschlagen' }
 ```
@@ -340,10 +349,10 @@ if ($LASTEXITCODE -ne 0) { throw 'Wochenmarktprüfung fehlgeschlagen' }
 Für die vollständige Godot-Prüfung nach dem Import die folgende Schleife verwenden. Geschäftsbuch, Möbel, exotische Materialien und Oberfläche laufen mit dem Renderer. Die übrigen Tests benötigen kein Fenster.
 
 ```powershell
-foreach ($name in 'state','slots','trade','reputation','chaos','game_over','inheritance','merchants','weekly','exotics','regulars','reactions','town','seasons','rivals','chance','festivals','values','journal','spirits','custom_orders','stories','finds','year','archive','balance','ledger','furniture','ui') {
+foreach ($name in 'state','slots','trade','reputation','chaos','game_over','inheritance','merchants','weekly','exotics','regulars','reactions','town','seasons','rivals','chance','festivals','values','journal','spirits','custom_orders','stories','finds','year','archive','fern','enchant','balance','ledger','furniture','ui') {
     $scriptFile = (Resolve-Path ".\tools\qa_$name.gd").Path
     $mode = if ($name -in 'ledger','furniture','ui','exotics') { '--disable-vsync' } else { '--headless' }
-    & $engine $mode --path .\game --script $scriptFile -- (Join-Path $out $name)
+    & $engine $mode --audio-driver Dummy --path .\game --script $scriptFile -- (Join-Path $out $name)
     if ($LASTEXITCODE -ne 0) { throw "Prüfung fehlgeschlagen bei $name" }
 }
 $test = (Resolve-Path .\tools\qa_balance.gd).Path
@@ -363,6 +372,8 @@ if ($LASTEXITCODE -ne 0) { throw 'Balanceprüfung mit Maßanfertigungen fehlgesc
 if ($LASTEXITCODE -ne 0) { throw 'Balanceprüfung mit Restaurierungen fehlgeschlagen' }
 & $engine --headless --path .\game --script $test -- (Join-Path $out 'year-campaigns') --year
 if ($LASTEXITCODE -ne 0) { throw 'Balanceprüfung mit Jahresereignissen fehlgeschlagen' }
+& $engine --headless --path .\game --script $test -- (Join-Path $out 'magic') --enchant
+if ($LASTEXITCODE -ne 0) { throw 'Balanceprüfung mit Verzauberung fehlgeschlagen' }
 ```
 
 `report.json` liegt je nach Test im jeweiligen Ausgabeordner oder dessen Laufunterordner. Der Zustandstest blockiert absichtlich einen Verzeichnispfad. Die Godot-Meldung `Could not create directory` für genau diesen Fall ist erwartet. Exitcode, Prüfbericht und Protokoll kontrollieren. Die Oberflächenprüfung verwendet Maus- und Tastaturereignisse im Viewport. Die PNGs zusätzlich bei Mindestgröße 960 × 540, Startgröße 1280 × 720 und maximiertem Fenster auf abgeschnittene Texte, erreichbare Aktionen und Fokus prüfen.
@@ -373,6 +384,22 @@ if ($LASTEXITCODE -ne 0) { throw 'Balanceprüfung mit Jahresereignissen fehlgesc
 $test = (Resolve-Path .\tools\qa_ui.gd).Path
 & $engine --disable-vsync --path .\game --script $test -- (Join-Path $out 'book-only') --book-only
 if ($LASTEXITCODE -ne 0) { throw 'Oberflächenprüfung des Werkstattbuchs fehlgeschlagen' }
+```
+
+### Gezielte Prüfungen für 0.18.0
+
+[qa_enchant.gd](../tools/qa_enchant.gd) spielt beide Varianten aller Aufträge durch und vergleicht dieselben Verkäufe ohne Zauber. Es prüft die Übernahme aus Format 15, widersprüchliche Einträge, Speicherfehler und die Sicherung. [qa_fern.gd](../tools/qa_fern.gd) prüft die Reihenfolge der Buchseiten und beide Entscheidungen vor und nach einer Türreparatur. Die [Testspielstände](werkstattbuch.md#das-silberne-farnblatt) lassen sich dort erzeugen.
+
+Mit `--magic-only` spielt [qa_ui.gd](../tools/qa_ui.gd) nur den Weg über die Bibliothek, die vier Aufträge und das Wiedersehen. Mit `--ferns` kommen die zwei Szenen an der Kinderbank hinzu. Die Aufrufe verwenden den Godot-Editor und getrennte Testverzeichnisse.
+
+```powershell
+$test = (Resolve-Path .\tools\qa_ui.gd).Path
+$inputs = @((Join-Path $out 'magic-ui'), '--magic-only')
+$fern = Join-Path (Get-Location) 'build\qa\EinShopZweiWelten-0.18.0-Farnblatt.json'
+$moon = Join-Path (Get-Location) 'build\qa\EinShopZweiWelten-0.18.0-Mondholz.json'
+if ((Test-Path -LiteralPath $fern) -and (Test-Path -LiteralPath $moon)) { $inputs += @('--ferns', $fern, $moon) }
+& $engine --disable-vsync --audio-driver Dummy --path .\game --script $test -- @inputs
+if ($LASTEXITCODE -ne 0) { throw 'Oberflächenprüfung der Zauberwerkbank fehlgeschlagen' }
 ```
 
 ### Gezielte Prüfungen für 0.17.0
@@ -448,6 +475,16 @@ Der optionale Spielparameter `--save-dir=...` überschreibt ausschließlich das 
 
 Die Browserprüfungen sind in [Web-Beta](web-beta.md) beschrieben.
 
+## Änderung und Prüfung 0.18.0
+
+Am 21. Dezember 2026 bestanden 16.811 Einzelprüfungen in 30 Godot-Prüfreihen, darunter 11.521 zur Oberfläche. Die zehn [Balancereihen](gewinnobergrenze.md#welcher-lerntag-lohnt-sich-für-verzauberung) ergänzen 3.097 Prüfungen in 158 Partien mit 115.340 Tageszügen. Die 145 bisherigen Partien blieben unverändert. Eine frisch aus dem Git-Index erzeugte Projektkopie bestand erneut die Tests für Zauberaufträge, Farnblatt, Jahresereignisse und die 13 neuen Vergleichspartien.
+
+Beim ersten Durchlauf fehlte dem Test für die Speicherfunktion die neue Fähigkeit im künstlichen Testspielstand. Der Test übernimmt jetzt die vollständige Liste des Spiels. Die erste große Oberflächenprüfung brach beim Erstellen einer Bildschirmaufnahme unter Speicherknappheit ab. Beide Prüfungen liefen anschließend vollständig und fehlerfrei durch. Der absichtlich blockierte Schreibpfad bleibt Teil der Prüfung.
+
+Ein einzelner Godot-Prozess lud 311 Dateien mit unveränderten Kassenständen. Darunter waren 191 Testspielstände aus der Prüfung von 0.17.0, zehn [Spielstände zum Ausprobieren](verzauberung.md#spielstände-zum-ausprobieren) und 110 Browserexporte. Ab Format 15 wurden alle Felder mit dem erwarteten Inhalt nach der Übernahme verglichen. Chrome und Edge exportierten nach der Zauberwoche mit drei übergebenen Einzelstücken bytegleiche Spielstände. Die [Browserprüfung](web-beta.md#lokale-prüfung-von-0180) umfasst auch den Wechsel von 0.17.0 auf 0.18.0.
+
+Die automatischen Spieltests liefen mit dem Godot-Editor. Die exportierte Windows-EXE wurde ausschließlich als Datei geprüft. Ihr Codebereich stimmt mit der offiziellen Godot-Vorlage überein. Gegenüber 0.17.0 ändern sich nur vier Bytes der Versionsangaben. Die Windows- und Webpakete enthalten dieselben 61 kompilierten Spielskripte. Alle sieben Windows-Dateien und 90 Webdateien stimmten mit den Exportordnern überein, beide ZIPs mit ihren SHA-256-Prüfsummen.
+
 ## Änderung und Prüfung 0.17.0
 
 Am 20. Dezember 2026 bestanden 15.962 Einzelprüfungen in 28 Godot-Prüfreihen, darunter 10.890 zur Oberfläche. Die neun [Balancereihen](gewinnobergrenze.md#was-kosten-die-acht-jahresereignisse) mit 145 Partien und 105.850 Tageszügen ergänzen 2.806 Prüfungen. Die gesonderten [Browserprüfungen](web-beta.md) umfassten auch das Update von 0.16.0.
@@ -474,7 +511,7 @@ Die sieben [Balancereihen](gewinnobergrenze.md) mit 2.464 Prüfungen umfassten *
 
 Die ZIP-Prüfsummen stimmten. Das Windows-Paket enthielt alle sieben Dateien mit der erwarteten Programmversion. Der Leser übernahm 137 Stände aus den Formaten 5 bis 13 mit unveränderten Kassen. Die entpackte EXE startete mit diesen Kopien sowie mit leerem Verzeichnis. Die Dateien blieben beim Start bytegleich. Acht weitere Exporte aus dem Browser, darunter Lumis Buchseite und ein Offline-Spielstand, ließen sich anschließend unter Windows öffnen.
 
-Das Webarchiv enthielt alle 59 Dateien des Exports bytegleich. Der Start über das entpackte Archiv und die Auslieferung von HTML, Startskript, PCK und WebAssembly unkomprimiert, mit Brotli und mit gzip wurden überprüft. Die [Browserprüfung](web-beta.md#lokale-prüfung-von-0150) beschreibt Geräteumfang und offene Punkte.
+Das Webarchiv enthielt alle 59 Dateien des Exports bytegleich. Der Start über das entpackte Archiv und die Auslieferung von HTML, Startskript, PCK und WebAssembly unkomprimiert, mit Brotli und mit gzip wurden überprüft. Die [Web-Dokumentation](web-beta.md) beschreibt den aktuell geprüften Geräteumfang und offene Punkte.
 
 ## Änderung und Prüfung 0.14.0
 
@@ -538,7 +575,7 @@ $out = Join-Path (Get-Location) 'build\qa\version-090'
 foreach ($name in 'state','trade','reputation','chaos','game_over','inheritance','merchants','balance','ledger','furniture','ui') {
     $scriptFile = (Resolve-Path ".\tools\qa_$name.gd").Path
     $mode = if ($name -in 'ledger','furniture','ui') { '--disable-vsync' } else { '--headless' }
-    & $engine $mode --path .\game --script $scriptFile -- (Join-Path $out $name)
+    & $engine $mode --audio-driver Dummy --path .\game --script $scriptFile -- (Join-Path $out $name)
     if ($LASTEXITCODE -ne 0) { throw "Prüfung fehlgeschlagen bei $name" }
 }
 ```

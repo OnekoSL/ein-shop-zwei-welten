@@ -27,7 +27,8 @@ func fixture() -> GameState:
 	var state := GameState.new()
 	state.data.money = {"eur_cent": 12345, "fantasy_pfennig": 7654321}
 	state.data.inventory.materials = {"oak": 3, "magic_nails": 7}
-	state.data.skills = {"carpentry": 8, "analysis": 2, "communication": 0, "repair": 0}
+	state.data.skills.carpentry = 8
+	state.data.skills.analysis = 2
 	state.data.recipes.append("padded_chair")
 	var order := 1
 	for id in ["stored", "real_chair", "fantasy_chair"]:

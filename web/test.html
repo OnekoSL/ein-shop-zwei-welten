@@ -9,6 +9,8 @@
   <link rel="icon" href="__BUNDLE__.icon.png">
   <link rel="stylesheet" href="__BUNDLE__.test.css">
   <link rel="stylesheet" href="__BUNDLE__.year.css">
+  <link rel="stylesheet" href="__BUNDLE__.motion.css">
+  <script defer src="__BUNDLE__.motion.js"></script>
   <script defer src="__BUNDLE__.test.js"></script>
   <script defer src="__BUNDLE__.year.js"></script>
 </head>
@@ -28,8 +30,30 @@
           <p>Oma hat dir ihre Tischlerei vererbt. Hinter der Lagertür wartet eine zweite. Kannst du beide Läden in je 365 Tagen retten?</p>
           <a class="play" href="./?start=test">Im Browser spielen <span aria-hidden="true">→</span></a>
           <p class="meta">Deutsch · Ohne Konto · Spieldaten ab __SIZE__ MB</p>
+          <a class="try" href="#leselicht">Leselicht ohne Spielstart ausprobieren ↓</a>
         </div>
         <img src="__BUNDLE__.titel.jpg" alt="Eine Tischlerin öffnet die Werkstatttür zur Stadt in der Fantasywelt." width="1080" height="1080">
+      </div>
+    </section>
+    <section class="wrap" aria-labelledby="sample-title" id="leselicht">
+      <div>
+        <small>Neu an der Werkbank</small>
+        <h2 id="sample-title">Ein Licht zum Lesen</h2>
+        <p>Im Kinderheim ist es abends zu dunkel zum Blättern. Wie soll das verzauberte Regal leuchten?</p>
+        <div id="lights" role="group" aria-label="Leselicht ausprobieren">
+          <button type="button" data-light="none" aria-pressed="true">Ohne Zauber</button>
+          <button type="button" data-light="book" aria-pressed="false">Ein Buch</button>
+          <button type="button" data-light="room" aria-pressed="false">Leseecke</button>
+        </div>
+        <p id="effect" role="status">Die letzte Seite liegt im Schatten. Wähle eine Wirkung für deine Vorschau.</p>
+        __MOTION__
+      </div>
+      <div>
+        <div id="shelf" data-light="none">
+          <img src="__BUNDLE__.leselicht.jpg" loading="lazy" width="900" height="600" alt="Bücherregal mit einem aufgeschlagenen Buch im Kinderheim.">
+          <span aria-hidden="true"></span>
+        </div>
+        <p class="caption">Im Spiel lernst du Verzauberung in der Fantasybibliothek. In unserer Welt findest du den Auftrag unter <strong>Werkbank → Verzaubern</strong>.</p>
       </div>
     </section>
     <section class="wrap" aria-labelledby="year-title" id="year" hidden>
@@ -52,6 +76,7 @@
       <details>
         <summary>Wie spiele ich auf dem Smartphone?</summary>
         <p>Drehe dein Gerät ins Querformat. Wähle im Spiel <strong>Lupe</strong> und tippe auf die Werkbank. Mit + und − änderst du die Größe. Ziehe den goldenen Rahmen in der kleinen Übersicht, um den Ausschnitt zu verschieben. <strong>Gesamt</strong> zeigt das ganze Spiel.</p>
+        <p>Unter <strong>App → Zaubereffekte</strong> kannst du jederzeit auf ruhiges Licht umschalten. Diese Einstellung gilt auch für die Leselichtprobe auf dieser Seite.</p>
       </details>
       <details>
         <summary>Wo bleiben meine Spielstände?</summary>

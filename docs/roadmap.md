@@ -3,13 +3,19 @@
 **Stand 20. Dezember 2026**
 
 **Bestätigt:** Godot als Engine, zunächst ein PC-Spiel (E-046); erster Build mit Godot 4.7.2 Standard, GDScript und Windows x86_64 (E-069).  
-**Stand 0.17.0.** Die Meilensteine 1 bis 6 sind spielbar. In der Fantasybibliothek kannst du Analyse, Kommunikation und Reparatur lernen. Es gibt acht Möbelrezepte, Wettbewerbe auf den Handwerksfesten und vier Schwierigkeitsgrade. Neben der Windows-Fassung liegt eine lokale Web-Beta vor. Für Meilenstein 7 stehen Spielerrückmeldungen und die Abnahme auf dem vorgesehenen Webserver aus. Der [Prüfstand](entwicklung.md) beschreibt die bisherigen Tests.
+**Stand 0.18.0.** Die Meilensteine 1 bis 6 sind spielbar. In der Fantasybibliothek kannst du Analyse, Kommunikation, Reparatur und Verzauberung lernen. Es gibt acht Möbelrezepte, Wettbewerbe auf den Handwerksfesten und vier Schwierigkeitsgrade. Neben der Windows-Fassung liegt eine lokale Web-Beta vor. Für Meilenstein 7 stehen Spielerrückmeldungen und die Abnahme auf dem vorgesehenen Webserver aus. Der [Prüfstand](entwicklung.md) beschreibt die bisherigen Tests.
 
 Das erste Ziel ist eine spielbare Fassung, in der der Spieler in beiden Welten Materialien beschafft, Produkte herstellt, Angebote vorbereitet und die wirtschaftlichen sowie gesellschaftlichen Folgen erlebt. Dafür wird zunächst eine Tischlerei umgesetzt. Das bereits ausgearbeitete Beispiel „Stuhl = Holz + Nägel“ erlaubt es, Materialwahl, Qualität, Preis, Tagesabsatz und Chaos gemeinsam zu prüfen. Der Einstieg und die Spielenden wurden vorgezogen. Wochenmarkt und Einzelstücke sind seit 0.10.0 spielbar.
 
 Die bestätigten Regeln aus [Entscheidungen](entscheidungen.md) gelten als Grundlage. Offene Regeln werden vor dem jeweils abhängigen Arbeitsschritt konkretisiert. Vorläufige Formeln und Testwerte bleiben als solche gekennzeichnet und werden erst nach Bestätigung als verbindliche Festlegungen übernommen.
 
-## Neu in 0.17.0
+## Neu in 0.18.0
+
+- An der [Zauberwerkbank](verzauberung.md) bekommen vier Gäste ein persönliches Einzelstück. Jeder Zauber bietet zwei Varianten zur Vorschau.
+- [Das silberne Farnblatt](werkstattbuch.md#das-silberne-farnblatt) führt die Geschichte aus der Rathausmappe weiter. Eine spät reparierte Tür ergänzt die Erinnerung.
+- Die [Web-Beta](web-beta.md) bietet eine Leselichtprobe, ruhige Effekte und eine Wochenaufgabe in beiden Läden. Der [Vergleich der Lerntage](gewinnobergrenze.md#welcher-lerntag-lohnt-sich-für-verzauberung) zeigt den Spielraum auf allen vier Stufen.
+
+## Seit 0.17.0
 
 - [Ein besonderes Jahr](jahresereignisse.md) verteilt acht illustrierte Ereigniswochen auf die beiden Welten. Jede Entscheidung hat Folgen für die beteiligte Werkstatt und die Geschichte der Stadt.
 - [Omas Rathausmappe](werkstattbuch.md#die-rathausmappe) führt von der Wiedereröffnung im Frühling bis zur Weihnachtsfeier im Kinderheim. Wer eine Woche verpasst hat, kann die Seiten nachlesen.
@@ -271,7 +277,7 @@ Menüs lassen sich mit Control-Nodes und Containern aufbauen. Das Speichersystem
 | Punkt | Stand |
 | --- | --- |
 | Engine und Plattformfamilie | Godot 4.7.2 Standard, Windows x86_64 und Web-Beta ohne Threads, GDScript, Compatibility |
-| Roadmap | Stand 0.17.0 |
+| Roadmap | Stand 0.18.0 |
 | Umfang und technische Aufteilung | 18 reguläre und acht exotische Materialien, acht Rezepte, Bibliothek und Handel in beiden Welten |
 | Meilenstein 0 | Regelgrundlage für den ersten Handelsablauf festgelegt; endgültige Balance bleibt offen |
 | Meilenstein 1 Umsetzung | Grundprojekt und Windows-Testbuild 0.1.0 umgesetzt und abgenommen; Prüfstand in der Entwicklungsanleitung |

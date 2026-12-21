@@ -86,6 +86,9 @@ static func show_bench(view: TradeView) -> void:
 		var button := UiHelpers.small_button(strip, section, "Bench_" + section, _switch.bind(view, section), section != tab)
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.custom_minimum_size.y = 44
+	var magic := UiHelpers.small_button(strip, "Verzaubern", "BenchMagic", view.magic_requested.emit.bind(""), state.data.skills.enchant == 0)
+	magic.custom_minimum_size.y = 44
+	magic.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if tab == TABS[2]:
 		_decor(view)
 		return

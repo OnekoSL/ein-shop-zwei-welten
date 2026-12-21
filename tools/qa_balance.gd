@@ -1,7 +1,7 @@
 extends SceneTree
 ## Play full campaigns from the inheritance through both payments.
 ## Use only public game actions, never seeded balances.
-## Pass -- <output directory> [--sensitivity | --legacy | --legacy-sensitivity | --rivals | --stories | --impossible | --festivals | --custom | --repairs | --year].
+## Pass -- <output directory> [--sensitivity | --legacy | --legacy-sensitivity | --rivals | --stories | --impossible | --festivals | --custom | --repairs | --year | --enchant].
 ## Legacy varies the hard-mode strategy only, never the active game rules.
 
 const REAL := "real"
@@ -24,6 +24,10 @@ const HIGHLIGHTS := {
 	"real": {43: ["hall", "pine"], 134: ["jubilee", "real_iron_nails"], 225: ["flood", "pine"], 330: ["home", "linen"]},
 	"fantasy": {57: ["spirits", "spruce"], 148: ["royal", "fantasy_iron_nails"], 239: ["dragon", "spruce"], 344: ["stars", "wool"]}
 }
+const MAGIC_JOBS := {"real": ["lotta", "shelf"], "fantasy": ["watch", "chest"]}
+const LESSON_DAY := {"easy": 25, "normal": 26, "hard": 31, "impossible": 9}
+const MAGIC_DAYS := [35, 42]
+const FERN_DAY := 337
 const STORY_DAY := 22
 const STORY_CHOICES := ["show", "evade", "withdraw"]
 
@@ -48,11 +52,13 @@ var custom := false
 var repairs := false
 var flea_market := false
 var contribution := ""
+var enchant := false
 
 
 class InMemorySave extends SaveService:
 	var save_story := false
 	var save_repairs := false
+	var save_magic := false
 
 	# Keep ordinary turns in memory. Use real files for sample markets, a
 	# delivery, the last day and both settlements, including validation.
@@ -62,6 +68,8 @@ class InMemorySave extends SaveService:
 		if save_story and last.get("day") in [STORY_DAY, STORY_DAY + 1]:
 			sample = true
 		if save_repairs and last.get("day") in [28, 29, 35, 36, 42]:
+			sample = true
+		if save_magic and last.get("day") in [35, 36, 42, 43, FERN_DAY]:
 			sample = true
 		if sample or last.has("highlight") or last.has("custom") or (state.data.worlds.real.day == 366 and state.data.worlds.fantasy.day == 366):
 			var error := super.save_game(state, preserve_backup)
@@ -74,8 +82,8 @@ class InMemorySave extends SaveService:
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
 	if args.is_empty() or args[0].is_empty() or args[0].begins_with("--") or args.size() > 2 \
-			or (args.size() == 2 and not args[1] in ["--sensitivity", "--legacy", "--legacy-sensitivity", "--rivals", "--stories", "--impossible", "--festivals", "--custom", "--repairs", "--year"]):
-		printerr("Usage: -- <isolated output directory> [--sensitivity | --legacy | --legacy-sensitivity | --rivals | --stories | --impossible | --festivals | --custom | --repairs | --year]")
+			or (args.size() == 2 and not args[1] in ["--sensitivity", "--legacy", "--legacy-sensitivity", "--rivals", "--stories", "--impossible", "--festivals", "--custom", "--repairs", "--year", "--enchant"]):
+		printerr("Usage: -- <isolated output directory> [--sensitivity | --legacy | --legacy-sensitivity | --rivals | --stories | --impossible | --festivals | --custom | --repairs | --year | --enchant]")
 		quit(1)
 		return
 	directory = args[0].path_join("run-%d-%d" % [OS.get_process_id(), Time.get_ticks_usec()])
@@ -101,7 +109,17 @@ func _run(sensitivity: bool) -> void:
 	festivals = "--festivals" in OS.get_cmdline_user_args()
 	custom = "--custom" in OS.get_cmdline_user_args()
 	repairs = "--repairs" in OS.get_cmdline_user_args()
-	if "--year" in OS.get_cmdline_user_args():
+	enchant = "--enchant" in OS.get_cmdline_user_args()
+	if enchant:
+		version = "0.18.0"
+		for help in ["", "work", "gift"]:
+			contribution = help
+			for level in ["easy", "normal", "hard", "impossible"]:
+				_campaign(level, false)
+		# An additional lesson costs a selling day, even with donated supplies.
+		control = "extra-lesson"
+		_campaign("impossible", false)
+	elif "--year" in OS.get_cmdline_user_args():
 		version = "0.17.0"
 		for help in ["work", "gift"]:
 			contribution = help
@@ -264,6 +282,8 @@ func _campaign(level: String, market: bool, domestic_control: bool = false, init
 		strategy += "-repairs-flea" if flea_market else "-repairs"
 	if not contribution.is_empty():
 		strategy += "-year-" + contribution
+	if enchant:
+		strategy += "-enchant"
 	if percent > 0:
 		strategy += "-%d-%d" % [percent, initial]
 	next_stall = {}
@@ -292,10 +312,14 @@ func _campaign(level: String, market: bool, domestic_control: bool = false, init
 		run.donations = 0
 		run.donation_cost = {"eur_cent": 0, "fantasy_pfennig": 0}
 		run.lots = 0
+	if enchant:
+		run.lesson_day = 25 if control == "extra-lesson" else LESSON_DAY[level]
+		run.fern = "" if contribution.is_empty() else ("guest" if contribution == "gift" else "grandma")
 	runs.append(run)
 	var saves := InMemorySave.new(directory.path_join(strategy))
 	saves.save_story = not story_choices.is_empty()
 	saves.save_repairs = repairs
+	saves.save_magic = enchant
 	session = GameSession.new(saves)
 	session.save_failed.connect(func(message: String): printerr(message))
 	session.action_failed.connect(func(message: String): printerr(message))
@@ -355,6 +379,8 @@ func _campaign(level: String, market: bool, domestic_control: bool = false, init
 				and GameState.WORLDS.all(func(world): return session.state.data.year[world].size() == 4 \
 				and session.state.data.worlds[world].rivals.relations == [2, 2]), "Eight completed projects with both local partners"):
 			return
+	if enchant and not _check(_magic_results(), "Four enchanted pieces, four reunions and the intended journal entries"):
+		return
 	var visits := 96 if market else (8 if festivals else 2 * int(flea_market))
 	var rents := 96 if market else int(flea_market)
 	var commissions := 94 if market else 0
@@ -370,9 +396,9 @@ func _campaign(level: String, market: bool, domestic_control: bool = false, init
 	if not _check(ledger.entries.size() == run.turns and ledger.eur_cent.profit == run.before_payment.eur_cent \
 			and ledger.fantasy_pfennig.profit == run.before_payment.fantasy_pfennig, "Ledger reconciles with both wallets"):
 		return
-	if domestic_control:
+	if domestic_control or control == "extra-lesson":
 		if not _check(run.first_funded_day == 0 and run.before_payment.eur_cent >= run.amounts.real \
-				and run.before_payment.fantasy_pfennig < run.amounts.fantasy, "Only euro debt funded in the local control"):
+				and run.before_payment.fantasy_pfennig < run.amounts.fantasy, "Only euro debt funded in this control"):
 			return
 		_settle(true)
 		return
@@ -505,11 +531,68 @@ func _find_day(day: int) -> bool:
 	return true
 
 
+func _magic_visit(world: String, day: int) -> bool:
+	if not _enter(world, "shop") or session.state.data.skills.enchant != 1:
+		return false
+	var index := MAGIC_DAYS.find(day)
+	var money: Dictionary = session.state.data.money.duplicate()
+	var inventory: Dictionary = session.state.data.inventory.duplicate(true)
+	var demand := MarketRules.demand(session.state, world)
+	var prototypes: Dictionary = session.state.data.prototypes.duplicate(true)
+	if day == FERN_DAY:
+		if not session.fern_step(-1 if world == REAL else int(run.fern == "guest")):
+			return false
+	elif index >= 0:
+		var choice := (index + int(world == FANTASY) + int(contribution == "gift")) % 2
+		if not session.enchant_piece(MAGIC_JOBS[world][index], choice):
+			return false
+	# All materials are provided by the patrons. Enchantments never alter
+	# the economic characteristics of items in the permanent display.
+	if session.state.data.money != money or session.state.data.inventory != inventory \
+			or session.state.data.prototypes != prototypes or MarketRules.demand(session.state, world) != demand:
+		return false
+	if not _finish() or not _reload(GameSession.Phase.WORLD_SELECTION):
+		return false
+	var pages: Dictionary = session.state.data.journal.pages
+	if day == FERN_DAY:
+		return pages.has("fern_touch") and pages.has("fern_answer") == (world == FANTASY)
+	if index < 0:
+		index = MAGIC_DAYS.find(day - 1)
+	var id: String = MAGIC_JOBS[world][index]
+	var job: Dictionary = session.state.data.magic.jobs.get(id, {})
+	return job.get("day") == MAGIC_DAYS[index] and job.get("followup") == (day if day > MAGIC_DAYS[index] else 0)
+
+
+func _magic_results() -> bool:
+	var jobs: Dictionary = session.state.data.magic.jobs
+	var pages: Dictionary = session.state.data.journal.pages
+	var fern: Dictionary = session.state.data.magic.fern
+	run.enchanted = jobs.size()
+	run.reunions = 0
+	for world in GameState.WORLDS:
+		for i in MAGIC_DAYS.size():
+			var id: String = MAGIC_JOBS[world][i]
+			var job: Dictionary = jobs.get(id, {})
+			var choice := (i + int(world == FANTASY) + int(contribution == "gift")) % 2
+			if job.get("day") != MAGIC_DAYS[i] or job.get("choice") != choice \
+					or job.get("followup") != MAGIC_DAYS[i] + 1 or not pages.has("enchanted_" + id):
+				return false
+			run.reunions += 1
+	if session.state.data.skills.enchant != 1 or run.enchanted != 4 or pages.has("fern_door"):
+		return false
+	if run.fern.is_empty():
+		return fern.is_empty() and not pages.has("fern_touch") and not pages.has("fern_answer")
+	return fern.get("choice") == int(run.fern == "guest") and pages.has("fern_touch") \
+		and pages.get("fern_answer") == pages.fern_touch + 1
+
+
 func _combine_gifts() -> bool:
-	return contribution == "gift" and run.level == "impossible" and control.is_empty()
+	return contribution == "gift" and run.level == "impossible" and control != "stock"
 
 
 func _play_day(world: String, day: int, first: int, market: bool) -> bool:
+	if enchant and world == FANTASY and day == run.lesson_day:
+		return _library(FANTASY, [], "enchant")
 	if contribution == "gift" and day in [22, 23, 24]:
 		if not _combine_gifts():
 			return _buy(world, ["sawmill", "smith", "tailor"][day - 22], {}, true)
@@ -592,6 +675,8 @@ func _play_day(world: String, day: int, first: int, market: bool) -> bool:
 				return _market(world, day) and _finish()
 			first = FIRST_MARKET + 1
 	var place := "shop" if (day - first) % 7 < run.opening_days_per_week else "library"
+	if enchant and (day in MAGIC_DAYS or (day - 1) in MAGIC_DAYS or (day == FERN_DAY and not run.fern.is_empty())):
+		return place == "shop" and _magic_visit(world, day)
 	if not _enter(world, place):
 		return false
 	if run.price_percent > 0 and place == "library" and world == FANTASY and session.state.data.skills.analysis == 0:
@@ -1038,6 +1123,8 @@ func _shelves() -> bool:
 	var extra := 1 if custom else 0
 	var smith_stock := {"rune_nails": 1 + extra}
 	var lesson := "communication" if custom else "analysis"
+	if enchant and run.lesson_day == 9:
+		lesson = "enchant"
 	if repairs:
 		# Combine three supplies with the usual visits. Only the sawmill
 		# needs an extra business day. No analysis required for fixed prices.
@@ -1113,6 +1200,10 @@ func _settle(reload: bool) -> void:
 	run.after_payment = session.state.data.money.duplicate()
 	run.ending = session.state.ending()
 	if not _check(_reload(GameSession.Phase.GAME_OVER) and session.state.ending() == ending, "Ending persists"):
+		return
+	if enchant and not _check(_magic_results(), "Enchanted pieces and fern pages persist after both payments"):
+		return
+	if enchant and not run.fern.is_empty() and not _check(JournalRules.epilogue(session.state).contains(FernStory.farewell(session.state)), "Selected fern ending"):
 		return
 	if not contribution.is_empty():
 		var clues := JournalRules.pages(session.state).filter(func(page): return page.id in ArchiveStory.PAGES)

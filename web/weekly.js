@@ -20,6 +20,7 @@ window.ShopWeek = (() => {
     ['Stuhlwoche · Verkaufe in jeder Welt mindestens einen Küchenstuhl und keine anderen Möbel.', s => s.chairs > 0 && s.sales === s.chairs],
     ['Durch die Tür · Verkaufe in jeder Welt ein Möbelstück mit mindestens einem Rohstoff aus der anderen Welt.', s => s.imports > 0],
     ['Drei gute Tage · Verkaufe in jeder Welt an mindestens drei verschiedenen Tagen Möbel.', s => s.saleDays >= 3],
+    ['Ein Licht für beide Läden · Lerne Verzauberung in der Fantasybibliothek. Schließe an der Werkbank in jeder Welt einen persönlichen Zauberauftrag ab.', s => s.enchanted === true],
     ['Mehr Auswahl · Verkaufe in jeder Welt mindestens zwei verschiedene Möbelmodelle.', s => Object.keys(s.models).length >= 2],
     ['Vom Einkauf zum Verkauf · Kaufe in jeder Welt im Sägewerk oder beim Schmied ein und verkaufe in beiden Welten Möbel.', s => s.purchase && s.sales > 0],
   ];

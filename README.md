@@ -4,15 +4,17 @@ Ein Handelsspiel für Windows und als Web-Beta für Desktop, Notebook und Tablet
 
 Öffentliches Repository: [OnekoSL/ein-shop-zwei-welten](https://github.com/OnekoSL/ein-shop-zwei-welten), Hauptbranch `main`.
 
-**Stand 20. Dezember 2026**
+**Stand 21. Dezember 2026**
 
-**Version 0.17.0 · [Ein besonderes Jahr](docs/jahresereignisse.md)** bringt acht illustrierte Ereigniswochen. In der Fantasywelt wartet ein Drache am Brennofen. In unserer Stadt taucht im Rathaus ein Auftrag auf, den Oma offenbar drei Wochen nach ihrem Verschwinden unterschrieben hat.
+**Version 0.18.0 · [Das silberne Farnblatt](docs/verzauberung.md)** führt dich an die Zauberwerkbank. Lotta will hören, wie klein sie früher war. In Oskars Schreibtisch stehen noch die Kerben. Bewahrst du seine Stimme oder bekommt jede Kerbe einen Ton aus Lottas Lied?
 
 **Titel:** „Ein Shop, zwei Welten“ beschreibt die Grundidee. Ein Spieltitel ist noch offen.
 
 ## Einblicke ins Spiel
 
 Du erbst zwei Läden, zwei Küchenstühle und Omas Schulden. Du hast in jeder Welt 365 Tage Zeit, um deinen Laden zu retten. Wähle ein Sortiment, lege Verkaufspreise fest und probiere aus, welche Waren du durch die Tür im Lager mitnehmen kannst.
+
+[![Leselicht für die Kinder im Heim](docs/bilder/49-leselicht.png)](docs/verzauberung.md)
 
 [![Die Ankunft eines Drachen](docs/bilder/48-drache.png)](docs/jahresereignisse.md)
 
@@ -57,23 +59,31 @@ Du erbst zwei Läden, zwei Küchenstühle und Omas Schulden. Du hast in jeder We
 
 ## Prototyp starten
 
-- **Windows** · Nach dem [Build](docs/entwicklung.md#windows-build-erstellen) die portable ZIP unter `build/windows/EinShopZweiWelten-0.17.0-windows-x64.zip` vollständig entpacken und `EinShopZweiWelten.exe` starten.
+- **Windows** · Nach dem [Build](docs/entwicklung.md#windows-build-erstellen) die portable ZIP unter `build/windows/EinShopZweiWelten-0.18.0-windows-x64.zip` vollständig entpacken und `EinShopZweiWelten.exe` starten.
 - **Browser** · Die [Web-Beta](docs/web-beta.md) mit `pwsh -File tools/build_web.ps1` erstellen. Mit `node tools/serve_web.mjs` den lokalen Server starten und die [Spielseite](http://127.0.0.1:8080/spiele/ein-shop-zwei-welten/) im Browser öffnen.
 - **Drei Speicherplätze** · Die bisherige Partie liegt auf Platz 1. Wähle einen freien Platz, um eine zweite Partie zu starten. Jeder Platz hat eine eigene Sicherung.
 - **Spielstand übertragen** · Im Hauptmenü **Exportieren** wählen. Über **Spielstand importieren** dieselbe JSON-Datei in der anderen Fassung öffnen. Ein neues Spiel und ein Import ersetzen nach Bestätigung die Partie auf dem gewählten Platz. Es gibt keine automatische Synchronisierung.
 
-Die Formate 1 bis 14 bleiben lesbar. Die ersten fünf bleiben im freien Spiel. Ab Format 6 bleiben auch die Erbschaftsdaten erhalten, ab Format 7 das Geschäftsbuch. Frühere Umsätze werden nicht nachträglich geschätzt. Offene Marktaufträge aus 0.10.0 bleiben erhalten. Auch die Bekanntschaften, persönlichen Aufträge und Preisverläufe aus 0.11.0 bleiben erhalten. Die Konkurrenz und die Gewöhnung aus 0.12.0 bleiben bestehen. Das Werkstattbuch aus 0.13.0 bleibt erhalten. Pokale, Baupläne und die Laterne aus 0.14.0 bleiben erhalten. Die Gespräche, Maßanfertigungen und Lumis Erinnerung aus 0.15.0 bleiben erhalten. Reparaturen und Fundstücke aus 0.16.0 bleiben erhalten. Die Jahreschronik startet leer. Erst das nächste erfolgreiche Speichern schreibt Format 15.
+Die Formate 1 bis 15 bleiben lesbar. Die ersten fünf bleiben im freien Spiel. Ab Format 6 bleiben auch die Erbschaftsdaten erhalten, ab Format 7 das Geschäftsbuch. Frühere Umsätze werden nicht nachträglich geschätzt. Offene Marktaufträge aus 0.10.0 bleiben erhalten. Auch die Bekanntschaften, persönlichen Aufträge und Preisverläufe aus 0.11.0 bleiben erhalten. Die Konkurrenz und die Gewöhnung aus 0.12.0 bleiben bestehen. Das Werkstattbuch aus 0.13.0 bleibt erhalten. Pokale, Baupläne und die Laterne aus 0.14.0 bleiben erhalten. Die Gespräche, Maßanfertigungen und Lumis Erinnerung aus 0.15.0 bleiben erhalten. Reparaturen und Fundstücke aus 0.16.0 bleiben erhalten. Die Jahreschronik aus 0.17.0 bleibt erhalten. Du kannst direkt mit der ersten Lektion in Verzauberung beginnen. Erst das nächste erfolgreiche Speichern schreibt Format 16.
 
 Der Prototyp enthält zwei Stadtkarten, sechs Materialhändler, Bibliotheken, Herstellung, drei Auslagenplätze je Laden, berechnete Verkäufe und automatische Spielstände. Die [Handelsregeln](docs/handelsprototyp-0.3.md), [Chaosregeln](docs/chaoswert.md) und [Händlerreaktionen](docs/reputation-und-gespraeche.md) erklären die Zusammenhänge. Bei Weltchaos 100 in einer der Welten folgt auf den letzten gespeicherten Tagesbericht das Game Over.
 
-### Neu in 0.17.0
+### Neu in 0.18.0
+
+- Lerne in der **Fantasybibliothek** einmal Verzauberung. In beiden Läden öffnet **Werkbank → Verzaubern** die [vier Aufträge](docs/verzauberung.md). Jeder Gast bringt das Material mit und kommt nach der Übergabe wieder.
+- **Leselicht**, **Herdwärme** und **Nachklang** kannst du vor der Übergabe ausprobieren. Vergleiche beide Varianten, sieh die Wirkung direkt am Werkstück und höre dir die Klänge an.
+- In [Omas Werkstattbuch](docs/werkstattbuch.md#das-silberne-farnblatt) führt ein zweites Farnblatt zur Kinderbank. Die kleine Tür unter der Theke bewahrt eine weitere Erinnerung.
+- In der [Web-Beta](docs/web-beta.md) kannst du die Effekte auf **Ruhig** stellen. Bei der Wochenaufgabe **Ein Licht für beide Läden** zählt ein übergebenes Einzelstück pro Welt.
+- Die [Balanceprüfung](docs/gewinnobergrenze.md#welcher-lerntag-lohnt-sich-für-verzauberung) umfasst 158 Partien. Auch mit vier Einzelstücken und acht Spenden sind alle vier Stufen zu schaffen.
+
+### Seit 0.17.0
 
 - **[Jahreschronik](docs/jahresereignisse.md)** · Unter **Kalender** siehst du die acht Termine. In unserer Welt öffnet das Rathaus an Tag 43, in der Fantasywelt kehren die Waldgeister an Tag 57 zurück. Die bisherigen Handwerksfeste bleiben erhalten.
 - **Stadtgeschehen** · Wähle bei einem Besuch in der jeweiligen Stadt ein Projekt. Hilf an einem späteren Tag derselben Woche persönlich oder spende Material. Deine Wahl wirkt sich auf die nächste Geschichte und auf das Verhältnis zur Konkurrenz aus.
 - **[Omas Rathausmappe](docs/werkstattbuch.md#die-rathausmappe)** · Vier Spuren führen bis ins Kinderheim. Verpasste Blätter kannst du nachholen.
 - **[Web-Beta](docs/web-beta.md)** · Der bebilderte Jahreskalender begleitet die Partie auch offline. Die Vorschau auf der Testseite lässt sich ohne Spielstart öffnen.
 
-Die [Balanceprüfung](docs/gewinnobergrenze.md#was-kosten-die-acht-jahresereignisse) umfasst 145 Partien. Auch mit allen acht Projekten lassen sich auf jeder Stufe beide Läden retten. Bei acht Spenden auf Unmöglich waren in der erfolgreichen Testpartie beide Forderungen erst an Tag 365 gedeckt.
+Die [Balanceprüfung](docs/gewinnobergrenze.md#was-kosten-die-acht-jahresereignisse) umfasste in 0.17.0 145 Partien. Auch mit allen acht Projekten lassen sich auf jeder Stufe beide Läden retten. Bei acht Spenden auf Unmöglich waren in der erfolgreichen Testpartie beide Forderungen erst an Tag 365 gedeckt.
 
 ### Seit 0.16.0
 
@@ -229,6 +239,7 @@ Für Entwicklung und erneuten Export: [Einrichtung, Build und Prüfungen](docs/e
 
 | Datei | Zweck |
 | --- | --- |
+| [Das silberne Farnblatt](docs/verzauberung.md) | Zauberwerkbank, Vorschau und Wiedersehen in beiden Läden |
 | [Ideensammlung](docs/ideensammlung.md) | Nach Themen sortierte Ideen zu Spielstart, Fähigkeiten, Shop und Lager, Stadtkarten, Handel und Rundenende |
 | [PDF Abgleich](docs/pdf-abgleich.md) | Überschneidungen, neue Überlegungen und abweichende Varianten aus dem beigefügten Spielkonzept |
 | [Spielidee](docs/spielidee.md) | Grundgedanke, gewünschtes Spielerlebnis und Profil des Spiels |

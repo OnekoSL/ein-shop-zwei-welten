@@ -12,6 +12,7 @@ var _retry_save: Callable
 var _web: JavaScriptObject
 var _week_callback: JavaScriptObject
 var _escape_callback: JavaScriptObject
+var _motion_callback: JavaScriptObject
 var _transfer: SaveTransfer
 
 func _ready() -> void:
@@ -21,6 +22,8 @@ func _ready() -> void:
 			_web.setPersistent(OS.is_userfs_persistent())
 			_week_callback = JavaScriptBridge.create_callback(_request_week)
 			_escape_callback = JavaScriptBridge.create_callback(_web_escape)
+			_motion_callback = JavaScriptBridge.create_callback(_set_web_motion)
+			_web.onMotion(_motion_callback)
 	else:
 		get_window().min_size = Vector2i(960, 540)
 	get_tree().auto_accept_quit = false
@@ -63,6 +66,11 @@ func _web_escape(_args: Array) -> void:
 		event.pressed = pressed
 		get_viewport().push_input(event, true)
 
+func _set_web_motion(args: Array) -> void:
+	if not args.is_empty():
+		get_tree().root.set_meta("reduced_motion", bool(args[0]))
+
+
 func _web_year(state: GameState) -> void:
 	if _web != null:
 		_web.yearStatus("" if state == null else JSON.stringify({"real": state.data.worlds.real.day, "fantasy": state.data.worlds.fantasy.day}))
@@ -84,6 +92,10 @@ func _web_week(state: GameState) -> void:
 		for world in GameState.WORLDS:
 			var stats := {"market": false, "recipe": false, "purchase": false, "sales": 0,
 				"chairs": 0, "imports": 0, "saleDays": 0, "models": {}}
+			stats.enchanted = false
+			for id in EnchantmentRules.IDS[world]:
+				if data.magic.jobs.has(id):
+					stats.enchanted = true
 			for row in data.ledger.entries:
 				if row[LedgerRules.WORLD] != world:
 					continue
@@ -321,7 +333,7 @@ func _trade_action(action: String, arguments: Array) -> void:
 			"answer_chance", "festival_entry", "festival_trophy", "lantern_step",
 			"offer_custom", "deliver_custom", "answer_spirit",
 			"buy_find", "inspect_piece", "restore_piece", "decorate",
-			"start_highlight", "finish_highlight", "read_archive"]:
+			"start_highlight", "finish_highlight", "read_archive", "enchant_piece", "fern_step"]:
 		if action == "answer_story" and arguments[0] == "withdraw":
 			var story := JournalRules.encounter(session.state, session.world_id)
 			if story.get("status") == "question":

@@ -226,6 +226,17 @@ for (const world of ["real", "fantasy"]) {
   }, 0)
 }
 assert.deepEqual(donationBase, { real: 1700, fantasy: 1500 })
+// Patrons supply one non-transferable piece of material for each of the
+// four enchantments. The paired game tests cover both choices per job.
+const patrons = constant("enchantment_rules", "IDS")
+const enchantedJobs = constant("enchantment_rules", "JOBS")
+assert.deepEqual(patrons, { real: ["lotta", "shelf"], fantasy: ["watch", "chest"] })
+assert.deepEqual(Object.keys(enchantedJobs).sort(), Object.values(patrons).flat().sort())
+for (const [id, job] of Object.entries(enchantedJobs)) {
+  assert(patrons[job.world].includes(id) && job.material.length > 0)
+  assert.equal(job.options.length, 2)
+  assert(!("price" in job || "reward" in job))
+}
 // Grant a special lot on every possible event date. The daily production
 // price never uses the special rate. A lot can only save the price of one
 // physical ingredient, even if a bookshelf needs two. No subsidized ironwood.
@@ -262,15 +273,19 @@ assert.deepEqual([maxDiscount, helpCount, highest, bonus, helpProfit, help], [5,
 assert(woodId === "ironwood" && wood[3] === "sawmill" && !exotic.some(row => row[0] === woodId))
 assert(!fs.readFileSync("game/scripts/inheritance_rules.gd", "utf8").includes('"' + woodId + '"'))
 assert(marketDays < days && help < daily)
-const bound = (visits, helped, bespoke = false, repaired = false) =>
-  (days - visits - Number(helped) - Number(bespoke) - Number(repaired)) * daily + visits * market
+// Enchanting requires a separate lesson in the fantasy library. Patrons
+// supply their own materials, and enchanted keepsakes cannot be sold.
+const bound = (visits, helped, bespoke = false, repaired = false, enchanted = false) =>
+  (days - visits - Number(helped) - Number(bespoke) - Number(repaired) - Number(enchanted)) * daily + visits * market
   + gift + windfall + regulars + lotSaving + (helped ? help : 0) + (bespoke ? custom : 0)
-const maximum = (helped, bespoke, repaired) => Math.max(...Array.from({length: marketDays + 1},
-  (_, visits) => bound(visits, helped, bespoke, repaired)))
+const maximum = (helped, bespoke, repaired, enchanted) => Math.max(...Array.from({length: marketDays + 1},
+  (_, visits) => bound(visits, helped, bespoke, repaired, enchanted)))
 const flags = [false, true]
-const maxima = flags.flatMap(repaired => flags.flatMap(bespoke =>
-  flags.map(helped => maximum(helped, bespoke, repaired))))
-const total = Math.max(...maxima)
+const limits = enchanted => flags.flatMap(repaired => flags.flatMap(bespoke =>
+  flags.map(helped => maximum(helped, bespoke, repaired, enchanted))))
+const maxima = limits(false)
+const withMagic = limits(true)
+const total = Math.max(...maxima, ...withMagic)
 assert.deepEqual([variants, prices], [1251, 19296000])
 assert.deepEqual([topChair, topTwoSales, topTable, threshold], [27450, 22020, 21710, 20050])
 assert.deepEqual([daily, gift, ...maxima.slice(0, 4)], [69210, 1440, 25835440, 25794440, 25818230, 25777230])
@@ -278,6 +293,10 @@ assert.deepEqual(maxima.slice(4), maxima.slice(0, 4).map(value => value - daily)
 const withRepair = Math.max(...maxima.slice(4))
 const withSale = withRepair - daily + market
 assert.deepEqual([withRepair, withSale], [25766230, 25760220])
+assert.deepEqual(withMagic, maxima.map(value => value - daily))
+const withEnchant = Math.max(...withMagic)
+const withEnchantAndRepair = Math.max(...withMagic.slice(4))
+assert.deepEqual([withEnchant, withEnchantAndRepair], [25766230, 25697020])
 const levels = constant("inheritance_rules", "LEVELS")
 const hard = levels.hard.fantasy
 const impossible = levels.impossible.fantasy
@@ -285,11 +304,14 @@ assert(total < hard && hard < impossible)
 const minimumImports = Math.ceil((hard - total) / topBudget)
 const minimumImpossible = Math.ceil((impossible - total) / topBudget)
 assert.deepEqual([minimumImports, minimumImpossible], [9, 339])
+const enchantImports = [hard, impossible].map(debt => Math.ceil((debt - withEnchant) / topBudget))
+assert.deepEqual(enchantImports, [12, 342])
 console.log({variants, prices, topChair, topTwoSales, topTable, threshold, daily, gift,
   uniqueSets, uniqueCeiling, stallSlot, order, rent, market, marketDays, windfall, regulars,
   donationBase, maxDiscount, premiumWeight, helpCount, helpProfit, help, lotCount, lotSaving, minimumImpossible,
   withoutSawmillDayGM: (maxima[0] + help) / 10000, withAidGM: maxima[1] / 10000,
   custom, withCustomGM: maxima[2] / 10000, withBothGM: maxima[3] / 10000,
   withRepairGM: withRepair / 10000, withFantasyStallSaleGM: withSale / 10000,
+  withEnchantGM: withEnchant / 10000, withEnchantAndRepairGM: withEnchantAndRepair / 10000, enchantImports,
   everyMarketGM: bound(marketDays, false) / 10000, minimumImports,
   totalPfennig: total, totalGM: total / 10000, shortfallGM: (hard - total) / 10000})

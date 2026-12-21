@@ -207,6 +207,7 @@ func end_round() -> bool:
 	var highlight := YearEvents.close_day(_pending, world_id)
 	if not highlight.is_empty():
 		report.highlight = highlight
+	EnchantmentRules.close_day(_pending, report)
 	new_pages = JournalRules.close_day(_pending, report)
 	_pending.data.ledger.entries.append(LedgerRules.entry(report, state.data.prototypes, state))
 	_pending.data.worlds[world_id].day += 1
@@ -327,6 +328,10 @@ func learn(skill: String) -> bool:
 		if world_id != "fantasy" or state.data.skills.analysis > 0:
 			return _reject("Analyse ist hier nicht mehr erlernbar.")
 		state.data.skills.analysis = 1
+	elif skill == "enchant":
+		if world_id != "fantasy" or state.data.skills.enchant > 0:
+			return _reject("Verzauberung ist hier nicht mehr erlernbar.")
+		state.data.skills.enchant = 1
 	elif skill == "repair":
 		if world_id != "fantasy" or state.data.skills.repair > 0:
 			return _reject("Reparatur ist hier nicht mehr erlernbar.")
@@ -338,6 +343,8 @@ func learn(skill: String) -> bool:
 	else:
 		return _reject("Diese Fähigkeit ist nicht verfügbar.")
 	learned_today = true
+	if skill == "enchant":
+		return _accept("Verzauberung erlernt. Öffne in einem deiner Läden die Werkbank und wähle „Verzaubern“.")
 	if skill == "repair":
 		return _accept("Reparatur erlernt. In beiden Läden wartet die Werkbank auf dich.")
 	if skill == "communication":
@@ -599,6 +606,18 @@ func deliver_regular(id: String) -> bool:
 	var label: String = guest.name + " · " + GameCatalog.name_for(guest.recipe_id)
 	_transactions.append({"kind": "regular_delivery", "label": label, "currency": GameCatalog.currency(world_id), "amount": amount})
 	return _accept("%s hat dir %s bezahlt." % [guest.name, UiHelpers.money(amount, world_id == "fantasy")])
+
+
+func enchant_piece(id: String, choice: int) -> bool:
+	if not _at("shop") or not EnchantmentRules.cast(state, world_id, id, choice):
+		return _reject("Hier kannst du heute kein weiteres Stück verzaubern.")
+	return _accept("Das Werkstück ist übergeben. Beim nächsten Ladenbesuch erfährst du, wie es wirkt.")
+
+
+func fern_step(choice: int) -> bool:
+	if not _at("shop") or not FernStory.step(state, world_id, choice):
+		return _reject("Die beiden Farnblätter geben hier gerade kein weiteres Zeichen.")
+	return _accept("Am Abend findest du die Erinnerung in Omas Werkstattbuch.")
 
 
 func start_highlight(id: String, path: int) -> bool:

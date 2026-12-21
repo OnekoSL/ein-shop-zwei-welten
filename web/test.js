@@ -1,5 +1,21 @@
 'use strict';
 
+const shelf = document.getElementById('shelf');
+const lights = document.getElementById('lights').querySelectorAll('button');
+const effect = document.getElementById('effect');
+const descriptions = {
+  none: effect.textContent,
+  book: 'Eine goldene Linie folgt den Zeilen. Du kannst im Bett lesen, während neben dir schon jemand schläft.',
+  room: 'Das ganze Regal schimmert. Alle Kinder können sich zum Vorlesen dazusetzen.',
+};
+for (const light of lights) {
+  light.addEventListener('click', () => {
+    shelf.dataset.light = light.dataset.light;
+    for (const button of lights) button.setAttribute('aria-pressed',String(button === light));
+    effect.textContent = descriptions[light.dataset.light];
+  });
+}
+
 const feedback = document.getElementById('feedback');
 const report = document.getElementById('report');
 const copy = document.getElementById('copy');

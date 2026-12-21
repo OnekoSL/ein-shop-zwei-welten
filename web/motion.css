@@ -1,0 +1,34 @@
+#motion {
+  min-width: 0;
+  padding: 0;
+  margin: 1.15rem 0 0;
+  border: none;
+  color: #173d35;
+  font: 650 1rem/1.3 system-ui, sans-serif;
+}
+#motion legend { padding: 0 }
+#motion div {
+  display: grid;
+  grid-template-columns: 1.35fr .85fr 1fr;
+  gap: 3px;
+  padding: 4px;
+  margin-block: .5rem;
+  border-radius: .65rem;
+  background: #e8dfcb;
+}
+#motion label { position: relative; cursor: pointer; touch-action: manipulation }
+#motion input { position: absolute; width: 1px; height: 1px; opacity: 0 }
+#motion span {
+  display: grid;
+  place-items: center;
+  min-height: 46px;
+  border-radius: .45rem;
+  font-size: clamp(.77rem, 3.25vw, .95rem);
+}
+#motion label:hover span { background: #faf4e5 }
+#motion :checked + span { background: #24574a; color: #fffaf0 }
+#motion :focus-visible + span { outline: 3px solid #9c691a; outline-offset: 1px }
+#motion p { margin: 0; font: 400 .9rem/1.4 system-ui, sans-serif; color: #415e55 }
+@media (forced-colors: active) {
+  #motion :checked + span { outline: 2px solid Highlight; text-decoration: underline }
+}

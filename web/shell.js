@@ -20,6 +20,8 @@
     'Ein Stadtprojekt verpasst? In unserer Welt findest du fehlende Hinweise zu Oma später in der Rathausmappe.',
     'An jedem siebten Tag öffnet der Wochenmarkt in der jeweiligen Welt.',
     'Lerne Reparatur in der Fantasybibliothek. Die Werkbank kannst du in beiden Läden nutzen.',
+    'Lerne Verzauberung in der Fantasybibliothek. An der Werkbank kannst du beide Wirkungen kostenlos ansehen.',
+    'Unter „App“ kannst du die Zaubereffekte auf „Ruhig“ stellen. Das Licht bleibt, die Bewegung hört auf.',
     'Beim Trödler kann auch ein Fehlkauf dabei sein. Lass etwas Geld für Material übrig.',
     'Im Geschäftsbuch kannst du die Einnahmen beider Läden nachlesen.',
     'Ein Export im Hauptmenü sichert die ausgewählte Partie als Datei.',
@@ -143,6 +145,7 @@
     },
     currentWeek: ShopWeek.currentWeek, weekStatus: ShopWeek.weekStatus,
     yearStatus: ShopYear.yearStatus,
+    onMotion: ShopMotion.onMotion,
     setPersistent, saved, back: goBack, pickSave,
   });
 

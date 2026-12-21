@@ -8,6 +8,7 @@ const HONEY := Color("875323")
 const PAPER := Color("fff9e9")
 var state: GameState
 var piece_id := ""
+var show_new_pages := false
 var _notes: Array[Dictionary]
 var _items: Dictionary
 var _readings := false
@@ -144,6 +145,10 @@ func _mode(readings: bool, target := "") -> void:
 			_tab(note.id, "%02d    %s" % [i + 1, heading], "Page_" + note.id).tooltip_text = note.title
 		if not _notes.is_empty():
 			target = _notes.back().id
+			if show_new_pages and target == "epilogue" and _notes.size() > 1:
+				target = _notes[-2].id
+			if target == "fern_answer" and state.data.journal.pages.get("fern_door") == state.data.journal.pages.fern_answer:
+				target = "fern_door"
 			# Papers recovered together should open at the first new clue.
 			if target in ArchiveStory.PAGES:
 				for id in ArchiveStory.PAGES:
@@ -231,6 +236,16 @@ func _note(body: Control, note: Dictionary, index: int) -> void:
 		_hand(body, lines, 25).name = "JournalText"
 		_archive_hint(body, chapter + 1)
 		return
+	if note.id in FernStory.PAGES:
+		if note.id == "fern_touch":
+			_memory(body, "FernMemory", "res://assets/farnblatt.png")
+		_hand(body, note.text, 25).name = "JournalText"
+		_fern_hint(body, note.id)
+		return
+	if note.id.begins_with("enchanted_"):
+		_memory(body, "SpellMemory", "res://assets/zauber-%s.png" % note.id.trim_prefix("enchanted_"))
+		_hand(body, note.text, 25).name = "JournalText"
+		return
 	if note.id == "restored_door":
 		_memory(body, "GrandmaMemory", "res://assets/omas-erinnerung.png")
 	var story := HBoxContainer.new()
@@ -294,6 +309,7 @@ func _memory(body: Control, id: String, path: String) -> TextureRect:
 
 func _archive_hint(body: Control, next: int) -> void:
 	if next >= ArchiveStory.PAGES.size():
+		_fern_hint(body, "archive_3")
 		return
 	var id: String = ArchiveStory.PAGES[next]
 	if _buttons.has(id):
@@ -317,6 +333,35 @@ func _archive_hint(body: Control, next: int) -> void:
 	if day > last and state.data.journal.has("_archive"):
 		hint = "Das nächste Blatt kommt heute Abend ins Buch."
 	UiHelpers.label(body, hint, 17, true).name = "ArchiveHint"
+
+
+func _fern_hint(body: Control, id: String) -> void:
+	var pages: Dictionary = state.data.journal.pages
+	# A repaired door can reveal the extra scene before or after the choice.
+	var seen := false
+	for note in _notes:
+		if note.id == id:
+			seen = true
+		elif seen and note.id in FernStory.PAGES:
+			UiHelpers.small_button(body, "Weiter zu „%s“" % note.title, "NextFern", _select.bind(note.id))
+			return
+	if not state.ending().is_empty():
+		return
+	var available: bool = state.data.inheritance.is_empty() or state.data.worlds.fantasy.day < InheritanceRules.DUE_DAY
+	var hint := ""
+	if id == "archive_3":
+		if state.data.inheritance.is_empty() or state.data.worlds.real.day < InheritanceRules.DUE_DAY:
+			if state.data.skills.enchant == 1:
+				hint = "Beide Farnblätter liegen bereit. Öffne in unserem Laden Werkbank → Verzaubern → Omas Farnblatt."
+			elif available:
+				hint = "Lerne in der Fantasybibliothek Verzauberung. Nimm dann die beiden Farnblätter zur Werkbank in unserer Welt mit."
+	elif not pages.has("fern_answer"):
+		var place := "im Fantasyladen" if available else "in unserem Laden"
+		hint = "Ein Platz ist noch frei. Öffne %s Werkbank → Verzaubern → Omas Farnblatt." % place
+	elif not pages.has("restored_door") and available:
+		hint = "Wenn du die kleine Tür später reparierst, kannst du noch eine Erinnerung entdecken."
+	if not hint.is_empty():
+		UiHelpers.label(body, hint, 17, true).name = "FernHint"
 
 
 static func _materials(piece: Dictionary) -> String:

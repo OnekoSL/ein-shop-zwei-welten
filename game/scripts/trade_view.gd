@@ -5,6 +5,7 @@ extends VBoxContainer
 signal command_requested(action: String, arguments: Array)
 signal refresh_requested
 signal journal_requested(piece_id: String)
+signal magic_requested(piece_id: String)
 
 var state: GameState
 var world_id := ""
@@ -112,6 +113,13 @@ func _ready() -> void:
 	add_child(_scroll)
 	_body = UiHelpers.column(_scroll, 12)
 	_body.name = "TradeBody"
+	if location_id == "shop" and state.data.skills.enchant == 1:
+		var meeting := EnchantmentRules.reunion(state, world_id)
+		if not meeting.is_empty():
+			var guest: Dictionary = EnchantmentRules.JOBS[meeting]
+			UiHelpers.small_button(_body, "Wiedersehen   ·   " + guest.title, "OpenReunion", magic_requested.emit.bind(meeting))
+		if FernStory.stage(state, world_id) in ["touch", "answer"]:
+			UiHelpers.small_button(_body, "Das silberne Farnblatt   ·   Zur Werkbank", "OpenFern", magic_requested.emit.bind("fern"), false)
 	var news := TownEvents.today(state, world_id)
 	if location_id == "shop" and not news.is_empty():
 		var headline := TownEvents.headline(news, world_id)
@@ -391,8 +399,16 @@ func _library() -> void:
 		var note := UiHelpers.label(bench_row, "Untersuche Trödel und rette Erinnerungsstücke an der Werkbank.", 17, true)
 		note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		note.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		var magic_row := _row(learning)
+		var magic: bool = state.data.skills.enchant > 0
+		var lesson := UiHelpers.button(magic_row, "Verzauberung erlernt" if magic else "Verzauberung lernen", "LearnEnchant",
+			command_requested.emit.bind("learn", ["enchant"]), true)
+		lesson.disabled = learned_today or magic
+		var detail := UiHelpers.label(magic_row, "Verleihe Einzelstücken an der Werkbank Licht, Wärme oder einen Klang.", 17, true)
+		detail.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		detail.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	else:
-		UiHelpers.label(learning, "Analyse, Kommunikation und Reparatur werden in der Fantasybibliothek gelehrt.", 18, true)
+		UiHelpers.label(learning, "Analyse, Kommunikation, Reparatur und Verzauberung lernst du in der Fantasybibliothek.", 18, true)
 	for id in GameCatalog.RECIPES:
 		if id == "kitchen_chair":
 			continue

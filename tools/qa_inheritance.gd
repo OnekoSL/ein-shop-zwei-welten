@@ -42,7 +42,7 @@ func check(ok: bool, label: String) -> void:
 
 
 func _run() -> void:
-	check(GameState.FORMAT_VERSION == 15 and InheritanceRules.DUE_DAY == 366, "Format fifteen, due on day 366")
+	check(GameState.FORMAT_VERSION == 16 and InheritanceRules.DUE_DAY == 366, "Format sixteen, due on day 366")
 	check(InheritanceRules.LEVELS == CLAIMS and InheritanceRules.NAMES.impossible == "Unmöglich", "All four advertised debt pairs")
 	for level in CLAIMS:
 		_test_start(level)

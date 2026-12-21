@@ -1,4 +1,4 @@
-Ein Shop, zwei Welten — Prototyp 0.17.0
+Ein Shop, zwei Welten — Prototyp 0.18.0
 
 Entpacke die komplette ZIP-Datei und starte EinShopZweiWelten.exe.
 Lass die EXE, die PCK-Datei und die Begleitdateien im selben Ordner.
@@ -41,6 +41,23 @@ auf die letzte Seite. Auch ohne Begegnungen kannst du beide Läden retten.
 Sobald du beide Gäste wiedergesehen hast, öffne im Laden „Andenken“.
 Oskar und Yuna helfen dir bei der Reparatur von Omas Laterne. Die
 Teile brauchen besondere Beschläge von beiden Wochenmärkten.
+
+Das silberne Farnblatt
+----------------------
+Lerne in der Fantasybibliothek Verzauberung. Öffne in deinem Laden
+„Werkbank“ und dann „Verzaubern“. Wähle ein Einzelstück und sieh dir
+beide Zauber in der Vorschau an. Erst die Bestätigung übergibt das
+Stück mit dem mitgebrachten Material. Du kannst weiterhin verkaufen.
+
+Bei deinem nächsten Besuch im selben Laden erfährst du, wie dein
+Werkstück angekommen ist. In Omas Werkstattbuch kannst du die
+Erinnerung später noch einmal lesen.
+
+Nach dem vierten Blatt der Rathausmappe wartet in unserer Welt an
+der Werkbank das „Farnblatt“. Lege die beiden Blätter auf die Bank.
+Was antwortet beim nächsten Besuch in der Fantasywelt? Falls du
+die kleine Tür erst später reparierst, kannst du die Erinnerung
+nachholen.
 
 Die Jahreschronik
 -----------------
@@ -372,7 +389,8 @@ Gespräche, Maßanfertigungen und Lumis Seite aus 0.15.0 bleiben erhalten.
 Reparaturen, Funde und Dekoration aus 0.16.0 bleiben erhalten.
 Du beginnst mit einer leeren Jahreschronik. Ältere Unterlagen findest
 du bei einem Besuch in unserer Welt unter „Rathausmappe“.
-Der nächste erfolgreiche Speichervorgang stellt auf Format 15 um.
+Aus 0.17.0 bleiben die Projekte und alle Blätter der Rathausmappe erhalten.
+Der nächste erfolgreiche Speichervorgang stellt auf Format 16 um.
 Die Sicherung enthält dann noch die vorherige Version deiner Partie.
 
 Godot 4.7.2 Standard, Windows x86_64, Compatibility-Renderer.

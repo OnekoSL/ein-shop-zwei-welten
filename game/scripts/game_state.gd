@@ -2,7 +2,7 @@ class_name GameState
 extends RefCounted
 ## Serializable domain data. UI nodes and the unfinished day never enter a save.
 
-const FORMAT_VERSION := 15
+const FORMAT_VERSION := 16
 const WORLDS := ["real", "fantasy"]
 const LOCATIONS := ["shop", "smith", "sawmill", "tailor", "library"]
 const MAX_VALUE := 1_000_000_000_000
@@ -20,7 +20,8 @@ func _init() -> void:
 		"money": {"eur_cent": 10000, "fantasy_pfennig": 10000},
 		"inventory": {"materials": {}, "prototype_ids": []},
 		"prototypes": {},
-		"skills": {"carpentry": 1, "analysis": 0, "communication": 0, "repair": 0},
+		"skills": {"carpentry": 1, "analysis": 0, "communication": 0, "repair": 0, "enchant": 0},
+		"magic": EnchantmentRules.initial(),
 		"restoration": RestorationRules.initial(),
 		"year": YearEvents.initial(),
 		"spirits": SpiritGuests.initial(),
@@ -213,6 +214,10 @@ static func validate(value: Variant, source_version: int = FORMAT_VERSION) -> St
 				var festival_error := FestivalRules.validate(world, world_id, value)
 				if not festival_error.is_empty():
 					return festival_error
+	if source_version >= 16:
+		var magic_error := EnchantmentRules.validate(value)
+		if not magic_error.is_empty():
+			return magic_error
 	if source_version >= 15:
 		var year_error := YearEvents.validate(value)
 		if not year_error.is_empty():
@@ -294,6 +299,8 @@ static func validate(value: Variant, source_version: int = FORMAT_VERSION) -> St
 		var ledger_error := LedgerRules.validate(value, source_version)
 		if not ledger_error.is_empty():
 			return ledger_error
+	if source_version >= 16 and not EnchantmentRules.valid_visits(value):
+		return "Verzauberung und Wiedersehen passen nicht zu den Ladenbesuchen."
 	if source_version >= 15 and not YearEvents.valid_visits(value):
 		return "Kalender, Tagesbericht und Jahreschronik stimmen nicht überein."
 	return ""
@@ -494,6 +501,10 @@ static func decode(value: Variant) -> Dictionary:
 	if source_version < 15:
 		migrated.format_version = FORMAT_VERSION
 		migrated["year"] = YearEvents.initial()
+	if source_version < 16:
+		migrated.format_version = FORMAT_VERSION
+		migrated.skills["enchant"] = 0
+		migrated["magic"] = EnchantmentRules.initial()
 	error = validate(migrated)
 	if not error.is_empty():
 		return {"state": null, "error": error}

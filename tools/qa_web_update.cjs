@@ -1,5 +1,5 @@
 // Simulate a release change without writing to a packaged build or a user profile.
-// node tools/qa_web_update.cjs <unpacked web package> <output folder> [previous 0.16.0 package]
+// node tools/qa_web_update.cjs <unpacked web package> <output folder> [previous 0.17.0 package]
 'use strict';
 const fs = require('node:fs'), path = require('node:path');
 const assert = require('node:assert/strict');
@@ -34,10 +34,29 @@ const server = createServer((req, res) => {
     'Cache-Control':'no-store','Content-Length':data.length});
   res.end(data);
 });
+async function motionProfiles(browser,url) {
+  for (const [threads,memory,expected] of [[4,8,'still'],[8,4,'still'],[8,8,'animate']]) {
+    const page = await browser.newPage({reducedMotion:'no-preference'});
+    try {
+      await page.addInitScript(([threads,memory])=>{
+        Object.defineProperty(navigator,'hardwareConcurrency',{value:threads});
+        Object.defineProperty(navigator,'deviceMemory',{value:memory});
+      },[threads,memory]);
+      await page.goto(url+'test.html');
+      assert.equal(await page.locator('#motion input:checked').inputValue(),'auto');
+      assert.equal(await page.locator('html').getAttribute('data-effects'),expected);
+      await page.emulateMedia({reducedMotion:'reduce'});
+      await page.locator('html[data-effects=still]').waitFor();
+      await page.locator('button[data-light=room]').click();
+      assert.equal(await page.locator('#shelf').evaluate(e=>e.getAnimations({subtree:true}).length),0);
+    } finally { await page.close(); }
+  }
+}
 async function run() {
   const browser = await chromium.launch({channel:'chrome',headless:true,args:['--enable-unsafe-swiftshader']});
   try {
     const url = 'http://127.0.0.1:' + server.address().port + base;
+    await motionProfiles(browser,url);
     const context = await browser.newContext({viewport:{width:375,height:667},hasTouch:true,acceptDownloads:true});
     const page = await context.newPage();
     const shot = name => page.screenshot({path:path.join(out,name+'.png')});
@@ -50,6 +69,25 @@ async function run() {
     await page.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:s=>window.reportCopy=s}}));
     await page.goto(url + 'test.html');
     await shot('test-phone');
+    assert.equal(await page.evaluate(()=>document.body.scrollWidth),375);
+    await page.locator('#shelf img').evaluate(img=>img.decode());
+    assert.equal(await page.locator('#shelf img').evaluate(img=>img.naturalWidth),900);
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await page.locator('html[data-effects=still]').waitFor();
+    await page.locator('button[data-light=book]').tap();
+    assert.match(await page.locator('#effect').innerText(),/Zeilen/);
+    await page.locator('button[data-light=room]').tap();
+    assert.match(await page.locator('#effect').innerText(),/Vorlesen/);
+    await page.locator('#leselicht').evaluate(e=>e.scrollIntoView());
+    await shot('test-magic');
+    await page.locator('#motion label').filter({hasText:'Animiert'}).tap();
+    await page.locator('html[data-effects=animate]').waitFor();
+    await page.locator('button[data-light=none]').tap();
+    await page.locator('button[data-light=book]').tap();
+    assert.equal(await page.locator('#lights [aria-pressed=true]').count(),1);
+    await page.locator('#motion label').filter({hasText:'Ruhig'}).tap();
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    await page.locator('html[data-effects=still]').waitFor();
     assert.equal(await page.evaluate(()=>document.body.scrollWidth),375);
     assert.equal(requests.filter(url=>url.includes('.jahr-')).length,2);
     await page.getByRole('button',{name:'Winter'}).tap();
@@ -68,6 +106,8 @@ async function run() {
     assert.match(await page.evaluate(()=>window.reportCopy),/Web-Beta .*\nTest an der Werkbank/);
     assert.ok(!requests.some(url=>/\.(pck|wasm)$/.test(url)));
     await page.setViewportSize({width:1280,height:806});
+    await page.locator('#leselicht').evaluate(e=>e.scrollIntoView());
+    await shot('test-book');
     await page.evaluate(()=>scrollTo(0,0));
     await shot('test-page');
     phase = 'old';
@@ -113,12 +153,19 @@ async function run() {
     const caches = await page.evaluate(()=>window.caches.keys());
     assert.ok(caches.includes('independent-site') && !caches.some(k=>k.endsWith(prior)));
     await page.waitForTimeout(1700);
-    if(previous) assert.equal(before.format_version,14);
-    assert.deepEqual(await read('after'),previous ? {...before,format_version:15,year:{real:{},fantasy:{}}} : before);
+    if(previous) assert.equal(before.format_version,15);
+    assert.deepEqual(await read('after'),previous ? {...before,format_version:16,skills:{...before.skills,enchant:0},magic:{jobs:{},fern:{}}} : before);
+    assert.equal(await page.locator('html').getAttribute('data-effects'),'still');
+    assert.equal(await page.locator('#motion input:checked').inputValue(),'still');
+    await app.tap();
+    await page.locator('#motion input:checked').focus();
+    await page.keyboard.press('ArrowRight');
+    await page.locator('html[data-effects=animate]').waitFor();
+    await page.locator('#app-close').tap();
     await page.locator('#year-open').click();
     assert.match(await page.locator('#highlights').innerText(),/Tag 1 · In 42 Tagen/);
     await page.locator('#year-close').click();
-    console.log('OK test page, feedback, interrupted download, manual update, savegame and cache separation');
+    console.log('OK interactive light, motion settings, feedback, interrupted download, manual update, savegame and cache separation');
   } finally { await browser.close(); }
 }
 fs.mkdirSync(out,{recursive:true});

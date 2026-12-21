@@ -18,8 +18,14 @@ const TITLES := {
 	"restored_borin": RestorationStories.JOBS.borin.title,
 	"restored_nela": RestorationStories.JOBS.nela.title,
 	"restored_door": "Die kleine Tür unter der Theke",
+	"enchanted_lotta": EnchantmentRules.JOBS.lotta.title,
+	"enchanted_shelf": EnchantmentRules.JOBS.shelf.title,
+	"enchanted_watch": EnchantmentRules.JOBS.watch.title,
+	"enchanted_chest": EnchantmentRules.JOBS.chest.title,
 	"archive_0": "Der 24. Mai", "archive_1": "Drei schräge Kerben",
-	"archive_2": "Das leere Kästchen", "archive_3": "Noch ein Platz"
+	"archive_2": "Das leere Kästchen", "archive_3": "Noch ein Platz",
+	"fern_touch": "Das silberne Farnblatt", "fern_door": "Unter der Theke",
+	"fern_answer": "Der freie Platz"
 }
 const PARTS := {"real": "clockwork", "fantasy": "starlight"}
 const SUPPLIES := {"real": ["amber", "stainless_nails"], "fantasy": ["star_crystal", "fairy_silk"]}
@@ -213,7 +219,13 @@ static func close_day(state: GameState, report: Dictionary) -> Array[String]:
 			found.append(PEOPLE[world] + "_return")
 			if book.stories[InheritanceRules.other(world)].get("followup", 0) > 0:
 				found.append("swallow")
+	if report.location_id == "shop":
+		for id in state.data.magic.jobs:
+			var commission: Dictionary = state.data.magic.jobs[id]
+			if commission.day == report.day and EnchantmentRules.JOBS[id].world == world:
+				found.append("enchanted_" + id)
 	found.append_array(ArchiveStory.collect(state, report))
+	found.append_array(FernStory.collect(state, report))
 	var titles: Array[String] = []
 	for id in found:
 		if not book.pages.has(id):
@@ -226,6 +238,10 @@ static func _text(state: GameState, world: String, id: String) -> String:
 	var book: Dictionary = state.data.journal
 	if id in ArchiveStory.PAGES:
 		return ArchiveStory.note(state, id)
+	if id in FernStory.PAGES:
+		return FernStory.note(state, id)
+	if id.begins_with("enchanted_"):
+		return EnchantmentRules.note(state, id.trim_prefix("enchanted_"))
 	if id.begins_with("restored_"):
 		return RestorationStories.note(state, id.trim_prefix("restored_"))
 	if id == "first_visitor":
@@ -332,6 +348,8 @@ static func epilogue(state: GameState) -> String:
 		lines.append("Du legst beide Schlüssel in Omas Schublade. Zum ersten Mal seit einem Jahr schläfst du aus.")
 	elif ending == "debt":
 		lines.append("Omas Werkstattbuch darfst du behalten. Zwischen den Seiten hängt noch ein Span.")
+	if not ending.is_empty() and state.data.journal.pages.has("fern_answer"):
+		lines.append(FernStory.farewell(state))
 	return "\n\n".join(lines)
 
 
@@ -394,6 +412,24 @@ static func _valid_repairs(data: Dictionary, pages_found: Dictionary, entries: A
 	return true
 
 
+static func _valid_enchantments(data: Dictionary, pages_found: Dictionary, entries: Array) -> bool:
+	var jobs := {}
+	if data.format_version >= 16:
+		if not data.get("magic") is Dictionary or not data.magic.get("jobs") is Dictionary:
+			return false
+		jobs = data.magic.jobs
+	for id in EnchantmentRules.JOBS:
+		var page := "enchanted_" + String(id)
+		if jobs.has(id) != pages_found.has(page):
+			return false
+		if jobs.has(id):
+			var row: Array = entries[pages_found[page]]
+			if not jobs[id] is Dictionary or not GameState.is_integer(jobs[id].get("day"), 1) \
+					or row[LedgerRules.WORLD] != EnchantmentRules.JOBS[id].world or row[LedgerRules.DAY] != jobs[id].day:
+				return false
+	return true
+
+
 static func validate(data: Dictionary) -> String:
 	var book: Variant = data.get("journal")
 	if not book is Dictionary or book.size() != 2 or not book.get("pages") is Dictionary \
@@ -410,9 +446,9 @@ static func validate(data: Dictionary) -> String:
 			return "Der zugehörige Besuch in Omas Werkstattbuch fehlt."
 		var place: Variant = row[LedgerRules.PLACE]
 		var world: String = row[LedgerRules.WORLD]
-		if id in ArchiveStory.PAGES:
+		if id in ArchiveStory.PAGES or id == "fern_door":
 			if place != "weekly" and not place in GameState.LOCATIONS:
-				return "Der Ort einer Spur in der Rathausmappe stimmt nicht."
+				return "Der Ort einer Spur im Werkstattbuch stimmt nicht."
 		elif id == "sale":
 			if not place in ["shop", "weekly"] or not _has_payment(row):
 				return "Der erste Möbelverkauf passt nicht zum besuchten Ort."
@@ -431,6 +467,10 @@ static func validate(data: Dictionary) -> String:
 		return "Eine Spur in der Rathausmappe passt nicht zu deinen Besuchen."
 	if not _valid_repairs(data, book.pages, entries):
 		return "Eine Seite im Werkstattbuch passt nicht zu deinen Restaurierungen."
+	if not _valid_enchantments(data, book.pages, entries):
+		return "Ein Zauberauftrag passt nicht zum Werkstattbuch."
+	if not FernStory.valid(data):
+		return "Die Spur des silbernen Farnblatts passt nicht zu deinen Besuchen."
 	if book.pages.has("local") and book.pages.get("craft", entries.size()) > book.pages.local:
 		return "Der erste eigene Bau fehlt im Werkstattbuch."
 	for world in GameState.WORLDS:

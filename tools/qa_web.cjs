@@ -15,8 +15,9 @@ fs.mkdirSync(out, {recursive: true});
 const file = name => path.join(out, browserName + '-' + name);
 const legacyFile = legacyPath || file('legacy.json');
 if(!legacyPath) {
-  const prior = {...structuredClone(desktop),format_version:14};
-  delete prior.year;
+  const prior = {...structuredClone(desktop),format_version:15};
+  delete prior.magic;
+  delete prior.skills.enchant;
   fs.writeFileSync(legacyFile,JSON.stringify(prior));
 }
 const version = fs.readFileSync('game/project.godot', 'utf8').match(/^config\/version="([\d.]+)"/m)[1];
@@ -84,12 +85,15 @@ async function offline(context,started) {
   await page.locator('#app-open').click();
   await page.locator('#check').click();
   await page.getByText('Die neueste Ausgabe ist bereits installiert.').waitFor();
+  await page.locator('#motion label').filter({hasText:'Ruhig'}).click();
   await shot('offline-ready');
   await page.locator('#app-close').click();
   await page.close();
   await context.setOffline(true);
   try {
     await openGame(context);
+    assert.equal(await page.locator('html').getAttribute('data-effects'),'still');
+    assert.equal(await page.locator('#motion input:checked').inputValue(),'still');
     await calendar(started,'year-offline');
     assert.deepEqual(await download('offline'),started);
     await click(224,401);
@@ -143,7 +147,7 @@ async function scores(week) {
 
   // The restored desk and chair must count even in the same shop. A
   // previously examined chair is not a completed second commission.
-  await page.clock.setSystemTime(new Date('2027-03-22T00:00:00Z'));
+  await page.clock.setSystemTime(new Date('2027-05-10T00:00:00Z'));
   await page.locator('#weekly').click();
   assert.match(await page.locator('#week-goal').innerText(),/Doppelauftrag/);
   goal.event_seed = Number((await page.locator('#week-key').innerText()).match(/Startwert (\d+)/)[1]);
@@ -207,7 +211,7 @@ async function slots(context,original,extra) {
     await page.locator('#weekly').click();
     assert.match(await page.locator('#week-key').innerText(),/202653/);
     await page.locator('#week-close').click();
-    await page.clock.setSystemTime(new Date('2027-01-11T00:00:00Z'));
+    await page.clock.setSystemTime(new Date('2027-02-22T00:00:00Z'));
   }
   await page.locator('#weekly').click();
   if(extra) assert.match(await page.locator('#week-goal').innerText(),/Stuhlwoche/);
@@ -239,6 +243,136 @@ async function slots(context,original,extra) {
   await click(712,580);
   assert.deepEqual(await download('first-reopened'),original);
   console.log('Three independent slots, weekly start, restore and last slot checked');
+}
+// Play the full magic week on a phone. Compare two endings of the same
+// seventh day, using an ordinary export to return to the start of that day.
+async function magicWeek() {
+  const tap = (x,y) => click(x,y,true);
+  async function visit(world,library=false) {
+    await tap(world==='real' ? 244 : 884, library ? 573 : 533);
+    if (library) await tap(1009,620);
+    else await tap(557,290);
+    await tap(190,570);
+  }
+  async function finish(first=false) {
+    await tap(190,570);
+    if(first) await tap(580,585);
+    await page.waitForTimeout(1200);
+    await tap(190,570);
+  }
+  async function menu() {
+    await page.locator('#escape').tap();
+    await page.waitForTimeout(1700);
+  }
+  async function bench(second=false) {
+    await tap(198,270);
+    await tap(1130,100);
+    if (second) await tap(650,130);
+  }
+  async function leaveBench(confirm) {
+    await tap(945,confirm ? 510 : 570);
+    await tap(1185,60);
+    await finish();
+  }
+  await page.clock.setSystemTime(new Date('2027-06-07T00:00:00Z'));
+  await tap(1120,580);
+  await page.locator('#weekly').tap();
+  assert.match(await page.locator('#week-goal').innerText(),/Ein Licht für beide Läden/);
+  await page.locator('#week-new').tap();
+  await page.waitForTimeout(500);
+  await press('Tab');
+  await press('Enter');
+  await press('Enter');
+  await visit('fantasy',true);
+  await tap(530,435);
+  await finish(true);
+  await visit('fantasy');
+  await bench();
+  await page.locator('#app-open').tap();
+  await page.locator('#motion label').filter({hasText:'Animiert'}).tap();
+  await page.locator('#app-close').tap();
+  const box = await page.locator('#canvas').boundingBox();
+  const artwork = () => page.screenshot({clip:{
+    x:box.x+box.width*.05,y:box.y+box.height*.32,width:box.width*.41,height:box.height*.45,
+  }});
+  await tap(945,510);
+  await tap(130,660);
+  const before = await artwork();
+  await shot('magic-before');
+  await tap(340,660);
+  const glowing = await artwork();
+  assert.ok(!before.equals(glowing));
+  await shot('magic-after');
+  await page.waitForTimeout(330);
+  assert.ok(!glowing.equals(await artwork()),'The heat effect must move when enabled');
+  await page.locator('#app-open').tap();
+  await page.locator('#motion label').filter({hasText:'Ruhig'}).tap();
+  await page.locator('#app-close').tap();
+  await tap(945,570);
+  await tap(945,510);
+  const quiet = await artwork();
+  assert.ok(!before.equals(quiet));
+  await shot('magic-still');
+  await page.waitForTimeout(330);
+  assert.ok(quiet.equals(await artwork()),'The heat effect must stay still in quiet mode');
+  await leaveBench(true);
+  await visit('fantasy');
+  await bench(true);
+  await tap(945,570);
+  await shot('magic-chest');
+  await leaveBench(true);
+  for (let d=4; d<=7; d++) {
+    await visit('fantasy');
+    await finish();
+  }
+  for (let d=1; d<=6; d++) {
+    await visit('real');
+    await finish(d===1);
+  }
+  await menu();
+  const earlier = await download('magic-six',true);
+  assert.equal(earlier.event_seed,202723);
+  assert.equal(earlier.skills.enchant,1);
+  assert.equal(earlier.ledger.entries.length,13);
+  assert.deepEqual(earlier.magic.jobs,{
+    watch:{day:2,choice:0,followup:3},
+    chest:{day:3,choice:1,followup:4},
+  });
+  assert.equal(earlier.journal.pages.enchanted_watch,1);
+  assert.equal(earlier.journal.pages.enchanted_chest,2);
+  await tap(224,401);
+  await visit('real');
+  await bench(true);
+  await tap(945,570);
+  await shot('magic-shelf');
+  await leaveBench(false);
+  await menu();
+  const skipped = await download('magic-canceled',true);
+  assert.deepEqual(skipped.magic,earlier.magic);
+  assert.equal(skipped.ledger.entries.length,14);
+  await page.locator('#weekly').tap();
+  assert.equal(await page.locator('#week-progress').innerText(),'Ziel verfehlt · Unsere Welt');
+  assert.ok(await page.locator('#record').isHidden());
+  await page.locator('#week-close').tap();
+  await upload(file('magic-six.json'));
+  await tap(224,401);
+  await visit('real');
+  await bench();
+  await tap(945,510);
+  await shot('magic-lotta');
+  await leaveBench(true);
+  await menu();
+  const completed = await download('magic-both',true);
+  assert.deepEqual(completed.magic.jobs,{...earlier.magic.jobs,lotta:{day:7,choice:0,followup:0}});
+  assert.equal(completed.journal.pages.enchanted_lotta,13);
+  assert.equal(completed.ledger.entries.length,14);
+  await page.locator('#weekly').tap();
+  assert.match(await page.locator('#week-progress').innerText(),/Ziel erreicht/);
+  await page.locator('#record').tap();
+  assert.equal(await page.locator('#results tr').count(),1);
+  await shot('magic-score');
+  await page.locator('#week-close').tap();
+  console.log('Magic week played on mobile, both reunions, declined preview, one-world rejection and final score checked');
 }
 async function tablet() {
   const touch = await browser.newContext({viewport:{width:768,height:1024},hasTouch:true,acceptDownloads:true});
@@ -308,8 +442,9 @@ async function tablet() {
   assert.deepEqual(repaired.restoration.jobs.oskar,{day:1,route:0});
   assert.equal(repaired.journal.pages.restored_oskar,0);
   assert.equal(repaired.inventory.materials.beech,undefined);
-  await touch.close();
   console.log('Tablet and phone, magnified repair, journal, Back and export checked');
+  await magicWeek();
+  await touch.close();
 }
 async function test(){
   const launcher = { firefox, webkit }[browserName] || chromium;
@@ -370,8 +505,8 @@ async function test(){
   await upload(legacyFile);
   const old = JSON.parse(fs.readFileSync(legacyFile,'utf8').replace(/^\uFEFF/,''));
   const upgraded = await download('migrated');
-  assert.equal(old.format_version,14);
-  assert.deepEqual(upgraded,{...old,format_version:15,year:{real:{},fantasy:{}}});
+  assert.equal(old.format_version,15);
+  assert.deepEqual(upgraded,{...old,format_version:16,skills:{...old.skills,enchant:0},magic:{jobs:{},fern:{}}});
   console.log('Invalid, cancelled and legacy imports checked');
   // Two independent clocks, including an active autumn event. No choices
   // are made by the guide, so the complete save must survive unchanged.
@@ -446,9 +581,17 @@ async function test(){
   await page.waitForURL('**/de.html#spiele');
   await context.close();
   const blocked = await browser.newContext({viewport:{width:1280,height:806},acceptDownloads:true});
-  await blocked.addInitScript(()=>Object.defineProperty(window,'indexedDB',{value:undefined}));
+  await blocked.addInitScript(()=>{
+    Object.defineProperty(window,'indexedDB',{value:undefined});
+    Object.defineProperty(window,'localStorage',{get:()=>{throw new Error('Storage disabled');}});
+  });
   await openGame(blocked);
   assert.match(await page.locator('#warning').innerText(),/nicht dauerhaft/);
+  await page.locator('#app-open').click();
+  await page.locator('#motion label').filter({hasText:'Ruhig'}).click();
+  assert.match(await page.locator('#effect-status').innerText(),/nur für diese Seite/);
+  assert.equal(await page.locator('html').getAttribute('data-effects'),'still');
+  await page.locator('#app-close').click();
   await click(214,483);
   await press('Enter');
   await press('Enter');

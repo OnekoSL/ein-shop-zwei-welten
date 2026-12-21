@@ -52,6 +52,62 @@ h1 { margin: .2em 0; font-size: clamp(3rem, 7.4vw, 5.85rem) }
 .play span { font-size: 1.6em; line-height: 1 }
 .play:hover { background: #ffe2a8 }
 .intro .meta { font-size: .9rem; color: #d3ddd3; margin: .8rem 0 0 }
+.try { display: inline-block; padding-block: .7rem; font-size: .95rem; color: #ffdfa3 }
+#leselicht {
+  display: grid;
+  grid-template-columns: 1fr 1.14fr;
+  gap: 5%;
+  align-items: center;
+  padding-block: clamp(2.25rem, 5vw, 4rem);
+  border-bottom: 1px solid #ccbfa3;
+}
+#leselicht h2 { text-wrap: balance }
+#leselicht p { text-wrap: pretty }
+#shelf {
+  position: relative; overflow: hidden; isolation: isolate;
+  border-radius: 1.3rem 1.3rem .35rem .35rem;
+  background: #193730;
+}
+#shelf img { display: block; width: 100%; height: auto }
+#shelf::before, #shelf::after, #shelf span {
+  content: ''; position: absolute; inset: 0;
+  pointer-events: none;
+}
+#shelf::before { background: #15234177 }
+#shelf::after, #shelf span { opacity: 0; mix-blend-mode: screen }
+#shelf:not([data-light=none])::after {
+  background:
+    radial-gradient(ellipse 29% 24% at 50% 75%, #fff8ac 5%, #ffad2199 32%, transparent 99%),
+    radial-gradient(ellipse 15% .8% at 49% 70%, #ffffcf, transparent);
+  opacity: .8;
+}
+#shelf[data-light=room] span {
+  background:
+    radial-gradient(circle at 27% 32%, #fffef0 1px, #ffdb82 2px, transparent 6px),
+    radial-gradient(circle at 57% 21%, #ffecad 1px, transparent 6px),
+    radial-gradient(circle at 72% 54%, #ffecad 1px, transparent 5px),
+    radial-gradient(circle at 35% 48%, #fffef0 1px, transparent 7px),
+    radial-gradient(ellipse 80% 75% at 50% 55%, #ffc44833, #ffaa22a8 40%, #cc600033 95%);
+  opacity: .72;
+}
+#shelf[data-light=room]::before { opacity: .14 }
+[data-effects=animate] #shelf::before { transition: opacity .55s }
+[data-effects=animate] #shelf:not([data-light=none])::after { animation: light-on 1.4s ease-out }
+[data-effects=animate] #shelf[data-light=room] span { animation: light-on 1.6s ease-out }
+@keyframes light-on {
+  from { opacity: 0; transform: translateY(8%) scale(.72) }
+  55% { opacity: 1; transform: scale(1.05) }
+}
+#lights { display: flex; gap: .45rem }
+#lights button {
+  flex: auto; padding: 5px; min-height: 46px; border: 1px solid #76968a;
+  background: transparent; color: #153a34; font-size: clamp(.8rem, 3.45vw, .95rem);
+  touch-action: manipulation;
+}
+#lights button:hover { background: #e4ecdf }
+#lights button[aria-pressed=true] { background: #24574a; color: #fffaf0 }
+#effect { margin-block: 1rem 0; min-height: 4.65em; color: #805221; font-family: Georgia, serif; font-size: 1.12rem }
+.caption { font-size: .95rem; color: #415e55; margin: .8rem 0 0 }
 .notes { padding-block: clamp(2.25rem, 5vw, 4rem) 2rem }
 h2 { font-size: clamp(2.1rem, 5vw, 3.2rem); margin: .25em 0 0 }
 ol {
@@ -83,6 +139,13 @@ footer { border-top: 1px solid #ccbfa3; padding: 1rem 0 2rem }
   .intro .wrap > div, .intro p { width: 100%; max-width: none }
   h1 { font-size: clamp(2.95rem, 13.5vw, 4rem) }
   .intro p { margin-block: 1rem }
+  #leselicht { display: flex; flex-direction: column; align-items: stretch; gap: 0 }
+  #leselicht > div { display: contents }
+  #shelf { order: 1; margin-bottom: .85rem }
+  #lights { order: 2 }
+  #effect { order: 3 }
+  #motion { order: 4 }
+  #leselicht .caption { order: 5 }
   ol { grid-template-columns: 1fr; gap: 1.5rem }
 }
 @media (max-width: 22rem) {
